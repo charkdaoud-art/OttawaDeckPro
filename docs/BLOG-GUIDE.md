@@ -81,7 +81,7 @@ Body:
    - Google only accepts schedules up to 75 days ahead. If the next free slot is further out, add the post to `docs/gbp-queue.md` (slug, caption, photo) and schedule it on a later run when the slot comes within 75 days. Each run first tops up the schedule from that queue.
    - Each scheduled update returns an approval link that only the owner can click (valid about 30 minutes). Send it to him in the same message that confirms the post is live. Never open it yourself.
    - Nov 26 2026: all 19 posts up to then are posted or scheduled (last slot Fri Jan 29 2027). The next free slot is Mon Feb 1 2027.
-   - Nov 28 2026: best-deck-material-ottawa-winters posted to Google the same day it went live. Not yet in the Google schedule or posted: glass-vs-aluminum-railing-ottawa and aluminum-railing-cost-ottawa (ask the owner before adding them).
+   - Nov 28 2026: best-deck-material-ottawa-winters, glass-vs-aluminum-railing-ottawa and aluminum-railing-cost-ottawa posted to Google the same day (owner approved). Every published post up to now is posted or scheduled on Google.
 
 ## Photo list (public/img; use only these)
 - luxury-composite-deck-covered-patio-ottawa.webp: Custom composite deck with picture-frame border, lit stairs and lounge furniture under a covered balcony in Ottawa
