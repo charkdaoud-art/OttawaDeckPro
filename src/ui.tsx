@@ -287,13 +287,17 @@ export function Crumbs({ trail, light = true }: { trail: [string, string][]; lig
     </nav>
   )
 }
+/** Breadcrumbs as a quiet strip at the bottom of the page (SEO pages; structured data is unchanged). */
+export function CrumbsFooter({ trail }: { trail: [string, string][] }) {
+  return <div className="border-t border-graphite/10 bg-ivory"><div className="mx-auto max-w-[1440px] px-5 py-4 lg:px-10"><Crumbs trail={trail} light={false} /></div></div>
+}
 export const crumbLd = (trail: [string, string][]) => ({
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: trail.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: ORIGIN + (path === '/' ? '/' : path) })),
 })
 
 /* ---------- page hero ---------- */
-export function PageHero({ h1, eyebrow, blocks = [], img, photo, trail, short = false }: { h1: Block; eyebrow?: string; blocks?: Block[]; img?: string | null; photo?: Photo; trail: [string, string][]; short?: boolean }) {
+export function PageHero({ h1, eyebrow, blocks = [], img, photo, trail, short = false, crumbs = true }: { h1: Block; eyebrow?: string; blocks?: Block[]; img?: string | null; photo?: Photo; trail: [string, string][]; short?: boolean; crumbs?: boolean }) {
   const src = img || (photo ? imgSrc(photo.file) : null)
   const ps = blocks.filter((b) => b.t === 'p')
   const as = blocks.filter((b) => b.t === 'a')
@@ -302,8 +306,8 @@ export function PageHero({ h1, eyebrow, blocks = [], img, photo, trail, short = 
       {src ? <img src={src} alt={photo?.alt || ''} className="hero-img absolute inset-0 -z-10 h-full w-full object-cover" fetchpriority="high" /> : null}
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-charcoal via-charcoal/55 to-charcoal/30" />
       <div className="mx-auto w-full max-w-[1440px] px-5 pb-14 pt-36 lg:px-10 lg:pb-20">
-        <div className="reveal"><Crumbs trail={trail} /></div>
-        {eyebrow ? <div className="reveal mt-8"><Eyebrow light>{eyebrow}</Eyebrow></div> : null}
+        {crumbs ? <div className="reveal"><Crumbs trail={trail} /></div> : null}
+        {eyebrow ? <div className={`reveal ${crumbs ? 'mt-8' : ''}`}><Eyebrow light>{eyebrow}</Eyebrow></div> : null}
         <h1 className={`reveal mt-5 max-w-5xl font-display text-[clamp(2.4rem,6.4vw,5.6rem)] font-extrabold leading-[0.98] tracking-[-0.02em] ${isCaps(h1.x || '') ? 'uppercase' : ''}`}>{plain(h1.x || '')}</h1>
         {ps.map((p, i) => <p key={i} className="reveal mt-6 max-w-2xl text-[17px] leading-relaxed text-ivory/80 md:text-[19px]"><Inline text={p.x || ''} /></p>)}
         <div className="reveal mt-9 flex flex-wrap gap-3">

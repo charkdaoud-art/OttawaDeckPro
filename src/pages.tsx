@@ -5,7 +5,7 @@ import { WALKTHROUGHS, COMMERCIAL_STOCK as CS } from './site'
 import { BRAND, ORIGIN, PHOTOS, RENDERS, GALLERY_FILTERS, AREAS, STATS, type Photo } from './site'
 import { CTX, href, imgSrc, wixImage, Inline, plain, asset } from './lib'
 import { parsePage, type Block } from './parse'
-import { Stars, GLogo, REVIEW_TAGS, reviewTags } from './ui'
+import { CrumbsFooter, Stars, GLogo, REVIEW_TAGS, reviewTags } from './ui'
 import reviewsJson from '../content/collections/reviews.json'
 import { REVIEW_PICS } from './ui'
 import { Document, PageHero, Sections, Crumbs, crumbLd, StatsBand, Testimonials, FaqBlock, faqLd, EstimateSection, EstimateForm, Btn, Arrow, Eyebrow, Img, Brands, PhotoBand, TrustBar, ProcessSteps, type Meta } from './ui'
@@ -121,7 +121,7 @@ export function ExistingPage({ path }: { path: string }) {
     const estPhoto = side.length > 1 ? side[side.length - 1] : side[0] || PHOTOS.multiLevel
     return (
       <Document meta={metaFor(path, extraLd)}>
-        <PageHero h1={hero.heading} eyebrow={hero.eyebrow} blocks={hero.blocks} img={coverImg} photo={coverImg ? cover : side[0]} trail={trail} />
+        <PageHero h1={hero.heading} eyebrow={hero.eyebrow} blocks={hero.blocks} img={coverImg} photo={coverImg ? cover : side[0]} trail={trail} crumbs={false} />
         <TrustBar />
         <SeoBeforeAfter />
         {calc ? <section id="deck-pricing" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20"><DeckCalculator id={famKey!} material={calc.material} intro={<CalcIntro title={calc.title} text={calc.text} />} /></div></section> : null}
@@ -139,6 +139,7 @@ export function ExistingPage({ path }: { path: string }) {
         <RelatedAreas family={famKey!} current={area} />
         {consultPage ? <ConsultOfferCompact pricing={calc ? '#deck-pricing' : undefined} /> : null}
         <EstimateSection heading={plain((ss.find((x) => x.kind === 'contact') as any)?.heading?.x || '') || undefined} photo={estPhoto} />
+        <CrumbsFooter trail={trail} />
       </Document>
     )
   }
