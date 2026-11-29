@@ -1,5 +1,6 @@
 import React from 'react'
 import { PHOTOS, type Photo } from './site'
+import { MAT_PHOTO } from './calculator'
 import { href, imgSrc } from './lib'
 import type { Block, Section } from './parse'
 import { Heading, BlockList, Btn, Arrow, Eyebrow, Sections } from './ui'
@@ -14,10 +15,10 @@ const X = PHOTOS
 /* Per service family: cover photo, project grid (9 shown, cover skipped) and side photos for the folded copy.
    Each family gets photos of its own service. */
 export const SEO_FAM: Record<string, { cover?: Photo; work: Photo[]; side: Photo[]; noun: string }> = {
-  'deck-builder': { cover: X.aerialDeck, noun: 'Decks we built', work: [X.elevatedScreen, X.twoLevelWhite, X.litStairsFront, X.raisedScreen, X.porchStairsLit, X.smallComposite, X.wrapStairs, X.luxuryCovered, X.hero], side: [X.whiteRailSide, X.blackRailCorner] },
-  'composite-deck': { cover: X.hero, noun: 'Composite decks we built', work: [X.twoLevelWhite, X.litStairsFront, X.raisedScreen, X.porchStairsLit, X.elevatedScreen, X.wrapStairs, X.greyRaised, X.smallComposite, X.luxuryCovered], side: [X.brownStairs, X.groundComposite] },
+  'deck-builder': { cover: X.aerialDeck, noun: 'Decks we built', work: [X.elevatedScreen, X.litScreenPorch, X.twoLevelWhite, X.litStairsFront, X.raisedScreen, X.porchStairsLit, X.smallComposite, X.wrapStairs, X.luxuryCovered], side: [X.whiteRailSide, X.blackRailCorner] },
+  'composite-deck': { cover: X.hero, noun: 'Composite decks we built', work: [X.twoLevelWhite, X.litStairsFront, X.raisedScreen, X.porchStairsLit, X.elevatedScreen, X.wrapStairs, X.greyRaised, X.litScreenPorch, X.luxuryCovered], side: [X.brownStairs, X.groundComposite] },
   'pvc-deck': { cover: X.luxuryCovered, noun: 'Decks we built', work: [X.twoLevelWhite, X.raisedScreen, X.litStairsFront, X.porchStairsLit, X.elevatedScreen, X.whiteRailRaised, X.pool, X.wrapStairs, X.hero], side: [X.multiLevel, X.compositeLounge] },
-  'aluminum-railing': { cover: X.whiteRailSide, noun: 'Railings we installed', work: [X.litStairsFront, X.twoLevelWhite, X.elevatedScreen, X.blackRailCorner, X.privacyCorner, X.whiteRailRaised, X.raisedScreen, X.greyStairs, X.frontPorch], side: [X.stairRailing, X.porchRailing] },
+  'aluminum-railing': { cover: X.whiteRailSide, noun: 'Railings we installed', work: [X.litStairsFront, X.twoLevelWhite, X.elevatedScreen, X.blackRailCorner, X.privacyCorner, X.whiteRailRaised, X.raisedScreen, X.litScreenPorch, X.frontPorch], side: [X.stairRailing, X.porchRailing] },
   'glass-railing': { cover: X.glassGrey, noun: 'Glass railings we installed', work: [X.aerialDeck, X.frostedGlass, X.glassStairs, X.stoneStairs, X.townRailing, X.frontRailing, X.litStairsFront, X.twoLevelWhite, X.blackRailCorner], side: [X.loungeBalcony, X.privacyCorner] },
   'deck-repair': { cover: X.cedarWrap, noun: 'Decks we rebuilt', work: [X.after1, X.after2, X.twoLevelWhite, X.ptBalcony, X.ptGazebo, X.build1, X.build2, X.whiteRailSide, X.ptRailing], side: [X.ptPlatform, X.cedarDeck] },
   'backyard-makeover': { noun: 'Backyards we transformed', work: [X.aerialDeck, X.afterCovered, X.ptGazebo, X.elevatedScreen, X.pool, X.twoLevelWhite, X.porchStairsLit, X.portico2, X.raisedStorage], side: [X.coveredPatio, X.octagon] },
@@ -28,10 +29,10 @@ export const SEO_SIDE: Photo[] = SEO_FAM['deck-builder'].side
 
 // "OUR DECKING OPTIONS" cards: our own photos instead of the old Wix ones
 const CARD_PHOTO: [RegExp, Photo][] = [
-  [/PRESSURE/i, PHOTOS.ptLarge],
-  [/CEDAR/i, PHOTOS.cedarDeck],
-  [/COMPOSITE/i, PHOTOS.greyRaised],
-  [/PVC/i, PHOTOS.twoLevel],
+  [/PRESSURE/i, MAT_PHOTO.pt],
+  [/CEDAR/i, MAT_PHOTO.cedar],
+  [/COMPOSITE/i, MAT_PHOTO.composite],
+  [/PVC/i, MAT_PHOTO.pvc],
 ]
 const local = (p: Photo): Block => ({ t: 'img', s: 'local:' + p.file, a: p.alt })
 

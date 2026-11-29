@@ -101,7 +101,7 @@ export function ExistingPage({ path }: { path: string }) {
     const coverImg = cover ? imgSrc(cover.file) : heroImg && !SEO_REMOVED.has(heroImg.split('/').pop()!.split('?')[0]) ? heroImg : null
     const coverFile = coverImg?.split('/').pop()?.split('?')[0]
     const workPhotos = sf.work.filter((p) => p.file !== coverFile).slice(0, 9)
-    const taken = new Set<string>([coverFile || '', ...workPhotos.map((p) => p.file), ...REVIEW_PICS.slice(0, 3).map((p) => p.file), ...(calc ? Object.values(MAT_PHOTO).map((p) => p.file) : []), ...(famKey === 'deck-builder' ? [PHOTOS.ptLarge, PHOTOS.cedarDeck, PHOTOS.greyRaised, PHOTOS.twoLevel].map((p) => p.file) : [])])
+    const taken = new Set<string>([coverFile || '', ...workPhotos.map((p) => p.file), ...REVIEW_PICS.slice(0, 3).map((p) => p.file), ...(calc ? Object.values(MAT_PHOTO).map((p) => p.file) : []), ])
     // proof section photos: the 3D project's finished deck (first angle not already on the page) and the before/after pair
     const built = [PHOTOS.aerialDeck, PHOTOS.luxuryCovered, PHOTOS.afterCovered].find((p) => !taken.has(p.file))!
     ;[built.file, PHOTOS.storeyEnclosure.file, PHOTOS.beforeStorey.file].forEach((f) => taken.add(f))
@@ -222,7 +222,7 @@ const SERVICES = [
 export function Home() {
   const seo = find('/', /^Ottawa Deck Pro is a leading deck builder/)
   const viz = find('/', /^Our team provides realistic 3D/)
-  const projects = [PHOTOS.wrapStairs, PHOTOS.whiteRailSide, PHOTOS.glassGrey, PHOTOS.litStairs, PHOTOS.twoLevel, PHOTOS.treetopDeck, PHOTOS.raisedStorage, PHOTOS.ptLarge]
+  const projects = [PHOTOS.wrapStairs, PHOTOS.whiteRailSide, PHOTOS.glassGrey, PHOTOS.litStairs, PHOTOS.twoLevel, PHOTOS.treetopDeck, PHOTOS.raisedStorage, PHOTOS.litScreenPorch]
   const ld = [{ '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': ORIGIN + '/#business', name: BRAND.name, url: ORIGIN, image: imgAbs('ottawa-deck-pro-logo.png'), telephone: '+1-613-639-1744', email: BRAND.email,
     address: { '@type': 'PostalAddress', streetAddress: BRAND.street, addressLocality: 'Ottawa', addressRegion: 'ON', postalCode: BRAND.postal, addressCountry: 'CA' },
     openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '08:00', closes: '18:00' }],
