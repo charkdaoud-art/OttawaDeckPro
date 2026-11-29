@@ -486,3 +486,19 @@
   d.body.insertBefore(bar, d.body.firstChild); d.documentElement.classList.add('has-occ')
   bar.querySelector('.occ-x').addEventListener('click', function () { bar.remove(); d.documentElement.classList.remove('has-occ'); try { localStorage.setItem(key, '1') } catch (e) {} })
 })()
+
+/* SEO pages: "Read more" folds. The text is always in the page; this only changes the visible height. */
+;(function () {
+  var d = document
+  d.querySelectorAll('[data-fold]').forEach(function (f) {
+    var body = f.querySelector('.fold-body'), btn = f.querySelector('.fold-btn')
+    if (!body || !btn) return
+    if (body.scrollHeight <= body.clientHeight + 48) { f.classList.add('open'); btn.hidden = true; return }
+    btn.addEventListener('click', function () {
+      var open = f.classList.toggle('open')
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false')
+      btn.textContent = open ? btn.getAttribute('data-less') : btn.getAttribute('data-more')
+      if (!open) { var y = f.getBoundingClientRect().top + scrollY - 120; if (scrollY > y) scrollTo({ top: y, behavior: 'smooth' }) }
+    })
+  })
+})()

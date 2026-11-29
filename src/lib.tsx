@@ -23,6 +23,7 @@ const MAP = imageMap as Record<string, string>
 /** Local copy of a Wix image if we have one; in production fall back to the original URL. */
 export function wixImage(url?: string): string | null {
   if (!url) return null
+  if (url.startsWith('local:')) return imgSrc(url.slice(6))
   const base = url.split('/v1/')[0]
   if (MAP[base]) return imgSrc(MAP[base])
   return CTX.preview ? null : base

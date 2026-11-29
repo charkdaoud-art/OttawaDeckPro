@@ -19,7 +19,7 @@ export function Img({ photo, className = '', sizes = '100vw', eager = false }: {
 }
 export const Eyebrow = ({ children, light = false }: any) => <p className={`eyebrow ${light ? 'text-bronze-light' : 'text-bronze'}`}>{children}</p>
 
-function Heading({ b, as, className = '' }: { b: Block; as?: string; className?: string }) {
+export function Heading({ b, as, className = '' }: { b: Block; as?: string; className?: string }) {
   const Tag: any = as || b.t
   const caps = isCaps(b.x || '')
   return <Tag className={`${caps ? 'h-caps' : 'h-sentence'} ${className}`}><Inline text={(b.x || '').replace(/​/g, '').replace(/\s*\n+\s*/g, ' ')} /></Tag>
@@ -566,7 +566,7 @@ export function LeadPaths({ heading = 'Let’s build something exceptional.', ey
 }
 
 /* ---------- preserved content renderer ---------- */
-function BlockList({ blocks, light = false }: { blocks: Block[]; light?: boolean }) {
+export function BlockList({ blocks, light = false }: { blocks: Block[]; light?: boolean }) {
   const out: React.ReactNode[] = []
   let list: Block[] = []
   const flush = (k: number) => { if (list.length) { out.push(<ul key={'l' + k} className="check-list">{list.map((b, i) => <li key={i}><Inline text={b.x || ''} /></li>)}</ul>); list = [] } }
@@ -638,7 +638,7 @@ function ImageStrip({ imgs }: { imgs: Block[] }) {
 }
 
 /** Renders the sections of an existing page in order. Every word of the original copy is kept. */
-export function Sections({ sections, fallbackPhotos }: { sections: Section[]; fallbackPhotos: Photo[] }) {
+export function Sections({ sections, fallbackPhotos, compact = false }: { sections: Section[]; fallbackPhotos: Photo[]; compact?: boolean }) {
   let n = 0, photoI = 0
   const done = new Set<string>()
   return (
@@ -658,15 +658,15 @@ export function Sections({ sections, fallbackPhotos }: { sections: Section[]; fa
         const hasImgs = s.imgs.some((b) => wixImage(b.s))
         if (!hasText && !(s.imgs.length >= 3 && hasImgs)) return null
         const idx = n++
-        const dark = idx % 4 === 2
+        const dark = !compact && idx % 4 === 2
         const nonImg = s.blocks.filter((b) => b.t !== 'img')
         const ownImg = s.imgs.map((b) => wixImage(b.s)).find(Boolean)
         const galleryLike = s.imgs.length >= 3 && nonImg.filter((b) => b.t === 'p').length <= 1 && !s.cards.length
         const sidePhoto = !galleryLike && !s.cards.length && nonImg.length >= 2 ? (ownImg ? { src: ownImg, alt: s.imgs[0].a || '' } : idx % 2 === 0 && fallbackPhotos.length ? (() => { const p = fallbackPhotos[photoI++ % fallbackPhotos.length]; return { src: imgSrc(p.file), alt: p.alt } })() : null) : null
         const flip = idx % 2 === 1
         return (
-          <section key={i} className={dark ? 'bg-charcoal text-ivory' : idx % 2 ? 'bg-white' : 'bg-ivory'}>
-            <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+          <section key={i} className={compact ? '' : dark ? 'bg-charcoal text-ivory' : idx % 2 ? 'bg-white' : 'bg-ivory'}>
+            <div className={compact ? 'py-8 lg:py-10' : 'mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20'}>
               <div className={sidePhoto ? `grid items-center gap-12 lg:grid-cols-2 lg:gap-20` : ''}>
                 <div className={sidePhoto && flip ? 'lg:order-2' : ''}>
                   {s.eyebrow ? <Eyebrow light={dark}>{s.eyebrow}</Eyebrow> : null}
