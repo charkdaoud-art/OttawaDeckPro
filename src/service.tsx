@@ -35,7 +35,7 @@ function SvcHero({ trail, h1, intro, photo, s, eyebrow, second }: { trail: [stri
         <h1 className="reveal mt-4 font-display text-[clamp(3rem,9vw,8rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.03em]">{h1}</h1>
         <p className="reveal mt-6 max-w-2xl text-[18px] leading-relaxed text-ivory/85"><Inline text={intro} /></p>
         <div className="reveal mt-9 flex flex-wrap gap-3">
-          <Btn to="/contacts#estimate">Get your free budget estimate <Arrow /></Btn>
+          <Btn to="/contacts#estimate">Get your free estimate <Arrow /></Btn>
           {second ? <a href={second[1]} className="btn btn-ghost-light">{second[0]}</a> : null}
           <a href={BRAND.phoneHref} className="btn btn-ghost-light" data-track="phone">Call {BRAND.phone}</a>
         </div>
@@ -182,7 +182,7 @@ export function RailingsPage({ metaFor }: { metaFor: (p: string, ld?: object[]) 
         <Head as="h3" eyebrow="Recent installs" title={x(path, 37)} />
         <Gallery items={[imgSrc(PHOTOS.blackRailCorner.file), src(path, 45), imgSrc(PHOTOS.glassGrey.file), imgSrc(PHOTOS.litStairs.file), imgSrc(PHOTOS.frontPorch.file), src(path, 4), imgSrc(PHOTOS.glassStairs.file)]} />
       </div></section>
-      <TrustStats path={path} heading={x(path, 8)} text={x(path, 9)} links={[['Get a free budget estimate', '/contacts#estimate'], ['Instant online pricing', h(path, 48)]]} photo={PHOTOS.secondStoreyGlass} />
+      <TrustStats path={path} heading={x(path, 8)} text={x(path, 9)} links={[['Get a free estimate', '/contacts#estimate'], ['Instant online pricing', h(path, 48)]]} photo={PHOTOS.secondStoreyGlass} />
       <Tail path={path} reviewsHeading={x(path, 38)} reviewsEyebrow="Client reviews" planning={x(path, 46)} sub={x(path, 47)} photo={PHOTOS.porchRailing} />
     </Document>
   )
@@ -243,7 +243,7 @@ export function FencesPage({ metaFor }: { metaFor: (p: string, ld?: object[]) =>
         <Head as="h3" eyebrow="Recent projects" title={x(path, 23)} />
         <Gallery items={work} />
       </div></section>
-      <TrustStats path={path} heading="Ottawa’s trusted fence builders" text="Clear communication. Clean execution. Attention to every detail." links={[['Get a free budget estimate', '/contacts#estimate'], [x(path, 37).replace(/^\W+/, ''), h(path, 37)]]} photo={PHOTOS.evening} />
+      <TrustStats path={path} heading="Ottawa’s trusted fence builders" text="Clear communication. Clean execution. Attention to every detail." links={[['Get a free estimate', '/contacts#estimate'], [x(path, 37).replace(/^\W+/, ''), h(path, 37)]]} photo={PHOTOS.evening} />
       <Tail path={path} planning={x(path, 35)} sub={x(path, 36)} estHeading={x(path, 33)} photo={PHOTOS.fenceDeck} />
     </Document>
   )

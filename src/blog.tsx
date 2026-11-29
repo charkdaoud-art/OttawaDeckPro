@@ -98,7 +98,7 @@ export function NewPost({ post }: { post: BlogPost }) {
           <aside className="hidden lg:block">
             <div className="sticky top-28 space-y-5">
               {T.length > 2 ? <nav className="rounded-[22px] bg-white p-6 shadow-[0_20px_50px_-35px_rgba(0,0,0,.4)]" aria-label="In this article"><p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-graphite/45">In this article</p><ol className="mt-3 space-y-2 text-[14px]">{T.map(([t, id]) => <li key={id}><a href={'#' + id} className="text-graphite/75 hover:text-graphite">{t}</a></li>)}</ol></nav> : null}
-              <div className="rounded-[22px] bg-charcoal p-6 text-ivory"><p className="font-display text-[20px] font-bold leading-tight">Planning a deck?</p><p className="mt-2 text-[14px] text-ivory/70">Get instant deck pricing or a free budget estimate. We reply within 1 business day.</p><Btn to="/contacts#estimate" className="mt-5 w-full justify-center">Free budget estimate <Arrow /></Btn><a href={href('/decks#calculator')} className="mt-3 block text-center text-[13px] text-ivory/70 underline underline-offset-4">Try the deck cost calculator</a></div>
+              <div className="rounded-[22px] bg-charcoal p-6 text-ivory"><p className="font-display text-[20px] font-bold leading-tight">Planning a deck?</p><p className="mt-2 text-[14px] text-ivory/70">Get instant deck pricing or a free estimate. We reply within 1 business day.</p><Btn to="/contacts#estimate" className="mt-5 w-full justify-center">Free estimate <Arrow /></Btn><a href={href('/decks#calculator')} className="mt-3 block text-center text-[13px] text-ivory/70 underline underline-offset-4">Try the deck cost calculator</a></div>
             </div>
           </aside>
         </div>

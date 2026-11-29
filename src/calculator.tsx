@@ -12,7 +12,7 @@ export const PRELIM_NOTE = 'Preliminary pricing for a typical Ottawa install, be
 type Props = {
   id?: string // keeps radio names unique if a page ever holds two calculators
   material?: 'pt' | 'cedar' | 'composite' | 'pvc'
-  target?: string // the estimate section the "Speak with our team" button prefills
+  target?: string // the estimate section the "Get my detailed estimate" button prefills
   intro?: React.ReactNode // split layout: intro + result on the left, inputs on the right
 }
 
@@ -57,7 +57,7 @@ export function DeckCalculator({ id = 'calc', material = 'composite', target = '
       <p className="mt-5 text-[13px] leading-relaxed text-ivory/60">{PRELIM_NOTE}</p>
       <p className="mt-6 text-[15px] font-semibold text-ivory">Ready to bring your project to life?</p>
       <p className="mt-1.5 text-[13.5px] leading-relaxed text-ivory/65">Speak with our team to review your preliminary pricing, explore your options and arrange a complimentary professional on-site consultation.</p>
-      <a href={target} className="btn btn-primary mt-5 w-full justify-center" data-calc-cta>Speak with our team <Arrow /></a>
+      <a href={target} className="btn btn-primary mt-5 w-full justify-center" data-calc-cta>Get my detailed estimate <Arrow /></a>
       <p className="mt-3 text-center text-[12.5px] text-ivory/50">No obligation. Just expert guidance.</p>
     </aside>
   )

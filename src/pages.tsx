@@ -259,7 +259,7 @@ export function Home() {
             <div className="reveal">
               <p className="max-w-xl text-[18px] leading-relaxed text-ivory/80">Premium decks, outdoor structures, and backyard living spaces designed and built in Ottawa.</p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Btn to="/contacts#estimate">Get your free budget estimate <Arrow /></Btn>
+                <Btn to="/contacts#estimate">Get your free estimate <Arrow /></Btn>
                 <Btn to="/gallery" variant="ghost-light">Explore our projects</Btn>
               </div>
             </div>
@@ -306,7 +306,7 @@ export function Home() {
       </div></section>
 
       {/* estimate form after the team */}
-      <EstimateSection id="estimate-team" eyebrow="Free budget estimate" heading="Let's plan your backyard." sub="Tell us about your project and our team will reach out within 24 hours for a complimentary phone consultation." photo={PHOTOS.coveredPatio} />
+      <EstimateSection id="estimate-team" eyebrow="Free estimate" heading="Let's plan your backyard." sub="Tell us about your project and our team will reach out within 24 hours for a complimentary phone consultation." photo={PHOTOS.coveredPatio} />
 
       {/* 06 FEATURED PROJECTS */}
       <section className="bg-ivory">
@@ -506,7 +506,7 @@ export function Contacts() {
           <p className="mt-5 max-w-xl text-[18px] text-ivory/75">You'll be Satisfied as well, we Promise!</p>
         </div>
       </section>
-      {/* form first: visitors from "Get your free budget estimate" land right on it */}
+      {/* form first: visitors from "Get your free estimate" land right on it */}
       <EstimateSection heading="CONTACT INFO" sub="Tell us about your backyard project and let our team help bring it to life." photo={PHOTOS.twoLevelWhite} />
       <TrustBar />
       <ProcessSteps />
@@ -866,7 +866,7 @@ function ClientInterview() {
           <h2 className="mt-4 font-display text-[clamp(2.2rem,4.6vw,4rem)] font-bold leading-[1.02] tracking-tight">Hear it from our clients</h2>
           <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-ivory/75">Kanata homeowners talk about their new composite deck, on camera, in their own backyard. Hear what it was like working with our crew.</p>
           <a href={(settingsJson as any).googleReviewsUrl} target="_blank" rel="noopener" className="mt-8 flex items-center gap-3 text-[15px] text-ivory/70 hover:text-ivory"><Stars size={17} /><span><b className="font-semibold text-ivory">{G.value}</b> · {G.count} Google reviews</span></a>
-          <div className="mt-8 flex flex-wrap gap-3"><Btn to="/reviews" variant="primary">Read all reviews <Arrow /></Btn><Btn to="#estimate-team" variant="ghost-light">Get your free budget estimate</Btn></div>
+          <div className="mt-8 flex flex-wrap gap-3"><Btn to="/reviews" variant="primary">Read all reviews <Arrow /></Btn><Btn to="#estimate-team" variant="ghost-light">Get your free estimate</Btn></div>
         </div>
         <figure className="ci-video rv-video reveal" data-rv-video>
           <video src={asset('media/kanata-composite-deck-client-testimonial-preview.mp4')} data-full={asset('media/kanata-composite-deck-client-testimonial.mp4')} poster={imgSrc('kanata-composite-deck-client-testimonial.webp')} muted loop playsInline autoPlay preload="metadata" aria-label="Kanata homeowners talk about their new composite deck with Ottawa Deck Pro" />
@@ -921,7 +921,7 @@ export function Reviews() {
               <p className="eyebrow text-bronze-light">Client reviews</p>
               <h1 className="mt-4 font-display text-[clamp(2.4rem,5.4vw,4.6rem)] font-semibold leading-[1.02] tracking-[-0.035em]">Ottawa deck builder reviews</h1>
               <p className="mt-6 max-w-2xl text-[18px] leading-relaxed text-ivory/75">Real words from Ottawa homeowners who built with us. Every review below comes straight from our Google listing, unedited.</p>
-              <div className="mt-8 flex flex-wrap gap-3"><a href={GURL} target="_blank" rel="noopener" className="btn btn-primary">Read them on Google <Arrow /></a><Btn to="#estimate" variant="ghost-light">Get your free budget estimate</Btn></div>
+              <div className="mt-8 flex flex-wrap gap-3"><a href={GURL} target="_blank" rel="noopener" className="btn btn-primary">Read them on Google <Arrow /></a><Btn to="#estimate" variant="ghost-light">Get your free estimate</Btn></div>
             </div>
             <div className="rvp-score">
               <p className="flex items-center gap-2.5 text-[12px] font-semibold uppercase tracking-[0.22em] text-ivory/70"><span className="grid h-8 w-8 place-items-center rounded-full bg-white"><GLogo size={18} /></span>Google rating</p>

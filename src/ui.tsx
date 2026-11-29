@@ -114,7 +114,7 @@ function Header() {
         </nav>
         <div className="flex items-center gap-3">
           <a href={BRAND.phoneHref} className="hidden whitespace-nowrap text-[14px] font-semibold lg:inline xl:hidden 2xl:inline" data-track="phone">{BRAND.phone}</a>
-          <Btn to="/contacts#estimate" className="hidden whitespace-nowrap sm:inline-flex">Free budget estimate</Btn>
+          <Btn to="/contacts#estimate" className="hidden whitespace-nowrap sm:inline-flex">Get a free estimate</Btn>
           <button className="menu-btn xl:hidden" aria-label="Open menu" aria-expanded="false" data-menu-open>
             <span /><span />
           </button>
@@ -139,7 +139,7 @@ function Header() {
           </details>
         ) : <a key={n.label} href={href(n.href)} className="m-link">{n.label}</a>)}
         <div className="mt-10 space-y-3">
-          <Btn to="/contacts#estimate" className="w-full justify-center">Get a free budget estimate</Btn>
+          <Btn to="/contacts#estimate" className="w-full justify-center">Get a free estimate</Btn>
           <a href={BRAND.phoneHref} className="btn btn-ghost-light w-full justify-center" data-track="phone">Call {BRAND.phone}</a>
         </div>
       </nav>
@@ -267,7 +267,7 @@ function MobileBar() {
   return (
     <div className="mobile-bar lg:hidden" data-mobile-bar>
       <a href={BRAND.phoneHref} className="btn btn-ghost-light flex-1 justify-center" data-track="phone">Call</a>
-      <Btn to="/contacts#estimate" className="flex-[2] justify-center">Free budget estimate</Btn>
+      <Btn to="/contacts#estimate" className="flex-[2] justify-center">Get a free estimate</Btn>
     </div>
   )
 }
@@ -311,7 +311,7 @@ export function PageHero({ h1, eyebrow, blocks = [], img, photo, trail, short = 
         <h1 className={`reveal mt-5 max-w-5xl font-display text-[clamp(2.4rem,6.4vw,5.6rem)] font-extrabold leading-[0.98] tracking-[-0.02em] ${isCaps(h1.x || '') ? 'uppercase' : ''}`}>{plain(h1.x || '')}</h1>
         {ps.map((p, i) => <p key={i} className="reveal mt-6 max-w-2xl text-[17px] leading-relaxed text-ivory/80 md:text-[19px]"><Inline text={p.x || ''} /></p>)}
         <div className="reveal mt-9 flex flex-wrap gap-3">
-          <Btn to="/contacts#estimate">Get your free budget estimate <Arrow /></Btn>
+          <Btn to="/contacts#estimate">Get your free estimate <Arrow /></Btn>
           {as.filter((a) => a.h?.startsWith('tel:')).map((a, i) => <a key={i} href={BRAND.phoneHref} className="btn btn-ghost-light" data-track="phone">Call {BRAND.phone}</a>)}
           {as.filter((a) => a.h && !a.h.startsWith('tel:') && !/contacts|deck-packages$/.test(a.h) && a.x).map((a, i) => <Btn key={i} to={a.h} variant="ghost-light">{a.x}</Btn>)}
         </div>
@@ -488,7 +488,7 @@ export function EstimateForm({ wellness = false, kind }: { wellness?: boolean; k
   const k = kind || (wellness ? 'wellness' : 'residential')
   const budget = <Choice label="Budget range" name="budget" opts={['Under $20K', '$20K to $40K', '$40K to $60K', '$60K to $90K', '$90K+']} />
   const timeline = <Choice label="Desired timeline" name="timeline" opts={['As soon as possible', 'Spring 2027', 'Summer 2027', 'Fall 2027', 'Just planning']} />
-  const cta = { residential: 'Get my free budget estimate', commercial: 'Discuss your commercial project', wellness: 'Request a wellness quote' }[k]
+  const cta = { residential: 'Request my free estimate', commercial: 'Discuss your commercial project', wellness: 'Request a wellness quote' }[k]
   const C = consultJson as { appliesTo: string[]; leadSources: string[] }
   const title = { residential: 'Tell us about your backyard', commercial: 'Tell us about your property', wellness: 'Plan your wellness retreat' }[k]
   return (
@@ -496,7 +496,7 @@ export function EstimateForm({ wellness = false, kind }: { wellness?: boolean; k
       <input type="hidden" name="selections" data-selections />
       <div className="ef-head">
         <div>
-          <p className="ef-kicker">{k === 'residential' ? 'Free budget estimate · No obligation' : 'Free estimate · No obligation'}</p>
+          <p className="ef-kicker">{k === 'residential' ? 'Free estimate · No obligation' : 'Free estimate · No obligation'}</p>
           <h3 className="ef-title">{title}</h3>
         </div>
         <span className="ef-badge"><span className="ef-dot" />Reply within 24 hours</span>
@@ -549,7 +549,7 @@ export function LeadPaths({ heading = 'Let’s build something exceptional.', ey
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-charcoal via-charcoal/88 to-charcoal/55" />
       <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-14 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:px-10 lg:py-20">
         <div className="reveal lg:sticky lg:top-28">
-          <Eyebrow light>{eyebrow || 'Free budget estimate'}</Eyebrow>
+          <Eyebrow light>{eyebrow || 'Free estimate'}</Eyebrow>
           <h2 className="mt-5 font-display text-[clamp(2.2rem,5vw,4.5rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.01em]">{heading}</h2>
           <p className="mt-6 max-w-md text-[17px] leading-relaxed text-ivory/75">{sub}</p>
           <ol className="ef-steps mt-10">
@@ -588,7 +588,7 @@ export function BlockList({ blocks, light = false }: { blocks: Block[]; light?: 
       if (!b.x || /^Instant Quote!?$/i.test(b.x)) return
       // owner, Nov 29 2026: quote buttons follow the site wording and land on the form (same /contacts link, plus #estimate)
       const quote = /^\/contacts$/.test(b.h || '') && /^(Get a free quote|Get an Estimate)$/i.test(b.x)
-      out.push(<p key={i}><a href={b.h?.startsWith('tel:') ? BRAND.phoneHref : quote ? href('/contacts') + '#estimate' : href(b.h)} className={`btn ${light ? 'btn-ghost-light' : 'btn-outline'} mt-2`} {...(quote ? { 'data-track': 'cta_estimate' } : {})}>{quote ? 'Get your free budget estimate' : b.x} <Arrow /></a></p>)
+      out.push(<p key={i}><a href={b.h?.startsWith('tel:') ? BRAND.phoneHref : quote ? href('/contacts') + '#estimate' : href(b.h)} className={`btn ${light ? 'btn-ghost-light' : 'btn-outline'} mt-2`} {...(quote ? { 'data-track': 'cta_estimate' } : {})}>{quote ? 'Get your free estimate' : b.x} <Arrow /></a></p>)
     } else if (/^h[56]$/.test(b.t)) out.push(<h3 key={i} className="mt-8 text-[18px] font-semibold"><Inline text={b.x || ''} /></h3>)
   })
   flush(9999)
