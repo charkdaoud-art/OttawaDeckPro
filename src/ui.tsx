@@ -66,7 +66,6 @@ export function Document({ meta, children, dark = true }: { meta: Meta; children
       </head>
       <body className={`bg-ivory text-graphite antialiased ${dark ? 'has-dark-hero' : ''}`}>
         <a href="#main" className="skip">Skip to content</a>
-        <script dangerouslySetInnerHTML={{ __html: `window.ODP_CONSULT=${JSON.stringify({ fee: (consultJson as any).fee, credit: (consultJson as any).credit, tax: (consultJson as any).tax })}` }} />
         <script type="application/json" id="odp-occasions" dangerouslySetInnerHTML={{ __html: JSON.stringify(occasionsJson).replace(/</g, '\\u003c') }} />
         <Header />
         <main id="main">{children}</main>
@@ -486,7 +485,7 @@ export function EstimateForm({ wellness = false, kind }: { wellness?: boolean; k
   const budget = <Choice label="Budget range" name="budget" opts={['Under $20K', '$20K to $40K', '$40K to $60K', '$60K to $90K', '$90K+']} />
   const timeline = <Choice label="Desired timeline" name="timeline" opts={['As soon as possible', 'Spring 2027', 'Summer 2027', 'Fall 2027', 'Just planning']} />
   const cta = { residential: 'Get my free budget estimate', commercial: 'Discuss your commercial project', wellness: 'Request a wellness quote' }[k]
-  const C = consultJson as { fee: number; credit: number; tax: string; appliesTo: string[]; leadSources: string[] }
+  const C = consultJson as { appliesTo: string[]; leadSources: string[] }
   const title = { residential: 'Tell us about your backyard', commercial: 'Tell us about your property', wellness: 'Plan your wellness retreat' }[k]
   return (
     <form className="estimate-form ef reveal" data-form={k} noValidate encType="multipart/form-data" {...(k === 'residential' ? { 'data-consult-applies': C.appliesTo.join('|') } : {})}>
@@ -550,7 +549,7 @@ export function LeadPaths({ heading = 'Let’s build something exceptional.', ey
           <h2 className="mt-5 font-display text-[clamp(2.2rem,5vw,4.5rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.01em]">{heading}</h2>
           <p className="mt-6 max-w-md text-[17px] leading-relaxed text-ivory/75">{sub}</p>
           <ol className="ef-steps mt-10">
-            {[['Send your project', 'Takes about 60 seconds. Free, no obligation.'], ['We call you within 24 hours', 'A complimentary phone consultation about your project.'], ['Design and estimate', 'When you are ready: on-site measurements, a detailed estimate and 3D design.']].map(([t, d], i) => <li key={t}><span>{i + 1}</span><div><b>{t}</b><small>{d}</small></div></li>)}
+            {[['Send your project', 'Takes about 60 seconds. Free, no obligation.'], ['We call you within 24 hours', 'A complimentary phone consultation about your project.'], ['Design and estimate', 'A complimentary on-site consultation with measurements, a detailed estimate and 2D and 3D design.']].map(([t, d], i) => <li key={t}><span>{i + 1}</span><div><b>{t}</b><small>{d}</small></div></li>)}
           </ol>
         </div>
         <div>
@@ -814,8 +813,8 @@ export function ProcessSteps() {
   const steps: [string, string, string][] = [
     ['We review your request', 'Our team checks your details, photos and project type.', 'M9 12h6M9 16h6M9 8h2M6 3h9l4 4v14H6z'],
     ['We call you within 1 business day', 'A complimentary phone consultation about your vision, budget and timeline.', 'M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z'],
-    ['On-site design consultation', 'When you are ready, we visit, measure, assess the site and talk through materials.', 'M12 21s-7-6.1-7-11a7 7 0 1114 0c0 4.9-7 11-7 11zM12 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z'],
-    ['Your estimate and 3D design', 'A detailed estimate with a custom 2D layout and 3D renderings. No pressure.', 'M9 12l2 2 4-4M7 3h10a2 2 0 012 2v16l-7-3-7 3V5a2 2 0 012-2z'],
+    ['On-site design consultation', 'A complimentary visit to measure, assess the site and talk through materials and design.', 'M12 21s-7-6.1-7-11a7 7 0 1114 0c0 4.9-7 11-7 11zM12 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z'],
+    ['Your estimate and 3D design', 'A detailed construction estimate with a custom 2D layout and realistic 3D renderings. No pressure.', 'M9 12l2 2 4-4M7 3h10a2 2 0 012 2v16l-7-3-7 3V5a2 2 0 012-2z'],
   ]
   return (
     <section className="bg-white" aria-labelledby="process-h">

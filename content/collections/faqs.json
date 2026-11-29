@@ -782,7 +782,7 @@
         "design"
       ],
       "q": "Can I see my deck in 3D before it is built?",
-      "a": "Yes. Personalized 3D renderings are included in our {feetax} professional on-site design consultation, together with a custom 2D layout and a detailed construction estimate. Build with us and we apply a {credit} credit toward your construction contract.",
+      "a": "Yes. Our complimentary professional project planning process includes realistic 3D renderings to help you visualize your new outdoor space before construction begins.",
       "link": [
         "/faq#do-you-offer-design-or-3d-renderings-before-building",
         "About 3D design"
@@ -1355,7 +1355,7 @@
         "process"
       ],
       "q": "What happens during a deck estimate?",
-      "a": "It starts with a complimentary phone consultation about your vision, budget, materials and timeline. When you're ready for detailed planning, our {feetax} professional on-site design consultation covers measurements, a site assessment, material and colour recommendations and a detailed construction estimate, with a 2D layout and 3D renderings.",
+      "a": "It starts with a conversation about your vision, budget, materials and timeline. After that first discussion, we arrange a complimentary professional on-site design consultation with measurements, a site assessment, material and colour recommendations and a detailed construction estimate, with a 2D layout and 3D renderings.",
       "link": [
         "/contacts",
         "Start planning"
@@ -1698,7 +1698,7 @@
         "consultation"
       ],
       "q": "Do you offer free estimates?",
-      "a": "Yes! We offer complimentary preliminary deck pricing through our online calculator and free phone consultations to help you understand your project options and approximate investment. If you're ready for detailed planning, our professional on-site design consultation is {feetax} and includes personalized project recommendations, measurements, a detailed construction estimate, 2D plans and 3D renderings.",
+      "a": "Yes! Ottawa Deck Pro offers complimentary preliminary pricing, initial project consultations and professional on-site design consultations. Our team first discusses your project and approximate budget so we can give you the most relevant recommendations for your outdoor space.",
       "link": [
         "/decks#calculator",
         "Try the deck calculator"
@@ -1710,8 +1710,8 @@
       "tags": [
         "consultation"
       ],
-      "q": "What is included in the {fee} on-site design consultation?",
-      "a": "Our professional consultation ({feetax}) includes an on-site visit, property measurements, a site assessment, material and colour recommendations, personalized design guidance, a detailed construction estimate, a custom 2D layout and personalized 3D project renderings.",
+      "q": "What is included in your professional design consultation?",
+      "a": "Our professional planning process includes on-site measurements, personalized material and design recommendations, a detailed construction estimate, a custom 2D layout and realistic 3D renderings.",
       "link": null,
       "id": "what-is-included-in-the-on-site-design-consultation"
     },
@@ -1720,18 +1720,8 @@
       "tags": [
         "consultation"
       ],
-      "q": "What happens to my consultation fee if I hire Ottawa Deck Pro?",
-      "a": "When you choose Ottawa Deck Pro to complete your construction project, we apply a total {credit} credit toward your construction contract. That credits your original {fee} consultation fee toward construction, plus an additional {extra} contribution from us.",
-      "link": null,
-      "id": "what-happens-to-my-consultation-fee-if-i-hire-ottawa-deck-pro"
-    },
-    {
-      "cat": "process",
-      "tags": [
-        "consultation"
-      ],
-      "q": "Is an on-site consultation required to get an idea of pricing?",
-      "a": "No. You can use our instant deck pricing calculator or speak with our team for complimentary preliminary pricing and project guidance before committing to an on-site consultation.",
+      "q": "Can I get an idea of pricing before scheduling an appointment?",
+      "a": "Absolutely. You can use our instant deck pricing calculator or speak directly with our team to set a preliminary investment range before arranging an on-site consultation.",
       "link": [
         "/decks#calculator",
         "Get instant deck pricing"
@@ -1744,7 +1734,7 @@
         "consultation"
       ],
       "q": "Is the online deck calculator a final construction quote?",
-      "a": "No. Our online calculator provides preliminary pricing to help you understand your approximate project investment. Final pricing depends on professional measurements, site conditions, material selections and the detailed scope of your project.",
+      "a": "Our calculator provides preliminary pricing to help you understand your approximate project investment. Final pricing depends on professional measurements, site conditions, material selections and the detailed scope of your project.",
       "link": null,
       "id": "is-the-online-deck-calculator-a-final-construction-quote"
     }

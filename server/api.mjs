@@ -6,7 +6,7 @@ import * as jobber from './jobber.mjs'
 import fs from 'node:fs'
 
 // residential consultation model + lead source options: one file shared with the website (content/collections/consultation.json)
-const CONSULT = (() => { for (const f of ['./consultation.json', '../content/collections/consultation.json']) { try { return JSON.parse(fs.readFileSync(new URL(f, import.meta.url), 'utf8')) } catch {} } console.error('consultation.json not found'); return { fee: 99, credit: 200, appliesTo: ['Deck', 'Railing', 'Backyard Makeover', '3D Design'], leadSources: [] } })()
+const CONSULT = (() => { for (const f of ['./consultation.json', '../content/collections/consultation.json']) { try { return JSON.parse(fs.readFileSync(new URL(f, import.meta.url), 'utf8')) } catch {} } console.error('consultation.json not found'); return { appliesTo: ['Deck', 'Railing', 'Backyard Makeover', '3D Design'], leadSources: [] } })()
 
 // accepts a plain xkeysib- key, or the base64 {"api_key": ...} form Brevo shows for MCP
 function readKey(raw) {
@@ -122,9 +122,9 @@ function welcomeEmail({ first, service, area, base, consult = false }) {
   <tr><td style="padding:26px 24px 0">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F7EC;border-radius:16px"><tr><td style="padding:22px 22px 20px">
       <div style="font-size:12px;font-weight:700;letter-spacing:.2em;color:#5C8F31;text-transform:uppercase">Here's what happens next</div>
-      <div style="font-size:15px;line-height:1.6;color:#3f4542;margin-top:10px">We'll start with a <b>complimentary phone consultation</b> to discuss your project, answer your questions and help you set a preliminary budget.</div>
-      <div style="font-size:15px;line-height:1.6;color:#3f4542;margin-top:10px">When you're ready, our <b style="color:#3d6420">$${CONSULT.fee} ${CONSULT.tax || '+ HST'} professional on-site design consultation</b> includes detailed measurements, personalized recommendations, a construction estimate, 2D plans and 3D renderings.</div>
-      <div style="font-size:15px;line-height:1.6;color:#3f4542;margin-top:10px">Choose Ottawa Deck Pro to build your project and receive a <b style="color:#3d6420">$${CONSULT.credit} credit</b> toward your construction contract.</div>
+      <div style="font-size:15px;line-height:1.6;color:#3f4542;margin-top:10px">Our team will be in touch to discuss your vision, explore your options and help you set a <b>preliminary project budget</b>.</div>
+      <div style="font-size:15px;line-height:1.6;color:#3f4542;margin-top:10px">From there, we'll guide you through our <b style="color:#3d6420">complimentary professional design and planning process</b>, including a detailed estimate, a custom 2D layout and realistic 3D renderings.</div>
+      <div style="font-size:15px;line-height:1.6;color:#3f4542;margin-top:10px">We're looking forward to bringing your outdoor space to life!</div>
     </td></tr></table>
   </td></tr>` : ''}
   <tr><td align="center" style="padding:26px 32px 34px">
@@ -155,7 +155,7 @@ function attributionHtml(a, category, consult) {
   const touch = (w) => Object.entries(ATTR_LABEL).map(([k, l]) => [l, k === 'at' && a[`${w}_${k}`] ? when(a[`${w}_${k}`]) : a[`${w}_${k}`] || '']).filter(([, v]) => v)
   const first = touch('first'), last = touch('last')
   const block = (title, pairs, note = '') => `<div style="margin:26px 0 6px;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#5C8F31">${title}</div>${pairs.length ? rows(pairs) : `<p style="margin:0;font-size:14px;color:#8a8f8b">${note || 'Not available'}</p>`}`
-  return block('Inquiry', [['Category', category ? category[0].toUpperCase() + category.slice(1) + (consult ? ' (consultation model applies)' : '') : ''], ['Sent from page', a.submit_page || ''], ['Sent at', when(new Date().toISOString())]].filter(([, v]) => v)) +
+  return block('Inquiry', [['Category', category ? category[0].toUpperCase() + category.slice(1) : ''], ['Sent from page', a.submit_page || ''], ['Sent at', when(new Date().toISOString())]].filter(([, v]) => v)) +
     block('First visit', first, 'No first-visit data (privacy settings or a direct visit)') +
     block('Most recent visit', last, 'Same as first visit') +
     block('Deck calculator', a.calculator_price ? [['Used', a.calculator_used || 'yes'], ['On page', a.calculator_page || ''], ['Selections', a.calculator_selections || ''], ['Preliminary price shown', a.calculator_price]].filter(([, v]) => v) : [], 'Not used before this inquiry')

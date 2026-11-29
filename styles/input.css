@@ -648,3 +648,23 @@ html.has-occ .site-header { top: var(--occ-h); }
 
 /* "Get your free budget estimate" links land on the form, clear of the sticky header */
 #estimate, [data-lead-tabs] { scroll-margin-top: 104px; }
+
+/* Ottawa Deck Pro experience cards (complimentary model, Nov 29 2026) */
+.consult-ic { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 8px; border-radius: 14px; background: rgba(247,245,240,.08); color: #9ccf6c; }
+.consult-fig-accent .consult-ic { background: rgba(124,188,66,.18); }
+.consult-compact-ic { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 8px; border-radius: 11px; background: #F2F7EC; color: #3d6420; font-style: normal; }
+.consult-compact-figs span.on .consult-compact-ic { background: #fff; }
+.ef-assure { margin: 2px 0 12px; padding: 12px 14px; border-radius: 14px; background: #F2F7EC; font-size: 13.5px; line-height: 1.5; color: rgba(32,37,42,.72); }
+.ef-assure b { color: #121614; }
+.consult-steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.consult-steps li { display: flex; gap: 16px; align-items: flex-start; padding: 16px 18px; border-radius: 18px; border: 1px solid rgba(247,245,240,.12); background: rgba(247,245,240,.04); }
+.consult-steps li.on { border-color: rgba(124,188,66,.45); background: rgba(124,188,66,.10); }
+.consult-step-n { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: rgba(247,245,240,.08); font-family: var(--font-display, inherit); font-size: 15px; font-weight: 700; color: #9ccf6c; }
+.consult-steps li.on .consult-step-n { background: rgba(124,188,66,.2); }
+.consult-steps .consult-lbl { margin: 0; letter-spacing: .1em; }
+.consult-steps .consult-sub { margin: 3px 0 0; display: block; }
+.fold-ivory .fold-body::after { background: linear-gradient(to bottom, rgba(247,245,240,0), #F7F5F0); }
+.fold-ivory .fold-btn { background: transparent; }
+.text-center.fold .fold-btn, .fold.text-center .fold-btn { margin-left: auto; margin-right: auto; }
+.fold-btn[hidden] { display: none; }
+.fold-xs .fold-body { max-height: 5.4rem; }

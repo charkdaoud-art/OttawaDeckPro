@@ -1,23 +1,21 @@
 import React from 'react'
 import faqsJson from '../content/collections/faqs.json'
-import consultJson from '../content/collections/consultation.json'
 import pricingJson from '../content/collections/pricing.json'
 import { href, plain, Inline } from './lib'
 
 export type Faq = { id: string; cat: string; tags: string[]; q: string; a: string; link?: [string, string] | null }
 const DEFAULT_CATS: Record<string, string> = { cost: 'Cost & budgeting', materials: 'Decking materials', lifespan: 'Lifespan & maintenance', permits: 'Permits & building code', design: 'Design & features', railings: 'Railings', hottub: 'Hot tubs & pools', climate: 'Ottawa climate & seasons', repair: 'Repair, resurfacing & staining', fences: 'Fences', process: 'Working with Ottawa Deck Pro', commercial: 'Commercial & multi-unit', wellness: 'Saunas, cold plunges & wellness' }
 export const FAQ_CATS = ((faqsJson as any).categories || DEFAULT_CATS) as Record<string, string>
-// consultation amounts live in consultation.json; FAQ text uses {fee} {credit} {extra}
-const C = consultJson as { fee: number; credit: number; tax?: string }
+// consultation model lives in consultation.json (complimentary since Nov 29 2026)
 // deck prices in FAQ answers come from the calculator's pricing file: {p:composite} = per sq ft range, {area:144:pt} = range for that area
 const PR = (pricingJson as any).materials as { id: string; low: number; high: number; plus?: boolean }[]
 const money = (n: number) => '$' + (Math.round(n / 100) * 100).toLocaleString('en-CA')
 const prices = (t: string) => t.replace(/\{p:(\w+)\}/g, (_, id) => { const m = PR.find((x) => x.id === id)!; return `$${m.low} to $${m.high}${m.plus ? '+' : ''}` })
   .replace(/\{area:(\d+):(\w+)\}/g, (_, a, id) => { const m = PR.find((x) => x.id === id)!; return `${money(+a * m.low)} to ${money(+a * m.high)}${m.plus ? '+' : ''}` })
-const fill = (t: string) => prices(t).replace(/\{feetax\}/g, '$' + C.fee + ' ' + (C.tax || '+ HST')).replace(/\{fee\}/g, '$' + C.fee).replace(/\{credit\}/g, '$' + C.credit).replace(/\{extra\}/g, '$' + (C.credit - C.fee))
+const fill = (t: string) => prices(t)
 export const FAQS = ((faqsJson as any).items as Faq[]).map((f) => ({ ...f, q: fill(f.q), a: fill(f.a) }))
 /** consultation questions only appear where a page pins them, never by topic matching */
-export const CONSULT_FAQ = ['do-you-offer-free-estimates', 'what-is-included-in-the-on-site-design-consultation', 'what-happens-to-my-consultation-fee-if-i-hire-ottawa-deck-pro', 'is-an-on-site-consultation-required-to-get-an-idea-of-pricing', 'is-the-online-deck-calculator-a-final-construction-quote']
+export const CONSULT_FAQ = ['do-you-offer-free-estimates', 'what-is-included-in-the-on-site-design-consultation', 'is-an-on-site-consultation-required-to-get-an-idea-of-pricing', 'is-the-online-deck-calculator-a-final-construction-quote']
 export const FAQ_TOTAL = `${Math.floor((FAQS.length + 22) / 10) * 10}+`
 export const slugQ = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70)
 
@@ -52,8 +50,8 @@ const CORE: Record<string, string[]> = {
 }
 /** which consultation questions a page shows (every residential service page; never commercial or wellness) */
 export function consultPins(path: string): string[] {
-  const [free, incl, credit, onsite, calc] = CONSULT_FAQ
-  const fixed: Record<string, string[]> = { '/': [free, calc], '/decks': [calc, free], '/railings': [free], '/staining': [free], '/fences': [free], '/backyard-makeover': [free], '/contacts': [free, credit] }
+  const [free, incl, onsite, calc] = CONSULT_FAQ
+  const fixed: Record<string, string[]> = { '/': [free, calc], '/decks': [calc, free], '/railings': [free], '/staining': [free], '/fences': [free], '/backyard-makeover': [free], '/contacts': [free, incl] }
   if (fixed[path]) return fixed[path]
   const rot = (list: string[]) => [list[hash(path) % list.length]]
   if (/^\/(deck-builder|composite-deck|pvc-deck)-/.test(path)) return rot([calc, free, onsite, incl])

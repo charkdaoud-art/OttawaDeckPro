@@ -1,8 +1,6 @@
 {
-  "note": "Residential consultation model (2027). Change the fee, credit or tax label here only: the site, the confirmation popup, the confirmation email and the FAQ all read these values. Owner decisions (Nov 29 2026): applies to every residential service; any payment is HST on top. Still not set, so never stated: payment timing, cancellation, refunds, credit expiry, minimum contract.",
-  "currency": "CAD",
-  "fee": 99,
-  "credit": 200,
+  "note": "Residential consultation model. Since Nov 29 2026 (owner): complimentary. Preliminary pricing, the first project discussion and the professional on-site design consultation (measurements, detailed estimate, 2D layout, 3D renderings) are all complimentary. The on-site visit is arranged after an initial project and budget discussion. Never show a consultation fee or construction credit. The earlier paid model ($99 + HST, $200 credit) is in git history if the owner revisits it.",
+  "model": "complimentary",
   "appliesTo": [
     "Deck",
     "Railing",
@@ -13,20 +11,19 @@
   ],
   "free": [
     "Preliminary pricing (online calculator or our team)",
-    "Initial phone consultation",
-    "General project guidance",
-    "Submitting a project request"
+    "Initial project consultation",
+    "Professional on-site design consultation",
+    "Detailed construction estimate, 2D layout and 3D renderings"
   ],
   "deliverables": [
-    "Travel to your property",
-    "Professional on-site measurements",
-    "Assessment of site conditions",
+    "Professional property measurements",
+    "Assessment of existing site conditions",
     "Personalized design recommendations",
     "Material and colour consultation",
     "Construction and layout recommendations",
     "Detailed construction estimate",
     "Custom 2D project layout",
-    "Personalized 3D renderings"
+    "Realistic 3D project renderings"
   ],
   "leadSources": [
     "Google Search",
@@ -44,6 +41,5 @@
     "Previous Customer",
     "Home and Garden Show",
     "Other"
-  ],
-  "tax": "+ HST"
+  ]
 }
