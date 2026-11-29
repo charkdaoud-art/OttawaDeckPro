@@ -123,9 +123,10 @@ export function ExistingPage({ path }: { path: string }) {
       <Document meta={metaFor(path, extraLd)}>
         <PageHero h1={hero.heading} eyebrow={hero.eyebrow} blocks={hero.blocks} img={coverImg} photo={coverImg ? cover : side[0]} trail={trail} />
         <TrustBar />
+        <SeoBeforeAfter />
         {calc ? <section id="deck-pricing" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20"><DeckCalculator id={famKey!} material={calc.material} intro={<CalcIntro title={calc.title} text={calc.text} />} /></div></section> : null}
-        <SeoIntro secs={intro} />
         <SeoWork heading={work?.heading} area={areaName} photos={workPhotos} noun={sf.noun} />
+        <SeoIntro secs={intro} />
         {cards.length ? <Sections sections={cards} fallbackPhotos={side} /> : null}
         <SeoProof built={built} area={areaName} />
         <Testimonials heading={tHeads[0]} eyebrow={tHeads[1]} limit={6} />
@@ -191,19 +192,17 @@ export function DesignVsBuilt({ built }: { built: Photo }) {
   )
 }
 
-/* SEO pages: proof section, 3D vs built and a real before/after. */
-function SeoProof({ built, area }: { built: Photo; area: string }) {
+/* SEO pages: real before/after right under the hero */
+function SeoBeforeAfter() {
   const b = (beforeAfterJson as any).items[0]
   return (
-    <section className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
-      <div className="reveal grid gap-4 lg:grid-cols-2 lg:items-end">
-        <div><Eyebrow>Designed first, then built</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-semibold leading-[1.04] tracking-[-0.03em]">See your deck before we build it.</h2></div>
-        <p className="max-w-lg text-[16px] leading-relaxed text-graphite/70 lg:justify-self-end">Real Ottawa Deck Pro projects. Homeowners near {area} approve a 3D design first, then our crew builds it.</p>
+    <section className="bg-ivory"><div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
+      <div className="reveal grid gap-4 lg:grid-cols-[1fr_1fr] lg:items-end">
+        <div><Eyebrow>Before and after</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-semibold leading-[1.04] tracking-[-0.03em]">The transformation speaks for itself.</h2></div>
+        <p className="max-w-lg text-[16px] leading-relaxed text-graphite/70 lg:justify-self-end">Drag the handle to compare. Real photos of an Ottawa Deck Pro rebuild.</p>
       </div>
-      <div className="mt-8"><DesignVsBuilt built={built} /></div>
-      <div className="mx-auto mt-14 max-w-[980px]">
-        <p className="eyebrow text-bronze">Before and after</p>
-        <div className="ba ba-wide reveal mt-4" data-ba style={{ ['--pos' as any]: '50%' }}>
+      <div className="mx-auto mt-8 max-w-[980px]">
+        <div className="ba ba-wide reveal" data-ba style={{ ['--pos' as any]: '50%' }}>
           <img src={imgSrc(b.after.src)} alt={b.after.alt} className="ba-img" loading="lazy" />
           <div className="ba-before"><img src={imgSrc(b.before.src)} alt={b.before.alt} className="ba-img" loading="lazy" /></div>
           <span className="ba-tag left-4">Before</span><span className="ba-tag right-4">After</span>
@@ -212,6 +211,19 @@ function SeoProof({ built, area }: { built: Photo; area: string }) {
         </div>
         <p className="mt-3 text-[14px] text-graphite/60">{b.title}</p>
       </div>
+    </div></section>
+  )
+}
+
+/* SEO pages: proof section, 3D vs built and a real before/after. */
+function SeoProof({ built, area }: { built: Photo; area: string }) {
+  return (
+    <section className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+      <div className="reveal grid gap-4 lg:grid-cols-2 lg:items-end">
+        <div><Eyebrow>Designed first, then built</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-semibold leading-[1.04] tracking-[-0.03em]">See your deck before we build it.</h2></div>
+        <p className="max-w-lg text-[16px] leading-relaxed text-graphite/70 lg:justify-self-end">Real Ottawa Deck Pro projects. Homeowners near {area} approve a 3D design first, then our crew builds it.</p>
+      </div>
+      <div className="mt-8"><DesignVsBuilt built={built} /></div>
     </div></section>
   )
 }
