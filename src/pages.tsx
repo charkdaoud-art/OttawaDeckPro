@@ -11,7 +11,7 @@ import { REVIEW_PICS } from './ui'
 import { Document, PageHero, Sections, Crumbs, crumbLd, StatsBand, Testimonials, FaqBlock, faqLd, EstimateSection, EstimateForm, Btn, Arrow, Eyebrow, Img, Brands, PhotoBand, TrustBar, ProcessSteps, type Meta } from './ui'
 import { DeckCalculator, CalcIntro, MAT_PHOTO } from './calculator'
 import { seoSwap, SeoIntro, SeoWork, SeoMore, SEO_COVER, SEO_FAM, SEO_REMOVED } from './seo'
-import { JourneySteps, ConsultOffer, ConsultOfferCompact } from './consult'
+import { ConsultOffer, ConsultOfferCompact } from './consult'
 import { Divisions, Reels, ShowroomMap, LiveFeed, CommercialSpotlight, Transformations, ProjectWizard, Team, Crew, Media, Panel, WalkReel } from './divisions'
 import { TESTIMONIALS } from './site'
 import { consultPins, pickFaqs, toQA, MoreFaqs, FaqLibrary, FAQS, FAQ_TOTAL, type Faq } from './faqs'
@@ -339,11 +339,6 @@ export function Home() {
 
       {/* the residential journey + consultation offer */}
       <section className="bg-white" id="process"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
-        <div className="reveal grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
-          <div><Eyebrow>Your project, step by step</Eyebrow><h2 className="mt-5 font-display text-[clamp(2rem,4vw,3.4rem)] font-semibold leading-[1.02] tracking-[-0.035em]">From first price to finished deck.</h2></div>
-          <p className="max-w-lg text-[17px] leading-relaxed text-graphite/70 lg:justify-self-end">Transparent pricing from day one, then a complimentary professional design consultation at your home. Know your investment before you commit.</p>
-        </div>
-        <JourneySteps />
         <ConsultOffer to="#estimate-team" />
       </div></section>
       {/* reels */}

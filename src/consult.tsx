@@ -16,42 +16,31 @@ const ICON = {
 }
 const Ic = ({ d, className = '' }: { d: string; className?: string }) => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true"><path d={d} /></svg>
 
-/** The residential journey: four cards, same look as the homepage step cards. */
-export function JourneySteps({ dense = false }: { dense?: boolean }) {
-  const steps: [string, string, string][] = [
-    ['Plan your investment', 'Explore instant deck pricing or speak with our team to understand your options and set a preliminary budget.', 'Transparent pricing'],
-    ['Meet your deck experts', 'After a first project discussion, we visit your property to measure, assess site conditions and talk through design ideas.', 'Expert guidance'],
-    ['Visualize your project', 'Receive a detailed construction estimate, a custom 2D layout and realistic 3D renderings of your new outdoor space.', 'Personalized design'],
-    ['Bring your vision to life', 'Approve your personalized proposal and our experienced crew transforms your backyard.', 'Craftsmanship'],
-  ]
-  return (
-    <ol className={`journey grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 ${dense ? '' : 'mt-10'}`}>
-      {steps.map(([t, d, tag], i) => (
-        <li key={t} className="reveal journey-card rounded-2xl border border-graphite/10 bg-ivory p-5">
-          <div className="flex items-center justify-between gap-3"><span className="font-display text-[13px] font-bold tracking-[0.18em] text-bronze-dark">STEP {String(i + 1).padStart(2, '0')}</span><span className={`journey-tag ${i % 2 === 0 ? 'journey-tag-soft' : ''}`}>{tag}</span></div>
-          <p className="mt-3 text-[16px] font-semibold leading-snug">{t}</p>
-          <p className="mt-1.5 text-[14px] leading-snug text-graphite/60">{d}</p>
-        </li>
-      ))}
-    </ol>
-  )
-}
+export const STEPS: [string, string][] = [
+  ['Plan your investment', 'Instant online pricing, or a quick call with our team.'],
+  ['Meet your deck experts', 'A complimentary visit to measure and talk through ideas.'],
+  ['Visualize your project', 'A detailed estimate, a 2D layout and realistic 3D renderings.'],
+  ['Bring it to life', 'Approve your proposal and our crew builds it.'],
+]
 
-/** Homepage: the Ottawa Deck Pro experience (replaces the former paid consultation offer, same design). */
+/** Homepage "how it works": one dark panel with the four steps (replaces the separate step cards and the former paid offer). */
 export function ConsultOffer({ to = '#estimate', id }: { to?: string; id?: string }) {
   return (
     <div id={id} className="consult reveal">
       <div className="consult-copy">
-        <p className="eyebrow text-bronze-light">The Ottawa Deck Pro experience</p>
-        <h3 className="mt-4 font-display text-[clamp(1.7rem,3vw,2.5rem)] font-semibold leading-[1.06] tracking-[-0.03em]">Exceptional projects begin with exceptional planning.</h3>
-        <p className="mt-4 max-w-lg text-[16px] leading-relaxed text-ivory/75">You deserve more than a quick measurement and a price. Start with transparent preliminary pricing and expert guidance. After our first project discussion, we arrange a complimentary professional on-site design consultation.</p>
+        <p className="eyebrow text-bronze-light">How it works</p>
+        <h2 className="mt-4 font-display text-[clamp(1.9rem,3.4vw,2.9rem)] font-semibold leading-[1.04] tracking-[-0.03em]">From first price to finished deck.</h2>
+        <p className="mt-4 max-w-md text-[16px] leading-relaxed text-ivory/75">Transparent pricing first. Then a complimentary design consultation at your home.</p>
         <div className="mt-7"><Btn to={to}>Start planning your project <Arrow /></Btn></div>
       </div>
-      <div className="consult-figs">
-        <div className="consult-fig"><span className="consult-ic"><Ic d={ICON.price} /></span><span className="consult-lbl">Transparent pricing</span><span className="consult-sub">Understand your approximate investment before scheduling an on-site appointment.</span></div>
-        <div className="consult-fig consult-fig-accent"><span className="consult-ic"><Ic d={ICON.design} /></span><span className="consult-lbl">Professional design</span><span className="consult-sub">Visualize your outdoor space with personalized 2D plans and realistic 3D renderings.</span></div>
-        <p className="consult-tag">See your project before we build it. Know your investment before you commit.</p>
-      </div>
+      <ol className="consult-steps">
+        {STEPS.map(([t, d], i) => (
+          <li key={t} className={i === 1 ? 'on' : ''}>
+            <span className="consult-step-n">{String(i + 1).padStart(2, '0')}</span>
+            <div><p className="consult-lbl">{t}</p><p className="consult-sub">{d}</p></div>
+          </li>
+        ))}
+      </ol>
     </div>
   )
 }
