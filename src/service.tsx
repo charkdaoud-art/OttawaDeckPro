@@ -1,17 +1,17 @@
 /* Premium layouts for the core service pages: /decks, /railings, /staining, /fences.
    Every original heading, paragraph and internal link from the Wix pages is kept (see qa.py). */
 import React from 'react'
-import blocksJson from '../content/blocks.json'
-import pricingJson from '../content/collections/pricing.json'
+import { BLOCKS } from './copy'
 import { BRAND, PHOTOS, type Photo } from './site'
 import { href, imgSrc, wixImage, Inline, plain } from './lib'
 import { type Block } from './parse'
 import { Document, Crumbs, crumbLd, Testimonials, faqLd, EstimateSection, Btn, Arrow, Eyebrow, Img, TrustBar, type Meta } from './ui'
 import { Transformations } from './divisions'
-import { pickFaqs, toQA, MoreFaqs } from './faqs'
+import { consultPins, pickFaqs, toQA, MoreFaqs } from './faqs'
+import { DeckCalculator } from './calculator'
+import { ConsultOfferCompact } from './consult'
 
-const B = blocksJson as Record<string, Block[]>
-const P = pricingJson as any
+const B = BLOCKS
 const STOCK = /wood-deck-boards-ottawa|deck-staining-application-ottawa/
 const x = (path: string, i: number) => (B[path][i] as any).x as string
 const h = (path: string, i: number) => (B[path][i] as any).h as string
@@ -35,7 +35,7 @@ function SvcHero({ trail, h1, intro, photo, s, eyebrow, second }: { trail: [stri
         <h1 className="reveal mt-4 font-display text-[clamp(3rem,9vw,8rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.03em]">{h1}</h1>
         <p className="reveal mt-6 max-w-2xl text-[18px] leading-relaxed text-ivory/85"><Inline text={intro} /></p>
         <div className="reveal mt-9 flex flex-wrap gap-3">
-          <Btn to="/contacts#estimate">Get a free estimate <Arrow /></Btn>
+          <Btn to="/contacts#estimate">Get your free budget estimate <Arrow /></Btn>
           {second ? <a href={second[1]} className="btn btn-ghost-light">{second[0]}</a> : null}
           <a href={BRAND.phoneHref} className="btn btn-ghost-light" data-track="phone">Call {BRAND.phone}</a>
         </div>
@@ -100,58 +100,14 @@ const REVIEW_VIDEO = { src: 'media/kanata-composite-deck-client-testimonial.mp4'
 function Tail({ path, reviewsHeading, reviewsEyebrow, planning, sub, estHeading, photo }: { path: string; reviewsHeading?: string; reviewsEyebrow?: string; planning: string; sub: string; estHeading?: string; photo: Photo }) {
   return <>
     <Testimonials heading={reviewsHeading} eyebrow={reviewsEyebrow} limit={6} allHref="/reviews" video={REVIEW_VIDEO} />
-    <MoreFaqs items={pickFaqs(path, [], 6)} />
+    <MoreFaqs items={pickFaqs(path, [], 6, consultPins(path))} />
+    {path === '/decks' || path === '/railings' ? <ConsultOfferCompact pricing={path === '/decks' ? '#calculator' : undefined} /> : null}
     <EstimateSection eyebrow={plain(planning)} sub={sub} photo={photo} {...(estHeading ? { heading: estHeading } : {})} />
   </>
 }
-const meta = (metaFor: (p: string, ld?: object[]) => Meta, path: string, trail: [string, string][]) => metaFor(path, [crumbLd(trail), faqLd(toQA(pickFaqs(path, [], 6)))])
+const meta = (metaFor: (p: string, ld?: object[]) => Meta, path: string, trail: [string, string][]) => metaFor(path, [crumbLd(trail), faqLd(toQA(pickFaqs(path, [], 6, consultPins(path))))])
 
 /* ---------------- /decks ---------------- */
-const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-CA')
-function DeckCalculator() {
-  const cfg = { materials: P.materials, railings: P.railings, stairs: P.stairs }
-  const matPhoto: Record<string, Photo> = { pt: PHOTOS.ptLarge, cedar: PHOTOS.cedarDeck, composite: PHOTOS.frameStairs, pvc: PHOTOS.greyWater }
-  return (
-    <div className="calc reveal mt-12" data-calc={JSON.stringify(cfg)}>
-      <div className="calc-inputs">
-        <fieldset className="calc-group">
-          <legend>1. Deck size</legend>
-          <div className="calc-size">
-            <label><span>Length (ft)</span><input type="number" min="4" max="80" step="1" defaultValue="16" data-calc-l inputMode="numeric" /></label>
-            <span className="calc-x">×</span>
-            <label><span>Width (ft)</span><input type="number" min="4" max="60" step="1" defaultValue="12" data-calc-w inputMode="numeric" /></label>
-            <p className="calc-area"><b data-calc-area>192</b> sq ft</p>
-          </div>
-          <input type="range" min="60" max="1200" step="10" defaultValue="192" className="calc-range" data-calc-slider aria-label="Deck area in square feet" />
-        </fieldset>
-        <fieldset className="calc-group">
-          <legend>2. Decking material</legend>
-          <div className="calc-mats">
-            {P.materials.map((m: any, i: number) => (
-              <label key={m.id} className="calc-mat"><input type="radio" name="calc-mat" value={m.id} defaultChecked={m.id === 'composite'} /><span className="calc-mat-img"><Img photo={matPhoto[m.id]} className="h-full w-full object-cover" sizes="160px" /></span><span className="calc-mat-name">{m.label}</span><span className="calc-mat-price">${m.low} to ${m.high}{m.plus ? '+' : ''}/sq ft</span></label>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset className="calc-group">
-          <legend>3. Railing</legend>
-          <div className="calc-chips">{P.railings.map((r: any) => <label key={r.id} className="calc-chip"><input type="radio" name="calc-rail" value={r.id} defaultChecked={r.id === 'aluminum'} /><span>{r.label}</span></label>)}</div>
-          <label className="calc-lf" data-calc-lf-wrap><span>Railing length (ft)</span><input type="number" min="0" max="400" defaultValue="40" data-calc-lf inputMode="numeric" /><small>Estimated from your size (3 open sides). Adjust if needed.</small></label>
-        </fieldset>
-        <fieldset className="calc-group">
-          <legend>4. Stairs</legend>
-          <div className="calc-chips">{P.stairs.map((s: any) => <label key={s.id} className="calc-chip"><input type="radio" name="calc-stairs" value={s.id} defaultChecked={s.id === 'short'} /><span>{s.label}</span></label>)}</div>
-        </fieldset>
-      </div>
-      <aside className="calc-result">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-bronze-light">Your estimated range</p>
-        <p className="calc-total" data-calc-total aria-live="polite">$15,000 to $25,000</p>
-        <p className="mt-5 text-[13px] leading-relaxed text-ivory/60">Typical installed price in Ottawa, before tax. Height, site access, permits and design details change the final number. A free on-site quote gives you the exact price.</p>
-        <a href="#estimate" className="btn btn-primary mt-6 w-full justify-center" data-calc-cta>Get my exact quote <Arrow /></a>
-      </aside>
-    </div>
-  )
-}
-
 export function DecksPage({ metaFor }: { metaFor: (p: string, ld?: object[]) => Meta }) {
   const path = '/decks'
   const trail: [string, string][] = [['Home', '/'], ['Decks', path]]
@@ -171,7 +127,7 @@ export function DecksPage({ metaFor }: { metaFor: (p: string, ld?: object[]) => 
       </div></section>
 
       <section id="calculator" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10 lg:py-24">
-        <Head light eyebrow="Deck cost calculator" title={x(path, 26)} sub="Set your size, material, railing and stairs to see a realistic range in seconds." />
+        <Head light eyebrow="Deck cost calculator" title={x(path, 26)} sub="Set your size, material, railing and stairs to see a preliminary price in seconds. No personal information needed." />
         <DeckCalculator />
       </div></section>
 
@@ -226,7 +182,7 @@ export function RailingsPage({ metaFor }: { metaFor: (p: string, ld?: object[]) 
         <Head as="h3" eyebrow="Recent installs" title={x(path, 37)} />
         <Gallery items={[imgSrc(PHOTOS.blackRailCorner.file), src(path, 45), imgSrc(PHOTOS.glassGrey.file), imgSrc(PHOTOS.litStairs.file), imgSrc(PHOTOS.frontPorch.file), src(path, 4), imgSrc(PHOTOS.glassStairs.file)]} />
       </div></section>
-      <TrustStats path={path} heading={x(path, 8)} text={x(path, 9)} links={[['Get a free estimate', '/contacts#estimate'], ['Instant online quote', h(path, 48)]]} photo={PHOTOS.secondStoreyGlass} />
+      <TrustStats path={path} heading={x(path, 8)} text={x(path, 9)} links={[['Get a free budget estimate', '/contacts#estimate'], ['Instant online pricing', h(path, 48)]]} photo={PHOTOS.secondStoreyGlass} />
       <Tail path={path} reviewsHeading={x(path, 38)} reviewsEyebrow="Client reviews" planning={x(path, 46)} sub={x(path, 47)} photo={PHOTOS.porchRailing} />
     </Document>
   )
@@ -287,7 +243,7 @@ export function FencesPage({ metaFor }: { metaFor: (p: string, ld?: object[]) =>
         <Head as="h3" eyebrow="Recent projects" title={x(path, 23)} />
         <Gallery items={work} />
       </div></section>
-      <TrustStats path={path} heading="Ottawa’s trusted fence builders" text="Clear communication. Clean execution. Attention to every detail." links={[['Get a free estimate', '/contacts#estimate'], [x(path, 37).replace(/^\W+/, ''), h(path, 37)]]} photo={PHOTOS.evening} />
+      <TrustStats path={path} heading="Ottawa’s trusted fence builders" text="Clear communication. Clean execution. Attention to every detail." links={[['Get a free budget estimate', '/contacts#estimate'], [x(path, 37).replace(/^\W+/, ''), h(path, 37)]]} photo={PHOTOS.evening} />
       <Tail path={path} planning={x(path, 35)} sub={x(path, 36)} estHeading={x(path, 33)} photo={PHOTOS.fenceDeck} />
     </Document>
   )

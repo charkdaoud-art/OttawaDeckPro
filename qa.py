@@ -8,6 +8,8 @@ def norm(t): t = re.sub(r'\[([^\]]*)\]\([^)]+\)', r'\1', t or ''); t = t.replace
 REDIRECTS = {'/copy-of-pvc-deck-carp': '/pvc-deck-carp', '/deck-packages': '/decks'}
 # text the owner chose to remove (deck packages and /decks budget tiers dropped Nov 21 2026)
 REMOVED = {'real ottawa projects', 'under $20k deck samples', '$20k – $40k deck samples', '$40k – $60k deck samples', '$60k – $90k deck samples', '$90k+ deck samples', 'looking for a simpler starting option?', 'explore our professionally designed floating deck packages with transparent starting pricing.', 'before & after — the transformation.'}  # last one: em dash removed, owner approved Nov 25
+# 2027 consultation model: corrected Wix FAQ answers (see src/copy.ts COPY_OVERRIDES)
+REMOVED |= {'yes! we provide free on-site estimates and digital proposals. you can book yours through our website or by calling 613-639-1744.', 'yes! we offer a full 3d design consultation for $349, which includes three custom renderings of your space. if you move forward with ottawa deckpro for construction, we apply the fee toward your project, so the design ends up being free.'}
 SKIP_TEXT = re.compile(r'^(email|phone|address|timing|text)\s*:|^\*|^instant quote|^shop$|^submit$|^\[\]', re.I)
 rows = []; all_ok = True
 pages = set(p for p in M if p not in REDIRECTS) | {'/service-areas', '/wellness', '/wellness/retreat-configurator', '/commercial-deck-construction', '/reviews'}

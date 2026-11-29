@@ -206,6 +206,36 @@
     update()
   })
 
+  // marketing attribution: first touch and most recent touch kept separately in this browser only (no personal data).
+  // Sent with an inquiry so the office can see which page and campaign brought the lead. Never sent to analytics.
+  var ATTR_KEY = 'odp_attr_v1', CLICK = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'gbraid', 'wbraid', 'fbclid']
+  var attr = (function () {
+    var st = {}; try { st = JSON.parse(localStorage.getItem(ATTR_KEY) || '{}') || {} } catch (e) {}
+    var q = new URLSearchParams(location.search), touch = { at: new Date().toISOString(), landing: location.pathname }, hasParams = false
+    CLICK.forEach(function (k) { var v = q.get(k); if (v) { touch[k] = v.slice(0, 150); hasParams = true } })
+    var ref = ''; try { var r = new URL(d.referrer); if (r.host && r.host !== location.host) ref = r.origin + r.pathname } catch (e) {}
+    if (ref) touch.referrer = ref.slice(0, 200)
+    var stale = st.first && (Date.now() - new Date(st.first.at).getTime() > 180 * 864e5) // first touch kept for 180 days
+    if (!st.first || stale) st.first = touch
+    if (!st.last || hasParams || ref) st.last = touch // a new campaign click or outside referral is a new "most recent" visit; inside navigation is not
+    try { localStorage.setItem(ATTR_KEY, JSON.stringify(st)) } catch (e) {}
+    return st
+  })()
+  function attribution(form) {
+    var out = { category: form.getAttribute('data-form'), submit_page: location.pathname, submitted_at: new Date().toISOString() }
+    ;['first', 'last'].forEach(function (w) { var t = attr[w] || {}; Object.keys(t).forEach(function (k) { out[w + '_' + k] = t[k] }) })
+    try { var c = JSON.parse(sessionStorage.getItem('odp_calc') || 'null'); if (c && c.price) { out.calculator_used = c.used ? 'yes, sent from the calculator' : 'yes'; out.calculator_page = c.page; out.calculator_selections = c.selections; out.calculator_price = c.price } } catch (e) {}
+    return out
+  }
+  // "Other" reveals an optional text box; the residential consultation note shows only for services it applies to
+  d.querySelectorAll('form[data-form]').forEach(function (form) {
+    var src = form.querySelector('select[name="lead_source"]'), other = form.querySelector('[data-source-other]')
+    src && other && src.addEventListener('change', function () { other.hidden = src.value !== 'Other'; if (other.hidden) { var i = other.querySelector('input'); if (i) i.value = '' } })
+    var note = form.querySelector('[data-consult-note]'), applies = (form.getAttribute('data-consult-applies') || '').split('|'), svc = form.querySelector('select[name="service"]')
+    if (note && svc) svc.addEventListener('change', function () { note.hidden = !!svc.value && applies.indexOf(svc.value) < 0 })
+  })
+  var consultFor = function (form) { var a = (form.getAttribute('data-consult-applies') || '').split('|'), s = form.querySelector('select[name="service"]'); return form.getAttribute('data-form') === 'residential' && !!s && a.indexOf(s.value) >= 0 }
+
   // forms: validation, honeypot, confirmation. FORM_ENDPOINT is set at deploy time; without it nothing is sent.
   var ENDPOINT = window.ODP_FORM_ENDPOINT || ''
   d.querySelectorAll('form[data-form]').forEach(function (form) {
@@ -225,17 +255,20 @@
       if (!ok) { var bad = form.querySelector('.field.invalid'); if (bad) { bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); var fi = bad.querySelector('input:not(.ef-native), select:not(.ef-native), [data-value]'); fi && setTimeout(function () { fi.focus({ preventScroll: true }) }, 350) } return }
       if (form.company_website && form.company_website.value) return // spam
       var data = new FormData(form); data.append('page', location.pathname); data.append('form', form.getAttribute('data-form')); data.append('_subject', 'New estimate request from ottawadeckpro.ca')
-      var done = function (sent) {
+      try { data.append('attribution', JSON.stringify(attribution(form))) } catch (e) {}
+      var consult = consultFor(form), C = window.ODP_CONSULT || { fee: 99, credit: 200 }
+      var done = function (sent, preview) {
         var first = ((form.name && form.name.value) || '').trim().split(' ')[0].replace(/[<>&"]/g, '')
         form.innerHTML = '<div class="ef-done"><div class="ef-done-check"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div><p class="mt-6 font-display text-[30px] font-extrabold tracking-tight">' + (sent ? 'Thank you' + (first ? ', ' + first : '') + '!' : 'Your request is ready.') + '</p><p class="mx-auto mt-3 max-w-sm text-[16px] leading-relaxed text-graphite/70">' +
-          (sent ? 'Thanks for sending your quote request. A team member will be in touch within 24 hours.' : 'This is the preview site, so nothing was sent. On the live site this goes straight to Ottawa Deck Pro.') + '</p>' +
-          '<div class="ef-spam"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><p><b>We just emailed you a confirmation.</b> Not in your inbox? Check your spam or junk folder and mark it <b>Not junk</b> so you get our future emails.</p></div>' +
-          '<a href="/gallery" class="btn btn-dark mt-6">See our recent projects</a></div>'
+          (!sent ? 'Something went wrong.' : consult ? 'Your project request has been received. A member of our team will be in touch within 24 hours to discuss your vision, answer your questions and help you set a preliminary budget.' : 'Thanks for sending your quote request. A team member will be in touch within 24 hours.') + '</p>' +
+          (consult ? '<div class="ef-next"><p><b>Your first phone consultation is complimentary.</b></p><p>When you\'re ready for the next step, our professional on-site design consultation is $' + C.fee + ', with a $' + C.credit + ' credit toward your construction contract when you choose Ottawa Deck Pro.</p></div>' : '') +
+          (sent ? '<div class="ef-spam"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><p><b>We just emailed you a confirmation.</b> Not in your inbox? Check your spam or junk folder and mark it <b>Not junk</b> so you get our future emails.</p></div>' : '') +
+          '<a href="/gallery" class="btn btn-dark mt-6">See our recent projects</a>' + (preview ? '<p class="mt-4 text-[12px] text-graphite/45">Preview site: nothing was sent.</p>' : '') + '</div>'
         form.scrollIntoView({ behavior: 'smooth', block: 'center' })
-        if (sent && window.gtag) gtag('event', 'generate_lead', { form_name: form.getAttribute('data-form') })
-        if (sent && window.fbq) fbq('track', 'Lead')
+        if (sent && !preview && window.gtag) gtag('event', 'generate_lead', { form_name: form.getAttribute('data-form') })
+        if (sent && !preview && window.fbq) fbq('track', 'Lead')
       }
-      if (!ENDPOINT) return done(false)
+      if (!ENDPOINT) return done(true, true) // preview build: show the real confirmation, send nothing
       status.textContent = 'Sending…'
       // drop empty file inputs; if the form service refuses attachments, resend the details without them
       var hasFiles = false
@@ -361,44 +394,74 @@
   })
 })()
 
-// deck cost calculator (/decks)
+// deck pricing calculator: one script for every instance (/decks, homepage, residential deck SEO pages)
+// analytics: deck_calculator_view / _start / _complete / _inquiry_click are behaviour events only, never lead conversions
 ;(function () {
-  var root = document.querySelector('[data-calc]'); if (!root) return
-  var cfg = JSON.parse(root.getAttribute('data-calc'))
-  var $ = function (s) { return root.querySelector(s) }
-  var L = $('[data-calc-l]'), W = $('[data-calc-w]'), S = $('[data-calc-slider]'), LF = $('[data-calc-lf]'), lfWrap = $('[data-calc-lf-wrap]')
-  var lfTouched = false
-  var pick = function (name, list) { var el = root.querySelector('input[name="' + name + '"]:checked'); return list.filter(function (o) { return o.id === (el && el.value) })[0] || list[0] }
-  var money = function (n) { n = Math.round(n / 100) * 100; return '$' + n.toLocaleString('en-CA') }
-  var clamp = function (v, a, b) { v = parseFloat(v) || 0; return Math.max(a, Math.min(b, v)) }
-  var state = ''
-  function calc(from) {
-    var l = clamp(L.value, 4, 80), w = clamp(W.value, 4, 60)
-    if (from === 'slider') { var a = clamp(S.value, 60, 1200), ratio = l / w; w = Math.max(4, Math.round(Math.sqrt(a / ratio))); l = Math.max(4, Math.round(a / w)); L.value = l; W.value = w }
-    var area = l * w; S.value = Math.min(1200, area)
-    root.querySelector('[data-calc-area]').textContent = area.toLocaleString('en-CA')
-    if (!lfTouched) LF.value = Math.round(l + 2 * w)
-    var m = pick('calc-mat', cfg.materials), r = pick('calc-rail', cfg.railings), st = pick('calc-stairs', cfg.stairs)
-    lfWrap.hidden = r.id === 'none'
-    var lf = r.id === 'none' ? 0 : clamp(LF.value, 0, 400)
-    var parts = [[m.label + ' deck · ' + area + ' sq ft', area * m.low, area * m.high], [r.label + ' railing' + (lf ? ' · ' + lf + ' ft' : ''), lf * r.low, lf * r.high], ['Stairs · ' + st.label.toLowerCase(), st.low, st.high]].filter(function (p) { return p[2] > 0 })
-    var lo = parts.reduce(function (s, p) { return s + p[1] }, 0), hi = parts.reduce(function (s, p) { return s + p[2] }, 0)
-    var plus = m.plus ? '+' : ''
-    root.querySelector('[data-calc-total]').textContent = money(lo) + ' to ' + money(hi) + plus
-    var brk = root.querySelector('[data-calc-break]'); if (brk) brk.innerHTML = parts.map(function (p) { return '<div><dt>' + p[0] + '</dt><dd>' + money(p[1]) + ' to ' + money(p[2]) + '</dd></div>' }).join('')
-    state = 'Calculator estimate: ' + l + ' x ' + w + ' ft (' + area + ' sq ft) ' + m.label + ' deck, ' + r.label.toLowerCase() + ' railing' + (lf ? ' (' + lf + ' ft)' : '') + ', stairs: ' + st.label.toLowerCase() + '. Range shown: ' + money(lo) + ' to ' + money(hi) + plus + '.'
-  }
-  L.addEventListener('input', function () { calc() }); W.addEventListener('input', function () { calc() })
-  S.addEventListener('input', function () { calc('slider') })
-  LF.addEventListener('input', function () { lfTouched = true; calc() })
-  root.addEventListener('change', function (e) { if (e.target.type === 'radio') calc() })
-  $('[data-calc-cta]').addEventListener('click', function () {
-    var msg = document.querySelector('#estimate textarea[name="message"]')
-    if (msg && !msg.value) msg.value = state
-    var det = msg && msg.closest('details'); if (det) det.open = true
-    if (window.gtag) gtag('event', 'calculator_quote', { value_text: state })
+  var d = document
+  var ev = function (name, p) { if (window.gtag) gtag('event', name, p || {}) }
+  d.querySelectorAll('[data-calc]').forEach(function (root) {
+    var cfg = JSON.parse(root.getAttribute('data-calc'))
+    var $ = function (s) { return root.querySelector(s) }
+    var L = $('[data-calc-l]'), W = $('[data-calc-w]'), S = $('[data-calc-slider]'), LF = $('[data-calc-lf]'), lfWrap = $('[data-calc-lf-wrap]')
+    var lfTouched = false, started = false, completed = false, touched = {}, doneTimer
+    var pick = function (g, list) { var el = root.querySelector('input[data-calc-group="' + g + '"]:checked'); return list.filter(function (o) { return o.id === (el && el.value) })[0] || list[0] }
+    var money = function (n) { n = Math.round(n / 100) * 100; return '$' + n.toLocaleString('en-CA') }
+    var clamp = function (v, a, b) { v = parseFloat(v) || 0; return Math.max(a, Math.min(b, v)) }
+    var page = location.pathname
+    var state = '', snap = {}
+    function calc(from) {
+      var l = clamp(L.value, 4, 80), w = clamp(W.value, 4, 60)
+      if (from === 'slider') { var a = clamp(S.value, 60, 1200), ratio = l / w; w = Math.max(4, Math.round(Math.sqrt(a / ratio))); l = Math.max(4, Math.round(a / w)); L.value = l; W.value = w }
+      var area = l * w; S.value = Math.min(1200, area)
+      $('[data-calc-area]').textContent = area.toLocaleString('en-CA')
+      if (!lfTouched) LF.value = Math.round(l + 2 * w)
+      var m = pick('mat', cfg.materials), r = pick('rail', cfg.railings), st = pick('stairs', cfg.stairs)
+      lfWrap.hidden = r.id === 'none'
+      var lf = r.id === 'none' ? 0 : clamp(LF.value, 0, 400)
+      var parts = [[m.label + ' deck · ' + area + ' sq ft', area * m.low, area * m.high], [r.label + ' railing' + (lf ? ' · ' + lf + ' ft' : ''), lf * r.low, lf * r.high], ['Stairs · ' + st.label.toLowerCase(), st.low, st.high]].filter(function (p) { return p[2] > 0 })
+      var lo = parts.reduce(function (s, p) { return s + p[1] }, 0), hi = parts.reduce(function (s, p) { return s + p[2] }, 0)
+      var plus = m.plus ? '+' : ''
+      $('[data-calc-total]').textContent = money(lo) + ' to ' + money(hi) + plus
+      var brk = $('[data-calc-break]'); if (brk) brk.innerHTML = parts.map(function (p) { return '<div><dt>' + p[0] + '</dt><dd>' + money(p[1]) + ' to ' + money(p[2]) + '</dd></div>' }).join('')
+      var sel = l + ' x ' + w + ' ft (' + area + ' sq ft) ' + m.label + ' deck, ' + r.label.toLowerCase() + ' railing' + (lf ? ' (' + lf + ' ft)' : '') + ', stairs: ' + st.label.toLowerCase()
+      var price = money(lo) + ' to ' + money(hi) + plus
+      state = 'Calculator estimate: ' + sel + '. Range shown: ' + price + '.'
+      snap = { l: l, w: w, area: area, material: m.label, railing: r.label, railingFt: lf, stairs: st.label, selections: sel, price: price, page: page }
+    }
+    // remember the visitor's calculator use for the inquiry form (no personal data)
+    function remember() { try { sessionStorage.setItem('odp_calc', JSON.stringify(snap)) } catch (e) {} }
+    function interacted(group) {
+      if (!started) { started = true; ev('deck_calculator_start', { calculator_page: page }) }
+      touched[group] = 1; remember()
+      clearTimeout(doneTimer)
+      if (!completed && Object.keys(touched).length >= 2) doneTimer = setTimeout(function () { if (completed) return; completed = true; ev('deck_calculator_complete', { calculator_page: page, material: snap.material, area_sqft: snap.area }) }, 1200)
+    }
+    L.addEventListener('input', function () { calc(); interacted('size') }); W.addEventListener('input', function () { calc(); interacted('size') })
+    S.addEventListener('input', function () { calc('slider'); interacted('size') })
+    LF.addEventListener('input', function () { lfTouched = true; calc(); interacted('rail') })
+    root.addEventListener('change', function (e) { if (e.target.type === 'radio') { calc(); interacted(e.target.getAttribute('data-calc-group')) } })
+    if ('IntersectionObserver' in window) { var seen = false, io = new IntersectionObserver(function (es) { if (!seen && es[0].isIntersecting) { seen = true; io.disconnect(); ev('deck_calculator_view', { calculator_page: page }) } }, { threshold: 0.35 }); io.observe(root) }
+    // "Discuss my project": carry the selections into the estimate form so nothing is typed twice
+    var cta = $('[data-calc-cta]')
+    cta && cta.addEventListener('click', function () {
+      remember(); try { var c = JSON.parse(sessionStorage.getItem('odp_calc') || '{}'); c.used = 1; sessionStorage.setItem('odp_calc', JSON.stringify(c)) } catch (e) {}
+      var sec = d.querySelector(root.getAttribute('data-calc-target') || '#estimate') || d.querySelector('#estimate')
+      if (sec) {
+        var tab = sec.querySelector('[data-lead-tab="residential"]'); if (tab && !tab.classList.contains('on')) tab.click()
+        var form = sec.querySelector('form[data-form="residential"]') || sec.querySelector('form[data-form]')
+        if (form) {
+          var svc = form.querySelector('select[name="service"]'); if (svc && !svc.value) { svc.value = 'Deck'; svc.dispatchEvent(new Event('input', { bubbles: true })) }
+          var size = form.querySelector('input[name="size"]'); if (size && !size.value) size.value = snap.l + ' × ' + snap.w + ' ft'
+          var chip = form.querySelector('[data-ef-choice="material"] [data-value="' + snap.material + '"]'); if (chip && !chip.classList.contains('on')) chip.click()
+          var msg = form.querySelector('textarea[name="message"]'); if (msg && !msg.value) msg.value = state
+          var det = msg && msg.closest('details'); if (det) det.open = true
+        }
+      }
+      ev('calculator_quote', { value_text: state }) // existing event, kept for continuity
+      ev('deck_calculator_inquiry_click', { calculator_page: page, material: snap.material })
+    })
+    calc()
   })
-  calc()
 })()
 
 // occasion bar: shows the occasion whose MM-DD range includes today (content/collections/occasions.json)

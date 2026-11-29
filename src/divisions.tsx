@@ -355,7 +355,7 @@ export function ProjectWizard() {
   )
   return (
     <Section id="plan" tone="bg-white">
-      <Title eyebrow="Plan your project" sub="Choose your project, pick your options, see relevant work, then send it to us as a custom estimate request. No instant prices: every quote is built for your site.">Your vision.<br /><span className="text-bronze">Our craftsmanship.</span></Title>
+      <Title eyebrow="Plan your project" sub="Choose your project, pick your options, see relevant work, then send it to us as a custom estimate request. Want a number first? Try our instant deck pricing calculator above.">Your vision.<br /><span className="text-bronze">Our craftsmanship.</span></Title>
       <div className="wizard mt-12" data-wizard>
         <ol className="wiz-steps" aria-label="Steps"><li data-step-dot="1" className="on">Select</li><li data-step-dot="2">Options</li><li data-step-dot="3">Inspiration</li><li data-step-dot="4">Estimate</li></ol>
         <div data-step="1">

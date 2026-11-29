@@ -3,6 +3,10 @@
 import http from 'node:http'
 import crypto from 'node:crypto'
 import * as jobber from './jobber.mjs'
+import fs from 'node:fs'
+
+// residential consultation model + lead source options: one file shared with the website (content/collections/consultation.json)
+const CONSULT = (() => { for (const f of ['./consultation.json', '../content/collections/consultation.json']) { try { return JSON.parse(fs.readFileSync(new URL(f, import.meta.url), 'utf8')) } catch {} } console.error('consultation.json not found'); return { fee: 99, credit: 200, appliesTo: ['Deck', 'Railing', 'Backyard Makeover', '3D Design'], leadSources: [] } })()
 
 // accepts a plain xkeysib- key, or the base64 {"api_key": ...} form Brevo shows for MCP
 function readKey(raw) {
@@ -81,7 +85,7 @@ const btn = (href, label) => `<a href="${href}" style="display:inline-block;back
 
 
 // warm confirmation the customer gets after the estimate form
-function welcomeEmail({ first, service, area, base }) {
+function welcomeEmail({ first, service, area, base, consult = false }) {
   const img = (f) => `${base}/img/email/${f}`
   const font = "font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif"
   return `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>
@@ -114,7 +118,15 @@ function welcomeEmail({ first, service, area, base }) {
   </td></tr>
   <tr><td align="center" style="padding:14px 32px 0">
     <div style="font-size:15px;line-height:1.6;color:#5a5f5c">Same project, idea to backyard. Yours is next.</div>
-  </td></tr>
+  </td></tr>${consult ? `
+  <tr><td style="padding:26px 24px 0">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F7EC;border-radius:16px"><tr><td style="padding:22px 22px 20px">
+      <div style="font-size:12px;font-weight:700;letter-spacing:.2em;color:#5C8F31;text-transform:uppercase">Here's what happens next</div>
+      <div style="font-size:15px;line-height:1.6;color:#3f4542;margin-top:10px">We'll start with a <b>complimentary phone consultation</b> to discuss your project, answer your questions and help you set a preliminary budget.</div>
+      <div style="font-size:15px;line-height:1.6;color:#3f4542;margin-top:10px">When you're ready, our <b style="color:#3d6420">$${CONSULT.fee} professional on-site design consultation</b> includes detailed measurements, personalized recommendations, a construction estimate, 2D plans and 3D renderings.</div>
+      <div style="font-size:15px;line-height:1.6;color:#3f4542;margin-top:10px">Choose Ottawa Deck Pro to build your project and receive a <b style="color:#3d6420">$${CONSULT.credit} credit</b> toward your construction contract.</div>
+    </td></tr></table>
+  </td></tr>` : ''}
   <tr><td align="center" style="padding:26px 32px 34px">
     <a href="${SITE}/gallery" style="display:inline-block;background:#7CBC42;color:#121614;font-weight:700;font-size:15px;text-decoration:none;padding:14px 26px;border-radius:999px">See more of our work</a>
     <div style="font-size:14px;color:#5a5f5c;margin-top:16px">Can't wait? Call or text <a href="tel:6136391744" style="color:#20252A;font-weight:700;text-decoration:none">${PHONE}</a></div>
@@ -135,12 +147,34 @@ async function readForm(req) {
   return request.formData()
 }
 
+// marketing attribution captured by the website (first visit and most recent visit), shown to the office only
+const ATTR_KEY = /^(category|submit_page|submitted_at|calculator_(used|page|selections|price)|(first|last)_(at|landing|referrer|utm_source|utm_medium|utm_campaign|utm_content|utm_term|gclid|gbraid|wbraid|fbclid))$/
+const ATTR_LABEL = { at: 'Date', landing: 'Landing page', referrer: 'Referring website', utm_source: 'UTM source', utm_medium: 'UTM medium', utm_campaign: 'UTM campaign', utm_content: 'UTM content', utm_term: 'UTM term', gclid: 'Google click ID (GCLID)', gbraid: 'GBRAID', wbraid: 'WBRAID', fbclid: 'Meta click ID (FBCLID)' }
+const when = (iso) => { const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString('en-CA', { timeZone: 'America/Toronto', dateStyle: 'medium', timeStyle: 'short' }) }
+function attributionHtml(a, category, consult) {
+  const touch = (w) => Object.entries(ATTR_LABEL).map(([k, l]) => [l, k === 'at' && a[`${w}_${k}`] ? when(a[`${w}_${k}`]) : a[`${w}_${k}`] || '']).filter(([, v]) => v)
+  const first = touch('first'), last = touch('last')
+  const block = (title, pairs, note = '') => `<div style="margin:26px 0 6px;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#5C8F31">${title}</div>${pairs.length ? rows(pairs) : `<p style="margin:0;font-size:14px;color:#8a8f8b">${note || 'Not available'}</p>`}`
+  return block('Inquiry', [['Category', category ? category[0].toUpperCase() + category.slice(1) + (consult ? ' (consultation model applies)' : '') : ''], ['Sent from page', a.submit_page || ''], ['Sent at', when(new Date().toISOString())]].filter(([, v]) => v)) +
+    block('First visit', first, 'No first-visit data (privacy settings or a direct visit)') +
+    block('Most recent visit', last, 'Same as first visit') +
+    block('Deck calculator', a.calculator_price ? [['Used', a.calculator_used || 'yes'], ['On page', a.calculator_page || ''], ['Selections', a.calculator_selections || ''], ['Preliminary price shown', a.calculator_price]].filter(([, v]) => v) : [], 'Not used before this inquiry')
+}
+
 async function lead(fd, ip, base) {
   const f = (k, n) => clean(fd.get(k), n)
   const name = f('name', 120), email = f('email', 200), phone = f('phone', 40), area = f('area', 120), company = f('company', 160), propertyType = f('propertyType', 80)
   // commercial form has no service field: the property type stands in for it
   const service = f('service', 80) || (propertyType ? `Commercial: ${propertyType}` : '')
   if (!name || !isEmail(email) || phone.replace(/\D/g, '').length < 10 || !area || !service) return { status: 400, error: 'Please fill in the required fields.' }
+  // "How did you hear about us?" is required; kept separate from the automatic campaign attribution below
+  const leadSource = f('lead_source', 60)
+  if (!leadSource || (CONSULT.leadSources?.length && !CONSULT.leadSources.includes(leadSource))) return { status: 400, error: 'Please tell us how you heard about us.' }
+  const leadSourceOther = leadSource === 'Other' ? f('lead_source_other', 120) : ''
+  const category = ['residential', 'commercial', 'wellness'].includes(f('form', 20)) ? f('form', 20) : ''
+  const consult = category === 'residential' && CONSULT.appliesTo.includes(service)
+  const attr = {}
+  try { const a = JSON.parse(f('attribution', 6000) || '{}'); for (const [k, v] of Object.entries(a)) if (ATTR_KEY.test(k) && v != null && v !== '') attr[k] = clean(v, 220) } catch {}
   let selections = ''
   try { const s = JSON.parse(f('selections', 4000) || 'null'); if (s && typeof s === 'object') selections = Object.entries(s).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`).join('\n') } catch { selections = f('selections', 4000) }
   const attachment = []; let total = 0, skipped = 0
@@ -150,11 +184,11 @@ async function lead(fd, ip, base) {
     total += file.size
     attachment.push({ name: clean(file.name, 120).replace(/[^\w.\- ]/g, '_') || 'file', content: Buffer.from(await file.arrayBuffer()).toString('base64') })
   }
-  const pairs = [['Name', name], ['Email', email], ['Phone', phone], ['Best way to reach', f('contact_method', 20)], ['Company', company], ['Location', area], ['Service', service], ['Property type', propertyType], ['Units', f('units', 80)], ['Size', f('size', 120)], ['Material', f('material', 120)], ['Timeline', f('timeline', 120)], ['Budget', f('budget', 120)], ['Capacity', f('capacity', 80)], ['Selections', selections], ['Message', f('message', 4000)], ['Files', attachment.length ? `${attachment.length} attached` + (skipped ? `, ${skipped} too large to attach` : '') : skipped ? `${skipped} too large to attach` : ''], ['Page', f('page', 200)]]
+  const pairs = [['Name', name], ['Email', email], ['Phone', phone], ['Best way to reach', f('contact_method', 20)], ['How they heard about us', leadSource + (leadSourceOther ? `: ${leadSourceOther}` : '')], ['Company', company], ['Location', area], ['Service', service], ['Property type', propertyType], ['Units', f('units', 80)], ['Size', f('size', 120)], ['Material', f('material', 120)], ['Timeline', f('timeline', 120)], ['Budget', f('budget', 120)], ['Capacity', f('capacity', 80)], ['Selections', selections], ['Message', f('message', 4000)], ['Files', attachment.length ? `${attachment.length} attached` + (skipped ? `, ${skipped} too large to attach` : '') : skipped ? `${skipped} too large to attach` : ''], ['Page', f('page', 200)]]
   await brevo('/smtp/email', {
     sender: FROM, to: LEAD_TO.map((email) => ({ email })), replyTo: { email, name },
     subject: `New estimate request: ${name}, ${service}, ${area}`,
-    htmlContent: shell('New estimate request', `<p style="margin:0 0 16px;font-size:15px;color:#4a4f4c">Reply to this email to answer ${esc(name)} directly.</p>${rows(pairs)}${btn(`tel:${phone.replace(/[^\d+]/g, '')}`, `Call ${esc(name.split(' ')[0])}`)}`),
+    htmlContent: shell('New estimate request', `<p style="margin:0 0 16px;font-size:15px;color:#4a4f4c">Reply to this email to answer ${esc(name)} directly.</p>${rows(pairs)}${btn(`tel:${phone.replace(/[^\d+]/g, '')}`, `Call ${esc(name.split(' ')[0])}`)}${attributionHtml(attr, category, consult)}`),
     ...(attachment.length ? { attachment } : {}),
     tags: ['website-lead'],
   })
@@ -162,10 +196,10 @@ async function lead(fd, ip, base) {
   brevo('/smtp/email', {
     sender: FROM, to: [{ email, name }], replyTo: { email: LEAD_TO[0], name: 'Ottawa Deck Pro' },
     subject: `Thanks ${name.split(' ')[0]}, we'll be in touch within 24 hours`,
-    htmlContent: welcomeEmail({ first: name.split(' ')[0], service: f('service', 80) || (propertyType && propertyType !== 'Other' ? propertyType : 'commercial'), area, base }),
+    htmlContent: welcomeEmail({ first: name.split(' ')[0], service: f('service', 80) || (propertyType && propertyType !== 'Other' ? propertyType : 'commercial'), area, base, consult }),
     tags: ['lead-confirmation'],
   }).catch((e) => console.error('confirmation failed', e.message))
-  console.log('lead sent', ip, service, area)
+  console.log('lead sent', ip, service, area, '| source:', leadSource, '| first landing:', attr.first_landing || '-', '| utm:', attr.last_utm_source || attr.first_utm_source || '-')
   // save the contact as a Jobber client; runs after the lead is safe, and a failure only sends the owner a heads-up
   if (jobber.connected()) jobber.saveClient({ name, email, phone, address: area, company }).then((r) => console.log('jobber client', r.existing ? 'already existed' : 'created')).catch((e) => {
     jobber.state.lastError = { at: new Date().toISOString(), msg: String(e.message).slice(0, 300) }
@@ -188,7 +222,7 @@ async function subscribe(fd, ip, base = SITE) {
     subject: 'Your $5,000 backyard makeover offer is saved',
     htmlContent: shell(`You're on the list${first ? ', ' + esc(first) : ''}.`, `<p style="font-size:15px;line-height:1.6;margin:0 0 12px">Your <b>$5,000 off</b> offer is saved to this email address. Mention it when you book your consultation and we'll apply it to your project.</p>
 <p style="font-size:13px;line-height:1.6;color:#6b6f6c;margin:0 0 12px"><b>Offer conditions:</b> valid on new projects with a signed contract of $40,000 or more, before tax. You must join the list before your contract is signed. One offer per household and property. Applied as a credit on your final invoice. No cash value. Cannot be combined with other offers. Available in Ottawa Deck Pro service areas only. Ottawa Deck Pro may change or end this offer at any time; offers already in a signed contract are honoured.</p>
-<p style="font-size:12px;color:#6b6f6c;margin:0">You're receiving this because you joined our list on ottawadeckpro.ca. <a href="${unsubUrl(base, email)}" style="color:#6b6f6c">Unsubscribe</a> anytime.</p>${btn(SITE + '/contacts', 'Book a free consultation')}`),
+<p style="font-size:12px;color:#6b6f6c;margin:0">You're receiving this because you joined our list on ottawadeckpro.ca. <a href="${unsubUrl(base, email)}" style="color:#6b6f6c">Unsubscribe</a> anytime.</p>${btn(SITE + '/contacts', 'Start planning your project')}`),
     headers: { 'List-Unsubscribe': `<${unsubUrl(base, email)}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
     tags: ['offer-welcome'],
   }).catch((e) => console.error('welcome failed', e.message))

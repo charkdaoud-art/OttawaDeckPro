@@ -2,6 +2,7 @@ import React from 'react'
 import reviewsJson from '../content/collections/reviews.json'
 import occasionsJson from '../content/collections/occasions.json'
 import settingsJson from '../content/collections/settings.json'
+import consultJson from '../content/collections/consultation.json'
 import { BRAND, NAV, STATS, TESTIMONIALS, ORIGIN, TRACKING, FORMS, PHOTOS, type Photo } from './site'
 import { CTX, href, asset, imgSrc, wixImage, Inline, plain, isCaps } from './lib'
 import type { Block, Card, Section } from './parse'
@@ -65,6 +66,7 @@ export function Document({ meta, children, dark = true }: { meta: Meta; children
       </head>
       <body className={`bg-ivory text-graphite antialiased ${dark ? 'has-dark-hero' : ''}`}>
         <a href="#main" className="skip">Skip to content</a>
+        <script dangerouslySetInnerHTML={{ __html: `window.ODP_CONSULT=${JSON.stringify({ fee: (consultJson as any).fee, credit: (consultJson as any).credit })}` }} />
         <script type="application/json" id="odp-occasions" dangerouslySetInnerHTML={{ __html: JSON.stringify(occasionsJson).replace(/</g, '\\u003c') }} />
         <Header />
         <main id="main">{children}</main>
@@ -113,7 +115,7 @@ function Header() {
         </nav>
         <div className="flex items-center gap-3">
           <a href={BRAND.phoneHref} className="hidden whitespace-nowrap text-[14px] font-semibold lg:inline xl:hidden 2xl:inline" data-track="phone">{BRAND.phone}</a>
-          <Btn to="/contacts#estimate" className="hidden whitespace-nowrap sm:inline-flex">Get a free estimate</Btn>
+          <Btn to="/contacts#estimate" className="hidden whitespace-nowrap sm:inline-flex">Free budget estimate</Btn>
           <button className="menu-btn xl:hidden" aria-label="Open menu" aria-expanded="false" data-menu-open>
             <span /><span />
           </button>
@@ -138,7 +140,7 @@ function Header() {
           </details>
         ) : <a key={n.label} href={href(n.href)} className="m-link">{n.label}</a>)}
         <div className="mt-10 space-y-3">
-          <Btn to="/contacts#estimate" className="w-full justify-center">Get a free estimate</Btn>
+          <Btn to="/contacts#estimate" className="w-full justify-center">Get a free budget estimate</Btn>
           <a href={BRAND.phoneHref} className="btn btn-ghost-light w-full justify-center" data-track="phone">Call {BRAND.phone}</a>
         </div>
       </nav>
@@ -266,7 +268,7 @@ function MobileBar() {
   return (
     <div className="mobile-bar lg:hidden" data-mobile-bar>
       <a href={BRAND.phoneHref} className="btn btn-ghost-light flex-1 justify-center" data-track="phone">Call</a>
-      <Btn to="/contacts#estimate" className="flex-[2] justify-center">Get a free estimate</Btn>
+      <Btn to="/contacts#estimate" className="flex-[2] justify-center">Free budget estimate</Btn>
     </div>
   )
 }
@@ -306,7 +308,7 @@ export function PageHero({ h1, eyebrow, blocks = [], img, photo, trail, short = 
         <h1 className={`reveal mt-5 max-w-5xl font-display text-[clamp(2.4rem,6.4vw,5.6rem)] font-extrabold leading-[0.98] tracking-[-0.02em] ${isCaps(h1.x || '') ? 'uppercase' : ''}`}>{plain(h1.x || '')}</h1>
         {ps.map((p, i) => <p key={i} className="reveal mt-6 max-w-2xl text-[17px] leading-relaxed text-ivory/80 md:text-[19px]"><Inline text={p.x || ''} /></p>)}
         <div className="reveal mt-9 flex flex-wrap gap-3">
-          <Btn to="/contacts#estimate">Get a free estimate <Arrow /></Btn>
+          <Btn to="/contacts#estimate">Get your free budget estimate <Arrow /></Btn>
           {as.filter((a) => a.h?.startsWith('tel:')).map((a, i) => <a key={i} href={BRAND.phoneHref} className="btn btn-ghost-light" data-track="phone">Call {BRAND.phone}</a>)}
           {as.filter((a) => a.h && !a.h.startsWith('tel:') && !/contacts|deck-packages$/.test(a.h) && a.x).map((a, i) => <Btn key={i} to={a.h} variant="ghost-light">{a.x}</Btn>)}
         </div>
@@ -424,6 +426,7 @@ export function EstimateSection({ heading = 'Let’s build something exceptional
 
 const ICO: Record<string, React.ReactNode> = {
   user: <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" />,
+  ear: <path d="M6 9a6 6 0 1 1 12 0c0 3-2 4-3 5.5S14 18 12 19a3 3 0 0 1-4-2M9 9a3 3 0 1 1 6 0" />,
   mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></>,
   phone: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />,
   pin: <><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" /><circle cx="12" cy="10" r="2.5" /></>,
@@ -481,14 +484,15 @@ export function EstimateForm({ wellness = false, kind }: { wellness?: boolean; k
   const k = kind || (wellness ? 'wellness' : 'residential')
   const budget = <Choice label="Budget range" name="budget" opts={['Under $20K', '$20K to $40K', '$40K to $60K', '$60K to $90K', '$90K+']} />
   const timeline = <Choice label="Desired timeline" name="timeline" opts={['As soon as possible', 'Spring 2027', 'Summer 2027', 'Fall 2027', 'Just planning']} />
-  const cta = { residential: 'Request your free estimate', commercial: 'Discuss your commercial project', wellness: 'Request a wellness quote' }[k]
+  const cta = { residential: 'Get my free budget estimate', commercial: 'Discuss your commercial project', wellness: 'Request a wellness quote' }[k]
+  const C = consultJson as { fee: number; credit: number; appliesTo: string[]; leadSources: string[] }
   const title = { residential: 'Tell us about your backyard', commercial: 'Tell us about your property', wellness: 'Plan your wellness retreat' }[k]
   return (
-    <form className="estimate-form ef reveal" data-form={k} noValidate encType="multipart/form-data">
+    <form className="estimate-form ef reveal" data-form={k} noValidate encType="multipart/form-data" {...(k === 'residential' ? { 'data-consult-applies': C.appliesTo.join('|') } : {})}>
       <input type="hidden" name="selections" data-selections />
       <div className="ef-head">
         <div>
-          <p className="ef-kicker">Free estimate · No obligation</p>
+          <p className="ef-kicker">{k === 'residential' ? 'Free budget estimate · No obligation' : 'Free estimate · No obligation'}</p>
           <h3 className="ef-title">{title}</h3>
         </div>
         <span className="ef-badge"><span className="ef-dot" />Reply within 24 hours</span>
@@ -517,7 +521,14 @@ export function EstimateForm({ wellness = false, kind }: { wellness?: boolean; k
         </div>
       </details>
 
+      {/* how they found us: required, separate from the automatic campaign attribution added at submit */}
+      <div className="ef-source grid gap-4 sm:grid-cols-2">
+        <Select label="How did you hear about us?" name="lead_source" required icon="ear" placeholder="Please select an option" opts={C.leadSources} />
+        <label className="field ef-field sm:col-span-2" data-source-other hidden><span>Tell us where (optional)</span><span className="ef-input"><input type="text" name="lead_source_other" maxLength={120} placeholder="e.g. a neighbour on our street, a local event" /></span></label>
+      </div>
+
       <input type="text" name="company_website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden="true" />
+      {k === 'residential' ? <p className="ef-consult" data-consult-note><b>Free to get started.</b> Initial project pricing and phone consultations are complimentary. Our professional on-site design consultation is ${C.fee}, with a ${C.credit} credit toward your construction contract when you choose Ottawa Deck Pro. No payment is required to send this request.</p> : null}
       <button type="submit" className="ef-submit">{cta} <Arrow /></button>
       <div className="ef-trust">
         <span><Svg k="star" size={14} />{(settingsJson as any).googleRating.value} · {(settingsJson as any).googleRating.count} Google reviews</span><span>WSIB covered</span><span>$5M insured</span>
@@ -535,11 +546,11 @@ export function LeadPaths({ heading = 'Let’s build something exceptional.', ey
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-charcoal via-charcoal/88 to-charcoal/55" />
       <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-14 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:px-10 lg:py-20">
         <div className="reveal lg:sticky lg:top-28">
-          <Eyebrow light>{eyebrow || 'Free estimate'}</Eyebrow>
+          <Eyebrow light>{eyebrow || 'Free budget estimate'}</Eyebrow>
           <h2 className="mt-5 font-display text-[clamp(2.2rem,5vw,4.5rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.01em]">{heading}</h2>
           <p className="mt-6 max-w-md text-[17px] leading-relaxed text-ivory/75">{sub}</p>
           <ol className="ef-steps mt-10">
-            {[['Send your project', 'Takes about 60 seconds.'], ['We call you within 24 hours', 'To ask a few questions and book a visit.'], ['Free on-site consultation', 'We measure, talk options and design in 3D.']].map(([t, d], i) => <li key={t}><span>{i + 1}</span><div><b>{t}</b><small>{d}</small></div></li>)}
+            {[['Send your project', 'Takes about 60 seconds. Free, no obligation.'], ['We call you within 24 hours', 'A complimentary phone consultation about your project.'], ['Design and estimate', 'When you are ready: on-site measurements, a detailed estimate and 3D design.']].map(([t, d], i) => <li key={t}><span>{i + 1}</span><div><b>{t}</b><small>{d}</small></div></li>)}
           </ol>
         </div>
         <div>
@@ -800,16 +811,16 @@ export function FoundOn({ dark = false }: { dark?: boolean }) {
 export function ProcessSteps() {
   const steps: [string, string, string][] = [
     ['We review your request', 'Our team checks your details, photos and project type.', 'M9 12h6M9 16h6M9 8h2M6 3h9l4 4v14H6z'],
-    ['We contact you within 1 business day', 'To ask a few questions and book a time that suits you.', 'M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z'],
-    ['Free on-site consultation', 'We visit your home, measure the space and talk through options.', 'M12 21s-7-6.1-7-11a7 7 0 1114 0c0 4.9-7 11-7 11zM12 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z'],
-    ['Clear plan and estimate', 'A straightforward proposal, with 3D design if you want it. No pressure.', 'M9 12l2 2 4-4M7 3h10a2 2 0 012 2v16l-7-3-7 3V5a2 2 0 012-2z'],
+    ['We call you within 1 business day', 'A complimentary phone consultation about your vision, budget and timeline.', 'M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z'],
+    ['On-site design consultation', 'When you are ready, we visit, measure, assess the site and talk through materials.', 'M12 21s-7-6.1-7-11a7 7 0 1114 0c0 4.9-7 11-7 11zM12 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z'],
+    ['Your estimate and 3D design', 'A detailed estimate with a custom 2D layout and 3D renderings. No pressure.', 'M9 12l2 2 4-4M7 3h10a2 2 0 012 2v16l-7-3-7 3V5a2 2 0 012-2z'],
   ]
   return (
     <section className="bg-white" aria-labelledby="process-h">
       <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
         <div className="grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
           <h2 id="process-h" className="reveal font-display text-[clamp(2.2rem,4.4vw,3.8rem)] font-semibold leading-[1.02] tracking-[-0.035em]">Ready to start <span className="text-bronze">your project?</span></h2>
-          <p className="reveal max-w-lg text-[17px] leading-relaxed text-graphite/70 lg:justify-self-end">Fill out the form below. We get back to you within 1 business day to talk through your ideas and book a free on-site consultation.</p>
+          <p className="reveal max-w-lg text-[17px] leading-relaxed text-graphite/70 lg:justify-self-end">Fill out the form below. We get back to you within 1 business day for a complimentary phone consultation about your ideas.</p>
         </div>
         <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(([t, d, ic], i) => (
@@ -820,7 +831,7 @@ export function ProcessSteps() {
             </li>
           ))}
         </ol>
-        <div className="mt-8 flex justify-center"><a href="#estimate" className="btn btn-dark">Book a free consultation <Arrow /></a></div>
+        <div className="mt-8 flex justify-center"><a href="#estimate" className="btn btn-dark">Send your project <Arrow /></a></div>
       </div>
     </section>
   )

@@ -1,5 +1,5 @@
 import React from 'react'
-import blocksJson from '../content/blocks.json'
+import { BLOCKS } from './copy'
 import metaJson from '../content/meta.json'
 import { WALKTHROUGHS, COMMERCIAL_STOCK as CS } from './site'
 import { BRAND, ORIGIN, PHOTOS, RENDERS, GALLERY_FILTERS, AREAS, STATS, type Photo } from './site'
@@ -8,9 +8,11 @@ import { parsePage, type Block } from './parse'
 import { Stars, GLogo, REVIEW_TAGS, reviewTags } from './ui'
 import reviewsJson from '../content/collections/reviews.json'
 import { Document, PageHero, Sections, Crumbs, crumbLd, StatsBand, Testimonials, FaqBlock, faqLd, EstimateSection, EstimateForm, Btn, Arrow, Eyebrow, Img, Brands, PhotoBand, TrustBar, ProcessSteps, type Meta } from './ui'
+import { DeckCalculator, CalcIntro } from './calculator'
+import { JourneySteps, ConsultOffer, ConsultOfferCompact } from './consult'
 import { Divisions, Reels, ShowroomMap, LiveFeed, CommercialSpotlight, Transformations, ProjectWizard, Team, Crew, Media, Panel, WalkReel } from './divisions'
 import { TESTIMONIALS } from './site'
-import { pickFaqs, toQA, MoreFaqs, FaqLibrary, FAQS, FAQ_TOTAL, type Faq } from './faqs'
+import { consultPins, pickFaqs, toQA, MoreFaqs, FaqLibrary, FAQS, FAQ_TOTAL, type Faq } from './faqs'
 const withFaqs = (path: string, n = 8, existing: string[] = []) => { const items = pickFaqs(path, existing, n); return { items, ld: items.length ? [faqLd(toQA(items))] : [] } }
 import settingsJson from '../content/collections/settings.json'
 import { DecksPage, RailingsPage, StainingPage, FencesPage } from './service'
@@ -23,7 +25,7 @@ const conceptsJson = [...(conceptsJsonRaw as any).items].sort((a: any, b: any) =
 import productsJsonRaw from '../content/collections/wellnessProducts.json'
 const productsJson = (productsJsonRaw as any).items
 
-const B = blocksJson as Record<string, Block[]>
+const B = BLOCKS
 const M = metaJson as Record<string, { title: string; desc: string; canonical: string; robots: string; og: string; ld: string[] }>
 
 const metaFor = (path: string, extraLd: object[] = []): Meta => {
@@ -76,17 +78,27 @@ export function ExistingPage({ path }: { path: string }) {
   const photos = fam?.photos || core?.photos || [PHOTOS.multiLevel]
   const faqs = secs.filter((s) => s.kind === 'faq').flatMap((s: any) => s.qa)
   const extraLd: object[] = [crumbLd(trail)]
-  const more = pickFaqs(path, faqs.map(([q]: [string, string]) => q), 8)
+  const more = pickFaqs(path, faqs.map(([q]: [string, string]) => q), 8, consultPins(path))
   if (faqs.length || more.length) extraLd.push(faqLd([...faqs, ...toQA(more)]))
   if (fam) extraLd.push({ '@context': 'https://schema.org', '@type': 'Service', serviceType: `${fam.label}`, areaServed: { '@type': 'Place', name: `${areaName}, Ontario` }, provider: { '@type': 'LocalBusiness', name: BRAND.name, url: ORIGIN } })
+  // 2027: shared calculator on new-deck pages (it prices new decks only, so not on repair or railing pages); compact consultation offer on residential pages it applies to
+  const CALC: Record<string, { material: 'composite' | 'pvc'; title: string; text: string }> = {
+    'deck-builder': { material: 'composite', title: `What would your ${areaName} deck cost?`, text: `Get an instant preliminary price for a new deck in ${areaName}. Pick a size, material, railing and stairs. No appointment, no personal information.` },
+    'composite-deck': { material: 'composite', title: `Price your composite deck in ${areaName}.`, text: `See an instant preliminary range for a new composite deck in ${areaName}, then compare it with PVC or wood in one tap.` },
+    'pvc-deck': { material: 'pvc', title: `Price your PVC deck in ${areaName}.`, text: `See an instant preliminary range for a new PVC deck in ${areaName}, then compare it with composite or wood in one tap.` },
+  }
+  const calc = famKey ? CALC[famKey] : undefined
+  const consultPage = (famKey && ['deck-builder', 'composite-deck', 'pvc-deck', 'aluminum-railing', 'glass-railing', 'backyard-makeover'].includes(famKey)) || path === '/backyard-makeover'
   const finalCta = secs.length && (secs[secs.length - 1] as any).heading && /QUOTE|ESTIMATE|START|READY|PLANNING/i.test((secs[secs.length - 1] as any).heading?.x || '')
   return (
     <Document meta={metaFor(path, extraLd)}>
       <PageHero h1={hero.heading} eyebrow={hero.eyebrow} blocks={hero.blocks} img={heroImg} photo={heroImg ? undefined : core?.photo || photos[0]} trail={trail} />
       <PhotoBand cats={BAND[famKey || path] || ['composite', 'railings']} heading="Recent work across Ottawa" />
       <Sections sections={secs} fallbackPhotos={photos} />
+      {calc ? <section id="deck-pricing" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20"><DeckCalculator id={famKey!} material={calc.material} intro={<CalcIntro title={calc.title} text={calc.text} />} /></div></section> : null}
       <MoreFaqs items={more} heading={fam ? `${fam.label} questions, answered` : undefined} />
       {fam ? <RelatedAreas family={famKey!} current={area} /> : null}
+      {consultPage ? <ConsultOfferCompact pricing={calc ? '#deck-pricing' : undefined} /> : null}
       <EstimateSection heading={plain((secs.find((x) => x.kind === 'contact') as any)?.heading?.x || '') || undefined} photo={photos[0]} />
     </Document>
   )
@@ -121,7 +133,7 @@ export function Home() {
     address: { '@type': 'PostalAddress', streetAddress: BRAND.street, addressLocality: 'Ottawa', addressRegion: 'ON', postalCode: BRAND.postal, addressCountry: 'CA' },
     openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '08:00', closes: '18:00' }],
     areaServed: AREAS.map(([, n]) => n).concat(['Ottawa', 'Richmond', 'Almonte', 'Calabogie', 'Mississippi Mills']), sameAs: [BRAND.instagram, BRAND.facebook] }]
-  const meta = metaFor('/', [...ld, faqLd(toQA(pickFaqs('/', [], 5)))]); meta.ld = (meta.ld || []).filter((s) => !/"LocalBusiness"/.test(s))
+  const meta = metaFor('/', [...ld, faqLd(toQA(pickFaqs('/', [], 5, consultPins('/'))))]); meta.ld = (meta.ld || []).filter((s) => !/"LocalBusiness"/.test(s))
   return (
     <Document meta={meta}>
       {/* 01 HERO */}
@@ -136,7 +148,7 @@ export function Home() {
             <div className="reveal">
               <p className="max-w-xl text-[18px] leading-relaxed text-ivory/80">Premium decks, outdoor structures, and backyard living spaces designed and built in Ottawa.</p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Btn to="/contacts#estimate">Get a free estimate <Arrow /></Btn>
+                <Btn to="/contacts#estimate">Get your free budget estimate <Arrow /></Btn>
                 <Btn to="/gallery" variant="ghost-light">Explore our projects</Btn>
               </div>
             </div>
@@ -196,8 +208,8 @@ export function Home() {
       <Transformations />
       {/* mid-page estimate nudge */}
       <div className="mid-cta bg-white"><div className="mx-auto flex max-w-[1440px] flex-col items-center justify-center gap-3 px-5 pb-4 pt-2 text-center sm:flex-row sm:gap-5 lg:px-10">
-        <p className="text-[16px] font-medium text-graphite/70">Like what you see? Let's talk about your backyard.</p>
-        <Btn to="#estimate-team">Get a free estimate <Arrow /></Btn>
+        <p className="text-[16px] font-medium text-graphite/70">Like what you see? See what your deck could cost.</p>
+        <Btn to="#deck-pricing">Get instant deck pricing <Arrow /></Btn>
       </div></div>
 
       {/* 05 HOW IT WORKS: 3D design vs built + the 4 steps */}
@@ -218,12 +230,21 @@ export function Home() {
             <div className="vs-media"><img src={imgSrc(PHOTOS.storeyEnclosure.file)} alt="The finished deck built from the 3D design: second-storey composite deck with black aluminum railing and under-deck storage" loading="lazy" /><span className="vs-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>REAL PHOTO</span></div>
           </figure>
         </div>
-        <ol className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {[['Free consultation', 'We visit, measure your yard and talk through options.'], ['Design in 3D', 'See layout, materials and railings in 3D. Revise until it is right.'], ['Clear estimate', 'A straightforward proposal. No pressure, no surprises.'], ['Build', 'Permits, materials and a crew that builds what you approved.']].map(([t, d], i) => (
-            <li key={t} className="reveal rounded-2xl border border-graphite/10 bg-ivory p-5"><span className="font-display text-[13px] font-bold tracking-[0.18em] text-bronze-dark">STEP {i + 1}</span><p className="mt-2 text-[16px] font-semibold">{t}</p><p className="mt-1 text-[14px] leading-snug text-graphite/60">{d}</p></li>
-          ))}
-        </ol>
-        <div className="mt-8 flex flex-wrap justify-center gap-3"><Btn to="/contacts#estimate" variant="dark">Book a design consultation <Arrow /></Btn></div>
+      </div></section>
+
+      {/* quick deck pricing: same calculator and prices as /decks */}
+      <section id="deck-pricing" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+        <DeckCalculator id="home-calc" target="#estimate-team" intro={<CalcIntro title="What would your dream deck cost?" text="Get an instant preliminary price for your new deck. Explore your options, understand your investment and start planning your outdoor space, without an appointment or commitment." />} />
+      </div></section>
+
+      {/* the residential journey + consultation offer */}
+      <section className="bg-white" id="process"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+        <div className="reveal grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
+          <div><Eyebrow>Your project, step by step</Eyebrow><h2 className="mt-5 font-display text-[clamp(2rem,4vw,3.4rem)] font-semibold leading-[1.02] tracking-[-0.035em]">From first price to finished deck.</h2></div>
+          <p className="max-w-lg text-[17px] leading-relaxed text-graphite/70 lg:justify-self-end">Pricing and advice are free from the start. You only invest when you're ready for detailed, on-site project planning.</p>
+        </div>
+        <JourneySteps />
+        <ConsultOffer to="#estimate-team" />
       </div></section>
       {/* reels */}
       <Reels />
@@ -232,7 +253,7 @@ export function Home() {
       <Crew />
 
       {/* estimate form after the team */}
-      <EstimateSection id="estimate-team" eyebrow="Free estimate" heading="Meet the crew in your backyard." sub="Tell us about your project and our team will reach out within 24 hours to book your free on-site consultation." photo={PHOTOS.coveredPatio} />
+      <EstimateSection id="estimate-team" eyebrow="Free budget estimate" heading="Meet the crew in your backyard." sub="Tell us about your project and our team will reach out within 24 hours for a complimentary phone consultation." photo={PHOTOS.coveredPatio} />
 
       {/* 14 REVIEWS */}
       {/* Trust: original copy + project stats, compact */}
@@ -256,7 +277,7 @@ export function Home() {
       <Brands heading="HIGH-PERFORMANCE MATERIALS FROM TRUSTED BRAND" />
 
       {/* 08 FAQ */}
-      <MoreFaqs items={pickFaqs('/', [], 5)} heading="Answers before you build" dark />
+      <MoreFaqs items={pickFaqs('/', [], 5, consultPins('/'))} heading="Answers before you build" dark />
 
       {/* 09 SERVICE AREAS */}
       <ShowroomMap legacyHeading="Deck & Fence Services Across Ottawa" />
@@ -375,7 +396,7 @@ export function Faq() {
   if (q) qa.push([q, a.join('\n')])
   const trail: [string, string][] = [['Home', '/'], ['FAQ', '/faq']]
   return (
-    <Document meta={metaFor('/faq', [crumbLd(trail), faqLd([...qa, ...toQA(FAQS)])])}>
+    <Document meta={metaFor('/faq', [crumbLd(trail), faqLd([...qa, ...toQA(FAQS.filter((f) => !qa.some(([q]) => plain(q).toLowerCase() === plain(f.q).toLowerCase())))])])}>
       <PageHero h1={{ t: 'h1', x: 'FREQUENTLY ASKED QUESTIONS' }} blocks={[{ t: 'p', x: 'ANSWERS TO THE MOST COMMON QUESTIONS FROM OTTAWA HOMEOWNERS.' }, { t: 'p', x: `${FAQ_TOTAL} straight answers on cost, materials, permits, railings, hot tubs, saunas and more.` }]} photo={PHOTOS.evening} trail={trail} short />
       <FaqLibrary legacy={qa} />
       <EstimateSection />
@@ -387,7 +408,7 @@ export function Faq() {
 export function Contacts() {
   const trail: [string, string][] = [['Home', '/'], ['Contact', '/contacts']]
   return (
-    <Document meta={metaFor('/contacts', [crumbLd(trail), faqLd(toQA(pickFaqs('/contacts', [], 6)))])}>
+    <Document meta={metaFor('/contacts', [crumbLd(trail), faqLd(toQA(pickFaqs('/contacts', [], 6, consultPins('/contacts'))))])}>
       <section className="bg-charcoal pb-10 pt-36 text-ivory lg:pt-44">
         <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
           <Crumbs trail={trail} />
@@ -395,7 +416,7 @@ export function Contacts() {
           <p className="mt-5 max-w-xl text-[18px] text-ivory/75">You'll be Satisfied as well, we Promise!</p>
         </div>
       </section>
-      <MoreFaqs items={pickFaqs('/contacts', [], 6)} />
+      <MoreFaqs items={pickFaqs('/contacts', [], 6, consultPins('/contacts'))} />
       <TrustBar />
       <ProcessSteps />
       <EstimateSection heading="CONTACT INFO" sub="Tell us about your backyard project and let our team help bring it to life." photo={PHOTOS.longRailing} />
@@ -754,7 +775,7 @@ function ClientInterview() {
           <h2 className="mt-4 font-display text-[clamp(2.2rem,4.6vw,4rem)] font-bold leading-[1.02] tracking-tight">Hear it from our clients</h2>
           <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-ivory/75">Kanata homeowners talk about their new composite deck, on camera, in their own backyard. Hear what it was like working with our crew.</p>
           <a href={(settingsJson as any).googleReviewsUrl} target="_blank" rel="noopener" className="mt-8 flex items-center gap-3 text-[15px] text-ivory/70 hover:text-ivory"><Stars size={17} /><span><b className="font-semibold text-ivory">{G.value}</b> · {G.count} Google reviews</span></a>
-          <div className="mt-8 flex flex-wrap gap-3"><Btn to="/reviews" variant="primary">Read all reviews <Arrow /></Btn><Btn to="#estimate-team" variant="ghost-light">Get a free estimate</Btn></div>
+          <div className="mt-8 flex flex-wrap gap-3"><Btn to="/reviews" variant="primary">Read all reviews <Arrow /></Btn><Btn to="#estimate-team" variant="ghost-light">Get your free budget estimate</Btn></div>
         </div>
         <figure className="ci-video rv-video reveal" data-rv-video>
           <video src={asset('media/kanata-composite-deck-client-testimonial-preview.mp4')} data-full={asset('media/kanata-composite-deck-client-testimonial.mp4')} poster={imgSrc('kanata-composite-deck-client-testimonial.webp')} muted loop playsInline autoPlay preload="metadata" aria-label="Kanata homeowners talk about their new composite deck with Ottawa Deck Pro" />
@@ -809,7 +830,7 @@ export function Reviews() {
               <p className="eyebrow text-bronze-light">Client reviews</p>
               <h1 className="mt-4 font-display text-[clamp(2.4rem,5.4vw,4.6rem)] font-semibold leading-[1.02] tracking-[-0.035em]">Ottawa deck builder reviews</h1>
               <p className="mt-6 max-w-2xl text-[18px] leading-relaxed text-ivory/75">Real words from Ottawa homeowners who built with us. Every review below comes straight from our Google listing, unedited.</p>
-              <div className="mt-8 flex flex-wrap gap-3"><a href={GURL} target="_blank" rel="noopener" className="btn btn-primary">Read them on Google <Arrow /></a><Btn to="#estimate" variant="ghost-light">Get a free estimate</Btn></div>
+              <div className="mt-8 flex flex-wrap gap-3"><a href={GURL} target="_blank" rel="noopener" className="btn btn-primary">Read them on Google <Arrow /></a><Btn to="#estimate" variant="ghost-light">Get your free budget estimate</Btn></div>
             </div>
             <div className="rvp-score">
               <p className="flex items-center gap-2.5 text-[12px] font-semibold uppercase tracking-[0.22em] text-ivory/70"><span className="grid h-8 w-8 place-items-center rounded-full bg-white"><GLogo size={18} /></span>Google rating</p>
