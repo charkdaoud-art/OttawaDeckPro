@@ -493,7 +493,7 @@
   d.querySelectorAll('[data-fold]').forEach(function (f) {
     var body = f.querySelector('.fold-body'), btn = f.querySelector('.fold-btn')
     if (!body || !btn) return
-    if (body.scrollHeight <= body.clientHeight + 48) { f.classList.add('open'); btn.hidden = true; return }
+    if (body.scrollHeight <= body.clientHeight + 16) { f.classList.add('open'); btn.hidden = true; return }
     btn.addEventListener('click', function () {
       var open = f.classList.toggle('open')
       btn.setAttribute('aria-expanded', open ? 'true' : 'false')

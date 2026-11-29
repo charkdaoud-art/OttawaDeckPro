@@ -663,3 +663,8 @@ html.has-occ .site-header { top: var(--occ-h); }
 .consult-steps li.on .consult-step-n { background: rgba(124,188,66,.2); }
 .consult-steps .consult-lbl { margin: 0; letter-spacing: .1em; }
 .consult-steps .consult-sub { margin: 3px 0 0; display: block; }
+.fold-ivory .fold-body::after { background: linear-gradient(to bottom, rgba(247,245,240,0), #F7F5F0); }
+.fold-ivory .fold-btn { background: transparent; }
+.text-center.fold .fold-btn, .fold.text-center .fold-btn { margin-left: auto; margin-right: auto; }
+.fold-btn[hidden] { display: none; }
+.fold-xs .fold-body { max-height: 5.4rem; }

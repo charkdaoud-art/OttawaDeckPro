@@ -61,7 +61,7 @@ const MAP = imageMap as Record<string, string>
 const mapFile = (url: string) => MAP[url.split('/v1/')[0]] || ''
 
 /** Collapsible text. Everything is in the HTML; only the visible height changes. */
-export function Fold({ children, label = 'Read more', less = 'Show less', height = 'md', className = '' }: { children: React.ReactNode; label?: string; less?: string; height?: 'sm' | 'md'; className?: string }) {
+export function Fold({ children, label = 'Read more', less = 'Show less', height = 'md', className = '' }: { children: React.ReactNode; label?: string; less?: string; height?: 'xs' | 'sm' | 'md'; className?: string }) {
   return (
     <div className={`fold fold-${height} ${className}`} data-fold>
       <div className="fold-body">{children}</div>

@@ -10,7 +10,7 @@ import reviewsJson from '../content/collections/reviews.json'
 import { REVIEW_PICS } from './ui'
 import { Document, PageHero, Sections, Crumbs, crumbLd, StatsBand, Testimonials, FaqBlock, faqLd, EstimateSection, EstimateForm, Btn, Arrow, Eyebrow, Img, Brands, PhotoBand, TrustBar, ProcessSteps, type Meta } from './ui'
 import { DeckCalculator, CalcIntro, MAT_PHOTO } from './calculator'
-import { seoSwap, SeoIntro, SeoWork, SeoMore, SEO_COVER, SEO_FAM, SEO_REMOVED } from './seo'
+import { Fold, seoSwap, SeoIntro, SeoWork, SeoMore, SEO_COVER, SEO_FAM, SEO_REMOVED } from './seo'
 import { ConsultOffer, ConsultOfferCompact } from './consult'
 import { Divisions, Reels, ShowroomMap, LiveFeed, CommercialSpotlight, Transformations, ProjectWizard, Team, Crew, Media, Panel, WalkReel } from './divisions'
 import { TESTIMONIALS } from './site'
@@ -269,23 +269,8 @@ export function Home() {
 
       <TrustBar />
 
-      {/* 06 FEATURED PROJECTS */}
-      <section className="bg-ivory">
-        <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div><Eyebrow>REAL OTTAWA PROJECTS</Eyebrow><h2 className="mt-4 font-display text-[clamp(2.2rem,4.6vw,4rem)] font-bold tracking-tight">OUR PROJECTS</h2></div>
-            <Btn to="/gallery" variant="outline">View our projects <Arrow /></Btn>
-          </div>
-          <div className="mt-10 grid grid-flow-dense auto-rows-[220px] grid-cols-2 gap-3 md:auto-rows-[260px] md:grid-cols-4">
-            {projects.map((p, i) => (
-              <a key={p.file} href={href('/gallery')} className={`reveal group overflow-hidden rounded-2xl ${i === 0 ? 'col-span-2 row-span-2' : i === 4 ? 'row-span-2' : ''}`}>
-                <Img photo={p} className="h-full w-full object-cover transition duration-[1.2s] group-hover:scale-[1.05]" sizes="(min-width:768px) 25vw, 50vw" />
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
+      {/* before/after */}
+      <Transformations />
       {/* real client interview, featured */}
       <ClientInterview />
 
@@ -309,18 +294,35 @@ export function Home() {
               </a>
             ))}
           </div>
-          <p className="mx-auto mt-10 max-w-4xl text-center text-[17px] leading-relaxed text-graphite/70"><Inline text={seo} /></p>
+          <Fold height="xs" className="fold-ivory mx-auto mt-10 max-w-4xl text-center" label="Learn more"><p className="text-[17px] leading-relaxed text-graphite/70"><Inline text={seo} /></p></Fold>
         </div>
       </section>
 
 
-      {/* before/after */}
-      <Transformations />
-      {/* mid-page estimate nudge */}
-      <div className="mid-cta bg-white"><div className="mx-auto flex max-w-[1440px] flex-col items-center justify-center gap-3 px-5 pb-4 pt-2 text-center sm:flex-row sm:gap-5 lg:px-10">
-        <p className="text-[16px] font-medium text-graphite/70">Like what you see? See what your deck could cost.</p>
-        <Btn to="#deck-pricing">Get instant deck pricing <Arrow /></Btn>
-      </div></div>
+      {/* quick deck pricing: same calculator and prices as /decks */}
+      <section id="deck-pricing" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+        <DeckCalculator id="home-calc" target="#estimate-team" intro={<CalcIntro title="What would your dream deck cost?" text="Get an instant preliminary price for your new deck. Explore your options, understand your investment and start planning your outdoor space, without an appointment or commitment." />} />
+      </div></section>
+
+      {/* estimate form after the team */}
+      <EstimateSection id="estimate-team" eyebrow="Free budget estimate" heading="Let's plan your backyard." sub="Tell us about your project and our team will reach out within 24 hours for a complimentary phone consultation." photo={PHOTOS.coveredPatio} />
+
+      {/* 06 FEATURED PROJECTS */}
+      <section className="bg-ivory">
+        <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div><Eyebrow>REAL OTTAWA PROJECTS</Eyebrow><h2 className="mt-4 font-display text-[clamp(2.2rem,4.6vw,4rem)] font-bold tracking-tight">OUR PROJECTS</h2></div>
+            <Btn to="/gallery" variant="outline">View our projects <Arrow /></Btn>
+          </div>
+          <div className="mt-10 grid grid-flow-dense auto-rows-[220px] grid-cols-2 gap-3 md:auto-rows-[260px] md:grid-cols-4">
+            {projects.map((p, i) => (
+              <a key={p.file} href={href('/gallery')} className={`reveal group overflow-hidden rounded-2xl ${i === 0 ? 'col-span-2 row-span-2' : i === 4 ? 'row-span-2' : ''}`}>
+                <Img photo={p} className="h-full w-full object-cover transition duration-[1.2s] group-hover:scale-[1.05]" sizes="(min-width:768px) 25vw, 50vw" />
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* 05 HOW IT WORKS: 3D design vs built + the 4 steps */}
       <section className="bg-white" id="how-it-works"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
@@ -332,11 +334,6 @@ export function Home() {
         <DesignVsBuilt built={PHOTOS.aerialDeck} />
       </div></section>
 
-      {/* quick deck pricing: same calculator and prices as /decks */}
-      <section id="deck-pricing" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
-        <DeckCalculator id="home-calc" target="#estimate-team" intro={<CalcIntro title="What would your dream deck cost?" text="Get an instant preliminary price for your new deck. Explore your options, understand your investment and start planning your outdoor space, without an appointment or commitment." />} />
-      </div></section>
-
       {/* the residential journey + consultation offer */}
       <section className="bg-white" id="process"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
         <ConsultOffer to="#estimate-team" />
@@ -346,9 +343,6 @@ export function Home() {
 
       {/* 06 CREW */}
       <Crew />
-
-      {/* estimate form after the team */}
-      <EstimateSection id="estimate-team" eyebrow="Free budget estimate" heading="Meet the crew in your backyard." sub="Tell us about your project and our team will reach out within 24 hours for a complimentary phone consultation." photo={PHOTOS.coveredPatio} />
 
       {/* 14 REVIEWS */}
       {/* Trust: original copy + project stats, compact */}
