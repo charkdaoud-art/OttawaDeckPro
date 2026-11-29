@@ -1,0 +1,30 @@
+# ODP SEO Pages & Organic Growth Engine
+
+Permanent home of the SEO expansion project. Future sessions start here, not from chat history.
+
+## Files
+| File | What it is | How it is made |
+|---|---|---|
+| `registry/existing-pages.json` / `.csv` | Every indexable page on the live build: URL, title, meta, H1, canonical, sitemap, words, links in and out, calculator, form, FAQ, structured data | `python3 seo/scripts/inventory.py` after `npx tsx src/build.tsx` |
+| `registry/opportunities.csv` | All proposed topics, deduplicated against existing pages and blog posts, scored and phased | `python3 seo/scripts/opportunities.py` (edit the topic lists in that script) |
+| `registry/pages.json` | New pages once work starts: one record per page, lifecycle below | Edited per batch |
+| `TOP-100.md` | The first 100 opportunities, readable | Generated with the opportunities script |
+| `STRATEGY.md` | Audit findings, architecture, templates, linking, images, roadmap, rules | Written; update when decisions change |
+
+## Page lifecycle (`status` in pages.json)
+`proposed` → `approved-topic` → `in-development` → `awaiting-review` → `approved` → `published`
+Side states: `needs-verification`, `needs-improvement`, `consolidate`, `rejected`.
+Publishing one batch never approves the next.
+
+## Record fields (pages.json)
+`id, cluster, template, url, production_url, preview_url, title, meta_description, h1, primary_keyword, secondary_keywords[], intent, audience, geo, commercial_relevance, priority, overlaps[], related_posts[], incoming_links[], outgoing_links[], images[{file, source: real-project|before-after|customer-render|ai-concept|licensed, alt, caption}], calculator {preset_length, preset_width, material} | null, form: residential|commercial|wellness, structured_data[], content_review, technical_qa, status, published_on, updated_on, gsc {impressions, clicks, position, indexed} | null`
+
+## Hard rules (from the owner)
+- Never push, deploy or publish without explicit approval, per batch.
+- No invented reviews, projects, budgets, stats, certifications, staff credentials or competitor numbers.
+- Consultation is complimentary: never mention a fee, HST note or construction credit.
+- Prices only from `content/collections/pricing.json` (the calculator's source).
+- AI images are labelled "Design inspiration" or "Concept visualization"; never shown as our work.
+- No em dashes in copy. Short, direct writing.
+- One URL per search intent. Improve an existing page before adding a near-duplicate.
+- Wellness configurator: never touched.
