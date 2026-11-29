@@ -502,3 +502,14 @@
     })
   })
 })()
+
+/* Arriving on #estimate: go straight to the form tabs (on phones the intro text sits above the form) */
+;(function () {
+  function go() {
+    if (location.hash !== '#estimate') return
+    var t = document.querySelector('#estimate [data-lead-tabs]') || document.getElementById('estimate')
+    if (t) t.scrollIntoView({ block: 'start' })
+  }
+  if (document.readyState === 'complete') setTimeout(go, 60); else addEventListener('load', function () { setTimeout(go, 60) })
+  addEventListener('hashchange', go)
+})()

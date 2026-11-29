@@ -17,6 +17,7 @@ import { TESTIMONIALS } from './site'
 import { consultPins, pickFaqs, toQA, MoreFaqs, FaqLibrary, FAQS, FAQ_TOTAL, type Faq } from './faqs'
 const withFaqs = (path: string, n = 8, existing: string[] = []) => { const items = pickFaqs(path, existing, n); return { items, ld: items.length ? [faqLd(toQA(items))] : [] } }
 import settingsJson from '../content/collections/settings.json'
+import beforeAfterJson from '../content/collections/beforeAfter.json'
 import { DecksPage, RailingsPage, StainingPage, FencesPage } from './service'
 import { loadPosts } from './blog'
 const SETTINGS = settingsJson as any
@@ -100,7 +101,10 @@ export function ExistingPage({ path }: { path: string }) {
     const coverImg = cover ? imgSrc(cover.file) : heroImg && !SEO_REMOVED.has(heroImg.split('/').pop()!.split('?')[0]) ? heroImg : null
     const coverFile = coverImg?.split('/').pop()?.split('?')[0]
     const workPhotos = sf.work.filter((p) => p.file !== coverFile).slice(0, 9)
-    const taken = new Set<string>([coverFile || '', ...workPhotos.map((p) => p.file), ...REVIEW_PICS.slice(0, 3).map((p) => p.file), ...(calc ? Object.values(MAT_PHOTO).map((p) => p.file) : []), ...(famKey === 'deck-builder' ? [PHOTOS.ptLarge, PHOTOS.cedarDeck, PHOTOS.greyRaised, PHOTOS.storeyEnclosure].map((p) => p.file) : [])])
+    const taken = new Set<string>([coverFile || '', ...workPhotos.map((p) => p.file), ...REVIEW_PICS.slice(0, 3).map((p) => p.file), ...(calc ? Object.values(MAT_PHOTO).map((p) => p.file) : []), ...(famKey === 'deck-builder' ? [PHOTOS.ptLarge, PHOTOS.cedarDeck, PHOTOS.greyRaised, PHOTOS.twoLevel].map((p) => p.file) : [])])
+    // proof section photos: the 3D project's finished deck (first angle not already on the page) and the before/after pair
+    const built = [PHOTOS.aerialDeck, PHOTOS.luxuryCovered, PHOTOS.afterCovered].find((p) => !taken.has(p.file))!
+    ;[built.file, PHOTOS.storeyEnclosure.file, PHOTOS.beforeStorey.file].forEach((f) => taken.add(f))
     const fams: Record<string, string[]> = { 'aluminum-railing': ['railings'], 'glass-railing': ['railings'], 'deck-repair': ['wood', 'construction'], 'backyard-makeover': ['structures', 'composite'] }
     const pool = [...sf.side, ...photos, ...Object.values(PHOTOS).filter((p) => p.cats.some((c) => (fams[famKey!] || ['composite']).includes(c)) && !p.cats.includes('before-after')), ...Object.values(PHOTOS).filter((p) => !p.cats.some((c) => ['before-after', 'fences'].includes(c)) && !/^pkg|^deck-package/.test(p.file))].filter((p) => !SEO_REMOVED.has(p.file))
     const ss = seoSwap(secs, taken, pool)
@@ -123,6 +127,7 @@ export function ExistingPage({ path }: { path: string }) {
         <SeoIntro secs={intro} />
         <SeoWork heading={work?.heading} area={areaName} photos={workPhotos} noun={sf.noun} />
         {cards.length ? <Sections sections={cards} fallbackPhotos={side} /> : null}
+        <SeoProof built={built} area={areaName} />
         <Testimonials heading={tHeads[0]} eyebrow={tHeads[1]} limit={6} />
         <Crew />
         {ss.some((x) => x.kind === 'stats') ? <StatsBand dark /> : null}
@@ -161,6 +166,49 @@ function RelatedAreas({ family, current }: { family: string; current: string }) 
         </ul>
       </div>
     </section>
+  )
+}
+
+/* 3D design next to the finished deck (same project). Homepage and SEO pages. */
+export function DesignVsBuilt({ built }: { built: Photo }) {
+  return (
+    <div className="vs-wrap reveal mt-6">
+      <figure className="vs-card vs-design">
+        <div className="vs-label"><span className="vs-num">1</span><span><b>The 3D design</b><small>What you approve</small></span></div>
+        <div className="vs-media"><img src={imgSrc('3d-deck-design-rendering-composite-deck-covered-balcony-ottawa.webp')} alt="3D design rendering of a composite deck with picture-frame border and step lights under a covered balcony in Ottawa" loading="lazy" /><span className="vs-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z" /><path d="M12 22V12M21 7l-9 5-9-5" /></svg>3D RENDER</span></div>
+      </figure>
+      <div className="vs-arrow" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></div>
+      <figure className="vs-card vs-built">
+        <div className="vs-label"><span className="vs-num">2</span><span><b>Built by our crew</b><small>What you get</small></span></div>
+        <div className="vs-media"><img src={imgSrc(built.file)} alt="The finished deck built from the 3D design: composite deck with picture-frame border and lit stairs under a covered balcony" loading="lazy" /><span className="vs-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>REAL PHOTO</span></div>
+        <figcaption className="px-4 pb-3 pt-2 text-[13px] text-graphite/60">The client added the wide steps during the build.</figcaption>
+      </figure>
+    </div>
+  )
+}
+
+/* SEO pages: proof section, 3D vs built and a real before/after. */
+function SeoProof({ built, area }: { built: Photo; area: string }) {
+  const b = (beforeAfterJson as any).items[0]
+  return (
+    <section className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+      <div className="reveal grid gap-4 lg:grid-cols-2 lg:items-end">
+        <div><Eyebrow>Designed first, then built</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-semibold leading-[1.04] tracking-[-0.03em]">See your deck before we build it.</h2></div>
+        <p className="max-w-lg text-[16px] leading-relaxed text-graphite/70 lg:justify-self-end">Real Ottawa Deck Pro projects. Homeowners near {area} approve a 3D design first, then our crew builds it.</p>
+      </div>
+      <div className="mt-8"><DesignVsBuilt built={built} /></div>
+      <div className="mx-auto mt-14 max-w-[980px]">
+        <p className="eyebrow text-bronze">Before and after</p>
+        <div className="ba ba-wide reveal mt-4" data-ba style={{ ['--pos' as any]: '50%' }}>
+          <img src={imgSrc(b.after.src)} alt={b.after.alt} className="ba-img" loading="lazy" />
+          <div className="ba-before"><img src={imgSrc(b.before.src)} alt={b.before.alt} className="ba-img" loading="lazy" /></div>
+          <span className="ba-tag left-4">Before</span><span className="ba-tag right-4">After</span>
+          <input type="range" min="0" max="100" defaultValue="50" aria-label={`Compare before and after: ${b.title}`} className="ba-range" />
+          <span className="ba-handle" aria-hidden="true" />
+        </div>
+        <p className="mt-3 text-[14px] text-graphite/60">{b.title}</p>
+      </div>
+    </div></section>
   )
 }
 
@@ -265,18 +313,7 @@ export function Home() {
           <p className="max-w-lg text-[17px] leading-relaxed text-graphite/70 lg:justify-self-end">{viz}</p>
         </div>
         <p className="reveal mt-10 text-center font-display text-[clamp(1.25rem,2.2vw,1.7rem)] font-semibold tracking-[-0.02em]">Same deck. <span className="text-graphite/45">Designed first,</span> <span className="text-bronze-dark">then built.</span></p>
-        <div className="vs-wrap reveal mt-6">
-          <figure className="vs-card vs-design">
-            <div className="vs-label"><span className="vs-num">1</span><span><b>The 3D design</b><small>What you approve</small></span></div>
-            <div className="vs-media"><img src={imgSrc('3d-deck-design-rendering-composite-deck-covered-balcony-ottawa.webp')} alt="3D design rendering of a composite deck with picture-frame border and step lights under a covered balcony in Ottawa" loading="lazy" /><span className="vs-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z" /><path d="M12 22V12M21 7l-9 5-9-5" /></svg>3D RENDER</span></div>
-          </figure>
-          <div className="vs-arrow" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></div>
-          <figure className="vs-card vs-built">
-            <div className="vs-label"><span className="vs-num">2</span><span><b>Built by our crew</b><small>What you get</small></span></div>
-            <div className="vs-media"><img src={imgSrc(PHOTOS.aerialDeck.file)} alt="The finished deck built from the 3D design: composite deck with picture-frame border and lit stairs under a covered balcony" loading="lazy" /><span className="vs-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>REAL PHOTO</span></div>
-            <figcaption className="px-4 pb-3 pt-2 text-[13px] text-graphite/60">The client added the wide steps during the build.</figcaption>
-          </figure>
-        </div>
+        <DesignVsBuilt built={PHOTOS.aerialDeck} />
       </div></section>
 
       {/* quick deck pricing: same calculator and prices as /decks */}
@@ -463,11 +500,12 @@ export function Contacts() {
           <p className="mt-5 max-w-xl text-[18px] text-ivory/75">You'll be Satisfied as well, we Promise!</p>
         </div>
       </section>
-      <MoreFaqs items={pickFaqs('/contacts', [], 6, consultPins('/contacts'))} />
+      {/* form first: visitors from "Get your free budget estimate" land right on it */}
+      <EstimateSection heading="CONTACT INFO" sub="Tell us about your backyard project and let our team help bring it to life." photo={PHOTOS.twoLevelWhite} />
       <TrustBar />
       <ProcessSteps />
-      <EstimateSection heading="CONTACT INFO" sub="Tell us about your backyard project and let our team help bring it to life." photo={PHOTOS.longRailing} />
       <Testimonials heading="HOW OUR CLIENTS DESCRIBE US" />
+      <MoreFaqs items={pickFaqs('/contacts', [], 6, consultPins('/contacts'))} />
       <StatsBand dark />
     </Document>
   )

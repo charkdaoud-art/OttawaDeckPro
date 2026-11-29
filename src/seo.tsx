@@ -31,7 +31,7 @@ const CARD_PHOTO: [RegExp, Photo][] = [
   [/PRESSURE/i, PHOTOS.ptLarge],
   [/CEDAR/i, PHOTOS.cedarDeck],
   [/COMPOSITE/i, PHOTOS.greyRaised],
-  [/PVC/i, PHOTOS.storeyEnclosure],
+  [/PVC/i, PHOTOS.twoLevel],
 ]
 const local = (p: Photo): Block => ({ t: 'img', s: 'local:' + p.file, a: p.alt })
 

@@ -583,7 +583,9 @@ export function BlockList({ blocks, light = false }: { blocks: Block[]; light?: 
       else out.push(<p key={i}><Inline text={x} /></p>)
     } else if (b.t === 'a') {
       if (!b.x || /^Instant Quote!?$/i.test(b.x)) return
-      out.push(<p key={i}><a href={b.h?.startsWith('tel:') ? BRAND.phoneHref : href(b.h)} className={`btn ${light ? 'btn-ghost-light' : 'btn-outline'} mt-2`}>{b.x} <Arrow /></a></p>)
+      // owner, Nov 29 2026: quote buttons follow the site wording and land on the form (same /contacts link, plus #estimate)
+      const quote = /^\/contacts$/.test(b.h || '') && /^(Get a free quote|Get an Estimate)$/i.test(b.x)
+      out.push(<p key={i}><a href={b.h?.startsWith('tel:') ? BRAND.phoneHref : quote ? href('/contacts') + '#estimate' : href(b.h)} className={`btn ${light ? 'btn-ghost-light' : 'btn-outline'} mt-2`} {...(quote ? { 'data-track': 'cta_estimate' } : {})}>{quote ? 'Get your free budget estimate' : b.x} <Arrow /></a></p>)
     } else if (/^h[56]$/.test(b.t)) out.push(<h3 key={i} className="mt-8 text-[18px] font-semibold"><Inline text={b.x || ''} /></h3>)
   })
   flush(9999)

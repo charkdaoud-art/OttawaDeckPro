@@ -645,3 +645,6 @@ html.has-occ .site-header { top: var(--occ-h); }
 .seo-grid-big { grid-column: span 2; grid-row: span 2; }
 @media (min-width: 768px) { .seo-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 12rem; } }
 @media (min-width: 1280px) { .seo-grid { grid-auto-rows: 14rem; } }
+
+/* "Get your free budget estimate" links land on the form, clear of the sticky header */
+#estimate, [data-lead-tabs] { scroll-margin-top: 104px; }
