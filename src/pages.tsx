@@ -341,7 +341,7 @@ export function Home() {
       <section className="bg-white" id="process"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
         <div className="reveal grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
           <div><Eyebrow>Your project, step by step</Eyebrow><h2 className="mt-5 font-display text-[clamp(2rem,4vw,3.4rem)] font-semibold leading-[1.02] tracking-[-0.035em]">From first price to finished deck.</h2></div>
-          <p className="max-w-lg text-[17px] leading-relaxed text-graphite/70 lg:justify-self-end">Pricing and advice are free from the start. You only invest when you're ready for detailed, on-site project planning.</p>
+          <p className="max-w-lg text-[17px] leading-relaxed text-graphite/70 lg:justify-self-end">Transparent pricing from day one, then a complimentary professional design consultation at your home. Know your investment before you commit.</p>
         </div>
         <JourneySteps />
         <ConsultOffer to="#estimate-team" />

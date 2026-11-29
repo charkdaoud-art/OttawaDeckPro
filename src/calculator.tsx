@@ -12,7 +12,7 @@ export const PRELIM_NOTE = 'Preliminary pricing for a typical Ottawa install, be
 type Props = {
   id?: string // keeps radio names unique if a page ever holds two calculators
   material?: 'pt' | 'cedar' | 'composite' | 'pvc'
-  target?: string // the estimate section the "Discuss my project" button prefills
+  target?: string // the estimate section the "Speak with our team" button prefills
   intro?: React.ReactNode // split layout: intro + result on the left, inputs on the right
 }
 
@@ -55,8 +55,10 @@ export function DeckCalculator({ id = 'calc', material = 'composite', target = '
       <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-bronze-light">Your preliminary price</p>
       <p className="calc-total" data-calc-total aria-live="polite">$15,000 to $25,000</p>
       <p className="mt-5 text-[13px] leading-relaxed text-ivory/60">{PRELIM_NOTE}</p>
-      <a href={target} className="btn btn-primary mt-6 w-full justify-center" data-calc-cta>Discuss my project <Arrow /></a>
-      <p className="mt-3 text-center text-[12.5px] text-ivory/50">Free to ask. No obligation.</p>
+      <p className="mt-6 text-[15px] font-semibold text-ivory">Ready to bring your project to life?</p>
+      <p className="mt-1.5 text-[13.5px] leading-relaxed text-ivory/65">Speak with our team to review your preliminary pricing, explore your options and arrange a complimentary professional on-site consultation.</p>
+      <a href={target} className="btn btn-primary mt-5 w-full justify-center" data-calc-cta>Speak with our team <Arrow /></a>
+      <p className="mt-3 text-center text-[12.5px] text-ivory/50">No obligation. Just expert guidance.</p>
     </aside>
   )
   return (

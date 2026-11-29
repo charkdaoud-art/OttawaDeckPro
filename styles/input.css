@@ -648,3 +648,11 @@ html.has-occ .site-header { top: var(--occ-h); }
 
 /* "Get your free budget estimate" links land on the form, clear of the sticky header */
 #estimate, [data-lead-tabs] { scroll-margin-top: 104px; }
+
+/* Ottawa Deck Pro experience cards (complimentary model, Nov 29 2026) */
+.consult-ic { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 8px; border-radius: 14px; background: rgba(247,245,240,.08); color: #9ccf6c; }
+.consult-fig-accent .consult-ic { background: rgba(124,188,66,.18); }
+.consult-compact-ic { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 8px; border-radius: 11px; background: #F2F7EC; color: #3d6420; font-style: normal; }
+.consult-compact-figs span.on .consult-compact-ic { background: #fff; }
+.ef-assure { margin: 2px 0 12px; padding: 12px 14px; border-radius: 14px; background: #F2F7EC; font-size: 13.5px; line-height: 1.5; color: rgba(32,37,42,.72); }
+.ef-assure b { color: #121614; }
