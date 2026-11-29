@@ -166,8 +166,8 @@ function RelatedAreas({ family, current }: { family: string; current: string }) 
     <section className="bg-white">
       <div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10">
         <p className="eyebrow text-bronze">Also serving</p>
-        <ul className="mt-6 flex flex-wrap gap-2">
-          {slugs.map((p) => <li key={p}><a href={href(p)} className="chip">{M[p].title.split('|')[0].trim()}</a></li>)}
+        <ul className="areas mt-6">
+          {slugs.map((p) => <li key={p}><a href={href(p)} className="chip areas-link">{M[p].title.split('|')[0].trim()}</a></li>)}
         </ul>
       </div>
     </section>
