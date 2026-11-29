@@ -256,12 +256,12 @@
       if (form.company_website && form.company_website.value) return // spam
       var data = new FormData(form); data.append('page', location.pathname); data.append('form', form.getAttribute('data-form')); data.append('_subject', 'New estimate request from ottawadeckpro.ca')
       try { data.append('attribution', JSON.stringify(attribution(form))) } catch (e) {}
-      var consult = consultFor(form), C = window.ODP_CONSULT || { fee: 99, credit: 200 }
+      var consult = consultFor(form), C = window.ODP_CONSULT || { fee: 99, credit: 200, tax: '+ HST' }
       var done = function (sent, preview) {
         var first = ((form.name && form.name.value) || '').trim().split(' ')[0].replace(/[<>&"]/g, '')
         form.innerHTML = '<div class="ef-done"><div class="ef-done-check"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div><p class="mt-6 font-display text-[30px] font-extrabold tracking-tight">' + (sent ? 'Thank you' + (first ? ', ' + first : '') + '!' : 'Your request is ready.') + '</p><p class="mx-auto mt-3 max-w-sm text-[16px] leading-relaxed text-graphite/70">' +
           (!sent ? 'Something went wrong.' : consult ? 'Your project request has been received. A member of our team will be in touch within 24 hours to discuss your vision, answer your questions and help you set a preliminary budget.' : 'Thanks for sending your quote request. A team member will be in touch within 24 hours.') + '</p>' +
-          (consult ? '<div class="ef-next"><p><b>Your first phone consultation is complimentary.</b></p><p>When you\'re ready for the next step, our professional on-site design consultation is $' + C.fee + ', with a $' + C.credit + ' credit toward your construction contract when you choose Ottawa Deck Pro.</p></div>' : '') +
+          (consult ? '<div class="ef-next"><p><b>Your first phone consultation is complimentary.</b></p><p>When you\'re ready for the next step, our professional on-site design consultation is $' + C.fee + ' ' + (C.tax || '+ HST') + ', with a $' + C.credit + ' credit toward your construction contract when you choose Ottawa Deck Pro.</p></div>' : '') +
           (sent ? '<div class="ef-spam"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><p><b>We just emailed you a confirmation.</b> Not in your inbox? Check your spam or junk folder and mark it <b>Not junk</b> so you get our future emails.</p></div>' : '') +
           '<a href="/gallery" class="btn btn-dark mt-6">See our recent projects</a>' + (preview ? '<p class="mt-4 text-[12px] text-graphite/45">Preview site: nothing was sent.</p>' : '') + '</div>'
         form.scrollIntoView({ behavior: 'smooth', block: 'center' })

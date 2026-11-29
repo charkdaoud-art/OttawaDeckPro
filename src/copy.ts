@@ -5,8 +5,8 @@ import blocksJson from '../content/blocks.json'
 import consultJson from '../content/collections/consultation.json'
 import type { Block } from './parse'
 
-const C = consultJson as { fee: number; credit: number }
-const FEE = '$' + C.fee, CREDIT = '$' + C.credit
+const C = consultJson as { fee: number; credit: number; tax?: string }
+const FEE = '$' + C.fee + ' ' + (C.tax || '+ HST'), CREDIT = '$' + C.credit
 
 export const COPY_OVERRIDES: { path: string; i: number; from: string; to: string; why: string }[] = [
   {
@@ -19,7 +19,7 @@ export const COPY_OVERRIDES: { path: string; i: number; from: string; to: string
     path: '/faq', i: 50,
     from: 'Yes! We offer a full 3D design consultation for $349, which includes three custom renderings of your space. If you move forward with Ottawa DeckPro for construction, we apply the fee toward your project, so the design ends up being free.',
     to: `Yes! Personalized 3D renderings are part of our ${FEE} professional on-site design consultation, together with a custom 2D layout and a detailed construction estimate. If you move forward with Ottawa DeckPro for construction, we apply a ${CREDIT} credit toward your construction contract.`,
-    why: 'Old $349 design consultation replaced by the $99 consultation with a $200 construction credit. NEEDS OWNER CONFIRMATION.',
+    why: 'Old $349 design consultation replaced by the $99 consultation with a $200 construction credit (owner confirmed Nov 29 2026).',
   },
 ]
 

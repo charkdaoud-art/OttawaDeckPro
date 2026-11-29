@@ -1,10 +1,22 @@
 {
-  "note": "Residential consultation model (2027). Change the fee or credit here only: the site, the confirmation popup and the confirmation email all read these values. Business terms (HST, payment timing, cancellation, refunds, credit expiry, minimum contract) are NOT set yet, so the site never states them.",
+  "note": "Residential consultation model (2027). Change the fee, credit or tax label here only: the site, the confirmation popup, the confirmation email and the FAQ all read these values. Owner decisions (Nov 29 2026): applies to every residential service; any payment is HST on top. Still not set, so never stated: payment timing, cancellation, refunds, credit expiry, minimum contract.",
   "currency": "CAD",
   "fee": 99,
   "credit": 200,
-  "appliesTo": ["Deck", "Railing", "Backyard Makeover", "3D Design"],
-  "free": ["Preliminary pricing (online calculator or our team)", "Initial phone consultation", "General project guidance", "Submitting a project request"],
+  "appliesTo": [
+    "Deck",
+    "Railing",
+    "Fences",
+    "Staining",
+    "Backyard Makeover",
+    "3D Design"
+  ],
+  "free": [
+    "Preliminary pricing (online calculator or our team)",
+    "Initial phone consultation",
+    "General project guidance",
+    "Submitting a project request"
+  ],
   "deliverables": [
     "Travel to your property",
     "Professional on-site measurements",
@@ -32,5 +44,6 @@
     "Previous Customer",
     "Home and Garden Show",
     "Other"
-  ]
+  ],
+  "tax": "+ HST"
 }

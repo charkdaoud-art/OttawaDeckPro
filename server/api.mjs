@@ -123,7 +123,7 @@ function welcomeEmail({ first, service, area, base, consult = false }) {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F7EC;border-radius:16px"><tr><td style="padding:22px 22px 20px">
       <div style="font-size:12px;font-weight:700;letter-spacing:.2em;color:#5C8F31;text-transform:uppercase">Here's what happens next</div>
       <div style="font-size:15px;line-height:1.6;color:#3f4542;margin-top:10px">We'll start with a <b>complimentary phone consultation</b> to discuss your project, answer your questions and help you set a preliminary budget.</div>
-      <div style="font-size:15px;line-height:1.6;color:#3f4542;margin-top:10px">When you're ready, our <b style="color:#3d6420">$${CONSULT.fee} professional on-site design consultation</b> includes detailed measurements, personalized recommendations, a construction estimate, 2D plans and 3D renderings.</div>
+      <div style="font-size:15px;line-height:1.6;color:#3f4542;margin-top:10px">When you're ready, our <b style="color:#3d6420">$${CONSULT.fee} ${CONSULT.tax || '+ HST'} professional on-site design consultation</b> includes detailed measurements, personalized recommendations, a construction estimate, 2D plans and 3D renderings.</div>
       <div style="font-size:15px;line-height:1.6;color:#3f4542;margin-top:10px">Choose Ottawa Deck Pro to build your project and receive a <b style="color:#3d6420">$${CONSULT.credit} credit</b> toward your construction contract.</div>
     </td></tr></table>
   </td></tr>` : ''}

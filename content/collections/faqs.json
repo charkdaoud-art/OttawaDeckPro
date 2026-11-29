@@ -22,7 +22,7 @@
         "general"
       ],
       "q": "How much does a deck cost per square foot in Ottawa?",
-      "a": "Installed prices in Ottawa usually fall around $35 to $55 per sq ft for pressure-treated wood, $45 to $75 for composite and $60 to $90+ for PVC. Height, stairs, railings, access and site prep move a project up or down that range.",
+      "a": "Installed prices in Ottawa, before tax, usually fall around {p:pt} per sq ft for pressure-treated wood, {p:cedar} for cedar, {p:composite} for composite and {p:pvc} for PVC. Railings, stairs, height, access and site prep are added on top. Our deck calculator uses the same ranges.",
       "link": [
         "/post/deck-cost-ottawa",
         "Deck cost guide"
@@ -36,7 +36,7 @@
         "general"
       ],
       "q": "How much does a 12x12 deck cost in Ottawa?",
-      "a": "A 12x12 deck (144 sq ft) typically lands around $6,000 to $12,000+, depending mostly on material and how high it sits off the ground. Railings and stairs are the biggest add-ons at that size.",
+      "a": "A 12x12 deck (144 sq ft) works out to roughly {area:144:pt} in pressure-treated wood or {area:144:composite} in composite, before tax and before railings and stairs, which are the biggest add-ons at that size. Height and access move it within that range.",
       "link": [
         "/post/deck-cost-ottawa",
         "Deck cost guide"
@@ -50,7 +50,7 @@
         "general"
       ],
       "q": "How much does a 16x16 deck cost?",
-      "a": "A 16x16 deck (256 sq ft) is commonly in the $12,000 to $20,000+ range in Ottawa. Composite or PVC, glass railings and multiple stair runs push it toward the top.",
+      "a": "A 16x16 deck (256 sq ft) works out to roughly {area:256:pt} in pressure-treated wood, {area:256:composite} in composite or {area:256:pvc} in PVC, before tax. Railings, glass and multiple stair runs are added on top.",
       "link": [
         "/post/deck-cost-ottawa",
         "Deck cost guide"
@@ -782,7 +782,7 @@
         "design"
       ],
       "q": "Can I see my deck in 3D before it is built?",
-      "a": "Yes. Personalized 3D renderings are included in our {fee} professional on-site design consultation, together with a custom 2D layout and a detailed construction estimate. Build with us and we apply a {credit} credit toward your construction contract.",
+      "a": "Yes. Personalized 3D renderings are included in our {feetax} professional on-site design consultation, together with a custom 2D layout and a detailed construction estimate. Build with us and we apply a {credit} credit toward your construction contract.",
       "link": [
         "/faq#do-you-offer-design-or-3d-renderings-before-building",
         "About 3D design"
@@ -1355,7 +1355,7 @@
         "process"
       ],
       "q": "What happens during a deck estimate?",
-      "a": "It starts with a complimentary phone consultation about your vision, budget, materials and timeline. When you're ready for detailed planning, our {fee} professional on-site design consultation covers measurements, a site assessment, material and colour recommendations and a detailed construction estimate, with a 2D layout and 3D renderings.",
+      "a": "It starts with a complimentary phone consultation about your vision, budget, materials and timeline. When you're ready for detailed planning, our {feetax} professional on-site design consultation covers measurements, a site assessment, material and colour recommendations and a detailed construction estimate, with a 2D layout and 3D renderings.",
       "link": [
         "/contacts",
         "Start planning"
@@ -1698,7 +1698,7 @@
         "consultation"
       ],
       "q": "Do you offer free estimates?",
-      "a": "Yes! We offer complimentary preliminary deck pricing through our online calculator and free phone consultations to help you understand your project options and approximate investment. If you're ready for detailed planning, our professional on-site design consultation is {fee} and includes personalized project recommendations, measurements, a detailed construction estimate, 2D plans and 3D renderings.",
+      "a": "Yes! We offer complimentary preliminary deck pricing through our online calculator and free phone consultations to help you understand your project options and approximate investment. If you're ready for detailed planning, our professional on-site design consultation is {feetax} and includes personalized project recommendations, measurements, a detailed construction estimate, 2D plans and 3D renderings.",
       "link": [
         "/decks#calculator",
         "Try the deck calculator"
@@ -1711,7 +1711,7 @@
         "consultation"
       ],
       "q": "What is included in the {fee} on-site design consultation?",
-      "a": "Our professional consultation includes an on-site visit, property measurements, a site assessment, material and colour recommendations, personalized design guidance, a detailed construction estimate, a custom 2D layout and personalized 3D project renderings.",
+      "a": "Our professional consultation ({feetax}) includes an on-site visit, property measurements, a site assessment, material and colour recommendations, personalized design guidance, a detailed construction estimate, a custom 2D layout and personalized 3D project renderings.",
       "link": null,
       "id": "what-is-included-in-the-on-site-design-consultation"
     },

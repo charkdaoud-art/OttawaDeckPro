@@ -66,7 +66,7 @@ export function Document({ meta, children, dark = true }: { meta: Meta; children
       </head>
       <body className={`bg-ivory text-graphite antialiased ${dark ? 'has-dark-hero' : ''}`}>
         <a href="#main" className="skip">Skip to content</a>
-        <script dangerouslySetInnerHTML={{ __html: `window.ODP_CONSULT=${JSON.stringify({ fee: (consultJson as any).fee, credit: (consultJson as any).credit })}` }} />
+        <script dangerouslySetInnerHTML={{ __html: `window.ODP_CONSULT=${JSON.stringify({ fee: (consultJson as any).fee, credit: (consultJson as any).credit, tax: (consultJson as any).tax })}` }} />
         <script type="application/json" id="odp-occasions" dangerouslySetInnerHTML={{ __html: JSON.stringify(occasionsJson).replace(/</g, '\\u003c') }} />
         <Header />
         <main id="main">{children}</main>
@@ -485,7 +485,7 @@ export function EstimateForm({ wellness = false, kind }: { wellness?: boolean; k
   const budget = <Choice label="Budget range" name="budget" opts={['Under $20K', '$20K to $40K', '$40K to $60K', '$60K to $90K', '$90K+']} />
   const timeline = <Choice label="Desired timeline" name="timeline" opts={['As soon as possible', 'Spring 2027', 'Summer 2027', 'Fall 2027', 'Just planning']} />
   const cta = { residential: 'Get my free budget estimate', commercial: 'Discuss your commercial project', wellness: 'Request a wellness quote' }[k]
-  const C = consultJson as { fee: number; credit: number; appliesTo: string[]; leadSources: string[] }
+  const C = consultJson as { fee: number; credit: number; tax: string; appliesTo: string[]; leadSources: string[] }
   const title = { residential: 'Tell us about your backyard', commercial: 'Tell us about your property', wellness: 'Plan your wellness retreat' }[k]
   return (
     <form className="estimate-form ef reveal" data-form={k} noValidate encType="multipart/form-data" {...(k === 'residential' ? { 'data-consult-applies': C.appliesTo.join('|') } : {})}>
@@ -528,7 +528,7 @@ export function EstimateForm({ wellness = false, kind }: { wellness?: boolean; k
       </div>
 
       <input type="text" name="company_website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden="true" />
-      {k === 'residential' ? <p className="ef-consult" data-consult-note><b>Free to get started.</b> Initial project pricing and phone consultations are complimentary. Our professional on-site design consultation is ${C.fee}, with a ${C.credit} credit toward your construction contract when you choose Ottawa Deck Pro. No payment is required to send this request.</p> : null}
+      {k === 'residential' ? <p className="ef-consult" data-consult-note><b>Free to get started.</b> Initial project pricing and phone consultations are complimentary. Our professional on-site design consultation is ${C.fee} {C.tax}, with a ${C.credit} credit toward your construction contract when you choose Ottawa Deck Pro. No payment is required to send this request.</p> : null}
       <button type="submit" className="ef-submit">{cta} <Arrow /></button>
       <div className="ef-trust">
         <span><Svg k="star" size={14} />{(settingsJson as any).googleRating.value} · {(settingsJson as any).googleRating.count} Google reviews</span><span>WSIB covered</span><span>$5M insured</span>

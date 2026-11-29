@@ -88,7 +88,7 @@ export function ExistingPage({ path }: { path: string }) {
     'pvc-deck': { material: 'pvc', title: `Price your PVC deck in ${areaName}.`, text: `See an instant preliminary range for a new PVC deck in ${areaName}, then compare it with composite or wood in one tap.` },
   }
   const calc = famKey ? CALC[famKey] : undefined
-  const consultPage = (famKey && ['deck-builder', 'composite-deck', 'pvc-deck', 'aluminum-railing', 'glass-railing', 'backyard-makeover'].includes(famKey)) || path === '/backyard-makeover'
+  const consultPage = (famKey && ['deck-builder', 'composite-deck', 'pvc-deck', 'aluminum-railing', 'glass-railing', 'backyard-makeover', 'deck-repair'].includes(famKey)) || path === '/backyard-makeover'
   const finalCta = secs.length && (secs[secs.length - 1] as any).heading && /QUOTE|ESTIMATE|START|READY|PLANNING/i.test((secs[secs.length - 1] as any).heading?.x || '')
   return (
     <Document meta={metaFor(path, extraLd)}>

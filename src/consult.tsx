@@ -5,8 +5,10 @@ import React from 'react'
 import consultJson from '../content/collections/consultation.json'
 import { Arrow, Btn } from './ui'
 
-export const CONSULT = consultJson as { fee: number; credit: number; appliesTo: string[]; deliverables: string[]; leadSources: string[] }
-export const FEE = `$${CONSULT.fee}`
+export const CONSULT = consultJson as { fee: number; credit: number; tax: string; appliesTo: string[]; deliverables: string[]; leadSources: string[] }
+export const FEE_AMT = `$${CONSULT.fee}`
+export const TAX = CONSULT.tax || '+ HST'
+export const FEE = `${FEE_AMT} ${TAX}` // in sentences the fee always carries its tax note
 export const CREDIT = `$${CONSULT.credit}`
 export const EXTRA = `$${CONSULT.credit - CONSULT.fee}`
 
@@ -43,7 +45,7 @@ export function ConsultOffer({ to = '#estimate', id }: { to?: string; id?: strin
         <div className="mt-7 flex flex-wrap items-center gap-4"><Btn to={to}>Speak with our team <Arrow /></Btn><span className="text-[14px] text-ivory/55">Free to start. No payment to send a request.</span></div>
       </div>
       <div className="consult-figs">
-        <div className="consult-fig"><span className="consult-amt">{FEE}</span><span className="consult-lbl">Professional on-site design consultation</span><span className="consult-sub">Measurements, estimate, 2D plan and 3D renderings</span></div>
+        <div className="consult-fig"><span className="consult-amt">{FEE_AMT}<small className="consult-tax">{TAX}</small></span><span className="consult-lbl">Professional on-site design consultation</span><span className="consult-sub">Measurements, estimate, 2D plan and 3D renderings</span></div>
         <div className="consult-fig consult-fig-accent"><span className="consult-amt">{CREDIT}</span><span className="consult-lbl">Construction credit</span><span className="consult-sub">Your consultation fee credited back, plus an additional {EXTRA} from us</span></div>
         <p className="consult-tag">Because when you invest in us, we invest in you.</p>
       </div>
@@ -63,7 +65,7 @@ export function ConsultOfferCompact({ to = '#estimate', pricing }: { to?: string
             <p className="mt-1.5 text-[14.5px] leading-relaxed text-graphite/65">When you're ready, our {FEE} on-site design consultation includes measurements, a detailed estimate, a 2D layout and 3D renderings. Build with us and we apply a {CREDIT} credit toward your construction contract.</p>
           </div>
           <div className="consult-compact-figs">
-            <span><b>{FEE}</b>On-site design consultation</span>
+            <span><b>{FEE_AMT}<small className="consult-tax">{TAX}</small></b>On-site design consultation</span>
             <span className="on"><b>{CREDIT}</b>Construction credit</span>
           </div>
           <div className="flex flex-wrap gap-2 lg:flex-col">
