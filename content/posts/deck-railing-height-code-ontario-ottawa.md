@@ -8,7 +8,7 @@ cover: grey-composite-deck-white-railing-stairs-ottawa.webp
 coverAlt: Raised grey composite deck with white aluminum railing and stairs in Ottawa
 keyword: deck railing height Ontario
 category: Permits & code
-status: draft
+status: published
 ---
 How high does a deck railing have to be? The answer is not one number. The **deck railing height in Ontario** depends on how far the deck sits above the ground, and a few other rules decide how the railing has to be built.
 
