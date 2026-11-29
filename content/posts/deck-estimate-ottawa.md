@@ -117,7 +117,7 @@ The cheapest number is not always the cheapest deck. Make sure you are comparing
 
 ## Why Ottawa Deck Pro
 
-We are a family-owned team based in Stittsville, with over 50 years of combined experience. We are WSIB covered, carry $5M in liability insurance and back our work with a 2-year workmanship warranty. We design in 3D first, so you see your deck before we build, and our own crew does the work. We are BBB accredited and rated 5.0 on Google with 100+ [reviews](/reviews).
+We are a family-owned team based in Stittsville, with over 50 years of combined experience. We are WSIB covered, carry $5M in liability insurance and back our work with a 2-year workmanship warranty. We design in 3D first, so you see your deck before we build, and our own crew does the work. We are BBB accredited and rated 5.0 on Google. Read our [reviews](/reviews).
 
 We build across Ottawa, including [Kanata](/composite-deck-kanata), [Barrhaven](/deck-builder-barrhaven), [Stittsville](/pvc-deck-stittsville), [Orleans](/deck-builder-orleans) and [Manotick](/composite-deck-manotick).
 
