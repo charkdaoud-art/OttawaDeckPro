@@ -376,7 +376,7 @@ export function ProjectWizard() {
           <div className="hidden" data-insp-pool>
             {P.map((p) => <span key={p.id} data-k={'residential ' + p.category} data-src={imgSrc(p.image.src)} data-alt={p.image.alt} data-concept="0" />)}
             {C.map((c) => <span key={c.src} data-k="commercial" data-src={imgSrc(c.src)} data-alt={c.alt} data-concept="0" />)}
-            {WELL.map((c) => <span key={c.src} data-k="wellness" data-src={imgSrc(c.src)} data-alt={c.alt} data-concept="0" />)}
+            {WELL.filter((c) => c !== WELL[1]).map((c) => <span key={c.src} data-k="wellness" data-src={imgSrc(c.src)} data-alt={c.alt} data-concept="0" />)}
           </div>
           <div className="mt-8 flex gap-3"><button type="button" className="btn btn-outline" data-wiz-back>Back</button><button type="button" className="btn btn-dark" data-wiz-next>Request a custom estimate <Arrow /></button></div>
         </div>

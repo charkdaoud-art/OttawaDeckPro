@@ -141,16 +141,20 @@ export function ExistingPage({ path }: { path: string }) {
       </Document>
     )
   }
+  // core pages: the hero photo is not repeated in the page's own image strips
+  const heroFile = (heroImg || imgSrc((core?.photo || photos[0]).file)).split('/').pop()!.split('?')[0]
+  const coreTaken = new Set([heroFile, ...photos.map((p) => p.file)])
+  const coreSecs = seoSwap(secs, coreTaken, Object.values(PHOTOS).filter((p) => p.cats.some((c) => (BAND[path] || ['composite']).includes(c)) && !photos.includes(p) && !SEO_REMOVED.has(p.file)))
   return (
     <Document meta={metaFor(path, extraLd)}>
       <PageHero h1={hero.heading} eyebrow={hero.eyebrow} blocks={hero.blocks} img={heroImg} photo={heroImg ? undefined : core?.photo || photos[0]} trail={trail} />
-      <PhotoBand cats={BAND[famKey || path] || ['composite', 'railings']} heading="Recent work across Ottawa" />
-      <Sections sections={secs} fallbackPhotos={photos} />
+      <PhotoBand cats={BAND[famKey || path] || ['composite', 'railings']} heading="Recent work across Ottawa" exclude={[...coreTaken]} />
+      <Sections sections={coreSecs} fallbackPhotos={photos} />
       {calc ? <section id="deck-pricing" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20"><DeckCalculator id={famKey!} material={calc.material} intro={<CalcIntro title={calc.title} text={calc.text} />} /></div></section> : null}
       <MoreFaqs items={more} heading={fam ? `${fam.label} questions, answered` : undefined} />
       {fam ? <RelatedAreas family={famKey!} current={area} /> : null}
       {consultPage ? <ConsultOfferCompact pricing={calc ? '#deck-pricing' : undefined} /> : null}
-      <EstimateSection heading={plain((secs.find((x) => x.kind === 'contact') as any)?.heading?.x || '') || undefined} photo={photos[0]} />
+      <EstimateSection heading={plain((secs.find((x) => x.kind === 'contact') as any)?.heading?.x || '') || undefined} photo={photos[photos.length - 1]} />
     </Document>
   )
 }
@@ -463,7 +467,7 @@ export function Gallery() {
         </div>
       </section>
       <MoreFaqs items={pickFaqs('/gallery', [], 6)} />
-      <EstimateSection heading="LIKE WHAT YOU SEE?" sub={find('/gallery', /DESIGN YOURS/i) || 'Let’s design yours.'} />
+      <EstimateSection heading="LIKE WHAT YOU SEE?" sub={find('/gallery', /DESIGN YOURS/i) || 'Let’s design yours.'} photo={{ file: 'ottawa-deck-pro-team.webp', alt: 'The Ottawa Deck Pro team', cats: [], w: 1600, h: 1000 }} />
     </Document>
   )
 }
@@ -688,7 +692,7 @@ export function Wellness() {
             <p className="mt-5 max-w-md text-[17px] leading-relaxed text-ivory/75">Pick a package, decking colour, sauna and plunge options, pergola, lighting and privacy, and watch a live 3D model and estimate update as you go.</p>
             <a href={href('/wellness/retreat-configurator')} className="btn btn-sage mt-8">Open the configurator <Arrow /></a>
           </div>
-          <a href={href('/wellness/retreat-configurator')} className="reveal block aspect-[4/3] overflow-hidden rounded-[28px]">{WELLP[1] ? <Media item={WELLP[1]} className="h-full w-full" /> : <Panel kind="wellness" className="h-full w-full" big />}</a>
+          <a href={href('/wellness/retreat-configurator')} className="reveal block aspect-[4/3] overflow-hidden rounded-[28px]"><Panel kind="wellness" className="h-full w-full" big /></a>
         </div>
       </section>
       <section className="bg-white">
@@ -788,7 +792,7 @@ export function Commercial() {
           <Eyebrow>Commercial project gallery</Eyebrow>
           <h2 className="reveal mt-4 font-display text-[clamp(2rem,4vw,3.4rem)] font-extrabold uppercase leading-[1] tracking-tight">Multi-unit work.</h2>
           {C.length ? null : <div className="mt-10 grid gap-3 lg:grid-cols-[1.4fr_1fr]"><Panel kind="commercial" className="aspect-[16/10] rounded-[28px]" big /><div className="flex flex-col justify-end rounded-[28px] bg-white p-8"><p className="font-display text-[26px] font-semibold leading-tight tracking-tight">Recent multi-unit work, on request.</p><p className="mt-3 text-[15px] leading-relaxed text-graphite/65">Ask us for photos and references from our 2026 condominium and multi-unit projects during your site review.</p><a href="#commercial-quote" className="btn btn-dark mt-6 self-start">Request a site review <Arrow /></a></div></div>}
-          {C.length ? <div className="mt-6 grid gap-3 md:grid-cols-3">{C.map((c: any) => <Media key={c.src} item={c} className="reveal aspect-[4/3] rounded-2xl" sizes="33vw" />)}</div> : null}
+          {C.length ? <div className="mt-6 grid gap-3 md:grid-cols-3">{C.filter((c: any) => c !== C[1]).map((c: any) => <Media key={c.src} item={c} className="reveal aspect-[4/3] rounded-2xl" sizes="33vw" />)}</div> : null}
         </div>
       </section>
 

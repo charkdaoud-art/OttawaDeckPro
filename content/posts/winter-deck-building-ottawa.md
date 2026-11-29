@@ -105,7 +105,7 @@ For many Ottawa homeowners, the best use of winter is planning. Here is what you
 3. **Sort out the permit.** If your deck needs one, plans and the permit application can be prepared over the winter.
 4. **Set your budget.** Use our [deck cost calculator](/decks#calculator) for a quick range.
 
-![Second-storey composite deck with black aluminum railing, lit stairs and under-deck storage in Ottawa](3d-deck-design-rendering-second-storey-composite-deck-ottawa.webp "Plan it over the winter, enjoy it all summer.")
+![3D design of a second-storey composite deck with black aluminum railing, lit stairs and under-deck storage in Ottawa](3d-deck-design-rendering-second-storey-composite-deck-ottawa.webp "The 3D design. Plan it over the winter, enjoy it all summer.")
 
 ## What does a deck cost in Ottawa?
 
