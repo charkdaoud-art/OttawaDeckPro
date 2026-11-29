@@ -135,7 +135,7 @@ export function Reels() {
   const list = reels as any[]
   const featured = (S.verifiedStats as any[]).find((s) => /views/i.test(s.label))
   // Until Reel URLs are added in the CMS, the slots show real project photos that link to the profiles (no fake view counts).
-  const fallback = [PHOTOS.frameStairs, PHOTOS.screenBbq, PHOTOS.ptBalcony, PHOTOS.brownStairs].map((ph, i) => ({ platform: i % 2 ? 'facebook' : 'instagram', url: i % 2 ? BRAND.facebook : BRAND.instagram, image: { src: ph.file, alt: ph.alt, source: 'actual', category: ph.cats[0] }, description: ph.alt.split(/ with | and /)[0] }))
+  const fallback = [PHOTOS.frameStairs, PHOTOS.greyWater, PHOTOS.ptBalcony, PHOTOS.brownStairs].map((ph, i) => ({ platform: i % 2 ? 'facebook' : 'instagram', url: i % 2 ? BRAND.facebook : BRAND.instagram, image: { src: ph.file, alt: ph.alt, source: 'actual', category: ph.cats[0] }, description: ph.alt.split(/ with | and /)[0] }))
   const cards = list.length ? list : fallback
   return (
     <section id="reels" className="overflow-hidden bg-charcoal text-ivory">

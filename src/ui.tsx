@@ -342,6 +342,7 @@ export const reviewTags = (q: string) => REVIEW_TAGS.filter(([, , re]) => re.tes
 export const Stars = ({ size = 15 }: { size?: number }) => <span className="stars inline-flex" aria-label="5 out of 5 stars">{[0, 1, 2, 3, 4].map((i) => <svg key={i} width={size} height={size} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1.5l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L10 14.8l-5.4 2.9 1.2-5.9L1.4 7.7l6-.7z" /></svg>)}</span>
 
 /* Review collage: Google rating summary, real client reviews, the client video and real project photos */
+export const REVIEW_PICS = [PHOTOS.riserLights, PHOTOS.whiteRailStairs, PHOTOS.screenClose, PHOTOS.secondStoreyGlass, PHOTOS.elevatedPrivacy, PHOTOS.stairDetail]
 export function Testimonials({ heading, eyebrow, noVideo = false, video, limit, allHref, showAll = false, headingTag = 'h2' }: { heading?: string; eyebrow?: string; noVideo?: boolean; video?: { src: string; preview: string; poster: string; caption: string; label: string }; limit?: number; allHref?: string; showAll?: boolean; headingTag?: 'h1' | 'h2' }) {
   const V = video || { src: 'media/testimonial-reel.mp4', preview: 'media/testimonial-preview.mp4', poster: 'ottawa-deck-pro-client-testimonial.webp', caption: 'Client testimonial · Ottawa Deck Pro on Instagram', label: 'Client video testimonial' }
   const ALL = ((reviewsJson as any).items as any[]).map((r) => ({ ...r, area: r.area || (TESTIMONIALS.find((t) => t.name === r.name) || ({} as any)).area || '' })) // every written review from the Google listing
@@ -363,7 +364,7 @@ export function Testimonials({ heading, eyebrow, noVideo = false, video, limit, 
       </div>
     </figure>
   )
-  const pics = [PHOTOS.riserLights, PHOTOS.whiteRailStairs, PHOTOS.screenClose, PHOTOS.secondStoreyGlass, PHOTOS.elevatedPrivacy, PHOTOS.stairDetail]
+  const pics = REVIEW_PICS
   const tiles: any[] = [
     <div key="sum" className="rv-tile rv-summary reveal">
       <p className="flex items-center gap-2.5 text-[12px] font-semibold uppercase tracking-[0.22em] text-ivory/70"><span className="grid h-8 w-8 place-items-center rounded-full bg-white"><GLogo size={18} /></span>Google rating</p>

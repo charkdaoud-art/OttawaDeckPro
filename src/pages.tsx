@@ -7,9 +7,10 @@ import { CTX, href, imgSrc, wixImage, Inline, plain, asset } from './lib'
 import { parsePage, type Block } from './parse'
 import { Stars, GLogo, REVIEW_TAGS, reviewTags } from './ui'
 import reviewsJson from '../content/collections/reviews.json'
+import { REVIEW_PICS } from './ui'
 import { Document, PageHero, Sections, Crumbs, crumbLd, StatsBand, Testimonials, FaqBlock, faqLd, EstimateSection, EstimateForm, Btn, Arrow, Eyebrow, Img, Brands, PhotoBand, TrustBar, ProcessSteps, type Meta } from './ui'
-import { DeckCalculator, CalcIntro } from './calculator'
-import { seoSwap, SeoIntro, SeoWork, SeoMore, SEO_COVER, SEO_SIDE, SEO_REMOVED } from './seo'
+import { DeckCalculator, CalcIntro, MAT_PHOTO } from './calculator'
+import { seoSwap, SeoIntro, SeoWork, SeoMore, SEO_COVER, SEO_FAM, SEO_REMOVED } from './seo'
 import { JourneySteps, ConsultOffer, ConsultOfferCompact } from './consult'
 import { Divisions, Reels, ShowroomMap, LiveFeed, CommercialSpotlight, Transformations, ProjectWizard, Team, Crew, Media, Panel, WalkReel } from './divisions'
 import { TESTIMONIALS } from './site'
@@ -93,7 +94,16 @@ export function ExistingPage({ path }: { path: string }) {
   const finalCta = secs.length && (secs[secs.length - 1] as any).heading && /QUOTE|ESTIMATE|START|READY|PLANNING/i.test((secs[secs.length - 1] as any).heading?.x || '')
   if (fam) {
     // SEO location page: main-site flow. Every original word and link stays in the HTML; long copy is folded.
-    const ss = seoSwap(secs)
+    // No photo twice on a page: cover, project grid, cards, review tiles and calculator thumbnails are reserved first.
+    const sf = SEO_FAM[famKey!]
+    const cover = SEO_COVER[famKey!]
+    const coverImg = cover ? imgSrc(cover.file) : heroImg && !SEO_REMOVED.has(heroImg.split('/').pop()!.split('?')[0]) ? heroImg : null
+    const coverFile = coverImg?.split('/').pop()?.split('?')[0]
+    const workPhotos = sf.work.filter((p) => p.file !== coverFile).slice(0, 9)
+    const taken = new Set<string>([coverFile || '', ...workPhotos.map((p) => p.file), ...REVIEW_PICS.slice(0, 3).map((p) => p.file), ...(calc ? Object.values(MAT_PHOTO).map((p) => p.file) : []), ...(famKey === 'deck-builder' ? [PHOTOS.ptLarge, PHOTOS.cedarDeck, PHOTOS.greyRaised, PHOTOS.storeyEnclosure].map((p) => p.file) : [])])
+    const fams: Record<string, string[]> = { 'aluminum-railing': ['railings'], 'glass-railing': ['railings'], 'deck-repair': ['wood', 'construction'], 'backyard-makeover': ['structures', 'composite'] }
+    const pool = [...sf.side, ...photos, ...Object.values(PHOTOS).filter((p) => p.cats.some((c) => (fams[famKey!] || ['composite']).includes(c)) && !p.cats.includes('before-after')), ...Object.values(PHOTOS).filter((p) => !p.cats.some((c) => ['before-after', 'fences'].includes(c)) && !/^pkg|^deck-package/.test(p.file))].filter((p) => !SEO_REMOVED.has(p.file))
+    const ss = seoSwap(secs, taken, pool)
     const firstWork = ss.findIndex((s: any) => s.kind === 'testimonials' || (s.kind === 'prose' && /^OUR WORK$/i.test(plain(s.heading?.x || ''))))
     const textOf = (s: any) => s.kind === 'prose' && (s.heading || s.blocks.some((b: any) => b.t !== 'img' && (b.x || '').trim()))
     const intro = ss.slice(0, firstWork < 0 ? 0 : firstWork).filter(textOf)
@@ -103,16 +113,15 @@ export function ExistingPage({ path }: { path: string }) {
     const tHeads = ss.filter((x) => x.kind === 'testimonials').map((x: any) => plain(x.heading?.x || '')).filter(Boolean)
     const brands = ss.find((s) => s.kind === 'brands') as any
     const faqSecs = ss.filter((s) => s.kind === 'faq') as any[]
-    const cover = SEO_COVER[famKey!]
-    const coverImg = cover ? imgSrc(cover.file) : heroImg && !SEO_REMOVED.has(heroImg.split('/').pop()!.split('?')[0]) ? heroImg : null
-    const side = [...SEO_SIDE, ...photos.filter((p) => !SEO_REMOVED.has(p.file))]
+    const side = pool.filter((p) => !taken.has(p.file))
+    const estPhoto = side.length > 1 ? side[side.length - 1] : side[0] || PHOTOS.multiLevel
     return (
       <Document meta={metaFor(path, extraLd)}>
         <PageHero h1={hero.heading} eyebrow={hero.eyebrow} blocks={hero.blocks} img={coverImg} photo={coverImg ? cover : side[0]} trail={trail} />
         <TrustBar />
         {calc ? <section id="deck-pricing" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20"><DeckCalculator id={famKey!} material={calc.material} intro={<CalcIntro title={calc.title} text={calc.text} />} /></div></section> : null}
         <SeoIntro secs={intro} />
-        <SeoWork heading={work?.heading} area={areaName} skip={coverImg?.split('/').pop()?.split('?')[0]} />
+        <SeoWork heading={work?.heading} area={areaName} photos={workPhotos} noun={sf.noun} />
         {cards.length ? <Sections sections={cards} fallbackPhotos={side} /> : null}
         <Testimonials heading={tHeads[0]} eyebrow={tHeads[1]} limit={6} />
         <Crew />
@@ -123,7 +132,7 @@ export function ExistingPage({ path }: { path: string }) {
         {brands ? <Brands heading={plain(brands.heading?.x || '')} /> : null}
         <RelatedAreas family={famKey!} current={area} />
         {consultPage ? <ConsultOfferCompact pricing={calc ? '#deck-pricing' : undefined} /> : null}
-        <EstimateSection heading={plain((ss.find((x) => x.kind === 'contact') as any)?.heading?.x || '') || undefined} photo={side[0]} />
+        <EstimateSection heading={plain((ss.find((x) => x.kind === 'contact') as any)?.heading?.x || '') || undefined} photo={estPhoto} />
       </Document>
     )
   }
@@ -165,7 +174,7 @@ const SERVICES = [
 export function Home() {
   const seo = find('/', /^Ottawa Deck Pro is a leading deck builder/)
   const viz = find('/', /^Our team provides realistic 3D/)
-  const projects = [PHOTOS.wrapStairs, PHOTOS.whiteRailSide, PHOTOS.glassGrey, PHOTOS.litStairs, PHOTOS.twoLevel, PHOTOS.treetopDeck, PHOTOS.raisedStorage, PHOTOS.ptGazebo]
+  const projects = [PHOTOS.wrapStairs, PHOTOS.whiteRailSide, PHOTOS.glassGrey, PHOTOS.litStairs, PHOTOS.twoLevel, PHOTOS.treetopDeck, PHOTOS.raisedStorage, PHOTOS.ptLarge]
   const ld = [{ '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': ORIGIN + '/#business', name: BRAND.name, url: ORIGIN, image: imgAbs('ottawa-deck-pro-logo.png'), telephone: '+1-613-639-1744', email: BRAND.email,
     address: { '@type': 'PostalAddress', streetAddress: BRAND.street, addressLocality: 'Ottawa', addressRegion: 'ON', postalCode: BRAND.postal, addressCountry: 'CA' },
     openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '08:00', closes: '18:00' }],

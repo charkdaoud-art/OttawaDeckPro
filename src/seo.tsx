@@ -10,26 +10,41 @@ import { Heading, BlockList, Btn, Arrow, Eyebrow, Sections } from './ui'
 // Photo the owner asked to drop from every SEO page (house wrap visible in the shot).
 export const SEO_REMOVED = new Set([PHOTOS.longRailing.file])
 
-export const SEO_COVER: Record<string, Photo> = {
-  'deck-builder': PHOTOS.aerialDeck,
+const X = PHOTOS
+/* Per service family: cover photo, project grid (9 shown, cover skipped) and side photos for the folded copy.
+   Each family gets photos of its own service. */
+export const SEO_FAM: Record<string, { cover?: Photo; work: Photo[]; side: Photo[]; noun: string }> = {
+  'deck-builder': { cover: X.aerialDeck, noun: 'Decks we built', work: [X.elevatedScreen, X.twoLevelWhite, X.litStairsFront, X.raisedScreen, X.porchStairsLit, X.smallComposite, X.wrapStairs, X.luxuryCovered, X.hero], side: [X.whiteRailSide, X.blackRailCorner] },
+  'composite-deck': { cover: X.hero, noun: 'Composite decks we built', work: [X.twoLevelWhite, X.litStairsFront, X.raisedScreen, X.porchStairsLit, X.elevatedScreen, X.wrapStairs, X.greyRaised, X.smallComposite, X.luxuryCovered], side: [X.brownStairs, X.groundComposite] },
+  'pvc-deck': { cover: X.luxuryCovered, noun: 'Decks we built', work: [X.twoLevelWhite, X.raisedScreen, X.litStairsFront, X.porchStairsLit, X.elevatedScreen, X.whiteRailRaised, X.pool, X.wrapStairs, X.hero], side: [X.multiLevel, X.compositeLounge] },
+  'aluminum-railing': { cover: X.whiteRailSide, noun: 'Railings we installed', work: [X.litStairsFront, X.twoLevelWhite, X.elevatedScreen, X.blackRailCorner, X.privacyCorner, X.whiteRailRaised, X.raisedScreen, X.greyStairs, X.frontPorch], side: [X.stairRailing, X.porchRailing] },
+  'glass-railing': { cover: X.glassGrey, noun: 'Glass railings we installed', work: [X.aerialDeck, X.frostedGlass, X.glassStairs, X.stoneStairs, X.townRailing, X.frontRailing, X.litStairsFront, X.twoLevelWhite, X.blackRailCorner], side: [X.loungeBalcony, X.privacyCorner] },
+  'deck-repair': { cover: X.cedarWrap, noun: 'Decks we rebuilt', work: [X.after1, X.after2, X.twoLevelWhite, X.ptBalcony, X.ptGazebo, X.build1, X.build2, X.whiteRailSide, X.ptRailing], side: [X.ptPlatform, X.cedarDeck] },
+  'backyard-makeover': { noun: 'Backyards we transformed', work: [X.aerialDeck, X.afterCovered, X.ptGazebo, X.elevatedScreen, X.pool, X.twoLevelWhite, X.porchStairsLit, X.portico2, X.raisedStorage], side: [X.coveredPatio, X.octagon] },
 }
-
-export const SEO_WORK: Photo[] = [PHOTOS.elevatedScreen, PHOTOS.twoLevelWhite, PHOTOS.litStairsFront, PHOTOS.raisedScreen, PHOTOS.porchStairsLit, PHOTOS.privacyDeck, PHOTOS.wrapStairs, PHOTOS.luxuryCovered, PHOTOS.hero, PHOTOS.stairDetail]
-export const SEO_SIDE: Photo[] = [PHOTOS.whiteRailSide, PHOTOS.stairDetail]
+export const SEO_COVER: Record<string, Photo> = Object.fromEntries(Object.entries(SEO_FAM).filter(([, v]) => v.cover).map(([k, v]) => [k, v.cover!]))
+export const SEO_WORK: Photo[] = SEO_FAM['deck-builder'].work
+export const SEO_SIDE: Photo[] = SEO_FAM['deck-builder'].side
 
 // "OUR DECKING OPTIONS" cards: our own photos instead of the old Wix ones
 const CARD_PHOTO: [RegExp, Photo][] = [
-  [/PRESSURE/i, PHOTOS.ptGazebo],
+  [/PRESSURE/i, PHOTOS.ptLarge],
   [/CEDAR/i, PHOTOS.cedarDeck],
-  [/COMPOSITE/i, PHOTOS.screenBbq],
+  [/COMPOSITE/i, PHOTOS.greyRaised],
   [/PVC/i, PHOTOS.storeyEnclosure],
 ]
 const local = (p: Photo): Block => ({ t: 'img', s: 'local:' + p.file, a: p.alt })
 
 /** Swap removed photos and card photos for our own. Text blocks are never touched. */
-export function seoSwap(secs: Section[]): Section[] {
+export function seoSwap(secs: Section[], taken: Set<string> = new Set(), pool: Photo[] = SEO_SIDE): Section[] {
   let k = 0
-  const swap = (b: Block) => (b.t === 'img' && b.s && !b.s.startsWith('local:') && SEO_REMOVED.has(mapFile(b.s)) ? local(SEO_SIDE[k++ % SEO_SIDE.length]) : b)
+  const swap = (b: Block) => {
+    if (b.t !== 'img' || !b.s || b.s.startsWith('local:')) return b
+    const f = mapFile(b.s)
+    if (!SEO_REMOVED.has(f) && !taken.has(f)) { if (f) taken.add(f); return b }
+    const p = pool.find((x) => !taken.has(x.file)) || pool[k++ % pool.length]
+    taken.add(p.file); return local(p)
+  }
   return secs.map((s: any) => {
     if (s.kind !== 'prose') return s.img ? { ...s, img: swap(s.img) } : s
     return {
@@ -65,15 +80,20 @@ export function SeoIntro({ secs }: { secs: Section[] }) {
   return (
     <section className="bg-white">
       <div className={`mx-auto grid max-w-[1440px] gap-8 px-5 py-12 lg:px-10 lg:py-16 ${rest.length ? 'lg:grid-cols-[1fr_1.25fr] lg:gap-16' : ''}`}>
-        <div className="reveal">{body(lead)}</div>
-        {rest.length ? <Fold height="sm" className="reveal">{rest.map((s, i) => <div key={i} className={i ? 'mt-8' : ''}>{body(s)}</div>)}</Fold> : null}
+        {rest.length ? <div className="reveal">{body(lead)}</div> : null}
+        {rest.length ? <Fold height="sm" className="reveal">{rest.map((s, i) => <div key={i} className={i ? 'mt-8' : ''}>{body(s)}</div>)}</Fold> : (
+          <div className="reveal max-w-3xl">
+            {lead.heading ? <Heading b={{ ...lead.heading, t: 'h2' }} className="font-display text-[clamp(1.6rem,3vw,2.4rem)] font-bold leading-[1.08] tracking-tight" /> : null}
+            <Fold height="sm" className="mt-4"><BlockList blocks={lead.blocks.filter((b: Block) => b.t !== 'img')} /></Fold>
+          </div>
+        )}
       </div>
     </section>
   )
 }
 
 /** Our work: real photos in a tidy grid, under the page's own "OUR WORK" heading when it has one. */
-export function SeoWork({ heading, area, skip, photos = SEO_WORK }: { heading?: Block; area: string; skip?: string; photos?: Photo[] }) {
+export function SeoWork({ heading, area, skip, photos = SEO_WORK, noun = 'Decks we built' }: { heading?: Block; area: string; skip?: string; photos?: Photo[]; noun?: string }) {
   photos = photos.filter((p) => p.file !== skip).slice(0, 9)
   return (
     <section className="bg-ivory">
@@ -81,7 +101,7 @@ export function SeoWork({ heading, area, skip, photos = SEO_WORK }: { heading?: 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <Eyebrow>Recent projects</Eyebrow>
-            {heading ? <Heading b={heading} className="mt-3 font-display text-[clamp(1.8rem,3.4vw,2.8rem)] font-bold uppercase leading-[1.05] tracking-tight" /> : <h2 className="mt-3 font-display text-[clamp(1.8rem,3.4vw,2.8rem)] font-bold leading-[1.05] tracking-tight">Decks we built near {area}</h2>}
+            {heading ? <Heading b={heading} className="mt-3 font-display text-[clamp(1.8rem,3.4vw,2.8rem)] font-bold uppercase leading-[1.05] tracking-tight" /> : <h2 className="mt-3 font-display text-[clamp(1.8rem,3.4vw,2.8rem)] font-bold leading-[1.05] tracking-tight">{noun} near {area}</h2>}
           </div>
           <a href={href('/gallery')} className="text-[14px] font-semibold text-bronze-dark hover:underline">See all projects →</a>
         </div>

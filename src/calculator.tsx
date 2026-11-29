@@ -6,7 +6,7 @@ import { PHOTOS, type Photo } from './site'
 import { Arrow, Img } from './ui'
 
 const P = pricingJson as any
-const MAT_PHOTO: Record<string, Photo> = { pt: PHOTOS.ptLarge, cedar: PHOTOS.cedarDeck, composite: PHOTOS.frameStairs, pvc: PHOTOS.greyWater }
+export const MAT_PHOTO: Record<string, Photo> = { pt: PHOTOS.ptGazebo, cedar: PHOTOS.cedarDeck, composite: PHOTOS.privacyDeck, pvc: PHOTOS.screenBbq }
 export const PRELIM_NOTE = 'Preliminary pricing for a typical Ottawa install, before tax. Final pricing depends on professional measurements, site conditions, material selections and the detailed scope of your project.'
 
 type Props = {
