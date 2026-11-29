@@ -40,13 +40,12 @@ export function ConsultOffer({ to = '#estimate', id }: { to?: string; id?: strin
       <div className="consult-copy">
         <p className="eyebrow text-bronze-light">Your commitment. Our commitment.</p>
         <h3 className="mt-4 font-display text-[clamp(1.7rem,3vw,2.5rem)] font-semibold leading-[1.06] tracking-[-0.03em]">Great outdoor spaces begin with thoughtful planning.</h3>
-        <p className="mt-4 text-[16px] leading-relaxed text-ivory/75">Start with complimentary online pricing and expert guidance from our team. When you're ready, our {FEE} professional on-site design consultation gives you personalized recommendations, detailed measurements, a comprehensive construction estimate, custom 2D plans and realistic 3D renderings.</p>
-        <p className="mt-3 text-[16px] leading-relaxed text-ivory/75">Choose Ottawa Deck Pro to build your project and we apply a {CREDIT} credit toward your construction contract.</p>
-        <div className="mt-7 flex flex-wrap items-center gap-4"><Btn to={to}>Speak with our team <Arrow /></Btn><span className="text-[14px] text-ivory/55">Free to start. No payment to send a request.</span></div>
+        <p className="mt-4 max-w-lg text-[16px] leading-relaxed text-ivory/75">Pricing and advice are always free. When you're ready for detailed planning, book our on-site design consultation. Build with us and we credit {CREDIT} toward your contract.</p>
+        <div className="mt-7"><Btn to={to}>Speak with our team <Arrow /></Btn></div>
       </div>
       <div className="consult-figs">
-        <div className="consult-fig"><span className="consult-amt">{FEE_AMT}<small className="consult-tax">{TAX}</small></span><span className="consult-lbl">Professional on-site design consultation</span><span className="consult-sub">Measurements, estimate, 2D plan and 3D renderings</span></div>
-        <div className="consult-fig consult-fig-accent"><span className="consult-amt">{CREDIT}</span><span className="consult-lbl">Construction credit</span><span className="consult-sub">Your consultation fee credited back, plus an additional {EXTRA} from us</span></div>
+        <div className="consult-fig"><span className="consult-amt">{FEE_AMT}<small className="consult-tax">{TAX}</small></span><span className="consult-lbl">On-site design consultation</span><span className="consult-sub">Measurements, estimate, 2D and 3D design</span></div>
+        <div className="consult-fig consult-fig-accent"><span className="consult-amt">{CREDIT}</span><span className="consult-lbl">Construction credit</span><span className="consult-sub">Your fee back, plus {EXTRA} from us</span></div>
         <p className="consult-tag">Because when you invest in us, we invest in you.</p>
       </div>
     </div>

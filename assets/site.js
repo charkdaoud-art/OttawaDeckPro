@@ -227,12 +227,10 @@
     try { var c = JSON.parse(sessionStorage.getItem('odp_calc') || 'null'); if (c && c.price) { out.calculator_used = c.used ? 'yes, sent from the calculator' : 'yes'; out.calculator_page = c.page; out.calculator_selections = c.selections; out.calculator_price = c.price } } catch (e) {}
     return out
   }
-  // "Other" reveals an optional text box; the residential consultation note shows only for services it applies to
+  // "Other" reveals an optional text box
   d.querySelectorAll('form[data-form]').forEach(function (form) {
     var src = form.querySelector('select[name="lead_source"]'), other = form.querySelector('[data-source-other]')
     src && other && src.addEventListener('change', function () { other.hidden = src.value !== 'Other'; if (other.hidden) { var i = other.querySelector('input'); if (i) i.value = '' } })
-    var note = form.querySelector('[data-consult-note]'), applies = (form.getAttribute('data-consult-applies') || '').split('|'), svc = form.querySelector('select[name="service"]')
-    if (note && svc) svc.addEventListener('change', function () { note.hidden = !!svc.value && applies.indexOf(svc.value) < 0 })
   })
   var consultFor = function (form) { var a = (form.getAttribute('data-consult-applies') || '').split('|'), s = form.querySelector('select[name="service"]'); return form.getAttribute('data-form') === 'residential' && !!s && a.indexOf(s.value) >= 0 }
 

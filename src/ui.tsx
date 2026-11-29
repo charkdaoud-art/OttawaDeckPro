@@ -528,7 +528,6 @@ export function EstimateForm({ wellness = false, kind }: { wellness?: boolean; k
       </div>
 
       <input type="text" name="company_website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden="true" />
-      {k === 'residential' ? <p className="ef-consult" data-consult-note><b>Free to get started.</b> Initial project pricing and phone consultations are complimentary. Our professional on-site design consultation is ${C.fee} {C.tax}, with a ${C.credit} credit toward your construction contract when you choose Ottawa Deck Pro. No payment is required to send this request.</p> : null}
       <button type="submit" className="ef-submit">{cta} <Arrow /></button>
       <div className="ef-trust">
         <span><Svg k="star" size={14} />{(settingsJson as any).googleRating.value} · {(settingsJson as any).googleRating.count} Google reviews</span><span>WSIB covered</span><span>$5M insured</span>
