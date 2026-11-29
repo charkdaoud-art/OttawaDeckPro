@@ -107,11 +107,11 @@ function welcomeEmail({ first, service, area, base, consult = false }) {
   <tr><td style="padding:28px 18px 6px">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
       <td width="50%" style="padding:0 6px 0 0;vertical-align:top">
-        <img src="${img('3d-deck-design-email.jpg')}" width="276" alt="3D design of a second-storey composite deck" style="display:block;width:100%;height:auto;border:0;border-radius:14px">
+        <img src="${img('3d-deck-design-covered-balcony-email.jpg')}" width="276" alt="3D design of a composite deck under a covered balcony" style="display:block;width:100%;height:auto;border:0;border-radius:14px">
         <div style="font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8a8f8b;padding-top:9px;text-align:center">The 3D design</div>
       </td>
       <td width="50%" style="padding:0 0 0 6px;vertical-align:top">
-        <img src="${img('built-deck-email.jpg')}" width="276" alt="The same deck built by Ottawa Deck Pro" style="display:block;width:100%;height:auto;border:0;border-radius:14px">
+        <img src="${img('built-deck-covered-balcony-email.jpg')}" width="276" alt="The same deck built by Ottawa Deck Pro" style="display:block;width:100%;height:auto;border:0;border-radius:14px">
         <div style="font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#5C8F31;padding-top:9px;text-align:center">Built by our crew</div>
       </td>
     </tr></table>
