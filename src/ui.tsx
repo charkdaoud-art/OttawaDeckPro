@@ -528,7 +528,6 @@ export function EstimateForm({ wellness = false, kind }: { wellness?: boolean; k
       </div>
 
       <input type="text" name="company_website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden="true" />
-      {k === 'residential' ? <p className="ef-assure"><b>Let's start with your vision.</b> Our team will discuss your project, help you set a preliminary budget and guide you through the next steps, including a complimentary professional on-site design consultation. No obligation. Just expert guidance.</p> : null}
       <button type="submit" className="ef-submit">{cta} <Arrow /></button>
       <div className="ef-trust">
         <span><Svg k="star" size={14} />{(settingsJson as any).googleRating.value} · {(settingsJson as any).googleRating.count} Google reviews</span><span>WSIB covered</span><span>$5M insured</span>
