@@ -222,7 +222,7 @@ const SERVICES = [
 export function Home() {
   const seo = find('/', /^Ottawa Deck Pro is a leading deck builder/)
   const viz = find('/', /^Our team provides realistic 3D/)
-  const projects = [PHOTOS.wrapStairs, PHOTOS.whiteRailSide, PHOTOS.glassGrey, PHOTOS.litStairs, PHOTOS.twoLevel, PHOTOS.treetopDeck, PHOTOS.raisedStorage, PHOTOS.litScreenPorch]
+  const projects = [PHOTOS.elevatedScreen, PHOTOS.whiteRailSide, PHOTOS.glassGrey, PHOTOS.litStairs, PHOTOS.twoLevel, PHOTOS.treetopDeck, PHOTOS.raisedStorage, PHOTOS.litScreenPorch]
   const ld = [{ '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': ORIGIN + '/#business', name: BRAND.name, url: ORIGIN, image: imgAbs('ottawa-deck-pro-logo.png'), telephone: '+1-613-639-1744', email: BRAND.email,
     address: { '@type': 'PostalAddress', streetAddress: BRAND.street, addressLocality: 'Ottawa', addressRegion: 'ON', postalCode: BRAND.postal, addressCountry: 'CA' },
     openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '08:00', closes: '18:00' }],
@@ -232,7 +232,7 @@ export function Home() {
     <Document meta={meta}>
       {/* 01 HERO */}
       <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden bg-charcoal text-ivory">
-        <div className="parallax absolute inset-0 -z-10" data-parallax>{SETTINGS.heroVideo ? <video className="hero-img h-full w-full object-cover" src={asset(SETTINGS.heroVideo.replace(/^\//, ""))} poster={imgSrc(PHOTOS.luxuryCovered.file)} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" /> : <Img photo={PHOTOS.luxuryCovered} eager className="hero-img kenburns h-full w-full object-cover" />}</div>
+        <div className="parallax absolute inset-0 -z-10" data-parallax>{SETTINGS.heroVideo ? <video className="hero-img h-full w-full object-cover" src={asset(SETTINGS.heroVideo.replace(/^\//, ""))} poster={imgSrc(PHOTOS.wrapStairs.file)} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" /> : <Img photo={PHOTOS.wrapStairs} eager className="hero-img kenburns h-full w-full object-cover" />}</div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-charcoal via-charcoal/40 to-charcoal/50" />
         <div className="mx-auto w-full max-w-[1440px] px-5 pb-16 pt-40 lg:px-10 lg:pb-20">
           <p className="reveal eyebrow text-bronze-light">DESIGNED TO LAST. BUILT TO IMPRESS</p>
