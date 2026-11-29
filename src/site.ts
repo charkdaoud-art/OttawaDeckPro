@@ -77,6 +77,7 @@ export const PHOTOS: Record<string, Photo> = {
   raisedStorage: P('raised-composite-deck-under-deck-storage-ottawa.webp', 'Raised composite deck with black aluminum picket railing, lit stairs and enclosed under-deck storage', ['composite', 'railings', 'structures'], 1050, 1400),
   underStorage: P('under-deck-storage-composite-skirting-ottawa.webp', 'Under-deck storage enclosure finished in composite skirting with a matching door', ['composite', 'structures'], 1050, 1400),
   glassGrey: P('grey-composite-deck-glass-railing-ottawa.webp', 'Grey composite deck with black-framed glass railing, stair lights and full skirting', ['composite', 'railings'], 1400, 939),
+  beforeStorey: P('second-storey-wood-deck-lattice-before-rebuild-ottawa.webp', 'Before: weathered second-storey wood deck with lattice privacy panels and wood stairs', ['before-after'], 2048, 1536),
   aerialDeck: P('aerial-composite-deck-glass-railing-balcony-ottawa.webp', 'Aerial view of a large composite deck with lit stairs under a glass railing balcony in Ottawa', ['composite', 'railings'], 2000, 1125),
   porchStairsLit: P('composite-porch-stairs-led-step-lights-ottawa.webp', 'Wide composite stairs with LED step lights off a covered porch', ['composite'], 1536, 1152),
   twoLevelWhite: P('two-level-grey-composite-deck-white-aluminum-railing-ottawa.webp', 'Grey composite ground-level deck with a raised deck and white aluminum railing above', ['composite', 'railings'], 1600, 1200),

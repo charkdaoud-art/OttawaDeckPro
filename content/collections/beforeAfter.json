@@ -1,6 +1,30 @@
 {
   "items": [
     {
+      "id": "ba-second-storey-rebuild",
+      "category": "residential",
+      "title": "Second-storey deck rebuild: weathered wood stairs and lattice replaced with composite, black aluminum railing and enclosed under-deck storage",
+      "location": "",
+      "before": {
+        "src": "second-storey-wood-deck-lattice-before-rebuild-ottawa.webp",
+        "alt": "Before: weathered second-storey wood deck with lattice privacy panels and wood stairs",
+        "caption": "Before",
+        "category": "residential",
+        "location": "",
+        "beforeAfter": "before",
+        "source": "actual"
+      },
+      "after": {
+        "src": "second-storey-composite-deck-under-deck-enclosure-ottawa.webp",
+        "alt": "After: second-storey composite deck with black aluminum railing, composite stairs and enclosed under-deck storage",
+        "caption": "After",
+        "category": "residential",
+        "location": "",
+        "beforeAfter": "after",
+        "source": "actual"
+      }
+    },
+    {
       "id": "ba-stittsville-covered",
       "category": "residential",
       "title": "Composite deck under a covered balcony: from stamped concrete to a finished outdoor room",

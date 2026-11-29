@@ -268,12 +268,13 @@ export function Home() {
         <div className="vs-wrap reveal mt-6">
           <figure className="vs-card vs-design">
             <div className="vs-label"><span className="vs-num">1</span><span><b>The 3D design</b><small>What you approve</small></span></div>
-            <div className="vs-media"><img src={imgSrc('3d-deck-design-rendering-second-storey-composite-deck-ottawa.webp')} alt="3D design rendering of a second-storey composite deck with black aluminum railing, lit stairs, privacy screen and under-deck storage in Ottawa" loading="lazy" /><span className="vs-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z" /><path d="M12 22V12M21 7l-9 5-9-5" /></svg>3D RENDER</span></div>
+            <div className="vs-media"><img src={imgSrc('3d-deck-design-rendering-composite-deck-covered-balcony-ottawa.webp')} alt="3D design rendering of a composite deck with picture-frame border and step lights under a covered balcony in Ottawa" loading="lazy" /><span className="vs-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z" /><path d="M12 22V12M21 7l-9 5-9-5" /></svg>3D RENDER</span></div>
           </figure>
           <div className="vs-arrow" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></div>
           <figure className="vs-card vs-built">
             <div className="vs-label"><span className="vs-num">2</span><span><b>Built by our crew</b><small>What you get</small></span></div>
-            <div className="vs-media"><img src={imgSrc(PHOTOS.storeyEnclosure.file)} alt="The finished deck built from the 3D design: second-storey composite deck with black aluminum railing and under-deck storage" loading="lazy" /><span className="vs-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>REAL PHOTO</span></div>
+            <div className="vs-media"><img src={imgSrc(PHOTOS.aerialDeck.file)} alt="The finished deck built from the 3D design: composite deck with picture-frame border and lit stairs under a covered balcony" loading="lazy" /><span className="vs-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>REAL PHOTO</span></div>
+            <figcaption className="px-4 pb-3 pt-2 text-[13px] text-graphite/60">The client added the wide steps during the build.</figcaption>
           </figure>
         </div>
       </div></section>
@@ -407,7 +408,7 @@ export function Gallery() {
             ))}
           </div>
           <div className="mt-20 grid items-center gap-10 text-ivory lg:grid-cols-2">
-            <div className="lg:col-span-2"><BeforeAfter before={PHOTOS.beforeCovered} after={PHOTOS.afterCovered} /></div>
+            <div className="lg:col-span-2"><BeforeAfter before={PHOTOS.beforeStorey} after={PHOTOS.storeyEnclosure} /></div>
           </div>
         </div>
       </section>
