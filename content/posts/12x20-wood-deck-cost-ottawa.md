@@ -26,7 +26,7 @@ For comparison, the same deck in other materials:
 - **Composite** ($65 to $100+ per sq ft): about $15,600 to $24,000+
 - **PVC** ($85 to $120+ per sq ft): about $20,400 to $28,800+
 
-These numbers cover footings, framing, decking and labour. Railings and stairs are priced on top.
+These numbers cover framing, decking and labour. Footings (usually about $2,000 to $4,000 per deck), railings and stairs are priced on top.
 
 > A 12x20 pressure-treated deck in Ottawa costs about $7,200 to $10,800 for the deck alone. Cedar runs about $12,000 to $16,800.
 

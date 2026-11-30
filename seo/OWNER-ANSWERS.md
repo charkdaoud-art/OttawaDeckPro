@@ -28,3 +28,8 @@ These answer the 13 questions in STRATEGY.md section 10. They unlock the matchin
     - the outdated figures in the old Wix blog posts
 
     This is an approved exception to "keep Wix text". Change only the price figures, nothing else.
+
+## Follow-up (Charbel, Nov 29 2026, late)
+
+14. **Footings are not in the calculator.** They usually run $2,000 to $4,000 per deck, more on a very large deck. Pages may say "about $2,000 to $4,000 per deck, more on a very large deck".
+15. **Stairs stay as is.** The calculator's stair options are a quick allowance; real stairs are priced per step ($250 to $700). Rough examples from the owner: about 10 steps can be around $4,000 in wood and $8,000 to $10,000 in composite. Do not change pricing.json.

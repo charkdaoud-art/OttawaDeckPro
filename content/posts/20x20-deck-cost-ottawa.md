@@ -23,7 +23,7 @@ A 20x20 deck is 400 square feet. Here is what the deck itself costs at our typic
 - **Composite** ($65 to $100+ per sq ft): about **$26,000 to $40,000+**
 - **PVC** ($85 to $120+ per sq ft): about **$34,000 to $48,000+**
 
-These numbers cover the structure and the decking surface: footings, framing, boards and labour. Railings and stairs are priced separately, because they change so much from one yard to the next.
+These numbers cover the framing, the decking surface and labour. Footings (usually about $2,000 to $4,000 per deck), railings and stairs are priced separately, because they change so much from one yard to the next.
 
 > A 20x20 deck in Ottawa runs about $12,000 to $48,000+ for the deck alone, depending on the material. Railings and stairs come on top.
 

@@ -5,6 +5,7 @@ import blocksJson from '../content/blocks.json'
 import type { Block } from './parse'
 
 
+const DB_FROM = 'Most decks range between $40–$90 per square foot depending on materials and design'
 export const COPY_OVERRIDES: { path: string; i: number; from: string; to: string; why: string }[] = [
   {
     path: '/faq', i: 17,
@@ -18,7 +19,26 @@ export const COPY_OVERRIDES: { path: string; i: number; from: string; to: string
     to: 'Yes. Our complimentary professional project planning process includes realistic 3D renderings, together with a custom 2D layout and a detailed construction estimate, to help you visualize your new outdoor space before construction begins.',
     why: 'Old $349 design consultation replaced by the complimentary professional design consultation (owner, Nov 29 2026).',
   },
+  // ---- Old prices updated to the calculator (content/collections/pricing.json). Owner approved Nov 29 2026 (seo/OWNER-ANSWERS.md Q13): numbers only.
+  { path: '/post/deck-cost-ottawa', i: 6, from: 'Pressure-treated wood deck: $35–$55 per sq ft', to: 'Pressure-treated wood deck: $30–$45 per sq ft', why: 'Prices to pricing.json (owner Q13).' },
+  { path: '/post/deck-cost-ottawa', i: 7, from: 'Composite deck: $45–$75 per sq ft', to: 'Composite deck: $65–$100+ per sq ft', why: 'Prices to pricing.json (owner Q13).' },
+  { path: '/post/deck-cost-ottawa', i: 8, from: 'PVC decking: $60–$90+ per sq ft', to: 'PVC decking: $85–$120+ per sq ft', why: 'Prices to pricing.json (owner Q13).' },
+  { path: '/post/deck-cost-ottawa', i: 10, from: '12x12 deck → $6,000 – $12,000+', to: '12x12 deck → $4,300 – $14,400+', why: 'Prices to pricing.json (owner Q13): 144 sq ft, pressure-treated low to composite high, as in the site FAQ.' },
+  { path: '/post/deck-cost-ottawa', i: 11, from: '16x16 deck → $12,000 – $20,000+', to: '16x16 deck → $7,700 – $25,600+', why: 'Prices to pricing.json (owner Q13): 256 sq ft, pressure-treated low to composite high, as in the site FAQ.' },
+  { path: '/post/composite-vs-wood-decking-for-ottawa-homeowners-which-is-the-right-choice', i: 24, from: 'The initial cost of a wood deck in Ottawa typically ranges from $15 to $25 per square foot, depending on the type of wood and design complexity. Composite decking costs between $30 and $45 per square foot installed.', to: 'The initial cost of a wood deck in Ottawa typically ranges from $30 to $70 per square foot, depending on the type of wood and design complexity. Composite decking costs between $65 and $100+ per square foot installed.', why: 'Prices to pricing.json (owner Q13): wood = pressure-treated low to cedar high.' },
+  { path: '/post/how-much-should-you-budget-for-deck-building-in-ottawa', i: 5, from: 'Deck construction costs in Ottawa typically range from $38 to $70 or more per square foot. This wide range depends on the materials, design complexity, and additional features you choose. For most homeowners, a basic deck project starts around $10,000.', to: 'Deck construction costs in Ottawa typically range from $30 to $120 or more per square foot. This wide range depends on the materials, design complexity, and additional features you choose. For most homeowners, a basic deck project starts around $10,000.', why: 'Prices to pricing.json (owner Q13): pressure-treated low to PVC high.' },
+  { path: '/post/how-much-should-you-budget-for-deck-building-in-ottawa', i: 7, from: 'Small decks (100-150 sq ft): $3,800 to $10,500', to: 'Small decks (100-150 sq ft): $3,000 to $18,000', why: 'Prices to pricing.json (owner Q13): same method as the original ($30 x 100 to $120 x 150).' },
+  { path: '/post/how-much-should-you-budget-for-deck-building-in-ottawa', i: 8, from: 'Medium decks (200-300 sq ft): $7,600 to $21,000', to: 'Medium decks (200-300 sq ft): $6,000 to $36,000', why: 'Prices to pricing.json (owner Q13): $30 x 200 to $120 x 300.' },
+  { path: '/post/how-much-should-you-budget-for-deck-building-in-ottawa', i: 9, from: 'Large decks (400+ sq ft): $15,200 and up', to: 'Large decks (400+ sq ft): $12,000 and up', why: 'Prices to pricing.json (owner Q13): $30 x 400.' },
+  { path: '/post/how-much-should-you-budget-for-deck-building-in-ottawa', i: 13, from: 'Pressure-treated wood is the most affordable option, costing about $35 to $45 per square foot installed. It’s durable but requires regular maintenance like staining or sealing to prevent rot and weather damage.', to: 'Pressure-treated wood is the most affordable option, costing about $30 to $45 per square foot installed. It’s durable but requires regular maintenance like staining or sealing to prevent rot and weather damage.', why: 'Prices to pricing.json (owner Q13).' },
+  { path: '/post/how-much-should-you-budget-for-deck-building-in-ottawa', i: 14, from: 'Composite decking costs more, typically $55 to $70+ per square foot installed. Made from recycled wood fibers and plastic, composite decks resist fading, staining, and require less upkeep. This option suits homeowners looking for long-term durability and a modern look.', to: 'Composite decking costs more, typically $65 to $100+ per square foot installed. Made from recycled wood fibers and plastic, composite decks resist fading, staining, and require less upkeep. This option suits homeowners looking for long-term durability and a modern look.', why: 'Prices to pricing.json (owner Q13).' },
+  { path: '/post/top-5-benefits-of-custom-deck-building-for-ottawa-homeowners', i: 32, from: 'On average, Ottawa homeowners can expect to pay between $30 and $60 per square foot for a custom deck, depending on these factors. Ottawa Deck Pro offers detailed quotes to help you understand costs upfront and choose options that fit your budget.', to: 'On average, Ottawa homeowners can expect to pay between $30 and $120+ per square foot for a custom deck, depending on these factors. Ottawa Deck Pro offers detailed quotes to help you understand costs upfront and choose options that fit your budget.', why: 'Prices to pricing.json (owner Q13): pressure-treated low to PVC high.' },
+  // the same FAQ answer on all 20 deck builder city pages
+  ...Object.entries(blocksJson as Record<string, Block[]>).filter(([p]) => p.startsWith('/deck-builder-')).map(([path, bl]) => ({
+    path, i: bl.findIndex((b) => b.x === DB_FROM), from: DB_FROM, to: 'Most decks range between $30–$120+ per square foot depending on materials and design', why: 'Prices to pricing.json (owner Q13): pressure-treated low to PVC high.',
+  })),
 ]
+if (COPY_OVERRIDES.filter((o) => o.from === DB_FROM && o.i >= 0).length !== 20) throw new Error('expected the old $40–$90 answer on all 20 deck builder pages')
 
 const raw = blocksJson as Record<string, Block[]>
 export const BLOCKS: Record<string, Block[]> = Object.fromEntries(Object.entries(raw).map(([p, bl]) => [p, bl.map((b) => ({ ...b }))]))

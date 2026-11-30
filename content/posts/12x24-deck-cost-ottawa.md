@@ -23,7 +23,7 @@ A 12x24 deck is 288 square feet. At our typical installed prices in Ottawa, befo
 - **Composite** ($65 to $100+ per sq ft): about **$18,720 to $28,800+**
 - **PVC** ($85 to $120+ per sq ft): about **$24,480 to $34,560+**
 
-That covers footings, framing, decking and labour. Railings, stairs and extras are priced separately.
+That covers framing, decking and labour. Footings (usually about $2,000 to $4,000 per deck), railings, stairs and extras are priced separately.
 
 > A 12x24 deck in Ottawa costs about $8,640 to $34,560+ for the deck alone. If it sits a storey up, budget for a full railing and a full flight of stairs on top.
 

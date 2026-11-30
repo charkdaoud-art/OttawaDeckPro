@@ -10,7 +10,7 @@ keyword: composite deck cost per square foot Ottawa
 category: Pricing
 status: published
 ---
-If you are pricing a new deck, one number comes up first: **composite deck cost per square foot in Ottawa.** In 2026, a composite deck we build typically runs about **$65 to $100+ per square foot installed, before tax.** That covers the frame, the footings, the decking and the labour.
+If you are pricing a new deck, one number comes up first: **composite deck cost per square foot in Ottawa.** In 2026, a composite deck we build typically runs about **$65 to $100+ per square foot installed, before tax.** That covers the frame, the decking and the labour. Footings are extra, usually about $2,000 to $4,000 per deck.
 
 The range is wide for a reason. Two decks of the same size can land far apart once you add height, stairs, railings and design details. This guide breaks down what is inside that per square foot price, what pushes it up or down, and how to turn it into a real budget for your yard.
 

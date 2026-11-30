@@ -10,6 +10,14 @@ REDIRECTS = {'/copy-of-pvc-deck-carp': '/pvc-deck-carp', '/deck-packages': '/dec
 REMOVED = {'real ottawa projects', 'under $20k deck samples', '$20k – $40k deck samples', '$40k – $60k deck samples', '$60k – $90k deck samples', '$90k+ deck samples', 'looking for a simpler starting option?', 'explore our professionally designed floating deck packages with transparent starting pricing.', 'before & after — the transformation.'}  # last one: em dash removed, owner approved Nov 25
 # 2027 consultation model: corrected Wix FAQ answers (see src/copy.ts COPY_OVERRIDES)
 REMOVED |= {'yes! we provide free on-site estimates and digital proposals. you can book yours through our website or by calling 613-639-1744.', 'yes! we offer a full 3d design consultation for $349, which includes three custom renderings of your space. if you move forward with ottawa deckpro for construction, we apply the fee toward your project, so the design ends up being free.'}
+# owner Nov 29 2026 (OWNER-ANSWERS Q13): old prices updated to pricing.json, numbers only (src/copy.ts)
+import subprocess as _sp
+try:
+    _ov = json.loads(_sp.run(['npx', 'tsx', '-e', "import {COPY_OVERRIDES} from './src/copy'; console.log(JSON.stringify(COPY_OVERRIDES))"], capture_output=True, text=True, check=True).stdout)
+    REMOVED |= {norm(o['from']) for o in _ov}
+    PRICE_NEW = {(o['path'], norm(o['to'])) for o in _ov}
+except Exception as _e:
+    print('could not read COPY_OVERRIDES:', _e); PRICE_NEW = set()
 # owner Nov 29 2026: Wix quote buttons now read 'Get your free budget estimate' (same /contacts link)
 REMOVED |= {'get a free quote', 'get an estimate'}
 SKIP_TEXT = re.compile(r'^(email|phone|address|timing|text)\s*:|^\*|^instant quote|^shop$|^submit$|^\[\]', re.I)
@@ -38,6 +46,7 @@ for p in sorted(M):
     texts = [t for t in texts if t and not SKIP_TEXT.search(t) and 'google.com/maps' not in t and t not in REMOVED]
     bodyc = body.replace(' ', '')
     missing = [t for t in texts if t.replace(' ', '') not in bodyc]
+    missing += ['UPDATED PRICE NOT SHOWN: ' + t for (pp, t) in PRICE_NEW if pp == p and t.replace(' ', '') not in bodyc]
     # internal links from the original page body
     orig_links = set(re.sub(r'^https://www\.ottawadeckpro\.ca', '', b.get('h') or '') or '/' for b in B[p] if b['t'] == 'a' and (b.get('h') or '').startswith(('/', 'https://www.ottawadeckpro.ca')))
     for b in B[p]:
