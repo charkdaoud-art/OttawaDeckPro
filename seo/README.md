@@ -2,6 +2,8 @@
 
 Permanent home of the SEO expansion project. Future sessions start here, not from chat history.
 
+**Start of every session:** read `CLAUDE.md`, this file, `BRIEF.md` (the owner's full master brief, verbatim; it governs everything) and `STRATEGY.md`. Then `git pull origin main` before any work.
+
 ## Files
 | File | What it is | How it is made |
 |---|---|---|
@@ -9,6 +11,7 @@ Permanent home of the SEO expansion project. Future sessions start here, not fro
 | `registry/opportunities.csv` | All proposed topics, deduplicated against existing pages and blog posts, scored and phased | `python3 seo/scripts/opportunities.py` (edit the topic lists in that script) |
 | `registry/pages.json` | New pages once work starts: one record per page, lifecycle below | Edited per batch |
 | `TOP-100.md` | The first 100 opportunities, readable | Generated with the opportunities script |
+| `BRIEF.md` | The owner's master SEO brief, verbatim. Highest authority after owner messages | Pasted by owner Nov 29 2026 |
 | `STRATEGY.md` | Audit findings, architecture, templates, linking, images, roadmap, rules | Written; update when decisions change |
 
 ## Page lifecycle (`status` in pages.json)
