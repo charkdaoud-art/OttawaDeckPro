@@ -21,6 +21,10 @@ except Exception as _e:
 # owner Nov 29 2026: Wix quote buttons now read 'Get your free budget estimate' (same /contacts link)
 REMOVED |= {'get a free quote', 'get an estimate'}
 SKIP_TEXT = re.compile(r'^(email|phone|address|timing|text)\s*:|^\*|^instant quote|^shop$|^submit$|^\[\]', re.I)
+# owner-approved title/description updates (content/collections/meta-overrides.json, Nov 30 2026)
+_OV = json.load(open('content/collections/meta-overrides.json'))['pages'] if os.path.exists('content/collections/meta-overrides.json') else {}
+def want_title(p): return _OV[p]['title'] if p in _OV else M[p]['title']
+def want_desc(p): return _OV[p]['desc'] if p in _OV else (M[p]['desc'] or '')
 rows = []; all_ok = True
 pages = set(p for p in M if p not in REDIRECTS) | {'/service-areas', '/wellness', '/wellness/retreat-configurator', '/commercial-deck-construction', '/reviews'}
 # new blog posts (content/posts/*.md, published only)
@@ -62,7 +66,7 @@ for p in sorted(M):
         if l.split('?')[0] not in pages and not l.startswith(('/img/', '/assets/')): broken.add((p, l))
     imgs_orig = {b['s'] for b in B[p] if b['t'] == 'img' and '11062b_' not in b['s']}
     imgs_kept = sum(1 for s in imgs_orig if s in IM)
-    r.update(status='200', title_match=title == M[p]['title'], desc_match=(desc or '') == (M[p]['desc'] or ''), canonical_match=canon == M[p]['canonical'],
+    r.update(status='200', title_match=title == want_title(p), desc_match=(desc or '') == want_desc(p), canonical_match=canon == M[p]['canonical'],
              h1_original=' / '.join(orig_h1), h1_new=' / '.join(h1s), h1_match=h1s[:1] == orig_h1[:1],
              text_blocks=len(texts), text_missing=len(missing), coverage=f"{100*(len(texts)-len(missing))/max(1,len(texts)):.1f}%",
              links_original=len(orig_links), links_missing=' '.join(lost_links), images_original=len(imgs_orig), images_rehosted=imgs_kept,
