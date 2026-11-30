@@ -29,6 +29,11 @@ for _f in (os.listdir('content/posts') if os.path.isdir('content/posts') else []
     _m = re.search(r'^slug:\s*(\S+)', _t, re.M)
     if _m and re.search(r'^status:\s*published', _t, re.M): pages.add('/post/' + _m.group(1))
 broken = set()
+# permanent SEO pages and the /resources hub (src/seo-content.ts): any page actually built into dist/ is a valid link target
+for _r, _d, _f in os.walk(DIST):
+    if 'index.html' in _f:
+        _rel = os.path.relpath(_r, DIST)
+        pages.add('/' if _rel == '.' else '/' + _rel.replace(os.sep, '/'))
 for p in sorted(M):
     r = {'url': p}
     if p in REDIRECTS: r.update(status='301 → ' + REDIRECTS[p]); rows.append(r); continue
