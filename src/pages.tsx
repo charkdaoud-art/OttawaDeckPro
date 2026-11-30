@@ -1,5 +1,6 @@
 import React from 'react'
 import { BLOCKS } from './copy'
+import metaOverrides from '../content/collections/meta-overrides.json'
 import metaJson from '../content/meta.json'
 import { WALKTHROUGHS, COMMERCIAL_STOCK as CS } from './site'
 import { BRAND, ORIGIN, PHOTOS, RENDERS, GALLERY_FILTERS, AREAS, STATS, type Photo } from './site'
@@ -33,7 +34,8 @@ const M = metaJson as Record<string, { title: string; desc: string; canonical: s
 
 const metaFor = (path: string, extraLd: object[] = []): Meta => {
   const m = M[path]
-  return { title: m.title, desc: m.desc || undefined, canonical: m.canonical, robots: m.robots || undefined, og: m.og || undefined, ld: m.ld, extraLd }
+  const o = (metaOverrides as any).pages[path] as { title: string; desc: string } | undefined // owner-approved updates (seo/scripts/meta_overrides.py)
+  return { title: o?.title || m.title, desc: o?.desc || m.desc || undefined, canonical: m.canonical, robots: m.robots || undefined, og: m.og || undefined, ld: m.ld, extraLd }
 }
 const find = (path: string, re: RegExp) => (B[path] || []).find((b) => re.test(b.x || ''))?.x || ''
 
