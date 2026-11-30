@@ -15,6 +15,11 @@ const PLANNED: Record<string, string[]> = {
   '/deck-replacement-ottawa': ['/decks', '/deck-repair-kanata', '/staining', '/post/transforming-almonte-backyards-from-old-pressure-treated-wood-to-stunning-low-maintenance-composite'],
   '/deck-privacy-screens-ottawa': ['/railings', '/fences', '/backyard-makeover', '/post/glass-vs-aluminum-railing-ottawa'],
   '/16x20-deck-cost-ottawa': ['/post/14x20-deck-cost-ottawa', '/post/20x20-deck-cost-ottawa', '/post/deck-cost-ottawa', '/decks'],
+  '/walkout-basement-deck-ottawa': ['/elevated-deck-ottawa', '/multi-level-deck-ottawa', '/post/deck-with-hot-tub-ottawa'],
+  '/deck-skirting-ottawa': ['/elevated-deck-ottawa', '/deck-replacement-ottawa', '/decks'],
+  '/luxury-deck-ottawa': ['/decks', '/backyard-makeover', '/multi-level-deck-ottawa'],
+  '/picture-frame-deck-borders-ottawa': ['/multi-level-deck-ottawa', '/deck-replacement-ottawa', '/post/composite-deck-cost-per-square-foot-ottawa'],
+  '/custom-deck-stairs-ottawa': ['/elevated-deck-ottawa', '/railings', '/post/deck-railing-height-code-ontario-ottawa'],
   '/resources': ['site footer: "Resources and planning guides" (needs owner approval)', '/decks (card, needs owner approval)', '/blog'],
 }
 const rec = (p: any) => {

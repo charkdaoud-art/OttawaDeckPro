@@ -34,7 +34,10 @@
       "from_batch": [
         "/multi-level-deck-ottawa",
         "/deck-replacement-ottawa",
-        "/deck-privacy-screens-ottawa"
+        "/deck-privacy-screens-ottawa",
+        "/walkout-basement-deck-ottawa",
+        "/deck-skirting-ottawa",
+        "/custom-deck-stairs-ottawa"
       ],
       "planned_from_live_pages": [
         "/decks",
@@ -45,6 +48,9 @@
     },
     "outgoing_links": [
       "/multi-level-deck-ottawa",
+      "/walkout-basement-deck-ottawa",
+      "/custom-deck-stairs-ottawa",
+      "/deck-skirting-ottawa",
       "/deck-privacy-screens-ottawa",
       "/deck-replacement-ottawa",
       "/railings",
@@ -160,7 +166,10 @@
       "from_batch": [
         "/elevated-deck-ottawa",
         "/deck-replacement-ottawa",
-        "/16x20-deck-cost-ottawa"
+        "/16x20-deck-cost-ottawa",
+        "/walkout-basement-deck-ottawa",
+        "/luxury-deck-ottawa",
+        "/picture-frame-deck-borders-ottawa"
       ],
       "planned_from_live_pages": [
         "/decks",
@@ -170,6 +179,8 @@
     },
     "outgoing_links": [
       "/elevated-deck-ottawa",
+      "/luxury-deck-ottawa",
+      "/picture-frame-deck-borders-ottawa",
       "/deck-replacement-ottawa",
       "/16x20-deck-cost-ottawa",
       "/post/deck-with-hot-tub-ottawa",
@@ -279,7 +290,8 @@
       "from_batch": [
         "/elevated-deck-ottawa",
         "/multi-level-deck-ottawa",
-        "/deck-privacy-screens-ottawa"
+        "/deck-privacy-screens-ottawa",
+        "/picture-frame-deck-borders-ottawa"
       ],
       "planned_from_live_pages": [
         "/decks",
@@ -290,6 +302,8 @@
     },
     "outgoing_links": [
       "/elevated-deck-ottawa",
+      "/picture-frame-deck-borders-ottawa",
+      "/deck-skirting-ottawa",
       "/multi-level-deck-ottawa",
       "/deck-privacy-screens-ottawa",
       "/post/composite-deck-cost-per-square-foot-ottawa",
@@ -384,7 +398,10 @@
       ],
       "from_batch": [
         "/elevated-deck-ottawa",
-        "/deck-replacement-ottawa"
+        "/deck-replacement-ottawa",
+        "/walkout-basement-deck-ottawa",
+        "/deck-skirting-ottawa",
+        "/luxury-deck-ottawa"
       ],
       "planned_from_live_pages": [
         "/railings",
@@ -585,6 +602,604 @@
     "gsc": null
   },
   {
+    "id": "SEO-006",
+    "cluster": "A General construction",
+    "template": "Residential service",
+    "url": "/walkout-basement-deck-ottawa",
+    "production_url": "https://www.ottawadeckpro.ca/walkout-basement-deck-ottawa",
+    "preview_url": "https://claude.ai/artifact/QyK4c8mY11NCD8qccp5uCo",
+    "title": "Walkout Basement Decks in Ottawa | Upper Deck and Patio Below",
+    "meta_description": "Decks for Ottawa homes with a walkout basement: an upper deck off the main floor, a dry, usable space below and stairs that connect both. Get your free estimate.",
+    "h1": "Walkout basement decks in Ottawa",
+    "primary_keyword": "walkout basement deck Ottawa",
+    "secondary_keywords": [
+      "deck over walkout basement",
+      "deck above walkout patio",
+      "walkout deck design",
+      "under deck patio Ottawa"
+    ],
+    "intent": "commercial",
+    "audience": "Ottawa homeowners",
+    "geo": "Ottawa",
+    "commercial_relevance": "H",
+    "priority": "P1",
+    "overlaps": [],
+    "related_posts": [
+      "/post/deck-permit-ottawa"
+    ],
+    "incoming_links": {
+      "from_hub": [
+        "/resources"
+      ],
+      "from_batch": [
+        "/elevated-deck-ottawa",
+        "/deck-skirting-ottawa",
+        "/custom-deck-stairs-ottawa"
+      ],
+      "planned_from_live_pages": [
+        "/elevated-deck-ottawa",
+        "/multi-level-deck-ottawa",
+        "/post/deck-with-hot-tub-ottawa"
+      ]
+    },
+    "outgoing_links": [
+      "/elevated-deck-ottawa",
+      "/multi-level-deck-ottawa",
+      "/custom-deck-stairs-ottawa",
+      "/deck-privacy-screens-ottawa",
+      "/deck-skirting-ottawa",
+      "/post/deck-permit-ottawa",
+      "/resources",
+      "/reviews",
+      "/gallery"
+    ],
+    "images": [
+      {
+        "file": "aerial-composite-deck-glass-railing-balcony-ottawa.webp",
+        "source": "real-project",
+        "alt": "Aerial view of a large composite deck with lit stairs under a glass railing balcony in Ottawa"
+      },
+      {
+        "file": "composite-deck-outdoor-lounge-under-glass-balcony-ottawa.webp",
+        "source": "real-project",
+        "alt": "Composite deck lounge area with full skirting beneath a glass-railed balcony"
+      },
+      {
+        "file": "elevated-composite-deck-privacy-screens-ottawa.webp",
+        "source": "real-project",
+        "alt": "Elevated composite deck with black aluminum privacy screens above an interlock patio"
+      },
+      {
+        "file": "two-level-grey-composite-deck-white-aluminum-railing-ottawa.webp",
+        "source": "real-project",
+        "alt": "Grey composite ground-level deck with a raised deck and white aluminum railing above"
+      },
+      {
+        "file": "elevated-composite-deck-privacy-screen-paver-patio-ottawa.webp",
+        "source": "real-project",
+        "alt": "Elevated deck with a black aluminum privacy screen over a paver patio"
+      },
+      {
+        "file": "pressure-treated-balcony-deck-townhouse-ottawa.webp",
+        "source": "real-project",
+        "alt": "Pressure-treated balcony deck on posts above a ground-level deck at a townhouse"
+      },
+      {
+        "file": "ottawa-aluminum-railing-installation.webp",
+        "source": "real-project",
+        "alt": "Raised deck with black railing and stairs to the yard"
+      },
+      {
+        "file": "second-storey-composite-deck-glass-railing-ottawa.webp",
+        "source": "real-project",
+        "alt": "Second-storey composite deck with black-framed glass railing"
+      },
+      {
+        "file": "raised-composite-deck-under-deck-storage-ottawa.webp",
+        "source": "real-project",
+        "alt": "Raised composite deck with black aluminum picket railing, lit stairs and enclosed under-deck storage"
+      },
+      {
+        "file": "hazeldean-backyard-deck-project.webp",
+        "source": "real-project",
+        "alt": "Second-storey pressure-treated deck with aluminum railing and posts"
+      }
+    ],
+    "calculator": {
+      "preset_length": 16,
+      "preset_width": 12,
+      "material": "composite",
+      "rail": "glass",
+      "stairs": "flight"
+    },
+    "form": "residential",
+    "structured_data": [
+      "BreadcrumbList",
+      "FAQPage",
+      "Service"
+    ],
+    "content_review": "awaiting owner review",
+    "technical_qa": "passed (build, qa.py, no console errors, no horizontal scroll at 390px)",
+    "status": "published",
+    "published_on": "2026-11-29",
+    "updated_on": "2026-11-29",
+    "gsc": null
+  },
+  {
+    "id": "SEO-007",
+    "cluster": "J Stairs, railings, privacy",
+    "template": "Residential service",
+    "url": "/deck-skirting-ottawa",
+    "production_url": "https://www.ottawadeckpro.ca/deck-skirting-ottawa",
+    "preview_url": "https://claude.ai/artifact/LTbLWkyZEtiLFMybXybXWw",
+    "title": "Deck Skirting in Ottawa | Composite, PVC and Wood | Ottawa Deck Pro",
+    "meta_description": "Deck skirting in Ottawa: composite, PVC and wood skirting that closes in a raised deck, keeps animals out and can include a storage door. Free estimate.",
+    "h1": "Deck skirting in Ottawa",
+    "primary_keyword": "deck skirting Ottawa",
+    "secondary_keywords": [
+      "composite deck skirting",
+      "PVC deck skirting",
+      "under deck enclosure",
+      "deck skirting with door"
+    ],
+    "intent": "commercial",
+    "audience": "Ottawa homeowners",
+    "geo": "Ottawa",
+    "commercial_relevance": "H",
+    "priority": "P1",
+    "overlaps": [],
+    "related_posts": [],
+    "incoming_links": {
+      "from_hub": [
+        "/resources"
+      ],
+      "from_batch": [
+        "/elevated-deck-ottawa",
+        "/deck-replacement-ottawa",
+        "/walkout-basement-deck-ottawa"
+      ],
+      "planned_from_live_pages": [
+        "/elevated-deck-ottawa",
+        "/deck-replacement-ottawa",
+        "/decks"
+      ]
+    },
+    "outgoing_links": [
+      "/walkout-basement-deck-ottawa",
+      "/elevated-deck-ottawa",
+      "/deck-privacy-screens-ottawa",
+      "/picture-frame-deck-borders-ottawa",
+      "/decks",
+      "/resources",
+      "/reviews",
+      "/gallery"
+    ],
+    "images": [
+      {
+        "file": "raised-composite-deck-skirting-privacy-screen-ottawa.webp",
+        "source": "real-project",
+        "alt": "Raised composite deck with full composite skirting, black railing and a privacy screen"
+      },
+      {
+        "file": "raised-composite-deck-skirting-white-railing-ottawa.webp",
+        "source": "real-project",
+        "alt": "Raised composite deck with vertical composite skirting and white aluminum railing"
+      },
+      {
+        "file": "under-deck-storage-composite-skirting-ottawa.webp",
+        "source": "real-project",
+        "alt": "Under-deck storage enclosure finished in composite skirting with a matching door"
+      },
+      {
+        "file": "grey-composite-deck-skirting-stairs-ottawa.webp",
+        "source": "real-project",
+        "alt": "Grey composite deck with black skirting, railing and stairs"
+      },
+      {
+        "file": "grey-composite-deck-glass-railing-ottawa.webp",
+        "source": "real-project",
+        "alt": "Grey composite deck with black-framed glass railing, stair lights and full skirting"
+      },
+      {
+        "file": "grey-composite-deck-white-aluminum-railing-skirting-ottawa.webp",
+        "source": "real-project",
+        "alt": "Grey composite deck with white aluminum railing, black balusters and composite skirting"
+      },
+      {
+        "file": "small-composite-deck-step-lights-ottawa.webp",
+        "source": "real-project",
+        "alt": "Compact composite deck with skirting, step lights and black aluminum railing"
+      },
+      {
+        "file": "raised-composite-deck-under-deck-storage-ottawa.webp",
+        "source": "real-project",
+        "alt": "Raised composite deck with black aluminum picket railing, lit stairs and enclosed under-deck storage"
+      },
+      {
+        "file": "second-storey-composite-deck-under-deck-enclosure-ottawa.webp",
+        "source": "real-project",
+        "alt": "Second-storey composite deck with black aluminum railing, stairs and enclosed under-deck storage"
+      }
+    ],
+    "calculator": null,
+    "form": "residential",
+    "structured_data": [
+      "BreadcrumbList",
+      "FAQPage",
+      "Service"
+    ],
+    "content_review": "awaiting owner review",
+    "technical_qa": "passed (build, qa.py, no console errors, no horizontal scroll at 390px)",
+    "status": "published",
+    "published_on": "2026-11-29",
+    "updated_on": "2026-11-29",
+    "gsc": null
+  },
+  {
+    "id": "SEO-008",
+    "cluster": "A General construction",
+    "template": "Residential service",
+    "url": "/luxury-deck-ottawa",
+    "production_url": "https://www.ottawadeckpro.ca/luxury-deck-ottawa",
+    "preview_url": "https://claude.ai/artifact/5ufgYerw3o5NYTDPwgRkgu",
+    "title": "Luxury Deck Construction in Ottawa | Ottawa Deck Pro",
+    "meta_description": "Luxury decks in Ottawa: premium composite and PVC, glass railings, picture-frame borders, lit stairs and full backyard designs, planned in 3D. Free estimate.",
+    "h1": "Luxury deck construction in Ottawa",
+    "primary_keyword": "luxury deck Ottawa",
+    "secondary_keywords": [
+      "premium deck builder Ottawa",
+      "high end deck Ottawa",
+      "luxury composite deck",
+      "custom luxury deck"
+    ],
+    "intent": "commercial",
+    "audience": "Ottawa homeowners",
+    "geo": "Ottawa",
+    "commercial_relevance": "H",
+    "priority": "P1",
+    "overlaps": [],
+    "related_posts": [
+      "/post/glass-vs-aluminum-railing-ottawa"
+    ],
+    "incoming_links": {
+      "from_hub": [
+        "/resources"
+      ],
+      "from_batch": [
+        "/multi-level-deck-ottawa",
+        "/picture-frame-deck-borders-ottawa",
+        "/custom-deck-stairs-ottawa"
+      ],
+      "planned_from_live_pages": [
+        "/decks",
+        "/backyard-makeover",
+        "/multi-level-deck-ottawa"
+      ]
+    },
+    "outgoing_links": [
+      "/picture-frame-deck-borders-ottawa",
+      "/custom-deck-stairs-ottawa",
+      "/multi-level-deck-ottawa",
+      "/deck-privacy-screens-ottawa",
+      "/post/glass-vs-aluminum-railing-ottawa",
+      "/backyard-makeover",
+      "/resources",
+      "/reviews",
+      "/gallery"
+    ],
+    "images": [
+      {
+        "file": "custom-composite-deck-contractor-ottawa.webp",
+        "source": "real-project",
+        "alt": "Composite deck with hot tub, cedar-tone privacy wall and black aluminum railing in an Ottawa backyard"
+      },
+      {
+        "file": "composite-deck-outdoor-lounge-under-glass-balcony-ottawa.webp",
+        "source": "real-project",
+        "alt": "Composite deck lounge area with full skirting beneath a glass-railed balcony"
+      },
+      {
+        "file": "composite-deck-lit-stairs-louvered-privacy-screen-covered-porch-ottawa.webp",
+        "source": "real-project",
+        "alt": "Two-level composite deck with lit stairs, black aluminum railing, louvered privacy screen and a covered upper porch"
+      },
+      {
+        "file": "aerial-composite-deck-glass-railing-balcony-ottawa.webp",
+        "source": "real-project",
+        "alt": "Aerial view of a large composite deck with lit stairs under a glass railing balcony in Ottawa"
+      },
+      {
+        "file": "grey-composite-deck-glass-railing-ottawa.webp",
+        "source": "real-project",
+        "alt": "Grey composite deck with black-framed glass railing, stair lights and full skirting"
+      },
+      {
+        "file": "composite-deck-stair-riser-lights-ottawa.webp",
+        "source": "real-project",
+        "alt": "Composite stair risers with recessed LED lights at dusk"
+      },
+      {
+        "file": "second-storey-composite-deck-glass-railing-ottawa.webp",
+        "source": "real-project",
+        "alt": "Second-storey composite deck with black-framed glass railing"
+      },
+      {
+        "file": "composite-deck-picture-frame-border-lit-stairs-ottawa.webp",
+        "source": "real-project",
+        "alt": "Composite deck with picture-frame border and lit cascading stairs"
+      },
+      {
+        "file": "elevated-composite-deck-aluminum-railing-ottawa.webp",
+        "source": "real-project",
+        "alt": "Elevated composite deck among mature trees with privacy screen and aluminum railing"
+      }
+    ],
+    "calculator": {
+      "preset_length": 20,
+      "preset_width": 20,
+      "material": "pvc",
+      "rail": "glass",
+      "stairs": "short"
+    },
+    "form": "residential",
+    "structured_data": [
+      "BreadcrumbList",
+      "FAQPage",
+      "Service"
+    ],
+    "content_review": "awaiting owner review",
+    "technical_qa": "passed (build, qa.py, no console errors, no horizontal scroll at 390px)",
+    "status": "published",
+    "published_on": "2026-11-29",
+    "updated_on": "2026-11-29",
+    "gsc": null
+  },
+  {
+    "id": "SEO-009",
+    "cluster": "D Premium",
+    "template": "Premium design",
+    "url": "/picture-frame-deck-borders-ottawa",
+    "production_url": "https://www.ottawadeckpro.ca/picture-frame-deck-borders-ottawa",
+    "preview_url": "https://claude.ai/artifact/38HsezsyuFRU2XSyYgksfS",
+    "title": "Picture-Frame Deck Borders in Ottawa | Ottawa Deck Pro",
+    "meta_description": "Picture-frame deck borders in Ottawa: a border of boards around the edge that hides cut ends, frames each area and makes composite and PVC decks look custom.",
+    "h1": "Picture-frame deck borders in Ottawa",
+    "primary_keyword": "picture frame deck Ottawa",
+    "secondary_keywords": [
+      "picture frame decking",
+      "deck border boards",
+      "contrasting deck border",
+      "deck inlay"
+    ],
+    "intent": "commercial",
+    "audience": "Ottawa homeowners",
+    "geo": "Ottawa",
+    "commercial_relevance": "H",
+    "priority": "P1",
+    "overlaps": [],
+    "related_posts": [
+      "/post/composite-deck-cost-per-square-foot-ottawa"
+    ],
+    "incoming_links": {
+      "from_hub": [
+        "/resources"
+      ],
+      "from_batch": [
+        "/multi-level-deck-ottawa",
+        "/deck-replacement-ottawa",
+        "/deck-skirting-ottawa",
+        "/luxury-deck-ottawa",
+        "/custom-deck-stairs-ottawa"
+      ],
+      "planned_from_live_pages": [
+        "/multi-level-deck-ottawa",
+        "/deck-replacement-ottawa",
+        "/post/composite-deck-cost-per-square-foot-ottawa"
+      ]
+    },
+    "outgoing_links": [
+      "/luxury-deck-ottawa",
+      "/custom-deck-stairs-ottawa",
+      "/multi-level-deck-ottawa",
+      "/deck-replacement-ottawa",
+      "/post/composite-deck-cost-per-square-foot-ottawa",
+      "/resources",
+      "/reviews",
+      "/gallery"
+    ],
+    "images": [
+      {
+        "file": "composite-deck-picture-frame-border-lit-stairs-ottawa.webp",
+        "source": "real-project",
+        "alt": "Composite deck with picture-frame border and lit cascading stairs"
+      },
+      {
+        "file": "pvc-deck-installation-barrhaven.webp",
+        "source": "real-project",
+        "alt": "Composite deck boards with a contrasting picture-frame inlay"
+      },
+      {
+        "file": "brown-composite-deck-stairs-ottawa.webp",
+        "source": "real-project",
+        "alt": "Brown composite deck stairs with mitred corners and step lights"
+      },
+      {
+        "file": "durable-pvc-deck-ottawa.webp",
+        "source": "real-project",
+        "alt": "Multi-level composite deck with diamond inlay and black railing"
+      },
+      {
+        "file": "composite-deck-covered-patio-after-ottawa.webp",
+        "source": "real-project",
+        "alt": "Multi-level composite deck under a covered balcony with picture-frame border, lit stairs and lounge seating"
+      },
+      {
+        "file": "composite-deck-wraparound-stairs-led-step-lights-ottawa.webp",
+        "source": "real-project",
+        "alt": "Wraparound composite stairs with LED riser lights and contrasting fascia"
+      },
+      {
+        "file": "composite-stairs-led-lights-black-aluminum-railing-ottawa.webp",
+        "source": "real-project",
+        "alt": "Composite stairs with LED step lights and black aluminum railing"
+      },
+      {
+        "file": "two-level-grey-composite-deck-step-lights-ottawa.webp",
+        "source": "real-project",
+        "alt": "Two-level grey composite deck with riser lights and white railing"
+      },
+      {
+        "file": "composite-stairs-aluminum-railing-detail-ottawa.webp",
+        "source": "real-project",
+        "alt": "Close-up of composite stair treads, risers and a black aluminum railing post"
+      }
+    ],
+    "calculator": {
+      "preset_length": 16,
+      "preset_width": 14,
+      "material": "composite",
+      "rail": "aluminum",
+      "stairs": "short"
+    },
+    "form": "residential",
+    "structured_data": [
+      "BreadcrumbList",
+      "FAQPage",
+      "Service"
+    ],
+    "content_review": "awaiting owner review",
+    "technical_qa": "passed (build, qa.py, no console errors, no horizontal scroll at 390px)",
+    "status": "published",
+    "published_on": "2026-11-29",
+    "updated_on": "2026-11-29",
+    "gsc": null
+  },
+  {
+    "id": "SEO-010",
+    "cluster": "J Stairs, railings, privacy",
+    "template": "Residential service",
+    "url": "/custom-deck-stairs-ottawa",
+    "production_url": "https://www.ottawadeckpro.ca/custom-deck-stairs-ottawa",
+    "preview_url": "https://claude.ai/artifact/LosFoq1J2PAjZ1Y2Dc6x8e",
+    "title": "Custom Deck Stairs in Ottawa | Wide, Lit and Waterfall Stairs",
+    "meta_description": "Custom deck stairs in Ottawa: wide, wraparound, waterfall and picture-frame stairs with lit risers and code handrails. $250 to $700 per step. Free estimate.",
+    "h1": "Custom deck stairs in Ottawa",
+    "primary_keyword": "custom deck stairs Ottawa",
+    "secondary_keywords": [
+      "deck stairs cost Ottawa",
+      "wraparound deck stairs",
+      "waterfall deck stairs",
+      "composite deck stairs"
+    ],
+    "intent": "commercial",
+    "audience": "Ottawa homeowners",
+    "geo": "Ottawa",
+    "commercial_relevance": "H",
+    "priority": "P1",
+    "overlaps": [],
+    "related_posts": [
+      "/post/deck-railing-height-code-ontario-ottawa"
+    ],
+    "incoming_links": {
+      "from_hub": [
+        "/resources"
+      ],
+      "from_batch": [
+        "/elevated-deck-ottawa",
+        "/walkout-basement-deck-ottawa",
+        "/luxury-deck-ottawa",
+        "/picture-frame-deck-borders-ottawa"
+      ],
+      "planned_from_live_pages": [
+        "/elevated-deck-ottawa",
+        "/railings",
+        "/post/deck-railing-height-code-ontario-ottawa"
+      ]
+    },
+    "outgoing_links": [
+      "/picture-frame-deck-borders-ottawa",
+      "/walkout-basement-deck-ottawa",
+      "/elevated-deck-ottawa",
+      "/post/deck-railing-height-code-ontario-ottawa",
+      "/railings",
+      "/luxury-deck-ottawa",
+      "/resources",
+      "/reviews",
+      "/gallery"
+    ],
+    "images": [
+      {
+        "file": "composite-deck-wraparound-stairs-led-step-lights-ottawa.webp",
+        "source": "real-project",
+        "alt": "Wraparound composite stairs with LED riser lights and contrasting fascia"
+      },
+      {
+        "file": "composite-porch-stairs-led-step-lights-ottawa.webp",
+        "source": "real-project",
+        "alt": "Wide composite stairs with LED step lights off a covered porch"
+      },
+      {
+        "file": "composite-deck-stairs-white-aluminum-railing-ottawa.webp",
+        "source": "real-project",
+        "alt": "Composite stairs with white aluminum railing and black balusters"
+      },
+      {
+        "file": "composite-deck-stair-riser-lights-ottawa.webp",
+        "source": "real-project",
+        "alt": "Composite stair risers with recessed LED lights at dusk"
+      },
+      {
+        "file": "brown-composite-deck-stairs-ottawa.webp",
+        "source": "real-project",
+        "alt": "Brown composite deck stairs with mitred corners and step lights"
+      },
+      {
+        "file": "composite-stairs-led-lights-black-aluminum-railing-ottawa.webp",
+        "source": "real-project",
+        "alt": "Composite stairs with LED step lights and black aluminum railing"
+      },
+      {
+        "file": "composite-deck-stairs-led-lights-black-railing-ottawa.webp",
+        "source": "real-project",
+        "alt": "Composite deck stairs with LED step lights and black aluminum railing"
+      },
+      {
+        "file": "composite-stairs-aluminum-railing-detail-ottawa.webp",
+        "source": "real-project",
+        "alt": "Close-up of composite stair treads, risers and a black aluminum railing post"
+      },
+      {
+        "file": "composite-deck-picture-frame-border-lit-stairs-ottawa.webp",
+        "source": "real-project",
+        "alt": "Composite deck with picture-frame border and lit cascading stairs"
+      },
+      {
+        "file": "deck-stair-detail-black-railings.webp",
+        "source": "real-project",
+        "alt": "Pressure-treated deck with a wide stepped edge against a brick wall"
+      }
+    ],
+    "calculator": {
+      "preset_length": 16,
+      "preset_width": 12,
+      "material": "composite",
+      "rail": "aluminum",
+      "stairs": "short"
+    },
+    "form": "residential",
+    "structured_data": [
+      "BreadcrumbList",
+      "FAQPage",
+      "Service"
+    ],
+    "content_review": "awaiting owner review",
+    "technical_qa": "passed (build, qa.py, no console errors, no horizontal scroll at 390px)",
+    "status": "published",
+    "published_on": "2026-11-29",
+    "updated_on": "2026-11-29",
+    "gsc": null
+  },
+  {
     "id": "SEO-HUB",
     "cluster": "Hubs",
     "template": "Hub",
@@ -610,7 +1225,12 @@
         "/multi-level-deck-ottawa",
         "/deck-replacement-ottawa",
         "/deck-privacy-screens-ottawa",
-        "/16x20-deck-cost-ottawa"
+        "/16x20-deck-cost-ottawa",
+        "/walkout-basement-deck-ottawa",
+        "/deck-skirting-ottawa",
+        "/luxury-deck-ottawa",
+        "/picture-frame-deck-borders-ottawa",
+        "/custom-deck-stairs-ottawa"
       ],
       "planned_from_live_pages": [
         "site footer: \"Resources and planning guides\" (needs owner approval)",
@@ -633,9 +1253,14 @@
       "/post/20x20-deck-cost-ottawa",
       "/elevated-deck-ottawa",
       "/multi-level-deck-ottawa",
+      "/walkout-basement-deck-ottawa",
+      "/luxury-deck-ottawa",
       "/decks",
       "/backyard-makeover",
       "/deck-privacy-screens-ottawa",
+      "/custom-deck-stairs-ottawa",
+      "/deck-skirting-ottawa",
+      "/picture-frame-deck-borders-ottawa",
       "/railings",
       "/post/glass-vs-aluminum-railing-ottawa",
       "/post/deck-railing-height-code-ontario-ottawa",

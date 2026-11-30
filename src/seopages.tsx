@@ -79,7 +79,7 @@ function Answer({ p }: { p: SeoPage }) {
 function Table({ t }: { t: NonNullable<Section['table']> }) {
   return (
     <div className="reveal mt-8 overflow-x-auto rounded-[22px] border border-graphite/10 bg-white">
-      <table className="w-full min-w-[520px] border-collapse text-left text-[15px]">
+      <table className={`w-full border-collapse text-left text-[15px] ${t.head.length > 3 ? 'min-w-[560px]' : ''}`}>
         <thead><tr className="bg-sand/60">{t.head.map((h) => <th key={h} scope="col" className="px-5 py-4 text-[12px] font-semibold uppercase tracking-[0.14em] text-graphite/60">{h}</th>)}</tr></thead>
         <tbody>{t.rows.map((r, i) => <tr key={i} className="border-t border-graphite/10 align-top">{r.map((c, j) => j === 0 ? <th key={j} scope="row" className="px-5 py-4 font-semibold text-graphite"><T t={c} /></th> : <td key={j} className="whitespace-normal px-5 py-4 leading-relaxed text-graphite/75"><T t={c} /></td>)}</tr>)}</tbody>
       </table>

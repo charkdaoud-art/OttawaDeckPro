@@ -159,6 +159,9 @@ export const SEO_PAGES: SeoPage[] = [
     ],
     related: [
       ['Multi-level decks', '/multi-level-deck-ottawa', 'Step down to the yard in stages instead of one tall flight.'],
+      ['Walkout basement decks', '/walkout-basement-deck-ottawa', 'An upper deck and a usable space below.'],
+      ['Custom deck stairs', '/custom-deck-stairs-ottawa', 'Stair runs, landings and lighting.'],
+      ['Deck skirting', '/deck-skirting-ottawa', 'Close in or store under a raised deck.'],
       ['Deck privacy screens', '/deck-privacy-screens-ottawa', 'Aluminum and PVC screens for raised decks that face neighbours.'],
       ['Deck replacement', '/deck-replacement-ottawa', 'Replacing a tired second-storey deck.'],
       ['Railings', '/railings', 'Aluminum and glass railing collections.'],
@@ -262,6 +265,8 @@ export const SEO_PAGES: SeoPage[] = [
     ],
     related: [
       ['Elevated and second-storey decks', '/elevated-deck-ottawa', 'When the back door is a full storey up.'],
+      ['Luxury deck construction', '/luxury-deck-ottawa', 'Premium materials and details.'],
+      ['Picture-frame deck borders', '/picture-frame-deck-borders-ottawa', 'Borders that outline each level.'],
       ['Deck replacement', '/deck-replacement-ottawa', 'Rebuilding an old deck as a new layout.'],
       ['16x20 deck cost', '/16x20-deck-cost-ottawa', 'Prices and layouts for a 320 sq ft deck.'],
       ['Deck ideas with a hot tub', '/post/deck-with-hot-tub-ottawa', 'Layouts for a deck with a hot tub.'],
@@ -370,6 +375,8 @@ export const SEO_PAGES: SeoPage[] = [
     ],
     related: [
       ['Elevated and second-storey decks', '/elevated-deck-ottawa', 'Rebuilding a raised deck safely.'],
+      ['Picture-frame deck borders', '/picture-frame-deck-borders-ottawa', 'The best time to add a border is a rebuild.'],
+      ['Deck skirting', '/deck-skirting-ottawa', 'Finish the new deck underneath.'],
       ['Multi-level decks', '/multi-level-deck-ottawa', 'Turn one old deck into two levels.'],
       ['Deck privacy screens', '/deck-privacy-screens-ottawa', 'Add privacy as part of the rebuild.'],
       ['Composite deck cost per sq ft', '/post/composite-deck-cost-per-square-foot-ottawa', 'What composite costs in Ottawa.'],
@@ -580,6 +587,438 @@ export const SEO_PAGES: SeoPage[] = [
     updated: '2026-11-29', schema: 'Article',
     estimateHeading: 'Get your 16x20 deck priced exactly.', estimatePhoto: X.greyWater,
   },
+  /* ============================ BATCH 2 ============================ */
+  {
+    id: 'SEO-006', path: '/walkout-basement-deck-ottawa', status: 'published', cluster: 'A General construction', template: 'Residential service',
+    title: 'Walkout Basement Decks in Ottawa | Upper Deck and Patio Below',
+    desc: 'Decks for Ottawa homes with a walkout basement: an upper deck off the main floor, a dry, usable space below and stairs that connect both. Get your free estimate.',
+    h1: 'Walkout basement decks in Ottawa',
+    eyebrow: 'Two levels of outdoor space',
+    lead: 'An upper deck off the kitchen and a usable space below it, designed together so the stairs, the columns and the dry area underneath all work as one.',
+    hero: X.aerialDeck,
+    keyword: 'walkout basement deck Ottawa', secondary: ['deck over walkout basement', 'deck above walkout patio', 'walkout deck design', 'under deck patio Ottawa'],
+    answer: 'A walkout basement deck is a raised deck off the main floor of a home whose basement opens at yard level. The deck sits a full storey up, so it needs a permit, guards and a long stair run, and it creates a covered space at the basement door. The best designs plan both levels at once: where the columns land, how the stairs come down, and whether the space below stays dry with an under-deck drainage system such as Trex RainEscape.',
+    sections: [
+      {
+        id: 'why', eyebrow: 'Why walkouts are different', h2: 'Two spaces, one structure',
+        body: [
+          'On a walkout lot the main floor is roughly a storey above the yard. A deck at that height is really two projects: the upper deck you walk out onto from the kitchen, and the area under it at the basement door. Planned separately, you end up with columns in the wrong place and a dark, dripping space below. Planned together, you get two outdoor rooms.',
+        ],
+        bullets: [
+          'Upper deck: dining and lounging off the main floor, with a view of the yard.',
+          'Lower level: a covered patio, a ground-level deck, a hot tub pad or storage.',
+          'Stairs: a run that connects both levels without cutting the yard in half.',
+        ],
+        photo: X.loungeBalcony, caption: 'Real Ottawa Deck Pro project: composite deck lounge area with full skirting beneath a glass-railed balcony.',
+      },
+      {
+        id: 'below', eyebrow: 'The lower level', h2: 'What to do with the space under the deck',
+        body: ['The area under a walkout deck is covered, shaded and right at the basement door. These are the most common ways we finish it.'],
+        table: {
+          head: ['Option', 'What it involves', 'Good to know'],
+          rows: [
+            ['Dry covered patio', 'Under-deck drainage between the joists so rain is carried away from the space below.', 'We install Trex RainEscape and have done many. It has to go in before the decking.'],
+            ['Ground-level deck below', 'A low composite or wood deck under and beyond the upper deck.', 'Often no guard needed if it stays under 600 mm above grade.'],
+            ['Enclosed storage', 'Composite skirting with a matching door around the posts.', 'Leave airflow so the framing can dry.'],
+            ['Lighting', 'Low-voltage, plug-in lights on the posts, stairs and under the deck.', 'Plan it with the framing so the wiring is hidden.'],
+          ],
+        },
+        photo: X.elevatedPrivacy, caption: 'Real Ottawa Deck Pro project: elevated composite deck with black aluminum privacy screens above an interlock patio.',
+      },
+      {
+        id: 'design', eyebrow: 'Design choices', h2: 'Getting the upper deck right',
+        body: [
+          'Because the upper deck is a storey up, a few decisions matter more than on a low deck.',
+        ],
+        bullets: [
+          'Column layout: fewer, well-placed posts keep the space below open. The beam layout is shown on the permit drawings.',
+          'Stair route: a straight run along the house, a run that turns at a landing, or stairs that drop onto the lower deck first.',
+          'Guards: required above 600 mm. For a house deck more than 1.8 m above grade, the guard must be at least 1,070 mm (about 42 in) high. Glass keeps the view; aluminum pickets cost less.',
+          'Privacy: walkout decks often look straight into the neighbours’ yards. See [deck privacy screens](/deck-privacy-screens-ottawa).',
+          'Footings: set below the frost line, with helical piles (our preferred method) or concrete.',
+        ],
+        photo: X.twoLevelWhite, caption: 'Real Ottawa Deck Pro project: grey composite ground-level deck with a raised deck and white aluminum railing above.',
+      },
+      {
+        id: 'cost', eyebrow: 'Planning your budget', h2: 'What a walkout basement deck costs',
+        body: [
+          'The upper deck is priced like any deck by size and material: about {p:pt} per sq ft in pressure-treated wood, {p:composite} in composite and {p:pvc} in PVC, installed and before tax. Railing runs {r:aluminum} per linear ft for aluminum and {r:glass} for glass.',
+          'A walkout adds a full stair run ({p-steps} per step, and a storey usually takes 14 to 16 steps), taller posts, guards and the permit. Footings are extra, usually about $2,000 to $4,000 per deck. The lower level, drainage and skirting are priced separately at the site visit.',
+        ],
+        table: {
+          head: ['Cost driver', 'Why it moves the price'],
+          rows: [
+            ['Upper deck size and material', 'The biggest factor, priced per sq ft.'],
+            ['Stairs', '{p-steps} per step; about {steps:14} for 14 steps.'],
+            ['Guards', 'Aluminum or glass, priced per linear ft.'],
+            ['Under-deck drainage', 'Optional, planned before the decking goes on.'],
+            ['Lower deck or patio', 'Priced as its own deck or surface.'],
+            ['Footings', 'Usually about $2,000 to $4,000 per deck.'],
+          ],
+        },
+      },
+    ],
+    gallery: { eyebrow: 'Recent projects', h2: 'Raised decks with space below', sub: 'Real Ottawa Deck Pro projects. Captions describe only what is in the photo.', photos: [X.elevatedScreen, X.ptBalcony, X.greyStairs, X.secondStoreyGlass, X.raisedStorage, X.hazeldean] },
+    calc: { material: 'composite', length: 16, width: 12, rail: 'glass', stairs: 'flight', title: 'Price the upper deck.', text: 'Set the size, material and railing for a starting range. The full-flight option is a typical allowance; a storey-high run is priced per step at the site visit.' },
+    beforeAfter: ['ba-second-storey-rebuild'],
+    reviews: ['Joey Eid', 'Qamar Sami', 'Rabih Serghani'],
+    faqs: [
+      ['Do I need a permit for a deck above a walkout basement?', 'Yes, in almost every case. The City of Ottawa requires a permit when a deck attached to the house is more than 600 mm (24 in) above grade. We prepare the drawings and handle submission and inspections.'],
+      ['Can the area under my walkout deck stay dry?', 'Yes. We install Trex RainEscape, an under-deck drainage system that carries water away under the decking, so the space below can be a dry covered patio. It has to be installed during the build.'],
+      ['How high does the railing need to be on a walkout deck?', 'For a house deck more than 1.8 m (about 6 ft) above grade, at least 1,070 mm (about 42 in). Most walkout decks are in that range.'],
+      ['Can I put a hot tub under or beside a walkout deck?', 'Often, on a pad or a low deck at the lower level. A hot tub is heavy, so the structure under it has to be designed for its weight. See our [hot tub deck guide](/post/deck-with-hot-tub-ottawa).'],
+      ['How many stairs does a walkout deck need?', 'Each step rises roughly 7 to 8 inches, so a deck a full storey up usually needs 14 to 16 steps, often with a landing.'],
+    ],
+    related: [
+      ['Elevated and second-storey decks', '/elevated-deck-ottawa', 'Structure, guards and permits for raised decks.'],
+      ['Multi-level decks', '/multi-level-deck-ottawa', 'Step down to the yard in stages.'],
+      ['Custom deck stairs', '/custom-deck-stairs-ottawa', 'Stair layouts, landings and lighting.'],
+      ['Deck privacy screens', '/deck-privacy-screens-ottawa', 'Block the view into the neighbours’ yards.'],
+      ['Deck skirting', '/deck-skirting-ottawa', 'Close in or store under the deck.'],
+      ['Do I need a deck permit in Ottawa?', '/post/deck-permit-ottawa', 'The permit rules in plain language.'],
+    ],
+    sources: [OTTAWA_PERMITS, OBC],
+    updated: '2026-11-29', schema: 'Service', serviceType: 'Walkout basement deck construction',
+    estimateHeading: 'Plan both levels with us.', estimatePhoto: X.evening,
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: 'SEO-007', path: '/deck-skirting-ottawa', status: 'published', cluster: 'J Stairs, railings, privacy', template: 'Residential service',
+    title: 'Deck Skirting in Ottawa | Composite, PVC and Wood | Ottawa Deck Pro',
+    desc: 'Deck skirting in Ottawa: composite, PVC and wood skirting that closes in a raised deck, keeps animals out and can include a storage door. Free estimate.',
+    h1: 'Deck skirting in Ottawa',
+    eyebrow: 'The finishing touch',
+    lead: 'Composite, PVC or wood skirting that closes in the space under your deck, matches the boards above and can hide a storage area behind a door.',
+    hero: X.raisedScreen,
+    keyword: 'deck skirting Ottawa', secondary: ['composite deck skirting', 'PVC deck skirting', 'under deck enclosure', 'deck skirting with door'],
+    answer: 'Deck skirting closes in the open space between a raised deck and the ground. It makes the deck look finished, keeps animals and leaves out, and can turn the space underneath into storage with an access door. We install composite, PVC and wood skirting, usually matched to the decking or fascia. Good skirting leaves room for air to move, so the frame underneath can dry.',
+    sections: [
+      {
+        id: 'why', eyebrow: 'Why skirt a deck', h2: 'What skirting does for a deck',
+        body: ['An open deck shows posts, footings, dirt and whatever ends up underneath. Skirting hides all of it.'],
+        bullets: [
+          'A finished look that ties the deck to the house and the yard.',
+          'Keeps out animals, leaves and blowing snow.',
+          'Turns the space underneath into storage, with a matching door.',
+          'Hides low-voltage lighting wiring and the underside of stairs.',
+        ],
+        photo: X.whiteRailRaised, caption: 'Real Ottawa Deck Pro project: raised composite deck with vertical composite skirting and white aluminum railing.',
+      },
+      {
+        id: 'options', eyebrow: 'Materials and styles', h2: 'Deck skirting options',
+        body: ['We match the skirting to the deck so it reads as one piece. These are the options we install.'],
+        table: {
+          head: ['Skirting', 'Look', 'Good to know'],
+          rows: [
+            ['Composite boards', 'Horizontal or vertical boards that match the decking or fascia.', 'No staining. The most common choice on composite decks.'],
+            ['PVC', 'Smooth boards or panels, light and moisture resistant.', 'No staining. Suits PVC decks and wet areas.'],
+            ['Pressure-treated or cedar', 'Boards, slats or a lattice look in wood.', 'Lowest upfront cost; needs staining like the deck.'],
+            ['Access door', 'A hinged section in the same material as the skirting.', 'Turns the space underneath into storage.'],
+          ],
+        },
+        photo: X.underStorage, caption: 'Real Ottawa Deck Pro project: under-deck storage enclosure finished in composite skirting with a matching door.',
+      },
+      {
+        id: 'airflow', eyebrow: 'Done right', h2: 'Skirting has to let the deck breathe',
+        body: [
+          'A fully sealed skirt traps moisture under the deck, and a wet frame does not last. We leave gaps or a ventilated detail so air can move, and we keep the skirting clear of the ground so it does not wick water or get pushed by frost.',
+          'On a new deck, we plan the skirting with the framing so there is something solid to fasten it to. On an existing deck, we check the frame first and add blocking where needed.',
+        ],
+      },
+      {
+        id: 'cost', eyebrow: 'Planning your budget', h2: 'What deck skirting costs',
+        body: ['Skirting is priced per project, so we explain the cost drivers here instead of a range. Your detailed estimate shows it as its own line.'],
+        table: {
+          head: ['Cost driver', 'Why it moves the price'],
+          rows: [
+            ['Perimeter and height', 'How much skirting the deck needs.'],
+            ['Material', 'Composite, PVC or wood.'],
+            ['Pattern', 'Horizontal, vertical or a custom pattern.'],
+            ['Access doors', 'Each door adds framing and hardware.'],
+            ['New or existing deck', 'An existing deck may need added blocking.'],
+          ],
+        },
+      },
+    ],
+    gallery: { eyebrow: 'Recent projects', h2: 'Skirting we installed', sub: 'Real Ottawa Deck Pro projects. Captions describe only what is in the photo.', photos: [X.greyRaised, X.glassGrey, X.whiteRailSide, X.smallComposite, X.raisedStorage, X.storeyEnclosure] },
+    reviews: ['Alix Basa', 'jaydentkk', 'Jayms Sabri'],
+    faqs: [
+      ['Do I need skirting on my deck?', 'It is optional. Skirting gives a raised deck a finished look and keeps animals out, but it must leave room for air so the frame can dry.'],
+      ['Composite or wood skirting?', 'Composite matches a composite deck and never needs staining. Wood costs less upfront and suits a wood deck, but needs the same staining as the deck.'],
+      ['Can you add a door for storage under the deck?', 'Yes. We build access doors in the same material as the skirting, so the space underneath becomes storage.'],
+      ['Can you add skirting to my existing deck?', 'Usually. We check the frame first and add blocking where the skirting needs something solid to fasten to.'],
+      ['Will skirting trap moisture under my deck?', 'Not if it is built right. We leave ventilation and keep the skirting off the ground so the frame can dry.'],
+    ],
+    related: [
+      ['Walkout basement decks', '/walkout-basement-deck-ottawa', 'Use the space under a raised deck.'],
+      ['Elevated and second-storey decks', '/elevated-deck-ottawa', 'Raised decks that benefit most from skirting.'],
+      ['Deck privacy screens', '/deck-privacy-screens-ottawa', 'Privacy walls to match your skirting.'],
+      ['Picture-frame deck borders', '/picture-frame-deck-borders-ottawa', 'Finish the edges of the deck.'],
+      ['Decks', '/decks', 'Materials and the deck cost calculator.'],
+    ],
+    updated: '2026-11-29', schema: 'Service', serviceType: 'Deck skirting installation',
+    estimateHeading: 'Finish your deck properly.', estimatePhoto: X.blackRailCorner,
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: 'SEO-008', path: '/luxury-deck-ottawa', status: 'published', cluster: 'A General construction', template: 'Residential service',
+    title: 'Luxury Deck Construction in Ottawa | Ottawa Deck Pro',
+    desc: 'Luxury decks in Ottawa: premium composite and PVC, glass railings, picture-frame borders, lit stairs and full backyard designs, planned in 3D. Free estimate.',
+    h1: 'Luxury deck construction in Ottawa',
+    eyebrow: 'Premium outdoor living',
+    lead: 'Premium boards, glass railings, lit stairs and custom details, designed in 3D first and built by our own crew, for backyards that deserve more than a standard deck.',
+    hero: X.hero,
+    keyword: 'luxury deck Ottawa', secondary: ['premium deck builder Ottawa', 'high end deck Ottawa', 'luxury composite deck', 'custom luxury deck'],
+    answer: 'A luxury deck is a custom deck where the details are part of the design: premium composite or PVC boards, picture-frame borders, glass or black aluminum railings, lit stairs, built-in features and often more than one level or zone. Most of the projects in this range are planned as a whole backyard, not a single platform. We design them in 3D first, so you see every detail before construction starts.',
+    sections: [
+      {
+        id: 'what', eyebrow: 'What sets it apart', h2: 'What makes a deck feel high end',
+        body: ['Size alone does not make a deck feel premium. Details do, and most of them are decided at the design stage.'],
+        bullets: [
+          'Premium decking: capped composite or PVC from the brands we install, including Trex, TimberTech, Fiberon, Deckorators and Clubhouse.',
+          'Picture-frame borders and inlays that hide cut ends and outline each area.',
+          'Glass or black aluminum railings that keep the view open.',
+          'Wide, lit stairs, including waterfall and wraparound stairs, with low-voltage riser lights.',
+          'Curved PVC edges and curved stairs, bent on site with a heat-bending machine.',
+          'Privacy walls, skirting and under-deck drainage that make the whole structure feel finished.',
+        ],
+        photo: X.loungeBalcony, caption: 'Real Ottawa Deck Pro project: composite deck lounge area with full skirting beneath a glass-railed balcony.',
+      },
+      {
+        id: 'zones', eyebrow: 'Plan the whole yard', h2: 'Design around how you live outside',
+        body: [
+          'Premium projects usually combine several zones: dining near the kitchen, a lounge, a hot tub, a covered area and the path down to the yard. We also build roofs over decks, pergolas, screened porches and three-season rooms, so a covered zone can be part of the same plan.',
+        ],
+        table: {
+          head: ['Zone', 'What it usually needs'],
+          rows: [
+            ['Dining', 'About a 12x12 ft area for a table for six, close to the kitchen door.'],
+            ['Lounge', 'A sectional or chairs, often a step down or on its own level.'],
+            ['Hot tub', 'A structure designed for its weight, privacy and a dry path from the house.'],
+            ['Covered area', 'A roof, pergola or screened porch, planned into the framing.'],
+            ['Stairs and paths', 'Wide, lit steps that feel like part of the design.'],
+          ],
+        },
+        photo: X.litScreenPorch, caption: 'Real Ottawa Deck Pro project: two-level composite deck with lit stairs, louvred privacy screen and a covered upper porch.',
+      },
+      {
+        id: 'cost', eyebrow: 'Planning your budget', h2: 'What a luxury deck costs in Ottawa',
+        body: [
+          'Premium decks start with premium materials: about {p:composite} per sq ft for composite and {p:pvc} for PVC, installed and before tax, with glass railing at {r:glass} per linear ft and stairs at {p-steps} per step. Footings are extra, usually about $2,000 to $4,000 per deck.',
+          'Two illustrative examples, computed from our pricing and not past project budgets: a 400 sq ft composite deck with 60 ft of aluminum railing and 8 steps comes to about {sum:400:composite:60:aluminum:8}. The same deck in PVC with glass railing comes to about {sum:400:pvc:60:glass:8}. Borders, lighting, privacy walls, roofs and other features are priced on top.',
+        ],
+        table: {
+          head: ['Feature', 'How it is priced'],
+          rows: [
+            ['Composite or PVC decking', 'Per sq ft: {p:composite} composite, {p:pvc} PVC.'],
+            ['Glass or aluminum railing', 'Per linear ft: {r:aluminum} aluminum, {r:glass} glass.'],
+            ['Stairs', '{p-steps} per step, by material and style.'],
+            ['Footings', 'Usually about $2,000 to $4,000 per deck.'],
+            ['Borders, curves, lighting, privacy, skirting, roofs', 'Priced in your detailed estimate.'],
+          ],
+        },
+      },
+      {
+        id: 'design', eyebrow: 'See it first', h2: 'Every detail in 3D before we build',
+        body: [
+          'A premium deck has too many decisions to make from a sketch. After the complimentary on-site consultation you get a detailed estimate, a custom 2D layout and realistic 3D renderings. Below is a real project: the 3D design the client approved, and the deck our crew built from it.',
+        ],
+      },
+    ],
+    gallery: { eyebrow: 'Recent projects', h2: 'Premium decks we built', sub: 'Real Ottawa Deck Pro projects. Captions describe only what is in the photo.', photos: [X.aerialDeck, X.glassGrey, X.riserLights, X.secondStoreyGlass, X.frameStairs, X.treetopDeck] },
+    designVsBuilt: true,
+    calc: { material: 'pvc', length: 20, width: 20, rail: 'glass', stairs: 'short', title: 'Price a premium deck.', text: 'Set to a 20 x 20 ft PVC deck with glass railing. Change the size or materials to compare. Borders, lighting and other features are added in your detailed estimate.' },
+    reviews: ['henry shikongo', 'Ali Lew', 'Peter'],
+    faqs: [
+      ['How much does a luxury deck cost in Ottawa?', 'It depends on size, materials and features. As an illustration, a 400 sq ft PVC deck with 60 ft of glass railing and 8 steps comes to about {sum:400:pvc:60:glass:8} before footings and extras. Your detailed estimate prices every feature.'],
+      ['Which decking brands do you install?', 'We install Trex, TimberTech, Fiberon, Deckorators, Regal, Fortress, Envision and Clubhouse, and we can work with other brands too. We show you samples side by side at the consultation.'],
+      ['Can you build a roof or pergola over the deck?', 'Yes. We build roofs over decks, pergolas, screened porches and three-season rooms, and plan them into the framing.'],
+      ['Do you build curved decks?', 'Yes. We bend PVC decking on site with a heat-bending machine for curved edges, and we build curved stairs.'],
+      ['Can I see the design before you build?', 'Yes. Our complimentary design consultation includes a detailed estimate, a 2D layout and realistic 3D renderings.'],
+    ],
+    related: [
+      ['Picture-frame deck borders', '/picture-frame-deck-borders-ottawa', 'The detail that makes a deck look finished.'],
+      ['Custom deck stairs', '/custom-deck-stairs-ottawa', 'Wide, lit and waterfall stairs.'],
+      ['Multi-level decks', '/multi-level-deck-ottawa', 'Separate zones on different levels.'],
+      ['Deck privacy screens', '/deck-privacy-screens-ottawa', 'Aluminum and PVC privacy walls.'],
+      ['Glass vs aluminum railing', '/post/glass-vs-aluminum-railing-ottawa', 'Which railing suits your deck.'],
+      ['Backyard makeovers', '/backyard-makeover', 'The whole yard, designed together.'],
+    ],
+    updated: '2026-11-29', schema: 'Service', serviceType: 'Luxury deck construction',
+    estimateHeading: 'Design your premium deck.', estimatePhoto: X.greyWater,
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: 'SEO-009', path: '/picture-frame-deck-borders-ottawa', status: 'published', cluster: 'D Premium', template: 'Premium design',
+    title: 'Picture-Frame Deck Borders in Ottawa | Ottawa Deck Pro',
+    desc: 'Picture-frame deck borders in Ottawa: a border of boards around the edge that hides cut ends, frames each area and makes composite and PVC decks look custom.',
+    h1: 'Picture-frame deck borders in Ottawa',
+    eyebrow: 'The detail people notice',
+    lead: 'A border of boards around the edge of the deck that hides cut ends, outlines each area and gives composite and PVC decks a custom, finished look.',
+    hero: X.frameStairs,
+    keyword: 'picture frame deck Ottawa', secondary: ['picture frame decking', 'deck border boards', 'contrasting deck border', 'deck inlay'],
+    answer: 'Picture framing is a border of boards around the edge of a deck, running the other way to the main field of boards. It hides the cut ends of the decking, gives the edge a clean, finished line and can be done in the same colour or a contrasting one. It takes extra framing underneath and more cutting, so it costs more than a plain edge, but it is one of the details that makes a deck look custom.',
+    sections: [
+      {
+        id: 'what', eyebrow: 'How it works', h2: 'What a picture-frame border is',
+        body: [
+          'On a plain deck, the boards run to the edge and are cut off, so you see the board ends. With a picture frame, one or two boards run around the perimeter and the field boards stop inside them. The same idea works on stairs, around a hot tub, at a change of level or as an inlay in the middle of the deck.',
+        ],
+        bullets: [
+          'Same colour: a quiet, tailored edge.',
+          'Contrasting colour: a darker or lighter border that outlines the deck.',
+          'Double border: two rows for a wider frame on large decks.',
+          'Inlays: a border or pattern inside the field, such as a diamond or a band between zones.',
+        ],
+        photo: X.pictureFrame, caption: 'Real Ottawa Deck Pro project: composite deck boards with a contrasting picture-frame inlay.',
+      },
+      {
+        id: 'build', eyebrow: 'What goes into it', h2: 'Why a border needs extra framing',
+        body: [
+          'Every board end needs something solid to fasten to. Where the border turns or meets the field, we add blocking in the frame so each board is supported and the joints stay tight. That framing is planned on the drawings before the decking goes on, which is why borders are easiest on a new deck or a full replacement.',
+          'Corners are mitred or butted cleanly, and on stairs the border boards wrap the tread edges so the stair matches the deck.',
+        ],
+      },
+      {
+        id: 'where', eyebrow: 'Where to use it', h2: 'Where borders make the biggest difference',
+        table: {
+          head: ['Where', 'Why it works'],
+          rows: [
+            ['Deck perimeter', 'Hides board ends and gives the whole deck a clean outline.'],
+            ['Stairs', 'Border boards on the tread edges tie the stairs to the deck.'],
+            ['Between zones', 'A band separates dining from lounging without a level change.'],
+            ['Around a hot tub or feature', 'Frames the opening and finishes the cut edges.'],
+            ['Level changes', 'Outlines each level on a multi-level deck.'],
+          ],
+        },
+        body: [],
+        photo: X.brownStairs, caption: 'Real Ottawa Deck Pro project: brown composite deck stairs with mitred corners and step lights.',
+      },
+      {
+        id: 'cost', eyebrow: 'Planning your budget', h2: 'What a picture-frame border adds to the cost',
+        body: [
+          'The deck itself is priced per sq ft: about {p:composite} for composite and {p:pvc} for PVC, installed and before tax. A border adds framing, extra cuts and labour, so it is priced on top in your detailed estimate. The cost depends mostly on the length of the border, single or double rows, the number of corners and any inlays.',
+        ],
+        table: {
+          head: ['Cost driver', 'Why it moves the price'],
+          rows: [
+            ['Border length', 'The perimeter, plus any bands or inlays.'],
+            ['Single or double row', 'A double border doubles the cutting and blocking.'],
+            ['Corners and angles', 'Each mitre takes time to cut and fit.'],
+            ['Inlays and patterns', 'Diamonds and bands need the most framing.'],
+          ],
+        },
+      },
+    ],
+    gallery: { eyebrow: 'Recent projects', h2: 'Borders and inlays we built', sub: 'Real Ottawa Deck Pro projects. Captions describe only what is in the photo.', photos: [X.multiLevel, X.afterCovered, X.wrapStairs, X.litStairs, X.twoLevel, X.stairDetail] },
+    calc: { material: 'composite', length: 16, width: 14, rail: 'aluminum', stairs: 'short', title: 'Price the deck first.', text: 'Get a starting range for the deck itself. The border is added in your detailed estimate, based on its length and pattern.' },
+    reviews: ['Steph Grace', 'hanan atwy', 'xiaomike'],
+    faqs: [
+      ['What is picture framing on a deck?', 'A border of boards around the edge, running the other way to the main boards. It hides cut ends and gives a finished, premium look.'],
+      ['Does a picture-frame border cost more?', 'Yes, because it needs extra framing, more cuts and more labour. It is priced on top of the deck in your detailed estimate.'],
+      ['Can I add a border to my existing deck?', 'Usually only when the boards are being replaced, because the border needs blocking in the frame underneath. A resurfacing or a full replacement is the right time.'],
+      ['Should the border match or contrast?', 'Both work. A matching border is subtle; a contrasting border outlines the deck. We show samples side by side at the consultation.'],
+      ['Can you do borders on PVC and wood too?', 'Yes. Borders work on composite, PVC and wood. They are most common on composite and PVC.'],
+    ],
+    related: [
+      ['Luxury deck construction', '/luxury-deck-ottawa', 'Premium details, planned together.'],
+      ['Custom deck stairs', '/custom-deck-stairs-ottawa', 'Stairs that match the border.'],
+      ['Multi-level decks', '/multi-level-deck-ottawa', 'Borders that outline each level.'],
+      ['Deck replacement', '/deck-replacement-ottawa', 'The best time to add a border.'],
+      ['Composite deck cost per sq ft', '/post/composite-deck-cost-per-square-foot-ottawa', 'What composite costs in Ottawa.'],
+    ],
+    updated: '2026-11-29', schema: 'Service', serviceType: 'Picture-frame deck borders',
+    estimateHeading: 'Add the detail that stands out.', estimatePhoto: X.evening,
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: 'SEO-010', path: '/custom-deck-stairs-ottawa', status: 'published', cluster: 'J Stairs, railings, privacy', template: 'Residential service',
+    title: 'Custom Deck Stairs in Ottawa | Wide, Lit and Waterfall Stairs',
+    desc: 'Custom deck stairs in Ottawa: wide, wraparound, waterfall and picture-frame stairs with lit risers and code handrails. $250 to $700 per step. Free estimate.',
+    h1: 'Custom deck stairs in Ottawa',
+    eyebrow: 'Stairs worth stopping on',
+    lead: 'Wide, wraparound, waterfall and lit stairs in composite, PVC or wood, built to code and designed as part of the deck instead of an afterthought.',
+    hero: X.wrapStairs,
+    keyword: 'custom deck stairs Ottawa', secondary: ['deck stairs cost Ottawa', 'wraparound deck stairs', 'waterfall deck stairs', 'composite deck stairs'],
+    answer: 'Custom deck stairs are stairs designed with the deck: wider than a basic run, often wrapping a corner, cascading in waterfall steps or lit with low-voltage riser lights. In Ottawa we price deck stairs per step, at about $250 to $700 per step depending on the material (wood or PVC) and the style, such as picture-frame or waterfall. Exterior stairs with more than 3 risers need a handrail, and any side more than 600 mm above the ground needs a guard.',
+    sections: [
+      {
+        id: 'styles', eyebrow: 'Stair styles', h2: 'Deck stair styles we build',
+        body: ['The stairs are often the first thing you see from the yard. These are the styles we build most.'],
+        table: {
+          head: ['Style', 'What it looks like', 'Good for'],
+          rows: [
+            ['Straight run', 'A single flight off one side.', 'Simple access, tight yards.'],
+            ['Wide stairs', 'A run several feet wider than standard.', 'Ground-level and low decks; doubles as seating.'],
+            ['Wraparound stairs', 'Steps that turn one or more corners of the deck.', 'Low decks that open to the yard on two sides.'],
+            ['Waterfall stairs', 'Steps that cascade down with boards wrapping the edges.', 'A finished, premium look.'],
+            ['Stairs with a landing', 'A flight that turns at a platform.', 'Raised and second-storey decks.'],
+            ['Curved stairs', 'Steps that follow a curve, in bent PVC.', 'Custom designs and curved decks.'],
+          ],
+        },
+        photo: X.porchStairsLit, caption: 'Real Ottawa Deck Pro project: wide composite stairs with LED step lights off a covered porch.',
+      },
+      {
+        id: 'code', eyebrow: 'Built to code', h2: 'Handrails, guards and step size',
+        body: ['Stairs are where people trip, so the code is specific. These points are summarized from our [railing height guide](/post/deck-railing-height-code-ontario-ottawa), which cites the 2024 Ontario Building Code.'],
+        bullets: [
+          'Exterior stairs with more than 3 risers need a handrail, 865 mm to 1,070 mm (about 34 to 42 in) above the stair nosings.',
+          'If the side of a stair is more than 600 mm above the ground below, that side needs a guard too.',
+          'Rise, run and width have code limits, and every step in a flight must be the same.',
+          'Each step rises roughly 7 to 8 inches, so a 3 ft high deck usually needs about 5 risers.',
+        ],
+        photo: X.whiteRailStairs, caption: 'Real Ottawa Deck Pro project: composite stairs with white aluminum railing and black balusters.',
+      },
+      {
+        id: 'lights', eyebrow: 'Lighting', h2: 'Lit stairs',
+        body: [
+          'Riser lights make stairs safer at night and are one of the most requested upgrades. We install low-voltage, plug-in lighting in the risers, on posts and under rails, and we plan the wiring during the build so it stays hidden.',
+        ],
+        photo: X.riserLights, caption: 'Real Ottawa Deck Pro project: composite stair risers with recessed LED lights at dusk.',
+      },
+      {
+        id: 'cost', eyebrow: 'Planning your budget', h2: 'What deck stairs cost in Ottawa',
+        body: [
+          'We price deck stairs per step: {p-steps} per step, depending on the material (wood or PVC) and the style, such as picture-frame or waterfall stairs. Wide and wraparound stairs count more boards per step, so they sit higher in the range. Handrails and guards are priced per linear ft, like the deck railing.',
+        ],
+        table: {
+          head: ['Example', 'Steps', 'Stairs only'],
+          rows: [
+            ['Low deck, short run', '3', '{steps:3}'],
+            ['Deck about 3 ft up', '5', '{steps:5}'],
+            ['Raised deck', '8', '{steps:8}'],
+            ['Second-storey deck', '14', '{steps:14}'],
+          ],
+          note: 'Installed, before tax, from the per-step range. Landings, handrails, guards and lighting are priced on top. The deck calculator includes a simpler stair allowance; your detailed estimate prices the actual steps.',
+        },
+      },
+    ],
+    gallery: { eyebrow: 'Recent projects', h2: 'Stairs we built', sub: 'Real Ottawa Deck Pro projects. Captions describe only what is in the photo.', photos: [X.brownStairs, X.litStairs, X.litStairsFront, X.stairDetail, X.frameStairs, X.ptStep] },
+    calc: { material: 'composite', length: 16, width: 12, rail: 'aluminum', stairs: 'short', title: 'Price the deck and stairs.', text: 'The calculator includes a simple stair allowance. Your detailed estimate prices the actual steps at $250 to $700 per step.' },
+    reviews: ['Melanie MacKay', 'Jaclyn Epel', 'cassius miron'],
+    faqs: [
+      ['How much do deck stairs cost in Ottawa?', 'About $250 to $700 per step, installed and before tax, depending on the material (wood or PVC) and the style, such as picture-frame or waterfall. Handrails, guards and landings are priced on top.'],
+      ['Do deck stairs need a handrail in Ontario?', 'Exterior stairs with more than 3 risers need a handrail, mounted 865 mm to 1,070 mm above the stair nosings.'],
+      ['Can you replace just my deck stairs?', 'Yes, if the deck is sound. Stairs can be rebuilt on their own, and it is a good time to widen them or add lights.'],
+      ['How many steps will my deck need?', 'It depends on the height. Each step rises roughly 7 to 8 inches, so a 3 ft deck needs about 5 risers and a second-storey deck about 14 to 16.'],
+      ['Can stair lights be added later?', 'Sometimes, but it is easiest during the build, when the wiring can be hidden. We install low-voltage, plug-in lighting.'],
+    ],
+    related: [
+      ['Picture-frame deck borders', '/picture-frame-deck-borders-ottawa', 'Borders that wrap the stair edges.'],
+      ['Walkout basement decks', '/walkout-basement-deck-ottawa', 'Storey-high stair runs.'],
+      ['Elevated and second-storey decks', '/elevated-deck-ottawa', 'Stairs with landings.'],
+      ['Deck railing height code in Ontario', '/post/deck-railing-height-code-ontario-ottawa', 'Handrails and guards on stairs.'],
+      ['Railings', '/railings', 'Aluminum and glass stair railings.'],
+      ['Luxury deck construction', '/luxury-deck-ottawa', 'Premium stairs as part of the design.'],
+    ],
+    sources: [OBC],
+    updated: '2026-11-29', schema: 'Service', serviceType: 'Deck stair construction',
+    estimateHeading: 'Build stairs worth stopping on.', estimatePhoto: X.greyRaised,
+  },
 ]
 
 /* The /resources hub: categories of guides. Items are live pages and posts, plus SEO_PAGES that are built in this build. */
@@ -604,11 +1043,16 @@ export const HUB: { id: string; title: string; text: string; items: HubItem[] }[
   { id: 'types', title: 'Deck types', text: 'Raised, multi-level and custom decks.', items: [
     ['Elevated and second-storey decks', '/elevated-deck-ottawa', 'Decks above a walkout or a raised floor'],
     ['Multi-level decks', '/multi-level-deck-ottawa', 'Two or more levels joined by steps'],
+    ['Walkout basement decks', '/walkout-basement-deck-ottawa', 'An upper deck and a usable space below'],
+    ['Luxury deck construction', '/luxury-deck-ottawa', 'Premium materials and details'],
     ['Custom decks', '/decks', 'Materials and how we build'],
     ['Backyard makeovers', '/backyard-makeover', 'Deck, privacy and landscaping together'],
   ] },
-  { id: 'finishing', title: 'Railings, stairs and privacy', text: 'Guards, stairs and privacy walls.', items: [
+  { id: 'finishing', title: 'Railings, stairs and finishing', text: 'Guards, stairs, privacy walls, skirting and borders.', items: [
     ['Deck privacy screens', '/deck-privacy-screens-ottawa', 'Aluminum and PVC privacy walls'],
+    ['Custom deck stairs', '/custom-deck-stairs-ottawa', 'Wide, wraparound and lit stairs'],
+    ['Deck skirting', '/deck-skirting-ottawa', 'Close in the space under the deck'],
+    ['Picture-frame deck borders', '/picture-frame-deck-borders-ottawa', 'The finishing border'],
     ['Railings', '/railings', 'Aluminum and glass collections'],
     ['Glass vs aluminum railing', '/post/glass-vs-aluminum-railing-ottawa', 'Which suits your deck'],
     ['Deck railing height code in Ontario', '/post/deck-railing-height-code-ontario-ottawa', 'Guard heights and stairs'],
