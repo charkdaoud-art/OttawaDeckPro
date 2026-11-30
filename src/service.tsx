@@ -10,6 +10,8 @@ import { Transformations } from './divisions'
 import { consultPins, pickFaqs, toQA, MoreFaqs } from './faqs'
 import { DeckCalculator } from './calculator'
 import { ConsultOfferCompact } from './consult'
+import { HUB_PAGE } from './seo-content'
+import { CTX } from './lib'
 
 const B = BLOCKS
 const STOCK = /wood-deck-boards-ottawa|deck-staining-application-ottawa/
@@ -142,6 +144,14 @@ export function DecksPage({ metaFor }: { metaFor: (p: string, ld?: object[]) => 
       </div></section>
 
       <Transformations />
+      {HUB_PAGE.status === 'published' || CTX.preview ? (
+        <section className="bg-ivory"><div className="mx-auto max-w-[1440px] px-5 py-10 lg:px-10">
+          <a href={href('/resources')} className="reveal group flex flex-wrap items-center justify-between gap-4 rounded-[24px] bg-white p-6 shadow-[0_20px_50px_-35px_rgba(0,0,0,.35)] lg:p-8">
+            <span><span className="eyebrow text-bronze">Plan your project</span><span className="mt-2 block font-display text-[clamp(1.3rem,2.2vw,1.8rem)] font-bold leading-tight tracking-tight">Resources and planning guides</span><span className="mt-1 block text-[15px] text-graphite/65">Deck pricing, sizes, raised and multi-level decks, privacy, replacement and permits.</span></span>
+            <span className="btn btn-dark">Browse the guides <Arrow /></span>
+          </a>
+        </div></section>
+      ) : null}
       <TrustStats path={path} heading={x(path, 18)} text={x(path, 19)} links={[[x(path, 20), h(path, 20)]]} photo={PHOTOS.evening} />
       <Tail path={path} reviewsHeading={x(path, 69)} reviewsEyebrow={x(path, 25)} planning={x(path, 77)} sub={x(path, 79)} photo={PHOTOS.multiLevel} />
     </Document>

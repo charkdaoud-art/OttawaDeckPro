@@ -21,14 +21,60 @@ OVERLAP = {
     'winter material': '/post/best-deck-material-ottawa-winters',
 }
 rows = []
+
+# Owner answers, Nov 29 2026 (seo/OWNER-ANSWERS.md). Each rule clears a verify flag and carries the
+# limit the owner set into notes, so the page is built within it. Returns (verify, extra_note, ready_override, action).
+def owner_answers(title, slug, verify):
+    t = title.lower()
+    if not verify: return verify, '', None, None
+    if 'harvia' in t or 'dundalk' in t:
+        return '', 'Owner Q11: we custom-build saunas with heaters from reputable brands; never claim a brand installer page', None, 'rejected'
+    if verify.startswith('confirm roof/pergola'):
+        return '', 'Owner Q1: roofs, pergolas, screened porches, three-season rooms confirmed', 2, None
+    if verify.startswith('confirm rooftop'):
+        return '', 'Owner Q2: rooftop confirmed; say "engineering included", never claim an in-house engineer or P.Eng until confirmed', None, None
+    if verify.startswith('confirm we install') and 'brand' not in verify:
+        return '', 'Owner Q3: "we install X" only; never certified, partner or authorized installer', 2, None
+    if verify.startswith('confirm who does electrical'):
+        return '', 'Owner Q4: low-voltage plug-in lighting only; never claim panel work or licensed electrician services', 2, None
+    if verify.startswith('confirm under-deck'):
+        return '', 'Owner Q5: Trex RainEscape, done many times', 2, None
+    if 'footing' in verify:
+        return '', 'Owner Q6: concrete and helical piles; we prefer helical piles', 2, None
+    if 'curved' in verify:
+        return '', 'Owner Q7: curved PVC (heat-bending machine), curved stairs, any custom design', 2, None
+    if verify == 'pricing not in pricing.json yet':
+        if 'stairs' in slug: return '', 'Owner Q8: stairs $250 to $700 per step (material, picture frame or waterfall style)', 3, None
+        if any(x in slug for x in ['privacy', 'skirting', 'lighting', 'resurfacing']):
+            return '', 'Owner Q8: we do this; cost factors only, no dollar figures until owner gives ranges', 2, None
+        return verify, '', None, None   # commercial and expansion pricing: not answered
+    if verify.startswith('confirm') and 'is served' in verify:
+        return '', 'Owner Q9: area served; page still needs real local detail, not a city swap', None, None
+    if verify.startswith('confirm commercial'):
+        if 'balcony' in t: return 'confirm condo balcony scope (concrete balconies are not decking)', '', None, None
+        return '', 'Owner Q10: multi-unit up to 30 decks per job, seniors communities (30 to 40 patios), commercial railing, restaurant patios, any commercial decking; name no clients', 2, None
+    if verify == 'wellness prices from configurator only':
+        return '', 'Wellness prices from the configurator only', 2, None
+    if verify.startswith('financing'):
+        return '', 'Owner Q12: no direct financing; can work with a financing partner; no partner named, no rates or terms', None, None
+    if verify.startswith('cite City of Ottawa'):
+        return '', 'Cite City of Ottawa / Ontario Building Code with date at build time', 2, None
+    if verify == 'use current manufacturer data':
+        return '', 'Use current manufacturer data, checked at build time', 2, None
+    return verify, '', None, None   # still open: case studies, kitchens/fireplaces, permit sources, commercial and expansion prices
+
 def add(cluster, title, slug, kw, intent, template, commercial, premium, gap, ready, verify='', overlap='', calc='', notes='', action='new page'):
+    verify, extra, ready_o, action_o = owner_answers(title, slug, verify)
+    if extra: notes = (notes + '; ' if notes else '') + extra
+    if ready_o is not None: ready = max(ready, ready_o)
+    if action_o: action = action_o
     url = '/' + slug
     if url in EXIST: action, overlap = 'improve existing', overlap or url
     score = commercial * 3 + premium * 2 + gap * 2 + ready * 2 - (3 if verify else 0) - (4 if action != 'new page' else 0)
     rows.append(dict(id='', cluster=cluster, title=title, proposed_url=url, production_url='https://www.ottawadeckpro.ca' + url,
         primary_keyword=kw, intent=intent, template=template, commercial_relevance='HML'[3 - commercial] if commercial in (1, 2, 3) else 'L',
         action=action, overlaps=overlap, verify_before_build=verify, calculator=calc, notes=notes, score=score,
-        status='proposed', priority='', phase=''))
+        status='proposed', priority='', phase='', _tie=(premium, commercial)))
 
 H, M, L = 3, 2, 1
 # ---------- A. General construction (types) ----------
@@ -70,7 +116,7 @@ for t, s, k, m in C:
     v = 'pricing not in pricing.json yet' if any(x in s for x in ['stairs', 'privacy', 'skirting', 'lighting', 'resurfacing', 'commercial', 'expansion']) else ''
     add('C Pricing', t + ' in Ottawa', s, k, 'commercial-research', 'Pricing resource', 3, 2, 3, 3 if not v else 1, verify=v, calc=('preset ' + m) if m else 'default')
 add('C Pricing', 'Deck cost in Ottawa (main guide)', 'post/deck-cost-ottawa', 'deck cost Ottawa', 'commercial-research', 'Pricing resource', 3, 2, 0, 3, overlap='/post/deck-cost-ottawa', action='improve existing',
-    notes='Old Wix text quotes $35-55 and $45-75/sq ft: conflicts with pricing.json, needs owner decision')
+    notes='Old Wix figures ($35-55, $45-75/sq ft) approved for update to pricing.json (Owner Q13); numbers only')
 for b in [20, 30, 40, 50, 60, 75, 100, 150]:
     add('C Pricing', f'What a ${b},000 deck or outdoor project looks like in Ottawa', f'{b}k-deck-ottawa', f'${b},000 deck', 'commercial-research', 'Pricing resource', 3, 3 if b >= 40 else 2, 3, 2,
         notes='Size/material combos computed from pricing.json; illustrative, not real project budgets unless owner supplies')
@@ -102,7 +148,7 @@ for t in F:
 # ---------- G. Materials and manufacturers ----------
 G = ['Pressure-treated decking', 'Cedar decking', 'Capped composite decking', 'Low-maintenance decking', 'Slip-resistant decking', 'Cool-touch and heat-resistant decking', 'Dark vs light decking colours', 'Decking for pools']
 for t in G: add('G Materials', t + ' in Ottawa', re.sub(r'[^a-z0-9]+', '-', t.lower()).strip('-') + '-ottawa', t.lower(), 'commercial-research', 'Material', 2, 2, 3, 3)
-for brand in ['Trex', 'TimberTech', 'AZEK', 'Fiberon', 'Deckorators', 'MoistureShield', 'Envision', 'Regal ideaRAIL', 'Fortress railing']:
+for brand in ['Trex', 'TimberTech', 'AZEK', 'Fiberon', 'Deckorators', 'MoistureShield', 'Envision', 'Clubhouse', 'Regal ideaRAIL', 'Fortress railing']:
     b = re.sub(r'[^a-z0-9]+', '-', brand.lower()).strip('-')
     add('G Materials', f'{brand} deck installation in Ottawa', f'{b}-deck-ottawa' if 'rail' not in b else f'{b}-ottawa', f'{brand} installer Ottawa', 'commercial', 'Material', 3, 3, 3, 1,
         verify=f'confirm we install {brand}; no certification claim unless documented')
@@ -116,7 +162,7 @@ Hh = [('Composite vs PVC decking', ''), ('Composite vs cedar', ''), ('Cedar vs p
 for t, v in Hh:
     add('H Comparisons', t + ' for Ottawa homes', re.sub(r'[^a-z0-9]+', '-', t.lower()).strip('-') + '-ottawa', t.lower(), 'commercial-research', 'Comparison', 2, 2, 3, 3 if not v else 1, verify=v)
 add('H Comparisons', 'Composite vs wood decking', 'post/composite-vs-wood-decking-for-ottawa-homeowners-which-is-the-right-choice', 'composite vs wood', 'commercial-research', 'Comparison', 2, 2, 0, 3,
-    overlap=OVERLAP['composite vs wood'], action='improve existing', notes='Old Wix text: $15-25/sq ft conflicts with pricing.json')
+    overlap=OVERLAP['composite vs wood'], action='improve existing', notes='Old Wix figures ($15-25, $45/sq ft) approved for update to pricing.json (Owner Q13); numbers only')
 add('H Comparisons', 'Glass vs aluminum railing', 'post/glass-vs-aluminum-railing-ottawa', 'glass vs aluminum railing', 'commercial-research', 'Comparison', 2, 2, 0, 3, overlap=OVERLAP['glass vs aluminum'], action='improve existing')
 # ---------- I. Foundations and structure (education) ----------
 I = ['Deck footings and frost depth in Ottawa', 'Helical piles for decks', 'Deck framing explained', 'Deck beams and joists', 'Ledger board attachment', 'Joist protection tape', 'Deck drainage', 'Deck load and hot tub weight',
@@ -206,18 +252,34 @@ for t, s in [('Resources and planning guides', 'resources'), ('Deck pricing and 
     add('Hubs', t, s, t.lower(), 'navigational', 'Hub', 2, 2, 3, 3, notes='Hub pages make every new page reachable; link from footer (needs approval) and /decks')
 
 # priorities and phases
-rows.sort(key=lambda r: -r['score'])
+rows.sort(key=lambda r: (-r['score'], -r['_tie'][0], -r['_tie'][1]))  # ties: premium fit first (brief section 28)
+for r in rows: r.pop('_tie')
 for i, r in enumerate(rows, 1):
     r['id'] = f'OP-{i:03d}'
     r['priority'] = 'P1' if r['score'] >= 23 and not r['verify_before_build'] else ('P2' if r['score'] >= 19 else ('P3' if r['score'] >= 15 else 'P4'))
     r['phase'] = '1 (days 1-30)' if r['priority'] == 'P1' else ('2 (days 31-90)' if r['priority'] == 'P2' else ('3 (months 4-6)' if r['priority'] == 'P3' else '4 (months 7-12)'))
     if r['verify_before_build']: r['status'] = 'proposed: needs verification'
-    if r['action'] != 'new page': r['status'] = 'improve existing'
+    if r['action'] == 'rejected': r['status'], r['priority'], r['phase'] = 'rejected', '-', '-'
+    elif r['action'] != 'new page': r['status'] = 'improve existing'
+# pages already in development (seo/registry/pages.json) carry their lifecycle status here
+try:
+    _built = {x['url']: x['status'] for x in json.load(open(os.path.join(ROOT, 'seo', 'registry', 'pages.json')))}
+except Exception:
+    _built = {}
+for r in rows:
+    if r['proposed_url'] in _built: r['status'] = _built[r['proposed_url']]
 urls = [r['proposed_url'] for r in rows]; dup = {u for u in urls if urls.count(u) > 1}
 assert not dup, dup
 out = os.path.join(ROOT, 'seo', 'registry', 'opportunities.csv')
 with open(out, 'w', newline='', encoding='utf-8') as fh:
     w = csv.DictWriter(fh, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
+# readable top 100 (new pages only, buildable now)
+top = [r for r in rows if r['action'] == 'new page' and not r['verify_before_build']][:100]
+with open(os.path.join(ROOT, 'seo', 'TOP-100.md'), 'w', encoding='utf-8') as fh:
+    fh.write('# Top 100 proposed opportunities\n\nGenerated from `seo/registry/opportunities.csv` by `seo/scripts/opportunities.py` (owner answers of Nov 29 2026 applied). Regenerate after changes. None of these exist yet unless `registry/pages.json` says so.\n\n')
+    fh.write('| # | Priority | Score | Cluster | Proposed page | URL | Template | Calculator | Notes |\n|---|---|---|---|---|---|---|---|---|\n')
+    for i, r in enumerate(top, 1):
+        fh.write(f"| {i} | {r['priority']} | {r['score']} | {r['cluster']} | {r['title']} | `{r['proposed_url']}` | {r['template']} | {r['calculator'] or '-'} | {r['notes'][:90]} |\n")
 import collections
 print('rows', len(rows), '| new pages', sum(r['action'] == 'new page' for r in rows), '| improve existing', sum(r['action'] != 'new page' for r in rows), '| need verification', sum(bool(r['verify_before_build']) for r in rows))
 print(collections.Counter(r['priority'] for r in rows))

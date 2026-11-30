@@ -14,9 +14,14 @@ type Props = {
   material?: 'pt' | 'cedar' | 'composite' | 'pvc'
   target?: string // the estimate section the "Get my detailed estimate" button prefills
   intro?: React.ReactNode // split layout: intro + result on the left, inputs on the right
+  // presets for SEO pages (starting values only; the pricing logic and ranges are unchanged)
+  length?: number
+  width?: number
+  rail?: 'none' | 'wood' | 'aluminum' | 'glass'
+  stairs?: 'none' | 'short' | 'flight'
 }
 
-export function DeckCalculator({ id = 'calc', material = 'composite', target = '#estimate', intro }: Props) {
+export function DeckCalculator({ id = 'calc', material = 'composite', target = '#estimate', intro, length = 16, width = 12, rail = 'aluminum', stairs = 'short' }: Props) {
   const cfg = { materials: P.materials, railings: P.railings, stairs: P.stairs }
   const n = (g: string) => `${id}-${g}`
   const inputs = (
@@ -24,12 +29,12 @@ export function DeckCalculator({ id = 'calc', material = 'composite', target = '
       <fieldset className="calc-group">
         <legend>1. Deck size</legend>
         <div className="calc-size">
-          <label><span>Length (ft)</span><input type="number" min="4" max="80" step="1" defaultValue="16" data-calc-l inputMode="numeric" /></label>
+          <label><span>Length (ft)</span><input type="number" min="4" max="80" step="1" defaultValue={length} data-calc-l inputMode="numeric" /></label>
           <span className="calc-x" aria-hidden="true">×</span>
-          <label><span>Width (ft)</span><input type="number" min="4" max="60" step="1" defaultValue="12" data-calc-w inputMode="numeric" /></label>
-          <p className="calc-area"><b data-calc-area>192</b> sq ft</p>
+          <label><span>Width (ft)</span><input type="number" min="4" max="60" step="1" defaultValue={width} data-calc-w inputMode="numeric" /></label>
+          <p className="calc-area"><b data-calc-area>{length * width}</b> sq ft</p>
         </div>
-        <input type="range" min="60" max="1200" step="10" defaultValue="192" className="calc-range" data-calc-slider aria-label="Deck area in square feet" />
+        <input type="range" min="60" max="1200" step="10" defaultValue={Math.min(1200, length * width)} className="calc-range" data-calc-slider aria-label="Deck area in square feet" />
       </fieldset>
       <fieldset className="calc-group">
         <legend>2. Decking material</legend>
@@ -41,12 +46,12 @@ export function DeckCalculator({ id = 'calc', material = 'composite', target = '
       </fieldset>
       <fieldset className="calc-group">
         <legend>3. Railing</legend>
-        <div className="calc-chips">{P.railings.map((r: any) => <label key={r.id} className="calc-chip"><input type="radio" name={n('rail')} data-calc-group="rail" value={r.id} defaultChecked={r.id === 'aluminum'} /><span>{r.label}</span></label>)}</div>
-        <label className="calc-lf" data-calc-lf-wrap><span>Railing length (ft)</span><input type="number" min="0" max="400" defaultValue="40" data-calc-lf inputMode="numeric" /><small>Estimated from your size (3 open sides). Adjust if needed.</small></label>
+        <div className="calc-chips">{P.railings.map((r: any) => <label key={r.id} className="calc-chip"><input type="radio" name={n('rail')} data-calc-group="rail" value={r.id} defaultChecked={r.id === rail} /><span>{r.label}</span></label>)}</div>
+        <label className="calc-lf" data-calc-lf-wrap><span>Railing length (ft)</span><input type="number" min="0" max="400" defaultValue={length + 2 * width} data-calc-lf inputMode="numeric" /><small>Estimated from your size (3 open sides). Adjust if needed.</small></label>
       </fieldset>
       <fieldset className="calc-group">
         <legend>4. Stairs</legend>
-        <div className="calc-chips">{P.stairs.map((s: any) => <label key={s.id} className="calc-chip"><input type="radio" name={n('stairs')} data-calc-group="stairs" value={s.id} defaultChecked={s.id === 'short'} /><span>{s.label}</span></label>)}</div>
+        <div className="calc-chips">{P.stairs.map((s: any) => <label key={s.id} className="calc-chip"><input type="radio" name={n('stairs')} data-calc-group="stairs" value={s.id} defaultChecked={s.id === stairs} /><span>{s.label}</span></label>)}</div>
       </fieldset>
     </div>
   )

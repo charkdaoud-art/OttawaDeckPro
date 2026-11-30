@@ -10,6 +10,10 @@ Permanent home of the SEO expansion project. Future sessions start here, not fro
 | `registry/existing-pages.json` / `.csv` | Every indexable page on the live build: URL, title, meta, H1, canonical, sitemap, words, links in and out, calculator, form, FAQ, structured data | `python3 seo/scripts/inventory.py` after `npx tsx src/build.tsx` |
 | `registry/opportunities.csv` | All proposed topics, deduplicated against existing pages and blog posts, scored and phased | `python3 seo/scripts/opportunities.py` (edit the topic lists in that script) |
 | `registry/pages.json` | New pages once work starts: one record per page, lifecycle below | Edited per batch |
+| `../src/seo-content.ts` | Content of every new SEO page and the /resources hub. `status: 'draft'` = preview only, noindex, never in the sitemap | Edited per batch |
+| `../src/seopages.tsx` | The shared template (hero, short answer, sections, calculator preset, before/after, reviews, process, FAQ, related, form, sources) | Code |
+| `registry/previews.json` | Private preview link per page | Updated per batch |
+| `scripts/registry.ts` | Regenerates `registry/pages.json` from seo-content.ts | `npx tsx seo/scripts/registry.ts` |
 | `TOP-100.md` | The first 100 opportunities, readable | Generated with the opportunities script |
 | `BRIEF.md` | The owner's master SEO brief, verbatim. Highest authority after owner messages | Pasted by owner Nov 29 2026 |
 | `STRATEGY.md` | Audit findings, architecture, templates, linking, images, roadmap, rules | Written; update when decisions change |

@@ -21,6 +21,8 @@ import metaJson from '../content/meta.json'
 import { CTX } from './lib'
 import { ORIGIN } from './site'
 import { loadPosts, NewPost } from './blog'
+import { SeoTopicPage, ResourcesHub, builtSeoPages, hubBuilt } from './seopages'
+import { SEO_PAGES, HUB_PAGE } from './seo-content'
 import { ExistingPage, Home, Gallery, Faq, Contacts, BlogIndex, Post, ServiceAreas, Wellness, Commercial, WellnessProduct, PRODUCTS, NotFound, Reviews } from './pages'
 
 const preview = process.argv.includes('--preview')
@@ -45,6 +47,14 @@ if (existing.includes('/reviews')) throw new Error('URL conflict: /reviews alrea
 routes.push(['/reviews', () => <Reviews />], ['/service-areas', () => <ServiceAreas />], ['/wellness', () => <Wellness />], ['/commercial-deck-construction', () => <Commercial />])
 // new blog posts (drafts only in preview builds)
 for (const bp of loadPosts(preview)) { if (existing.includes(bp.path)) throw new Error('URL conflict: ' + bp.path); routes.push([bp.path, () => <NewPost post={bp} />]) }
+// permanent SEO pages (seo/README.md): drafts only in preview builds, never in production or the sitemap
+{
+  const pub = SEO_PAGES.filter((p) => p.status === 'published')
+  if (pub.length && HUB_PAGE.status !== 'published') throw new Error('Publish /resources with the first SEO page: every SEO page breadcrumb links to it')
+  const taken = new Set(routes.map(([p]) => p))
+  for (const sp of builtSeoPages(preview)) { if (taken.has(sp.path)) throw new Error('URL conflict: ' + sp.path); routes.push([sp.path, () => <SeoTopicPage p={sp} />]) }
+  if (hubBuilt(preview)) { if (taken.has(HUB_PAGE.path)) throw new Error('URL conflict: ' + HUB_PAGE.path); routes.push([HUB_PAGE.path, () => <ResourcesHub />]) }
+}
 for (const p of PRODUCTS) routes.push(['/wellness/products/' + p.slug, () => <WellnessProduct p={p} />])
 
 // never publish placeholder prices: every calculator range must be confirmed by the owner

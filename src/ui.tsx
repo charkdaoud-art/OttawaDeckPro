@@ -1,4 +1,5 @@
 import React from 'react'
+import { HUB_PAGE } from './seo-content'
 import reviewsJson from '../content/collections/reviews.json'
 import occasionsJson from '../content/collections/occasions.json'
 import settingsJson from '../content/collections/settings.json'
@@ -148,6 +149,8 @@ function Header() {
 }
 
 /* ---------- footer ---------- */
+// the resources hub link appears only in builds that contain the hub (published, or any preview build)
+const hubLive = () => HUB_PAGE.status === 'published' || CTX.preview
 const FOOTER_AREAS: [string, string][] = [['Stittsville', 'stittsville'], ['Kanata', 'kanata'], ['Carp', 'carp'], ['Arnprior', 'arnprior'], ['Carleton Place', 'carleton-place'], ['Barrhaven', 'barrhaven'], ['Nepean', 'nepean'], ['Manotick', 'manotick'], ['Dunrobin', 'dunrobin']]
 
 /* ---------- email list offer: footer band + one-time popup ---------- */
@@ -232,7 +235,7 @@ function Footer() {
           <div>
             <h2 className="footer-h">Quick links</h2>
             <ul className="space-y-2.5 text-[15px] text-ivory/70">
-              {[['Home', '/'], ['Decks', '/decks'], ['Railing', '/railings'], ['Staining', '/staining'], ['Fences', '/fences'], ['Blog', '/blog'], ['Gallery', '/gallery'], ['FAQ', '/faq'], ['Contact', '/contacts']].map(([l, h]) => <li key={l}><a href={href(h)} className="hover:text-ivory">{l}</a></li>)}
+              {[['Home', '/'], ['Decks', '/decks'], ['Railing', '/railings'], ['Staining', '/staining'], ['Fences', '/fences'], ['Blog', '/blog'], ['Gallery', '/gallery'], ['FAQ', '/faq'], ...(hubLive() ? [['Resources and planning guides', '/resources']] : []), ['Contact', '/contacts']].map(([l, h]) => <li key={l}><a href={href(h)} className="hover:text-ivory">{l}</a></li>)}
             </ul>
           </div>
           <div>
