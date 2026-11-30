@@ -8,7 +8,7 @@ cover: composite-deck-evening-lighting-ottawa.webp
 coverAlt: Composite deck with black railing lit in the evening in Ottawa
 keyword: how long does a composite deck last
 category: Composite decks
-status: draft
+status: published
 ---
 A composite deck costs more than wood up front, so the next question is always the same: **how long does a composite deck last** in a city with Ottawa's winters? The honest answer is that the boards are built for decades. Most of the risk sits in how the deck is designed, framed and cared for.
 
