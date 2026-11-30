@@ -1,5 +1,6 @@
 // Ottawa Deck Pro form handler: estimate leads + $5,000 email list, sent through Brevo.
-// Env: BREVO_API_KEY (required), BREVO_LIST_ID, LEAD_TO, MAIL_FROM, API_PORT, JOBBER_* (see jobber.mjs)
+// Env: BREVO_API_KEY (required), BREVO_LIST_ID, LEAD_TO, MAIL_FROM, API_PORT, JOBBER_* (see jobber.mjs),
+// LEADS_DIR (folder on a Railway volume for the lead backup), LEADS_KEY (password for /api/leads.csv)
 import http from 'node:http'
 import crypto from 'node:crypto'
 import * as jobber from './jobber.mjs'
@@ -25,6 +26,28 @@ const MAX_BODY = 25 * 1024 * 1024
 const MAX_ATTACH = 15 * 1024 * 1024
 const PHONE = '613-639-1744'
 const SITE = 'https://www.ottawadeckpro.ca'
+
+// lead backup: every valid inquiry is written to LEADS_DIR/leads.jsonl BEFORE the email is sent, then its email result is
+// appended, so a lead survives an email outage, a spam folder or a deleted email. Off until LEADS_DIR is set.
+const LEADS_DIR = process.env.LEADS_DIR || ''
+const LEADS_KEY = process.env.LEADS_KEY || ''
+const LEADS_FILE = LEADS_DIR ? LEADS_DIR.replace(/\/+$/, '') + '/leads.jsonl' : ''
+function saveLead(rec) {
+  if (!LEADS_FILE) return false
+  try { fs.mkdirSync(LEADS_DIR, { recursive: true }); fs.appendFileSync(LEADS_FILE, JSON.stringify(rec) + '\n'); return true }
+  catch (e) { console.error('lead backup failed', e.message); return false }
+}
+const LEAD_COLS = ['received_at', 'email_status', 'email_error', 'name', 'email', 'phone', 'area', 'company', 'service', 'propertyType', 'units', 'size', 'material', 'timeline', 'budget', 'capacity', 'contact_method', 'lead_source', 'message', 'selections', 'files', 'page', 'category', 'ip', 'attribution', 'id']
+function leadsCsv() {
+  const byId = new Map()
+  let lines = []; try { lines = fs.readFileSync(LEADS_FILE, 'utf8').split('\n') } catch {}
+  for (const l of lines) { if (!l.trim()) continue; let r; try { r = JSON.parse(l) } catch { continue }
+    if (r.type === 'lead') byId.set(r.id, { ...r, email_status: 'pending' })
+    else if (r.type === 'email' && byId.has(r.id)) Object.assign(byId.get(r.id), { email_status: r.status, email_error: r.error || '' }) }
+  const cell = (v) => { v = typeof v === 'object' && v ? JSON.stringify(v) : String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"' }
+  return '\ufeff' + [LEAD_COLS.join(','), ...[...byId.values()].reverse().map((r) => LEAD_COLS.map((c) => cell(r[c])).join(','))].join('\r\n') + '\r\n'
+}
+const sameKey = (a, b) => { a = Buffer.from(String(a)); b = Buffer.from(String(b)); return a.length === b.length && crypto.timingSafeEqual(a, b) }
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const clean = (s, n = 2000) => String(s ?? '').trim().slice(0, n)
@@ -185,6 +208,10 @@ async function lead(fd, ip, base) {
     attachment.push({ name: clean(file.name, 120).replace(/[^\w.\- ]/g, '_') || 'file', content: Buffer.from(await file.arrayBuffer()).toString('base64') })
   }
   const pairs = [['Name', name], ['Email', email], ['Phone', phone], ['Best way to reach', f('contact_method', 20)], ['How they heard about us', leadSource + (leadSourceOther ? `: ${leadSourceOther}` : '')], ['Company', company], ['Location', area], ['Service', service], ['Property type', propertyType], ['Units', f('units', 80)], ['Size', f('size', 120)], ['Material', f('material', 120)], ['Timeline', f('timeline', 120)], ['Budget', f('budget', 120)], ['Capacity', f('capacity', 80)], ['Selections', selections], ['Message', f('message', 4000)], ['Files', attachment.length ? `${attachment.length} attached` + (skipped ? `, ${skipped} too large to attach` : '') : skipped ? `${skipped} too large to attach` : ''], ['Page', f('page', 200)]]
+  const id = Date.now().toString(36) + '-' + crypto.randomBytes(4).toString('hex')
+  const keep = Object.fromEntries(['units', 'size', 'material', 'timeline', 'budget', 'capacity', 'contact_method', 'page'].map((k) => [k, f(k, k === 'page' ? 200 : 120)]))
+  saveLead({ type: 'lead', id, received_at: new Date().toISOString(), name, email, phone, area, company, service, propertyType, ...keep, lead_source: leadSource + (leadSourceOther ? ': ' + leadSourceOther : ''), message: f('message', 4000), selections, files: attachment.length + skipped, category, ip, attribution: attr })
+  try {
   await brevo('/smtp/email', {
     sender: FROM, to: LEAD_TO.map((email) => ({ email })), replyTo: { email, name },
     subject: `New estimate request: ${name}, ${service}, ${area}`,
@@ -192,6 +219,8 @@ async function lead(fd, ip, base) {
     ...(attachment.length ? { attachment } : {}),
     tags: ['website-lead'],
   })
+  } catch (e) { saveLead({ type: 'email', id, status: 'failed', error: String(e.message).replace(/xkeysib-[\w-]+/g, '[key]').slice(0, 200) }); throw e }
+  saveLead({ type: 'email', id, status: 'sent' })
   // confirmation to the customer (a failure here never loses the lead)
   brevo('/smtp/email', {
     sender: FROM, to: [{ email, name }], replyTo: { email: LEAD_TO[0], name: 'Ottawa Deck Pro' },
@@ -241,7 +270,7 @@ http.createServer(async (req, res) => {
   try {
     const route = req.url.split('?')[0]
     if (req.method === 'GET' && route === '/api/health') {
-      const out = { ok: true, brevo: !!KEY, list: !!LIST_ID, lastError, keyFormat: KEY.startsWith('xkeysib-') ? 'api' : KEY ? 'other' : 'none', jobber: { configured: jobber.configured(), connected: jobber.connected(), rotated: jobber.state.rotated, lastSaved: jobber.state.lastSaved, lastError: jobber.state.lastError } }
+      const out = { ok: true, brevo: !!KEY, list: !!LIST_ID, lastError, keyFormat: KEY.startsWith('xkeysib-') ? 'api' : KEY ? 'other' : 'none', leads: { backup: !!LEADS_FILE, export: !!LEADS_FILE && LEADS_KEY.length >= 24, writable: LEADS_FILE ? (() => { try { fs.mkdirSync(LEADS_DIR, { recursive: true }); fs.accessSync(LEADS_DIR, fs.constants.W_OK); return true } catch { return false } })() : null }, jobber: { configured: jobber.configured(), connected: jobber.connected(), rotated: jobber.state.rotated, lastSaved: jobber.state.lastSaved, lastError: jobber.state.lastError } }
       if (jobber.connected() && req.url.includes('check=1')) { try { out.jobber.account = (await jobber.gql('{ account { name } }')).account?.name } catch (e) { out.jobber.checkError = e.message.slice(0, 200) } }
       if (KEY && req.url.includes('check=1')) {
         try { const r = await fetch(BREVO + '/account', { headers: { 'api-key': KEY, accept: 'application/json' } }); out.brevoStatus = r.status; if (!r.ok) out.brevoError = (await r.text()).slice(0, 300) } catch (e) { out.brevoError = e.message }
@@ -272,8 +301,16 @@ http.createServer(async (req, res) => {
         return html(200, 'Jobber connected', `Connected to <b>${esc(r.account)}</b>. Website leads will now be saved as Jobber clients.</p><p style="margin:0 0 10px">Last step, so it survives restarts: in Railway, add a variable named <b>JOBBER_REFRESH_TOKEN</b> with this value, then close this page.</p><textarea readonly onclick="this.select()" style="width:100%;height:90px;font:13px monospace;padding:10px;border-radius:10px;border:1px solid #ccc">${esc(r.refresh)}</textarea><p style="margin:10px 0 0">`)
       } catch (e) { console.error('jobber connect', e.message); return html(400, 'Not connected', esc(e.message)) }
     }
+    if (route === '/api/leads.csv' && req.method === 'GET') {
+      const key = new URL(req.url, 'http://x').searchParams.get('key') || ''
+      if (!LEADS_FILE || LEADS_KEY.length < 24 || !sameKey(key, LEADS_KEY)) return send(404, { ok: false })
+      res.writeHead(200, { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="ottawadeckpro-leads-${new Date().toISOString().slice(0, 10)}.csv"`, 'cache-control': 'no-store', 'x-robots-tag': 'noindex' })
+      return res.end(leadsCsv())
+    }
     if (req.method !== 'POST' || !['/api/lead', '/api/subscribe'].includes(route)) return send(404, { ok: false })
-    const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim()
+    // real visitor IP: Railway's edge overwrites X-Real-IP on every request (visitors can't fake it) and Caddy passes it on untouched.
+    // This port only listens on 127.0.0.1, so nothing but Caddy can reach it. X-Forwarded-For only holds Railway's own proxy here.
+    const ip = String(req.headers['x-real-ip'] || req.socket.remoteAddress || '').split(',')[0].trim().slice(0, 64)
     if (limited(ip)) return send(429, { ok: false, error: 'Too many submissions. Please call ' + PHONE + '.' })
     const fd = await readForm(req)
     if (clean(fd.get('company_website'))) return send(200, { ok: true }) // honeypot: pretend success
