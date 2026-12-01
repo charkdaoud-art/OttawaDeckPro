@@ -4,7 +4,7 @@ import reviewsJson from '../content/collections/reviews.json'
 import occasionsJson from '../content/collections/occasions.json'
 import settingsJson from '../content/collections/settings.json'
 import consultJson from '../content/collections/consultation.json'
-import { BRAND, NAV, STATS, TESTIMONIALS, ORIGIN, TRACKING, FORMS, PHOTOS, type Photo } from './site'
+import { BRAND, NAV, STATS, TESTIMONIALS, ORIGIN, TRACKING, FORMS, PHOTOS, type Photo, PRICE_LOCK_UNTIL, priceLockOn } from './site'
 import { CTX, href, asset, imgSrc, wixImage, Inline, plain, isCaps } from './lib'
 import type { Block, Card, Section } from './parse'
 
@@ -39,7 +39,8 @@ export const Logo = ({ inverse = false }: { inverse?: boolean }) => (
 
 /* ---------- head ---------- */
 export type Meta = { title: string; desc?: string; canonical: string; robots?: string; og?: string; ld?: string[]; extraLd?: object[] }
-export function Document({ meta, children, dark = true }: { meta: Meta; children: React.ReactNode; dark?: boolean }) {
+/** bare (default off): same head, tracking, form endpoints and site.js, without header, footer, mobile bar, popup or occasion bar. Used by /quote only. */
+export function Document({ meta, children, dark = true, bare = false }: { meta: Meta; children: React.ReactNode; dark?: boolean; bare?: boolean }) {
   const ld = [...(meta.ld || []), ...(meta.extraLd || []).map((o) => JSON.stringify(o))]
   return (
     <html lang="en-CA">
@@ -67,12 +68,10 @@ export function Document({ meta, children, dark = true }: { meta: Meta; children
       </head>
       <body className={`bg-ivory text-graphite antialiased ${dark ? 'has-dark-hero' : ''}`}>
         <a href="#main" className="skip">Skip to content</a>
-        <script type="application/json" id="odp-occasions" dangerouslySetInnerHTML={{ __html: JSON.stringify(occasionsJson).replace(/</g, '\\u003c') }} />
-        <Header />
+        {!bare ? <script type="application/json" id="odp-occasions" dangerouslySetInnerHTML={{ __html: JSON.stringify(occasionsJson).replace(/</g, '\\u003c') }} /> : null}
+        {!bare ? <Header /> : null}
         <main id="main">{children}</main>
-        <Footer />
-        <MobileBar />
-        <OfferPopup />
+        {!bare ? <><Footer /><MobileBar /><OfferPopup /></> : null}
         {!CTX.preview && (FORMS.estimate || FORMS.emailList) && <script dangerouslySetInnerHTML={{ __html: `window.ODP_FORM_ENDPOINT=${JSON.stringify(FORMS.estimate)};window.ODP_LIST_ENDPOINT=${JSON.stringify(FORMS.emailList || FORMS.estimate)};` }} />}
         <script src={asset('assets/site.js')} defer />
       </body>
@@ -157,9 +156,15 @@ const FOOTER_AREAS: [string, string][] = [['Stittsville', 'stittsville'], ['Kana
 const OFFER_TERMS = [
   'Valid on new projects with a signed contract of $40,000 or more, before tax.',
   'You must join the list before your contract is signed. One offer per household and property.',
-  'Applied as a credit on your final invoice. No cash value. Can be combined with the winter price lock.',
+  'Applied as a credit on your final invoice. No cash value.',
   'Available in Ottawa Deck Pro service areas only. Ottawa Deck Pro may change or end this offer at any time; offers already in a signed contract are honoured.',
 ]
+/** Winter price lock text: left out of builds made after the end date, and hidden by site.js from that moment on. */
+export function PriceLockText({ as = 'span', className, children }: { as?: 'span' | 'p' | 'div' | 'li' | 'h2'; className?: string; children: React.ReactNode }) {
+  if (!priceLockOn()) return null
+  const Tag = as as any
+  return <Tag className={className} data-until={PRICE_LOCK_UNTIL}>{children}</Tag>
+}
 export function OfferForm({ id, dark = false }: { id: string; dark?: boolean }) {
   const inp = `w-full rounded-xl border px-4 py-3 text-[15px] outline-none transition focus:border-bronze ${dark ? 'border-ivory/15 bg-ivory/5 text-ivory placeholder:text-ivory/40' : 'border-graphite/15 bg-white text-graphite placeholder:text-graphite/40'}`
   return (
@@ -179,7 +184,7 @@ export function OfferForm({ id, dark = false }: { id: string; dark?: boolean }) 
       <p className="offer-err mt-2 text-[13px] font-semibold text-[#E5484D]" role="alert"></p>
       <details className={`mt-2 text-[12px] ${dark ? 'text-ivory/50' : 'text-graphite/50'}`}>
         <summary className="cursor-pointer underline underline-offset-2">Offer conditions</summary>
-        <ul className="mt-2 list-disc space-y-1 pl-4">{OFFER_TERMS.map((t) => <li key={t}>{t}</li>)}</ul>
+        <ul className="mt-2 list-disc space-y-1 pl-4">{OFFER_TERMS.map((t, i) => <li key={t}>{t}{i === 2 ? <PriceLockText> Can be combined with the winter price lock.</PriceLockText> : null}</li>)}</ul>
       </details>
     </form>
   )
@@ -192,7 +197,7 @@ function OfferBand() {
           <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-bronze-light">Backyard makeover offer</p>
           <h2 className="mt-3 font-display text-[clamp(1.9rem,3.4vw,2.8rem)] font-bold leading-[1.05] tracking-tight">Join the list. Get <span className="text-gold">$2,500 off</span> your backyard makeover.</h2>
           <p className="mt-3 text-[14px] text-ivory/60">On signed projects of $40,000+ before tax. Conditions apply.</p>
-          <p className="mt-2 text-[14px] font-semibold text-ivory/85">Winter price lock: sign by Feb 28, 2027 and lock in 2026 pricing for a build that starts by June 30, 2027.</p>
+          <PriceLockText as="p" className="mt-2 text-[14px] font-semibold text-ivory/85">Winter price lock: sign by Feb 28, 2027 and lock in 2026 pricing for a build that starts by June 30, 2027.</PriceLockText>
         </div>
         <OfferForm id="offer-footer" dark />
       </div>
@@ -211,7 +216,7 @@ function OfferPopup() {
           <h2 id="offer-pop-h" className="mt-2 font-display text-[clamp(1.8rem,4vw,2.5rem)] font-bold leading-[1.05] tracking-tight">$2,500 off your backyard makeover</h2>
           <p className="mt-2 text-[15px] text-graphite/70">Join our list for design ideas, seasonal offers and early booking spots.</p>
           <p className="mt-1 text-[13px] font-medium text-graphite/55">On signed projects of $40,000+ before tax. Conditions apply.</p>
-          <p className="mt-2 text-[13.5px] font-semibold text-graphite/80">Winter price lock: sign by Feb 28, 2027 and lock in 2026 pricing for a build that starts by June 30, 2027.</p>
+          <PriceLockText as="p" className="mt-2 text-[13.5px] font-semibold text-graphite/80">Winter price lock: sign by Feb 28, 2027 and lock in 2026 pricing for a build that starts by June 30, 2027.</PriceLockText>
           <div className="mt-5"><OfferForm id="offer-pop" /></div>
           <button type="button" className="mt-3 text-[13px] text-graphite/50 underline underline-offset-2" data-offer-close>No thanks</button>
         </div>
@@ -457,7 +462,7 @@ const ICO: Record<string, React.ReactNode> = {
   star: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />,
   upload: <path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />,
 }
-const Svg = ({ k, size = 18 }: { k: string; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICO[k]}</svg>
+export const Svg = ({ k, size = 18 }: { k: string; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICO[k]}</svg>
 
 /** Choice tiles that drive a real (visually hidden) <select>, so validation and the submitted fields stay the same. */
 function Choice({ label, name, opts, required = false, wide = true, tiles = false }: { label: string; name: string; opts: (string | [string, string])[]; required?: boolean; wide?: boolean; tiles?: boolean }) {
@@ -473,7 +478,7 @@ function Choice({ label, name, opts, required = false, wide = true, tiles = fals
     </div>
   )
 }
-function Select({ label, name, opts, required = false, wide = true, icon, placeholder = 'Choose one' }: { label: string; name: string; opts: string[]; required?: boolean; wide?: boolean; icon?: string; placeholder?: string }) {
+export function Select({ label, name, opts, required = false, wide = true, icon, placeholder = 'Choose one' }: { label: string; name: string; opts: string[]; required?: boolean; wide?: boolean; icon?: string; placeholder?: string }) {
   return (
     <label className={`field ef-field ${wide ? 'sm:col-span-2' : ''}`}>
       <span>{label}{required ? <i aria-hidden="true"> *</i> : null}</span>
@@ -482,7 +487,7 @@ function Select({ label, name, opts, required = false, wide = true, icon, placeh
     </label>
   )
 }
-function Field({ label, name, type = 'text', auto, required, wide, placeholder, icon }: any) {
+export function Field({ label, name, type = 'text', auto, required, wide, placeholder, icon }: any) {
   return (
     <label className={`field ef-field ${wide ? 'sm:col-span-2' : ''}`}>
       <span>{label}{required ? <i aria-hidden="true"> *</i> : null}</span>

@@ -19,6 +19,7 @@ import path from 'node:path'
 import { execSync } from 'node:child_process'
 import metaJson from '../content/meta.json'
 import { CTX, REDIRECTS, finalPath } from './lib'
+import { QuotePage } from './quote'
 import { ORIGIN } from './site'
 import { loadPosts, NewPost } from './blog'
 import { SeoTopicPage, ResourcesHub, builtSeoPages, hubBuilt } from './seopages'
@@ -55,6 +56,7 @@ for (const bp of loadPosts(preview)) { if (existing.includes(bp.path)) throw new
   if (hubBuilt(preview)) { if (taken.has(HUB_PAGE.path)) throw new Error('URL conflict: ' + HUB_PAGE.path); routes.push([HUB_PAGE.path, () => <ResourcesHub />]) }
 }
 for (const p of PRODUCTS) routes.push(['/wellness/products/' + p.slug, () => <WellnessProduct p={p} />])
+routes.push(['/quote', () => <QuotePage />]) // Google Ads landing page: noindex, not linked, not in the sitemap
 
 // redirects: every target is a live page (one hop, no chains, no loops) and no live page is redirected away
 {
@@ -121,7 +123,7 @@ if (fs.existsSync(cfg)) {
 }
 
 if (!preview) {
-  const urls = routes.map(([p]) => p)
+  const urls = routes.map(([p]) => p).filter((p) => p !== '/quote') // /quote is a noindex ads landing page
   // lastmod: content/sitemap-lastmod.json keeps a hash of each page's text; the date moves only when the page really changes.
   // A local production build updates the ledger (commit it with the change); the server build reads it as committed.
   const LEDGER = 'content/sitemap-lastmod.json'

@@ -194,3 +194,9 @@ export const COMMERCIAL_STOCK = {
   multiUnitReal: { src: 'multi-unit-townhouse-pressure-treated-decks-privacy-fence-ottawa.webp', alt: 'Multi-unit townhouse project in Ottawa: row of pressure-treated wood decks with matching privacy fences built by Ottawa Deck Pro', source: 'real', category: 'commercial' },
   multiUnitTerrace: { src: 'multi-unit-rooftop-terrace-deck-ottawa.webp', alt: 'Multi-unit building rooftop terrace with outdoor kitchen, dining set and planters', source: 'stock', category: 'commercial' },
 }
+
+/** Winter price lock (owner, Dec 1 2026): sign by Feb 28, 2027, 2026 pricing for builds starting by June 30, 2027.
+ *  Every price lock line carries data-until; assets/site.js hides them from March 1, 2027 00:00 Toronto time (05:00 UTC),
+ *  and builds made after that date leave them out. The $2,500 offer is not affected. server/api.mjs uses the same date. */
+export const PRICE_LOCK_UNTIL = '2027-03-01T05:00:00Z'
+export const priceLockOn = () => Date.now() < Date.parse(PRICE_LOCK_UNTIL)
