@@ -1919,7 +1919,7 @@ SEO_PAGES.push(
     h1: 'Composite decks in Ottawa',
     eyebrow: 'Low-maintenance decking',
     lead: 'Capped composite boards from Trex and TimberTech, built on a properly engineered frame by our own crew, for a deck that never needs staining.',
-    hero: X.longRailing,
+    hero: X.wrapStairs,
     keyword: 'composite deck Ottawa', secondary: ['composite decking Ottawa', 'composite deck builder Ottawa', 'Trex deck Ottawa', 'TimberTech deck Ottawa', 'composite deck cost Ottawa'],
     answer: 'A composite deck uses boards made from a mix of wood fibre and plastic, protected by a hard outer shell called a cap. The cap resists fading, staining and moisture, so the deck never needs sanding, staining or sealing. In Ottawa, a composite deck costs about {p:composite} per sq ft installed, before tax, and the leading lines carry manufacturer warranties of 25 to 50 years.',
     sections: [
@@ -1988,7 +1988,7 @@ SEO_PAGES.push(
         ],
       },
     ],
-    gallery: { eyebrow: 'Recent projects', h2: 'Composite decks we built', sub: 'Real Ottawa Deck Pro projects. Captions describe only what is in the photo.', photos: [X.glassGrey, X.wrapStairs, X.twoLevelWhite, X.smallComposite, X.raisedStorage, E.backyardBlack] },
+    gallery: { eyebrow: 'Recent projects', h2: 'Composite decks we built', sub: 'Real Ottawa Deck Pro projects. Captions describe only what is in the photo.', photos: [X.glassGrey, X.brownStairs, X.twoLevelWhite, X.smallComposite, X.raisedStorage, E.backyardBlack] },
     designVsBuilt: true,
     calc: { material: 'composite', length: 16, width: 20, rail: 'aluminum', stairs: 'short', title: 'Price a composite deck.', text: 'Set to a 16 x 20 ft composite deck with aluminum railing and a few steps. Change the size or compare with PVC and wood in one tap.' },
     reviews: ['Joey Eid', 'jaydentkk', 'Paige McGetchie'],
@@ -2016,7 +2016,7 @@ SEO_PAGES.push(
     h1: 'PVC decks in Ottawa',
     eyebrow: 'Premium decking',
     lead: 'Boards with no wood fibre at all, for decks in deep shade, around hot tubs and pools and near water, installed by our own crew.',
-    hero: X.secondStoreyGlass,
+    hero: X.wrapStairs,
     keyword: 'PVC deck Ottawa', secondary: ['PVC decking Ottawa', 'AZEK deck Ottawa', 'TimberTech AZEK Ottawa', 'PVC vs composite decking', 'curved PVC deck'],
     answer: 'PVC decking is made entirely of synthetic material, with no wood fibre, so there is nothing in the board to absorb water or feed mould. It never needs staining, it is the most moisture-resistant decking we install, and premium PVC lines carry the longest manufacturer warranties. In Ottawa, a PVC deck costs about {p:pvc} per sq ft installed, before tax.',
     sections: [
