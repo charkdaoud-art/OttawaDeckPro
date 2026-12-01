@@ -157,7 +157,7 @@ const FOOTER_AREAS: [string, string][] = [['Stittsville', 'stittsville'], ['Kana
 const OFFER_TERMS = [
   'Valid on new projects with a signed contract of $40,000 or more, before tax.',
   'You must join the list before your contract is signed. One offer per household and property.',
-  'Applied as a credit on your final invoice. No cash value. Cannot be combined with other offers.',
+  'Applied as a credit on your final invoice. No cash value. Can be combined with the winter price lock.',
   'Available in Ottawa Deck Pro service areas only. Ottawa Deck Pro may change or end this offer at any time; offers already in a signed contract are honoured.',
 ]
 export function OfferForm({ id, dark = false }: { id: string; dark?: boolean }) {
@@ -192,6 +192,7 @@ function OfferBand() {
           <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-bronze-light">Backyard makeover offer</p>
           <h2 className="mt-3 font-display text-[clamp(1.9rem,3.4vw,2.8rem)] font-bold leading-[1.05] tracking-tight">Join the list. Get <span className="text-gold">$2,500 off</span> your backyard makeover.</h2>
           <p className="mt-3 text-[14px] text-ivory/60">On signed projects of $40,000+ before tax. Conditions apply.</p>
+          <p className="mt-2 text-[14px] font-semibold text-ivory/85">Winter price lock: sign by Feb 28, 2027 and lock in 2026 pricing for a build that starts by June 30, 2027.</p>
         </div>
         <OfferForm id="offer-footer" dark />
       </div>
@@ -210,6 +211,7 @@ function OfferPopup() {
           <h2 id="offer-pop-h" className="mt-2 font-display text-[clamp(1.8rem,4vw,2.5rem)] font-bold leading-[1.05] tracking-tight">$2,500 off your backyard makeover</h2>
           <p className="mt-2 text-[15px] text-graphite/70">Join our list for design ideas, seasonal offers and early booking spots.</p>
           <p className="mt-1 text-[13px] font-medium text-graphite/55">On signed projects of $40,000+ before tax. Conditions apply.</p>
+          <p className="mt-2 text-[13.5px] font-semibold text-graphite/80">Winter price lock: sign by Feb 28, 2027 and lock in 2026 pricing for a build that starts by June 30, 2027.</p>
           <div className="mt-5"><OfferForm id="offer-pop" /></div>
           <button type="button" className="mt-3 text-[13px] text-graphite/50 underline underline-offset-2" data-offer-close>No thanks</button>
         </div>

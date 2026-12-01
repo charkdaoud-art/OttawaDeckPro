@@ -27,6 +27,12 @@ export const COPY_OVERRIDES: { path: string; i: number; from: string; to: string
     to: 'Yes, every Ottawa DeckPro project includes a 5-year workmanship warranty. Manufacturer warranties vary by product: up to 50 years on [Trex decking](https://www.trex.com/warranty/) and a lifetime warranty on select [TimberTech AZEK PVC](https://www.timbertech.com/about-warranties/warranty-support/) lines.',
     why: 'Workmanship warranty is now 5 years; manufacturer warranty wording updated with links to the makers (owner, Dec 1 2026).',
   },
+  {
+    path: '/', i: 83,
+    from: 'PLANNING YOUR 2026\n\nDECK PROJECT?',
+    to: 'PLANNING YOUR 2027\n\nDECK PROJECT?',
+    why: 'Winter price lock campaign: 2027 projects (owner, Dec 1 2026).',
+  },
   // ---- Old prices updated to the calculator (content/collections/pricing.json). Owner approved Nov 29 2026 (seo/OWNER-ANSWERS.md Q13): numbers only.
   { path: '/post/deck-cost-ottawa', i: 6, from: 'Pressure-treated wood deck: $35–$55 per sq ft', to: 'Pressure-treated wood deck: $30–$45 per sq ft', why: 'Prices to pricing.json (owner Q13).' },
   { path: '/post/deck-cost-ottawa', i: 7, from: 'Composite deck: $45–$75 per sq ft', to: 'Composite deck: $65–$100+ per sq ft', why: 'Prices to pricing.json (owner Q13).' },

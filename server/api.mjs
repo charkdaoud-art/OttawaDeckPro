@@ -250,7 +250,8 @@ async function subscribe(fd, ip, base = SITE) {
     sender: FROM, to: [{ email, ...(first ? { name: first } : {}) }],
     subject: 'Your $2,500 backyard makeover offer is saved',
     htmlContent: shell(`You're on the list${first ? ', ' + esc(first) : ''}.`, `<p style="font-size:15px;line-height:1.6;margin:0 0 12px">Your <b>$2,500 off</b> offer is saved to this email address. Mention it when you book your consultation and we'll apply it to your project.</p>
-<p style="font-size:13px;line-height:1.6;color:#6b6f6c;margin:0 0 12px"><b>Offer conditions:</b> valid on new projects with a signed contract of $40,000 or more, before tax. You must join the list before your contract is signed. One offer per household and property. Applied as a credit on your final invoice. No cash value. Cannot be combined with other offers. Available in Ottawa Deck Pro service areas only. Ottawa Deck Pro may change or end this offer at any time; offers already in a signed contract are honoured.</p>
+<p style="font-size:15px;line-height:1.6;margin:0 0 12px"><b>Winter price lock:</b> everyone who signs by February 28, 2027 locks in 2026 pricing for a build that starts by June 30, 2027. Signed projects of $40,000 or more before tax also get $2,500 off, one per household, credited on the final invoice.</p>
+<p style="font-size:13px;line-height:1.6;color:#6b6f6c;margin:0 0 12px"><b>Offer conditions:</b> valid on new projects with a signed contract of $40,000 or more, before tax. You must join the list before your contract is signed. One offer per household and property. Applied as a credit on your final invoice. No cash value. Can be combined with the winter price lock. Available in Ottawa Deck Pro service areas only. Ottawa Deck Pro may change or end this offer at any time; offers already in a signed contract are honoured.</p>
 <p style="font-size:12px;color:#6b6f6c;margin:0">You're receiving this because you joined our list on ottawadeckpro.ca. <a href="${unsubUrl(base, email)}" style="color:#6b6f6c">Unsubscribe</a> anytime.</p>${btn(SITE + '/contacts', 'Start planning your project')}`),
     headers: { 'List-Unsubscribe': `<${unsubUrl(base, email)}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
     tags: ['offer-welcome'],
@@ -258,7 +259,7 @@ async function subscribe(fd, ip, base = SITE) {
   brevo('/smtp/email', {
     sender: FROM, to: LEAD_TO.map((e) => ({ email: e })), replyTo: { email },
     subject: `New $2,500 offer signup: ${first || email}`,
-    htmlContent: shell('New email list signup', rows([['Name', first], ['Email', email], ['Consent', consent]])),
+    htmlContent: shell('New email list signup', rows([['Name', first], ['Email', email], ['Offer', '$2,500 off signed projects of $40,000+ before tax (one per household, credited on the final invoice) + winter price lock: sign by Feb 28, 2027, 2026 pricing for a build starting by June 30, 2027'], ['Consent', consent]])),
     tags: ['offer-signup'],
   }).catch((e) => console.error('signup notice failed', e.message))
   console.log('signup', ip)

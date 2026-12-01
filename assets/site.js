@@ -381,7 +381,7 @@
       var done = function (sent) {
         if (sent) store.set('joined')
         form.innerHTML = '<div class="py-4"><p class="font-display text-[24px] font-bold">You&rsquo;re on the list.</p><p class="mt-1 text-[14px] opacity-70">' +
-          (sent ? 'Your $2,500 offer is saved to your email. Mention it when you book your consultation.' : 'Preview site: nothing was sent. On the live site this adds you to the Ottawa Deck Pro list.') + '</p></div>'
+          (sent ? 'Your $2,500 offer is saved to your email. Mention it when you book your consultation. Sign by Feb 28, 2027 to also lock in 2026 pricing for a build starting by June 30, 2027.' : 'Preview site: nothing was sent. On the live site this adds you to the Ottawa Deck Pro list.') + '</p></div>'
         if (sent && window.gtag) gtag('event', 'sign_up', { method: 'offer_2500', form_id: form.getAttribute('data-list') })
         if (sent && window.fbq) fbq('track', 'CompleteRegistration', { content_name: 'offer_2500' })
       }

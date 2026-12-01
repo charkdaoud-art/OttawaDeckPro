@@ -381,7 +381,7 @@ export function Home() {
 
       {/* 10 ESTIMATE: wizard is step 1 */}
       <ProjectWizard />
-      <EstimateSection eyebrow="PLANNING YOUR 2026 DECK PROJECT?" sub="Limited spots available — book your project early! Choose residential, commercial or wellness and tell us about your project." photo={PHOTOS.multiLevel} />
+      <EstimateSection eyebrow="PLANNING YOUR 2027 DECK PROJECT?" sub="Limited spots available — book your project early! Choose residential, commercial or wellness and tell us about your project." photo={PHOTOS.multiLevel} />
     </Document>
   )
 }
