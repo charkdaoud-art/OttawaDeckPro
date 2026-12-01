@@ -4,7 +4,7 @@ import metaOverrides from '../content/collections/meta-overrides.json'
 import metaJson from '../content/meta.json'
 import { WALKTHROUGHS, COMMERCIAL_STOCK as CS } from './site'
 import { BRAND, ORIGIN, PHOTOS, RENDERS, GALLERY_FILTERS, AREAS, STATS, type Photo } from './site'
-import { CTX, href, imgSrc, wixImage, Inline, plain, asset } from './lib'
+import { CTX, href, imgSrc, wixImage, Inline, plain, asset, REDIRECTS } from './lib'
 import { parsePage, type Block } from './parse'
 import { CrumbsFooter, Stars, GLogo, REVIEW_TAGS, reviewTags } from './ui'
 import reviewsJson from '../content/collections/reviews.json'
@@ -164,7 +164,10 @@ export function ExistingPage({ path }: { path: string }) {
 }
 
 function RelatedAreas({ family, current }: { family: string; current: string }) {
-  const slugs = Object.keys(M).filter((p) => p.startsWith('/' + family + '-') && !p.endsWith('-' + current))
+  // live town pages only (merged pages are 301s): same family first, then the deck builder town pages
+  const live = (p: string) => !REDIRECTS[p] && !p.endsWith('-' + current) && !p.endsWith('-' + current.replace('-', ''))
+  const same = Object.keys(M).filter((p) => p.startsWith('/' + family + '-') && live(p))
+  const slugs = family === 'deck-builder' ? same : [...same, ...Object.keys(M).filter((p) => p.startsWith('/deck-builder-') && live(p))]
   return (
     <section className="bg-white">
       <div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10">
@@ -400,7 +403,7 @@ const MAP_PTS: [string, string, number, number][] = [
   ['Carleton Place', '/deck-builder-carleton-place', 12, 56], ['Stittsville', '/deck-builder-stittsville', 32, 56], ['Bells Corners', '/deck-builder-bells-corners', 46, 52], ['Westboro', '/deck-builder-westboro', 57, 42],
   ['Nepean', '/deck-builder-nepean', 52, 58], ['Vanier', '/deck-builder-vanier', 66, 40], ['Orleans', '/deck-builder-orleans', 80, 40], ['Cumberland', '/deck-builder-cumberland', 84, 28],
   ['Gloucester', '/deck-builder-gloucester', 72, 52], ['Barrhaven', '/deck-builder-barrhaven', 50, 70], ['Riverside South', '/deck-builder-riverside-south', 62, 72], ['Findlay Creek', '/deck-builder-findlay-creek', 72, 66],
-  ['Manotick', '/deck-builder-manotick', 56, 84], ['Greely', '/deck-builder-greely', 72, 84], ['Osgoode', '/deck-builder-osgoode', 66, 96], ['Metcalfe', '/composite-deck-metcalfe', 80, 90],
+  ['Manotick', '/deck-builder-manotick', 56, 84], ['Greely', '/deck-builder-greely', 72, 84], ['Osgoode', '/deck-builder-osgoode', 66, 96], ['Metcalfe', '/service-areas', 80, 90],
 ]
 function AreaMap() {
   return (
@@ -599,7 +602,7 @@ export function ServiceAreas() {
   const trail: [string, string][] = [['Home', '/'], ['Service areas', '/service-areas']]
   const fams = ['deck-builder', 'composite-deck', 'pvc-deck', 'aluminum-railing', 'glass-railing']
   const label: Record<string, string> = { 'deck-builder': 'Deck builder', 'composite-deck': 'Composite deck', 'pvc-deck': 'PVC deck', 'aluminum-railing': 'Aluminum railing', 'glass-railing': 'Glass railing' }
-  const pages = Object.keys(M)
+  const pages = Object.keys(M).filter((p) => !REDIRECTS[p])
   const meta: Meta = { title: 'Service Areas | Ottawa Deck Pro', desc: 'Ottawa Deck Pro builds decks, railings and fences across Ottawa and communities within 60 km, from Arnprior and Carleton Place to Orleans and Osgoode.', canonical: ORIGIN + '/service-areas', extraLd: [crumbLd(trail), faqLd(toQA(pickFaqs('/service-areas', [], 6)))] }
   return (
     <Document meta={meta}>
@@ -620,12 +623,13 @@ export function ServiceAreas() {
                   <h2 className="font-display text-[20px] font-bold">{name}</h2>
                   <ul className="mt-4 space-y-2 text-[15px]">
                     {links.map((l) => <li key={l}><a href={href(l)} className="link">{label[fams.find((f) => l.startsWith('/' + f))!]}</a></li>)}
-                    {slug === 'kanata' ? <><li><a href={href('/deck-repair-kanata')} className="link">Deck repair</a></li><li><a href={href('/backyard-makeover-kanata')} className="link">Backyard makeover</a></li></> : null}
+                    {slug === 'kanata' ? <li><a href={href('/deck-repair-kanata')} className="link">Deck repair</a></li> : null}
+                    {!links.length ? <><li><a href={href('/decks')} className="link">Decks</a></li><li><a href={href('/railings')} className="link">Railings</a></li></> : null}
                   </ul>
                 </div>
               )
             })}
-            <div className="reveal rounded-3xl bg-white p-6"><h2 className="font-display text-[20px] font-bold">Ottawa</h2><ul className="mt-4 space-y-2 text-[15px]"><li><a href={href('/deck-builder-ottawa')} className="link">Deck builder</a></li></ul></div>
+            <div className="reveal rounded-3xl bg-white p-6"><h2 className="font-display text-[20px] font-bold">Ottawa</h2><ul className="mt-4 space-y-2 text-[15px]"><li><a href={href('/')} className="link">Deck builder</a></li></ul></div>
           </div>
           {fams.map((f) => <span key={f} id={f} />)}
         </div>

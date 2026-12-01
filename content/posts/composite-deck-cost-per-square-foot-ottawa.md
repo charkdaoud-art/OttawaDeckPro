@@ -118,7 +118,7 @@ A per square foot number is a starting point. To get a real price for your yard:
 
 We are a family-owned team based in Stittsville, with over 50 years of combined experience. We are WSIB covered, carry $5M in liability insurance and back our work with a 2-year workmanship warranty. We are BBB accredited and rated 5.0 on Google by our clients. You can [read our reviews](/reviews).
 
-We design every deck in 3D first, then our own crew builds exactly what you approved. We build [composite decks across Ottawa](/decks), including [Kanata](/composite-deck-kanata), [Stittsville](/composite-deck-stittsville), [Barrhaven](/composite-deck-barrhaven) and [Orleans](/composite-deck-orleans). See more of our work in the [gallery](/gallery).
+We design every deck in 3D first, then our own crew builds exactly what you approved. We build [composite decks across Ottawa](/decks), including [Kanata](/composite-deck-kanata), [Stittsville](/deck-builder-stittsville), [Barrhaven](/deck-builder-barrhaven) and [Orleans](/composite-deck-orleans). See more of our work in the [gallery](/gallery).
 
 Ready for a real number on your composite deck? [Request your free estimate](/contacts#estimate) and we will get back to you within 1 business day.
 

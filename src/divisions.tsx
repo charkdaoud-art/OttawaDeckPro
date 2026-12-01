@@ -178,7 +178,7 @@ const MAP_PTS: [string, string, number, number][] = [
   ['Carleton Place', '/deck-builder-carleton-place', 12, 56], ['Stittsville', '/deck-builder-stittsville', 32, 56], ['Bells Corners', '/deck-builder-bells-corners', 46, 52], ['Westboro', '/deck-builder-westboro', 57, 42],
   ['Nepean', '/deck-builder-nepean', 52, 58], ['Vanier', '/deck-builder-vanier', 66, 40], ['Orleans', '/deck-builder-orleans', 80, 40], ['Cumberland', '/deck-builder-cumberland', 84, 28],
   ['Gloucester', '/deck-builder-gloucester', 72, 52], ['Barrhaven', '/deck-builder-barrhaven', 50, 70], ['Riverside South', '/deck-builder-riverside-south', 62, 72], ['Findlay Creek', '/deck-builder-findlay-creek', 72, 66],
-  ['Manotick', '/deck-builder-manotick', 56, 84], ['Greely', '/deck-builder-greely', 72, 84], ['Osgoode', '/deck-builder-osgoode', 66, 96], ['Metcalfe', '/composite-deck-metcalfe', 80, 90],
+  ['Manotick', '/deck-builder-manotick', 56, 84], ['Greely', '/deck-builder-greely', 72, 84], ['Osgoode', '/deck-builder-osgoode', 66, 96], ['Metcalfe', '/service-areas', 80, 90],
 ]
 const MAP_FILTERS = [['all', 'All projects'], ['residential', 'Residential'], ['commercial', 'Commercial'], ['composite', 'Composite decks'], ['wood', 'Wood decks'], ['railings', 'Railings'], ['wellness', 'Wellness']]
 export function ShowroomMap({ legacyHeading }: { legacyHeading: string }) {

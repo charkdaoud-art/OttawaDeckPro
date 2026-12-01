@@ -125,7 +125,7 @@ A taller 1070 mm guard uses more material than a 900 mm guard. For a quick range
 
 We are a family-owned team based in Stittsville, with over 50 years of combined experience. We are WSIB covered, carry $5M in liability insurance and back our work with a 2-year workmanship warranty. We design every deck in 3D first, so you see the railing heights, stairs and layout before we build. Our own crew does the work. We are BBB accredited and rated 5.0 on Google. Read our [reviews](/reviews).
 
-We install railings across Ottawa, including [Kanata](/aluminum-railing-kanata), [Barrhaven](/aluminum-railing-barrhaven), [Orleans](/aluminum-railing-orleans) and [Manotick](/glass-railing-manotick). See more of our [work](/gallery).
+We install railings across Ottawa, including [Kanata](/railings), [Barrhaven](/railings), [Orleans](/aluminum-railing-orleans) and [Manotick](/railings). See more of our [work](/gallery).
 
 Planning a raised deck or a new railing? [Request your free estimate](/contacts#estimate) and we will get back to you within 1 business day.
 

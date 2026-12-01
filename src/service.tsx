@@ -2,8 +2,9 @@
    Every original heading, paragraph and internal link from the Wix pages is kept (see qa.py). */
 import React from 'react'
 import { BLOCKS } from './copy'
-import { BRAND, PHOTOS, type Photo } from './site'
-import { href, imgSrc, wixImage, Inline, plain } from './lib'
+import { BRAND, PHOTOS, AREAS, type Photo } from './site'
+import metaJson from '../content/meta.json'
+import { href, imgSrc, wixImage, Inline, plain, REDIRECTS } from './lib'
 import { type Block } from './parse'
 import { Document, Crumbs, crumbLd, Testimonials, faqLd, EstimateSection, Btn, Arrow, Eyebrow, Img, TrustBar, type Meta } from './ui'
 import { Transformations } from './divisions'
@@ -14,6 +15,7 @@ import { HUB_PAGE } from './seo-content'
 import { CTX } from './lib'
 
 const B = BLOCKS
+const M = metaJson as Record<string, unknown>
 const STOCK = /wood-deck-boards-ottawa|deck-staining-application-ottawa/
 const x = (path: string, i: number) => (B[path][i] as any).x as string
 const h = (path: string, i: number) => (B[path][i] as any).h as string
@@ -158,6 +160,20 @@ export function DecksPage({ metaFor }: { metaFor: (p: string, ld?: object[]) => 
   )
 }
 
+/* Where we install railings (owner brief Dec 1 2026): the town railing pages now 301 here, so each town links to its live page */
+function RailingAreas() {
+  const towns = AREAS.filter(([slug]) => slug !== 'metcalfe').map(([slug, name]) => {
+    const rail = '/aluminum-railing-' + slug
+    return [name, M[rail] && !REDIRECTS[rail] ? rail : '/deck-builder-' + slug] as const
+  }).filter(([, p]) => M[p] && !REDIRECTS[p])
+  return (
+    <section className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10">
+      <p className="eyebrow text-bronze">Where we install railings</p>
+      <ul className="areas mt-6">{towns.map(([name, p]) => <li key={p}><a href={href(p)} className="chip areas-link">{name}</a></li>)}</ul>
+    </div></section>
+  )
+}
+
 /* ---------------- /railings ---------------- */
 export function RailingsPage({ metaFor }: { metaFor: (p: string, ld?: object[]) => Meta }) {
   const path = '/railings'
@@ -193,6 +209,7 @@ export function RailingsPage({ metaFor }: { metaFor: (p: string, ld?: object[]) 
         <Gallery items={[imgSrc(PHOTOS.blackRailCorner.file), src(path, 45), imgSrc(PHOTOS.glassGrey.file), imgSrc(PHOTOS.litStairs.file), imgSrc(PHOTOS.frontPorch.file), src(path, 4), imgSrc(PHOTOS.glassStairs.file)]} />
       </div></section>
       <TrustStats path={path} heading={x(path, 8)} text={x(path, 9)} links={[['Get a free estimate', '/contacts#estimate'], ['Instant online pricing', h(path, 48)]]} photo={PHOTOS.secondStoreyGlass} />
+      <RailingAreas />
       <Tail path={path} reviewsHeading={x(path, 38)} reviewsEyebrow="Client reviews" planning={x(path, 46)} sub={x(path, 47)} photo={PHOTOS.porchRailing} />
     </Document>
   )

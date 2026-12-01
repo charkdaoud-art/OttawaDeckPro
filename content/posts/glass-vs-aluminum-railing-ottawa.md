@@ -124,7 +124,7 @@ See more styles on our [aluminum and glass railings](/railings) page, or browse 
 
 We are a family-owned team based in Stittsville, with over 50 years of combined experience. We are WSIB covered, carry $5M in liability insurance and back our work with a 2-year workmanship warranty. We are BBB accredited and rated 5.0 on Google. Read our [reviews](/reviews).
 
-We design in 3D first, so you can compare glass, aluminum or a mix on your own deck before we build. Then our own crew builds exactly what you approved. We install railings across the city, including [glass railing in Kanata](/glass-railing-kanata), [Manotick](/glass-railing-manotick) and [Orleans](/glass-railing-orleans), and [aluminum railing in Barrhaven](/aluminum-railing-barrhaven) and [Stittsville](/aluminum-railing-stittsville).
+We design in 3D first, so you can compare glass, aluminum or a mix on your own deck before we build. Then our own crew builds exactly what you approved. We install railings across the city, including [glass railing in Kanata](/railings), [Manotick](/railings) and [Orleans](/railings), and [aluminum railing in Barrhaven](/railings) and [Stittsville](/aluminum-railing-stittsville).
 
 Not sure which railing fits your deck? [Request your free estimate](/contacts#estimate) and we will reply within 1 business day.
 

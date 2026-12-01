@@ -79,7 +79,7 @@ Composite costs more upfront than wood. Over the life of the deck you skip the s
 
 PVC decking contains no wood at all. It is fully waterproof and lighter than composite. That makes it the premium choice for decks near pools and hot tubs, and anywhere that stays damp, like a shaded yard or a low deck close to the ground.
 
-Like composite, PVC never needs staining. It costs the most of the four materials, so most homeowners save it for the areas where moisture is a real concern. See our [PVC decks in Stittsville](/pvc-deck-stittsville) and [PVC decks in Barrhaven](/pvc-deck-barrhaven) for more.
+Like composite, PVC never needs staining. It costs the most of the four materials, so most homeowners save it for the areas where moisture is a real concern. See our [PVC decks in Stittsville](/deck-builder-stittsville) and [PVC decks in Barrhaven](/deck-builder-barrhaven) for more.
 
 ![Grey composite pool deck with white aluminum railing around an above-ground pool in Ottawa](composite-pool-deck-white-aluminum-railing-ottawa.webp "A pool deck is where moisture resistance matters most.")
 

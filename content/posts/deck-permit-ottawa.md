@@ -110,7 +110,7 @@ City permit fees are extra and set by the City. Height, stairs, site access and 
 
 We are a family-owned team based in Stittsville, with over 50 years of combined experience. We are WSIB covered, carry $5M in liability insurance and back our work with a 2-year workmanship warranty. We design every deck in 3D first, so you see it before we build, and our own crew does the work. We are BBB accredited and rated 5.0 on Google. Read our [reviews](/reviews).
 
-We build across Ottawa, including [Kanata](/composite-deck-kanata), [Barrhaven](/deck-builder-barrhaven), [Stittsville](/pvc-deck-stittsville) and [Orleans](/deck-builder-orleans). See more of our [decks](/decks).
+We build across Ottawa, including [Kanata](/composite-deck-kanata), [Barrhaven](/deck-builder-barrhaven), [Stittsville](/deck-builder-stittsville) and [Orleans](/deck-builder-orleans). See more of our [decks](/decks).
 
 Planning a raised deck? [Request your free estimate](/contacts#estimate) and we will get back to you within 1 business day.
 

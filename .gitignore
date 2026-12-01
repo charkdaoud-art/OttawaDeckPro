@@ -5,3 +5,5 @@ preview/
 *.whl
 .DS_Store
 .env*
+
+redirects.caddy

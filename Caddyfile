@@ -19,12 +19,16 @@
 	}
 	encode zstd gzip
 
-	# old Wix duplicate page
-	redir /copy-of-pvc-deck-carp /pvc-deck-carp 301
-	redir /welness /wellness 301
-	redir /deck-packages /decks 301
+	# permanent 301s, generated from content/collections/redirects.json (old Wix URLs, merged town pages)
+	import redirects.caddy
 
 	# one URL per page: drop trailing slash and .html, like the Wix URLs
+	# (query string such as gclid or utm_* is kept)
+	@slash_q {
+		path_regexp slash ^(.+)/$
+		expression {query} != ""
+	}
+	redir @slash_q {re.slash.1}?{query} 301
 	@slash path_regexp slash ^(.+)/$
 	redir @slash {re.slash.1} 301
 	@html path_regexp html ^(.+)/index\.html$

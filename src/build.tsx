@@ -18,7 +18,7 @@ import crypto from 'node:crypto'
 import path from 'node:path'
 import { execSync } from 'node:child_process'
 import metaJson from '../content/meta.json'
-import { CTX } from './lib'
+import { CTX, REDIRECTS, finalPath } from './lib'
 import { ORIGIN } from './site'
 import { loadPosts, NewPost } from './blog'
 import { SeoTopicPage, ResourcesHub, builtSeoPages, hubBuilt } from './seopages'
@@ -32,14 +32,13 @@ CTX.preview = preview
 const existing = Object.keys(metaJson as object)
 const routes: [string, () => React.ReactElement][] = []
 for (const p of existing) {
-  if (p === '/deck-packages') continue // removed (owner decision Nov 21): 301 to /decks in Caddyfile
+  if (REDIRECTS[p]) continue // permanent 301 (content/collections/redirects.json): no page is built at this URL
   if (p === '/') routes.push([p, () => <Home />])
   else if (p === '/gallery') routes.push([p, () => <Gallery />])
   else if (p === '/faq') routes.push([p, () => <Faq />])
   else if (p === '/contacts') routes.push([p, () => <Contacts />])
   else if (p === '/blog') routes.push([p, () => <BlogIndex />])
   else if (p.startsWith('/post/')) routes.push([p, () => <Post path={p} />])
-  else if (p === '/copy-of-pvc-deck-carp') continue // proposed 301 → /pvc-deck-carp (see redirects)
   else routes.push([p, () => <ExistingPage path={p} />])
 }
 if (existing.includes('/commercial-deck-construction')) throw new Error('URL conflict: /commercial-deck-construction already exists')
@@ -57,6 +56,16 @@ for (const bp of loadPosts(preview)) { if (existing.includes(bp.path)) throw new
 }
 for (const p of PRODUCTS) routes.push(['/wellness/products/' + p.slug, () => <WellnessProduct p={p} />])
 
+// redirects: every target is a live page (one hop, no chains, no loops) and no live page is redirected away
+{
+  const live = new Set(routes.map(([p]) => p))
+  for (const [from, to] of Object.entries(REDIRECTS)) {
+    if (live.has(from)) throw new Error(`Redirect source is still a live page: ${from}`)
+    if (REDIRECTS[to]) throw new Error(`Redirect chain: ${from} -> ${to} -> ${REDIRECTS[to]}`)
+    if (!live.has(to)) throw new Error(`Redirect target is not a live page: ${from} -> ${to}`)
+  }
+}
+
 // never publish placeholder prices: every calculator range must be confirmed by the owner
 {
   const pr = JSON.parse(fs.readFileSync('content/collections/pricing.json', 'utf8'))
@@ -71,6 +80,7 @@ for (const [p, render] of routes) {
   CTX.depth = p === '/' ? 0 : p.split('/').filter(Boolean).length
   // any remaining Wix CDN reference (structured data, og:image) points at the rehosted copy
   let html = ('<!DOCTYPE html>' + renderToStaticMarkup(render())).replace(/https:\/\/static\.wixstatic\.com\/media\/[^"'\s)\\]+/g, (u) => { const b = u.replace(/%7E/gi, '~').split('/v1/')[0]; return IMGMAP[b] ? ORIGIN + '/img/' + IMGMAP[b] : u })
+  html = html.replace(/href="(\/[^"]*)"/g, (m, u) => `href="${finalPath(u)}"`)
   const file = p === '/' ? path.join(OUT, 'index.html') : path.join(OUT, p.slice(1), 'index.html')
   // fill empty or generic alt text from the photo library, else from the keyword file name
   html = html.replace(/<img\b[^>]*>/g, (tag) => {
@@ -102,10 +112,32 @@ if (!preview && fs.existsSync('public/admin')) fs.cpSync('public/admin', path.jo
 if (!preview) { CTX.path = '/404'; CTX.depth = 0; fs.writeFileSync(path.join(OUT, '404.html'), '<!DOCTYPE html>' + renderToStaticMarkup(<NotFound />)) }
 // 3D retreat configurator (single-file build, source project lives separately)
 const cfg = path.resolve('public/wellness/retreat-configurator.html')
-if (fs.existsSync(cfg)) { fs.mkdirSync(path.join(OUT, 'wellness/retreat-configurator'), { recursive: true }); fs.copyFileSync(cfg, path.join(OUT, 'wellness/retreat-configurator/index.html')) }
+// noindex, follow (owner brief Dec 1 2026): a tool page with almost no text; kept out of the sitemap. Source file unchanged.
+if (fs.existsSync(cfg)) {
+  fs.mkdirSync(path.join(OUT, 'wellness/retreat-configurator'), { recursive: true })
+  const c = fs.readFileSync(cfg, 'utf8')
+  if (!/<head[^>]*>/i.test(c)) throw new Error('retreat-configurator.html has no <head>')
+  fs.writeFileSync(path.join(OUT, 'wellness/retreat-configurator/index.html'), c.replace(/<meta name="robots"[^>]*>/gi, '').replace(/<head[^>]*>/i, (h) => h + '<meta name="robots" content="noindex, follow">'))
+}
 
 if (!preview) {
-  const urls = routes.map(([p]) => p).concat(['/wellness/retreat-configurator'])
+  const urls = routes.map(([p]) => p)
+  // lastmod: content/sitemap-lastmod.json keeps a hash of each page's text; the date moves only when the page really changes.
+  // A local production build updates the ledger (commit it with the change); the server build reads it as committed.
+  const LEDGER = 'content/sitemap-lastmod.json'
+  const ledger: Record<string, { h: string; d: string }> = fs.existsSync(LEDGER) ? JSON.parse(fs.readFileSync(LEDGER, 'utf8')) : {}
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' })
+  const lastmod: Record<string, string> = {}
+  const next: typeof ledger = {}
+  for (const u of urls) {
+    const f = path.join(OUT, u === '/' ? 'index.html' : u.slice(1) + '/index.html')
+    const main = /<main[^>]*>([\s\S]*)<\/main>/.exec(fs.readFileSync(f, 'utf8'))?.[1] || ''
+    const text = main.replace(/<script[\s\S]*?<\/script>/g, '').replace(/\?v=[0-9a-f]+/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+    const h = crypto.createHash('sha1').update(text).digest('hex').slice(0, 16)
+    next[u] = ledger[u] && ledger[u].h === h ? ledger[u] : { h, d: today }
+    lastmod[u] = next[u].d
+  }
+  if (!process.env.RAILWAY_ENVIRONMENT && !process.env.CI) fs.writeFileSync(LEDGER, JSON.stringify(next, null, 1) + '\n')
   // sitemap with image entries (keyword-rich file names + alt text as captions help Google Images)
   const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
   const imgsFor = (u: string) => {
@@ -118,9 +150,14 @@ if (!preview) {
     }
     return out
   }
-  fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.map((u) => `  <url><loc>${ORIGIN}${u === '/' ? '' : u}</loc>${imgsFor(u)}</url>`).join('\n')}\n</urlset>\n`)
+  fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.map((u) => `  <url><loc>${ORIGIN}${u === '/' ? '' : u}</loc><lastmod>${lastmod[u]}</lastmod>${imgsFor(u)}</url>`).join('\n')}\n</urlset>\n`)
   fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nUser-agent: PetalBot\nDisallow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`)
   // Vercel config: clean URLs, no trailing slash (matches Wix), and the one proposed redirect
-  fs.writeFileSync(path.join(OUT, 'vercel.json'), JSON.stringify({ cleanUrls: true, trailingSlash: false, redirects: [{ source: '/copy-of-pvc-deck-carp', destination: '/pvc-deck-carp', permanent: true }] }, null, 2))
+  fs.writeFileSync(path.join(OUT, 'vercel.json'), JSON.stringify({ cleanUrls: true, trailingSlash: false, redirects: Object.entries(REDIRECTS).map(([source, destination]) => ({ source, destination, permanent: true })) }, null, 2))
+}
+// Caddy redirect rules (imported by the Caddyfile; the Dockerfile copies this file next to it). Both /old and /old/ go to the final URL in one hop.
+{
+  const lines = Object.entries(REDIRECTS).flatMap(([from, to]) => [`\t${from} ${to}`, `\t${from}/ ${to}`])
+  fs.writeFileSync('redirects.caddy', `# generated by src/build.tsx from content/collections/redirects.json: do not edit\nmap {path} {odp_moved} {\n${lines.join('\n')}\n\tdefault ""\n}\n@odp_moved_q {\n\tnot vars {odp_moved} ""\n\texpression {query} != ""\n}\nredir @odp_moved_q {odp_moved}?{query} 301\n@odp_moved not vars {odp_moved} ""\nredir @odp_moved {odp_moved} 301\n`)
 }
 console.log(`${preview ? 'preview' : 'production'}: ${n} pages → ${OUT}`)

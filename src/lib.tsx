@@ -1,6 +1,11 @@
 import React from 'react'
 import imageMap from '../content/image-map.json'
 import { ORIGIN } from './site'
+import redirectsJson from '../content/collections/redirects.json'
+
+/** Permanent 301s (content/collections/redirects.json). Internal links always point at the final URL, never at a redirect. */
+export const REDIRECTS = (redirectsJson as { redirects: Record<string, string> }).redirects
+export const finalPath = (p: string) => { const m = /^([^#?]*)(.*)$/.exec(p)!; const clean = m[1].length > 1 ? m[1].replace(/\/$/, '') : m[1]; return REDIRECTS[clean] ? REDIRECTS[clean] + m[2] : p }
 
 /** Render context: depth of the current page and whether we build the self-contained preview. */
 export const CTX = { depth: 0, preview: false, path: '/' }
@@ -10,6 +15,7 @@ export function href(p?: string): string {
   if (p.startsWith(ORIGIN)) p = p.slice(ORIGIN.length) || '/'
   if (p.startsWith('https://ottawadeckpro.ca')) p = p.slice('https://ottawadeckpro.ca'.length) || '/'
   if (/^(https?:|mailto:|tel:|#)/.test(p)) return p
+  p = finalPath(p)
   if (!CTX.preview) return p
   const [path, hash] = p.split('#')
   const clean = path.replace(/\/$/, '') || '/'

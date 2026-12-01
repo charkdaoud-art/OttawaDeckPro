@@ -12,7 +12,7 @@ Static React SSR + Tailwind rebuild of the old Wix site. Every Wix URL, title, m
 ## Hosting
 - Railway project, auto-deploys from `main` of charkdaoud-art/OttawaDeckPro. Temp URL: ottawadeckpro-production.up.railway.app
 - Dockerfile: builds dist/, then Caddy serves it and proxies /api/* to server/api.mjs.
-- Caddyfile: clean URLs, no trailing slash, 301s (/copy-of-pvc-deck-carp, /welness, /deck-packages → /decks), bare domain → www, real 404 page. Pages no-cache; assets versioned (?v=hash) and cached 1 year.
+- Caddyfile: clean URLs, no trailing slash, bare domain → www, real 404 page. All 301s live in content/collections/redirects.json (batch 1, Dec 1 2026: 64 merged town pages + old Wix URLs): the build skips those pages, rewrites internal links to the final URL, and writes redirects.caddy (imported by the Caddyfile, copied by the Dockerfile). Query strings are kept. Never add a redirect to a page that redirects. sitemap lastmod comes from content/sitemap-lastmod.json (commit it after a production build). Pages no-cache; assets versioned (?v=hash) and cached 1 year.
 - DNS is on Cloudflare (GoDaddy is only the registrar). Email is Google Workspace: never touch MX/SPF/DKIM/DMARC/Brevo records.
 
 ## Forms (server/api.mjs, Brevo)

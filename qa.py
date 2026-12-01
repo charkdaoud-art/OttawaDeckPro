@@ -5,7 +5,7 @@ B = json.load(open('content/blocks.json')); M = json.load(open('content/meta.jso
 DIST = 'dist'
 def page_file(p): return os.path.join(DIST, 'index.html' if p == '/' else p.strip('/') + '/index.html')
 def norm(t): t = re.sub(r'\[([^\]]*)\]\([^)]+\)', r'\1', t or ''); t = t.replace('​', '').replace('’', "'").replace('‘', "'").replace('“', '"').replace('”', '"'); t = re.sub(r'(^|\s)[-•]\s', ' ', t); return re.sub(r'\s+', ' ', t).strip().lower()
-REDIRECTS = {'/copy-of-pvc-deck-carp': '/pvc-deck-carp', '/deck-packages': '/decks'}
+REDIRECTS = json.load(open('content/collections/redirects.json'))['redirects']  # permanent 301s (owner brief Dec 1 2026)
 # text the owner chose to remove (deck packages and /decks budget tiers dropped Nov 21 2026)
 REMOVED = {'real ottawa projects', 'under $20k deck samples', '$20k – $40k deck samples', '$40k – $60k deck samples', '$60k – $90k deck samples', '$90k+ deck samples', 'looking for a simpler starting option?', 'explore our professionally designed floating deck packages with transparent starting pricing.', 'before & after — the transformation.'}  # last one: em dash removed, owner approved Nov 25
 # 2027 consultation model: corrected Wix FAQ answers (see src/copy.ts COPY_OVERRIDES)
@@ -61,7 +61,7 @@ for p in sorted(M):
     for b in B[p]:
         for m in re.finditer(r'\]\((/[^)]*|https://www\.ottawadeckpro\.ca[^)]*)\)', b.get('x') or ''): orig_links.add(re.sub(r'^https://www\.ottawadeckpro\.ca', '', m.group(1)) or '/')
     new_links = set(a['href'].split('#')[0] or '/' for a in soup.find_all('a', href=True) if a['href'].startswith('/'))
-    lost_links = sorted(l for l in orig_links if l.split('#')[0] not in new_links and l not in ('/deck-packages',) or False)
+    lost_links = sorted(l for l in orig_links if l.split('#')[0] not in new_links and REDIRECTS.get(l.split('#')[0].rstrip('/') or '/') not in new_links)
     for l in new_links:
         if l.split('?')[0] not in pages and not l.startswith(('/img/', '/assets/')): broken.add((p, l))
     imgs_orig = {b['s'] for b in B[p] if b['t'] == 'img' and '11062b_' not in b['s']}
