@@ -27,6 +27,7 @@ export function fill(t: string): string {
     .replace(/\{r:(\w+)\}/g, (_, id) => { const r = rl(id); return `$${r.low} to $${r.high}` })
     .replace(/\{deck:(\d+):(\w+)\}/g, (_, a, id) => { const m = mat(id); return `${money(+a * m.low)} to ${money(+a * m.high)}${m.plus ? '+' : ''}` })
     .replace(/\{rail:(\d+):(\w+)\}/g, (_, lf, id) => { const r = rl(id); return `${money(+lf * r.low)} to ${money(+lf * r.high)}` })
+    .replace(/\{area:(\d+):(\w+)\}/g, (_, b, id) => { const m = mat(id); return `${(Math.round(+b / m.high / 10) * 10).toLocaleString('en-CA')} to ${(Math.round(+b / m.low / 10) * 10).toLocaleString('en-CA')} sq ft` })
     .replace(/\{steps:(\d+)\}/g, (_, n) => `${money(+n * STEP.low)} to ${money(+n * STEP.high)}`)
     .replace(/\{sum:(\d+):(\w+):(\d+):(\w+):(\d+)\}/g, (_, a, id, lf, rid, n) => {
       const m = mat(id), r = rl(rid)

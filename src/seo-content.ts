@@ -8,6 +8,7 @@
      {rail:48:glass}   range for that length of railing
      {steps:14}        stairs, owner range $250 to $700 per step (OWNER-ANSWERS Q8)
      {sum:320:composite:48:aluminum:3}  deck + railing + steps total
+     {area:40000:composite}  deck surface a budget covers (budget / high to budget / low, nearest 10 sq ft)
    Facts: only seo/OWNER-ANSWERS.md, src/site.ts and content/collections/*. No certification claims. */
 import { PHOTOS, type Photo } from './site'
 
@@ -17,7 +18,7 @@ export type Related = [string, string, string] // label, href, one line
 export type SeoPage = {
   id: string
   path: string
-  status: 'published' | 'published'
+  status: 'draft' | 'published'
   cluster: string
   template: string
   title: string
@@ -51,6 +52,17 @@ const ZONING_65: Src = ['City of Ottawa Zoning By-law 2008-250, Part 2, Section 
 const FENCE_BYLAW: Src = ['City of Ottawa: Fence By-law 2003-462 (checked Nov 29 2026)', 'https://ottawa.ca/en/fence-law-no-2003-462']
 
 const X = PHOTOS
+/* Real project photos already in public/img (re-hosted from the old site) that are not in PHOTOS.
+   Kept here, not in site.ts, so the live gallery does not change. Alt text describes only what is visible. */
+const E = {
+  diamondAerial: { file: 'composite-deck-diamond-inlay-privacy-screens-ottawa.webp', alt: 'Aerial view of a composite deck with two contrasting diamond inlays, black aluminum railing and decorative privacy panels', cats: ['composite', 'railings'], w: 1000, h: 749 },
+  wideStairs: { file: 'grey-composite-deck-wide-stairs-kanata.webp', alt: 'Grey composite deck with full-width steps behind a townhouse, between PVC privacy fences', cats: ['composite'], w: 1000, h: 750 },
+  groundWrap: { file: 'composite-deck-wraparound-stairs-client-review-ottawa.webp', alt: 'Large ground-level composite deck with steps wrapping its edges across the back of a two-storey home', cats: ['composite'], w: 1000, h: 750 },
+  modernRail: { file: 'modern-deck-railing-ottawa.webp', alt: 'Raised grey composite deck with black aluminum railing and black lattice skirting beside a brick home', cats: ['composite', 'railings'], w: 1000, h: 666 },
+  backyardBlack: { file: 'backyard-deck-black-railing-ottawa.webp', alt: 'Long low composite deck with black aluminum railing, a dining set under an umbrella and a BBQ', cats: ['composite', 'railings'], w: 1000, h: 750 },
+  floatingGrey: { file: 'floating-composite-deck-ottawa.webp', alt: 'Ground-level grey composite deck with a darker border board, set on a gravel bed', cats: ['composite'], w: 1000, h: 750 },
+  twoLevelTown: { file: 'two-level-composite-deck-ottawa.webp', alt: 'Two-level composite deck at a townhouse with black aluminum railing and lit stairs to a lower deck', cats: ['composite', 'railings'], w: 1000, h: 750 },
+} satisfies Record<string, Photo>
 
 export const SEO_PAGES: SeoPage[] = [
   /* ------------------------------------------------------------------ */
@@ -1019,6 +1031,871 @@ export const SEO_PAGES: SeoPage[] = [
     updated: '2026-11-29', schema: 'Service', serviceType: 'Deck stair construction',
     estimateHeading: 'Build stairs worth stopping on.', estimatePhoto: X.greyRaised,
   },
+
+  /* ============================ BATCH 3 (drafts, Nov 30 2026) ============================ */
+  {
+    id: 'SEO-011', path: '/large-deck-ottawa', status: 'draft', cluster: 'A General construction', template: 'Residential service',
+    title: 'Large Backyard Decks in Ottawa | 400 to 1,000+ sq ft | Ottawa Deck Pro',
+    desc: 'Large backyard decks in Ottawa, from 400 to 1,000+ sq ft: zones for dining and lounging, beams and footings sized for the span, prices by material. Free estimate.',
+    h1: 'Large backyard decks in Ottawa',
+    eyebrow: 'Room for everyone',
+    lead: 'Decks of 400 sq ft and up, laid out in zones for dining, lounging and gathering, with the beams, footings and stairs a big platform needs.',
+    hero: X.ptLarge,
+    keyword: 'large deck Ottawa', secondary: ['large backyard deck Ottawa', 'big deck builder Ottawa', '500 sq ft deck cost', 'large composite deck Ottawa'],
+    answer: 'A large deck is usually anything from about 400 sq ft up to 1,000 sq ft or more: room for a dining table, a lounge set and space to move. In Ottawa, a 500 sq ft deck costs about {deck:500:pt} in pressure-treated wood, {deck:500:composite} in composite and {deck:500:pvc} in PVC, installed and before tax, with railing, stairs and footings on top. Big decks work best when they are planned as zones, with the beams, footings and stairs designed for the span.',
+    sections: [
+      {
+        id: 'size', eyebrow: 'How big is big', h2: 'What counts as a large deck',
+        body: [
+          'There is no official cut-off. We call a deck large from about 400 sq ft, the point where it stops being a landing with a table and becomes an outdoor floor: dining, lounging, a BBQ station and room for a crowd at the same time.',
+          'Use this table as a starting point when you think about how much room you need.',
+        ],
+        table: {
+          head: ['Size', 'Area', 'What fits comfortably'],
+          rows: [
+            ['20x20', '400 sq ft', 'A dining table for six and a small lounge set, with a clear path to the stairs.'],
+            ['24x20', '480 sq ft', 'Dining, lounge and a BBQ zone side by side.'],
+            ['30x20', '600 sq ft', 'Three zones, or two zones plus a hot tub corner.'],
+            ['32x24', '768 sq ft', 'A large dining area and a full lounge, or two separate seating areas for big gatherings.'],
+            ['L-shape or two levels', '1,000 sq ft and up', 'Separate zones along two sides of the house or on two heights.'],
+          ],
+          note: 'Footprint guides only. A table for six needs roughly a 12x12 ft area including room to pull chairs out, and a hot tub roughly an 8x8 ft corner.',
+        },
+        photo: E.groundWrap, caption: 'Real Ottawa Deck Pro project: large ground-level composite deck with steps wrapping its edges.',
+      },
+      {
+        id: 'structure', eyebrow: 'What holds it up', h2: 'What changes when a deck gets big',
+        body: ['A large deck uses the same materials as a small one, but the structure has more to do. These are the parts we plan most carefully on a big build.'],
+        table: {
+          head: ['Part', 'What changes on a large deck'],
+          rows: [
+            ['Beams and footings', 'Long spans are split by one or more beams, and every beam needs its own row of footings. We set them below the frost line with helical piles (our preferred method) or concrete. Footings usually add about $2,000 to $4,000 per deck, more on a very large deck.'],
+            ['Joist spacing', 'Composite and PVC boards need tighter joist spacing than wood, so a large composite deck has more joists than the same deck in wood.'],
+            ['Board joints', 'Decking comes in fixed lengths. On a long deck we plan where the joints fall, often with a breaker board or a picture-frame band, so the seams look intentional.'],
+            ['Drainage and airflow', 'A large, low deck covers a lot of ground. The grade under it should shed water, and the frame needs air so it can dry.'],
+            ['Stairs and exits', 'A big deck often needs more than one way down, or wide stairs along one side.'],
+          ],
+        },
+        photo: X.build2, caption: 'Real Ottawa Deck Pro project: a large deck under construction behind a two-storey home.',
+      },
+      {
+        id: 'zones', eyebrow: 'Layout', h2: 'Plan a large deck in zones',
+        body: [
+          'The best large decks do not feel like one big empty platform. They feel like rooms. We lay them out around how you use the yard, then use borders, steps or a level change to separate the zones.',
+        ],
+        bullets: [
+          'Dining near the kitchen door, so food and dishes travel the shortest distance.',
+          'A lounge zone at the far end or a step down, away from the traffic path.',
+          'A BBQ station on the side, out of the walkway and downwind of the table where possible.',
+          'A hot tub zone with privacy on one or two sides. A hot tub is heavy, so the structure under it is designed for its weight. See our [hot tub deck guide](/post/deck-with-hot-tub-ottawa).',
+          'Shade: we also build roofs over decks, pergolas and screened porches, so a covered zone can be part of the plan.',
+          'A clear path of about 3 ft from the door to the stairs so nobody walks through the dining area.',
+        ],
+        photo: E.backyardBlack, caption: 'Real Ottawa Deck Pro project: long low composite deck with black aluminum railing, a dining set and a BBQ.',
+      },
+      {
+        id: 'rules', eyebrow: 'Permits', h2: 'Permits for a large deck in Ottawa',
+        body: ['Size alone does not decide whether you need a permit. Height and attachment do. These points are summarized from the City of Ottawa page listed at the bottom of this page.'],
+        bullets: [
+          'A deck attached to or next to the house with a walking surface more than 600 mm (24 in) above grade needs a building permit.',
+          'A freestanding deck needs one if it is more than 10 m² (about 108 sq ft) and more than 600 mm above grade, which a raised large deck usually is.',
+          'Any side more than 600 mm above the ground next to it needs a guard under the Ontario Building Code.',
+          'Even a low deck still has to meet the zoning rules for your lot. We check your zoning before we design.',
+        ],
+      },
+      {
+        id: 'cost', eyebrow: 'Planning your budget', h2: 'What a large deck costs in Ottawa',
+        body: [
+          'Large decks are priced by area and material like any deck, then railing, stairs and footings are added. Per square foot, a bigger deck can come out slightly lower, because setup, permits and stairs are spread over more area. The total still goes up with every square foot.',
+        ],
+        table: {
+          head: ['Material', '400 sq ft', '600 sq ft', '800 sq ft'],
+          rows: [
+            ['Pressure-treated', '{deck:400:pt}', '{deck:600:pt}', '{deck:800:pt}'],
+            ['Cedar', '{deck:400:cedar}', '{deck:600:cedar}', '{deck:800:cedar}'],
+            ['Composite', '{deck:400:composite}', '{deck:600:composite}', '{deck:800:composite}'],
+            ['PVC', '{deck:400:pvc}', '{deck:600:pvc}', '{deck:800:pvc}'],
+          ],
+          note: 'Deck only, installed and before tax, from the same pricing as our calculator. Railing ({r:aluminum} per linear ft for aluminum, {r:glass} for glass), stairs ({p-steps} per step) and footings are added on top.',
+        },
+      },
+    ],
+    gallery: { eyebrow: 'Recent projects', h2: 'Large decks we built in Ottawa', sub: 'Real Ottawa Deck Pro projects. Captions describe only what is in the photo; sizes are not stated unless known.', photos: [X.aerialDeck, X.longRailing, E.diamondAerial, X.whiteRailSide, X.octagon, X.fenceDeck] },
+    calc: { material: 'composite', length: 24, width: 20, rail: 'aluminum', stairs: 'short', title: 'Price your large deck.', text: 'Set to a 24 x 20 ft (480 sq ft) composite deck with aluminum railing. Change the size and materials to compare. Footings and extra stair runs are confirmed at the site visit.' },
+    reviews: ['Ali Lew', 'Navpreet Saini', 'Sami Beck'],
+    faqs: [
+      ['How much does a 500 sq ft deck cost in Ottawa?', 'About {deck:500:pt} in pressure-treated wood, {deck:500:composite} in composite and {deck:500:pvc} in PVC for the deck itself, installed and before tax. Railing, stairs and footings are added on top.'],
+      ['Is a large deck cheaper per square foot?', 'Usually a little. Fixed costs like setup, permits and stairs are spread over more area. The total still rises with every square foot, and extra beams and footings add to a very large deck.'],
+      ['Do I need a permit for a large deck?', 'It depends on height and attachment, not size alone. An attached deck more than 600 mm (24 in) above grade needs a permit, and so does a freestanding deck over 10 m² that is more than 600 mm high. We prepare the drawings and handle the permit.'],
+      ['How long does it take to build a large deck?', 'Most standard decks take one to two weeks on site once permits and materials are ready. Large decks, extra levels and features take longer, and weather can shift dates.'],
+      ['Should a large deck be one level or two?', 'One level suits a flat yard and a door close to grade. Two levels suit a high back door or a sloped yard, and they make zones feel separate. See [multi-level decks](/multi-level-deck-ottawa).'],
+    ],
+    related: [
+      ['Multi-level decks', '/multi-level-deck-ottawa', 'Split a large deck into two levels.'],
+      ['Outdoor dining decks', '/outdoor-dining-deck-ottawa', 'Size the deck around the table.'],
+      ['What a $60,000 deck looks like', '/60k-deck-ottawa', 'Sizes and finishes at that budget.'],
+      ['20x20 deck cost', '/post/20x20-deck-cost-ottawa', 'Prices for a 400 sq ft deck.'],
+      ['16x20 deck cost', '/16x20-deck-cost-ottawa', 'A 320 sq ft option.'],
+      ['Luxury deck construction', '/luxury-deck-ottawa', 'Premium materials and details.'],
+      ['Decks', '/decks', 'Materials and the full calculator.'],
+    ],
+    sources: [OTTAWA_PERMITS, OBC],
+    updated: '2026-11-30', schema: 'Service', serviceType: 'Large deck construction',
+    estimateHeading: 'Plan your large deck with us.', estimatePhoto: X.greyWater,
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: 'SEO-012', path: '/40k-deck-ottawa', status: 'draft', cluster: 'C Pricing', template: 'Pricing resource',
+    title: 'What a $40,000 Deck Looks Like in Ottawa | Ottawa Deck Pro',
+    desc: 'What $40,000 buys for a deck in Ottawa: how much deck each material covers, sample composite, PVC and wood combinations with railing and stairs, and what to add later.',
+    h1: 'What a $40,000 deck looks like in Ottawa',
+    eyebrow: 'Budget planning guide',
+    lead: 'A $40,000 budget buys a well-finished mid-size deck in composite or PVC, or a much larger deck in wood. Here is how the numbers work out, from the same pricing as our calculator.',
+    hero: X.whiteRailRear,
+    keyword: '$40,000 deck', secondary: ['40k deck Ottawa', 'what does a 40000 deck look like', 'deck budget 40000', 'composite deck 40k'],
+    answer: 'In Ottawa, $40,000 typically buys a mid-size, low-maintenance deck with railing and stairs. For example, a 320 sq ft composite deck with 48 ft of aluminum railing and 3 steps comes to about {sum:320:composite:48:aluminum:3}, installed and before tax, plus footings at about $2,000 to $4,000. The same money builds a smaller PVC deck or a much larger pressure-treated one. These are illustrative combinations computed from our pricing, not past project budgets.',
+    sections: [
+      {
+        id: 'material', eyebrow: 'By material', h2: 'How much deck $40,000 covers, by material',
+        body: ['This is the deck surface alone (framing, decking and labour) that $40,000 pays for in each material. Railing, stairs and footings come out of the same budget, so the real deck is smaller than these numbers.'],
+        table: {
+          head: ['Material', 'Installed per sq ft', 'Deck surface for $40,000'],
+          rows: [
+            ['Pressure-treated', '{p:pt}', '{area:40000:pt}'],
+            ['Cedar', '{p:cedar}', '{area:40000:cedar}'],
+            ['Composite', '{p:composite}', '{area:40000:composite}'],
+            ['PVC', '{p:pvc}', '{area:40000:pvc}'],
+          ],
+          note: 'Installed, before tax, from the same pricing as our calculator. The range is wide because the per sq ft price depends on the product line, height and site.',
+        },
+      },
+      {
+        id: 'combos', eyebrow: 'Sample budgets', h2: 'Three ways to spend about $40,000',
+        body: ['Illustrative combinations, each with railing and stairs. Add about $2,000 to $4,000 for footings. Where your project lands in each range depends on height, access, the product line and the details you choose.'],
+        table: {
+          head: ['Combination', 'Deck', 'Railing', 'Stairs', 'Total before footings'],
+          rows: [
+            ['320 sq ft composite, 48 ft aluminum railing, 3 steps', '{deck:320:composite}', '{rail:48:aluminum}', '{steps:3}', '{sum:320:composite:48:aluminum:3}'],
+            ['280 sq ft PVC, 44 ft aluminum railing, 4 steps', '{deck:280:pvc}', '{rail:44:aluminum}', '{steps:4}', '{sum:280:pvc:44:aluminum:4}'],
+            ['600 sq ft pressure-treated, 70 ft aluminum railing, 8 steps', '{deck:600:pt}', '{rail:70:aluminum}', '{steps:8}', '{sum:600:pt:70:aluminum:8}'],
+          ],
+          note: 'Installed, before tax. Not quotes and not past project budgets.',
+        },
+        photo: X.whiteRailStairs, caption: 'Real Ottawa Deck Pro project: composite stairs with white aluminum railing and black balusters. Budget not published.',
+      },
+      {
+        id: 'includes', eyebrow: 'What it looks like', h2: 'What a $40,000 deck usually includes',
+        body: ['At this budget the main choice is size versus material. A low-maintenance composite deck of about 300 sq ft and a pressure-treated deck twice that size can cost about the same. Typical ingredients at this level:'],
+        bullets: [
+          'A single-level deck off the main door, sized for dining and a small lounge set.',
+          'Composite or PVC boards, or pressure-treated wood if you want more area.',
+          'Aluminum picket railing, which costs less per foot than glass.',
+          'A short set of stairs to the yard. Stairs are priced per step, {p-steps} each.',
+          'Helical pile or concrete footings below the frost line.',
+        ],
+      },
+      {
+        id: 'priorities', eyebrow: 'Getting the most from it', h2: 'Where to spend and where to save at $40,000',
+        body: [
+          'Spend on the parts that are hard to change later: the footings, the frame and the size. Boards, railing and stairs are what you see, but the structure under them decides how long the deck lasts.',
+          'Some features can wait. Low-voltage lighting, privacy screens and skirting can often be added in a later season if the framing is planned for them now. Tell us what you want eventually, and we design the deck so it can take those additions without rework.',
+        ],
+        bullets: [
+          'Keep the deck low where the yard allows: under 600 mm (24 in) above grade, a deck needs no guard by code and, if freestanding, no permit.',
+          'Choose aluminum railing over glass to keep more of the budget for the deck itself.',
+          'Use one wide set of stairs instead of two narrow ones.',
+          'Ask about a border or contrasting stair nosing instead of a full inlay. It gives a custom look for less.',
+        ],
+      },
+    ],
+    gallery: { eyebrow: 'Recent projects', h2: 'Mid-size decks we built', sub: 'Real Ottawa Deck Pro projects. Budgets are not published and none is presented as a $40,000 project.', photos: [X.compositeGrill, E.wideStairs, X.greyRaised, X.ptPlatform, X.fenceDeck, X.ptRailing] },
+    calc: { material: 'composite', length: 20, width: 16, rail: 'aluminum', stairs: 'short', title: 'See what $40,000 builds.', text: 'Set to a 20 x 16 ft (320 sq ft) composite deck with aluminum railing. Change the size or material to see how far your budget goes. Footings are confirmed after the site visit.' },
+    reviews: ['Monalize Maaz', 'Steph Grace', 'Jayms Sabri'],
+    faqs: [
+      ['What size composite deck can I get for $40,000 in Ottawa?', 'Roughly 300 to 350 sq ft once railing and a few steps are included, depending on height and the product line. As an example, a 320 sq ft composite deck with 48 ft of aluminum railing and 3 steps comes to about {sum:320:composite:48:aluminum:3} before footings and tax.'],
+      ['Is $40,000 enough for a PVC deck?', 'Yes, at a smaller size. A 280 sq ft PVC deck with 44 ft of aluminum railing and 4 steps comes to about {sum:280:pvc:44:aluminum:4} before footings and tax.'],
+      ['Does $40,000 include footings and the permit?', 'Footings are not in the calculator: they usually add about $2,000 to $4,000 per deck. If your deck needs a permit, we prepare the drawings and handle it as part of the project.'],
+      ['Can I add lighting and privacy screens later?', 'Often, yes, if we plan the framing for them now. Tell us at the consultation what you might add, and we build the deck so it can take it.'],
+      ['How accurate are these numbers?', 'They are preliminary ranges from the same pricing as our calculator, installed and before tax. Your detailed estimate after the on-site consultation gives the exact price.'],
+    ],
+    related: [
+      ['What a $50,000 deck looks like', '/50k-deck-ottawa', 'The next step up.'],
+      ['What a $60,000 deck looks like', '/60k-deck-ottawa', 'Larger and more detailed.'],
+      ['How much should you budget for a deck?', '/post/how-much-should-you-budget-for-deck-building-in-ottawa', 'Setting a budget.'],
+      ['Composite deck cost per sq ft', '/post/composite-deck-cost-per-square-foot-ottawa', 'What drives composite pricing.'],
+      ['16x20 deck cost', '/16x20-deck-cost-ottawa', 'A 320 sq ft deck in detail.'],
+      ['Aluminum railing cost', '/post/aluminum-railing-cost-ottawa', 'Railing prices per foot.'],
+    ],
+    sources: [OTTAWA_PERMITS, OBC],
+    updated: '2026-11-30', schema: 'Article',
+    estimateHeading: 'Get your $40,000 plan priced exactly.', estimatePhoto: X.evening,
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: 'SEO-013', path: '/50k-deck-ottawa', status: 'draft', cluster: 'C Pricing', template: 'Pricing resource',
+    title: 'What a $50,000 Deck Looks Like in Ottawa | Ottawa Deck Pro',
+    desc: 'What $50,000 buys for a deck in Ottawa: 400 sq ft composite or 360 sq ft PVC with railing and stairs, glass vs aluminum, and the details that fit the budget.',
+    h1: 'What a $50,000 deck looks like in Ottawa',
+    eyebrow: 'Budget planning guide',
+    lead: 'At $50,000, most of the budget can go to a larger composite or PVC deck, with room for a premium railing or one or two finishing details. Here is how it adds up.',
+    hero: E.diamondAerial,
+    keyword: '$50,000 deck', secondary: ['50k deck Ottawa', 'what does a 50000 deck look like', 'deck budget 50000', 'composite deck 50k'],
+    answer: 'In Ottawa, $50,000 typically buys a 400 sq ft composite deck or a 350 sq ft PVC deck with aluminum railing and stairs. For example, a 400 sq ft composite deck with 56 ft of aluminum railing and 5 steps comes to about {sum:400:composite:56:aluminum:5}, installed and before tax, plus footings at about $2,000 to $4,000. Choosing glass railing instead of aluminum uses a bigger share of the same budget. These are illustrative combinations from our pricing, not past project budgets.',
+    sections: [
+      {
+        id: 'material', eyebrow: 'By material', h2: 'How much deck $50,000 covers, by material',
+        body: ['The deck surface alone (framing, decking and labour) that $50,000 pays for. Railing, stairs and footings come from the same budget, so plan on a smaller deck than these numbers.'],
+        table: {
+          head: ['Material', 'Installed per sq ft', 'Deck surface for $50,000'],
+          rows: [
+            ['Pressure-treated', '{p:pt}', '{area:50000:pt}'],
+            ['Cedar', '{p:cedar}', '{area:50000:cedar}'],
+            ['Composite', '{p:composite}', '{area:50000:composite}'],
+            ['PVC', '{p:pvc}', '{area:50000:pvc}'],
+          ],
+          note: 'Installed, before tax, from the same pricing as our calculator.',
+        },
+      },
+      {
+        id: 'combos', eyebrow: 'Sample budgets', h2: 'Three ways to spend about $50,000',
+        body: ['Illustrative combinations with railing and stairs. Add about $2,000 to $4,000 for footings. Height, access and the product line decide where your project lands in each range.'],
+        table: {
+          head: ['Combination', 'Deck', 'Railing', 'Stairs', 'Total before footings'],
+          rows: [
+            ['400 sq ft composite, 56 ft aluminum railing, 5 steps', '{deck:400:composite}', '{rail:56:aluminum}', '{steps:5}', '{sum:400:composite:56:aluminum:5}'],
+            ['360 sq ft PVC, 52 ft aluminum railing, 5 steps', '{deck:360:pvc}', '{rail:52:aluminum}', '{steps:5}', '{sum:360:pvc:52:aluminum:5}'],
+            ['400 sq ft composite, 56 ft glass railing, 6 steps', '{deck:400:composite}', '{rail:56:glass}', '{steps:6}', '{sum:400:composite:56:glass:6}'],
+          ],
+          note: 'Installed, before tax. Not quotes and not past project budgets.',
+        },
+        photo: X.blackRailCorner, caption: 'Real Ottawa Deck Pro project: grey composite deck with black aluminum railing and a stair opening. Budget not published.',
+      },
+      {
+        id: 'includes', eyebrow: 'What it looks like', h2: 'What a $50,000 deck usually includes',
+        body: ['At this level you can usually have a generous size and a premium material, with one or two details that make the deck feel custom.'],
+        bullets: [
+          'A 20x20 ft class deck: room for a dining table for six and a lounge set.',
+          'Composite or PVC from the brands we install, including Trex, TimberTech, Fiberon, Deckorators and Clubhouse.',
+          'Black aluminum railing, or glass on the side that faces the view.',
+          'Stairs with a picture-frame or contrasting border on the treads.',
+          'Room in the budget, depending on size, for low-voltage step lights or a privacy screen beside the table.',
+        ],
+      },
+      {
+        id: 'railing', eyebrow: 'The big choice', h2: 'Glass or aluminum railing at $50,000',
+        body: [
+          'Railing is often the decision that moves a $50,000 deck the most. Glass costs about {r:glass} per linear ft, aluminum about {r:aluminum}. On 56 ft of railing that is {rail:56:glass} for glass against {rail:56:aluminum} for aluminum.',
+          'A common compromise is glass on the side that faces the view and aluminum pickets on the sides that face the neighbours. Our [glass vs aluminum railing guide](/post/glass-vs-aluminum-railing-ottawa) covers the trade-offs, including cleaning and privacy.',
+        ],
+        photo: X.privacyCorner, caption: 'Real Ottawa Deck Pro project: corner of black aluminum privacy screens on a composite balcony deck.',
+      },
+    ],
+    gallery: { eyebrow: 'Recent projects', h2: 'Decks in this size range', sub: 'Real Ottawa Deck Pro projects. Budgets are not published and none is presented as a $50,000 project.', photos: [E.modernRail, X.whiteRailSide, X.greyWater, E.twoLevelTown, X.litStairsFront, X.frostedGlass] },
+    calc: { material: 'composite', length: 20, width: 20, rail: 'aluminum', stairs: 'short', title: 'See what $50,000 builds.', text: 'Set to a 20 x 20 ft (400 sq ft) composite deck with aluminum railing. Switch to PVC or glass to compare. Footings are confirmed after the site visit.' },
+    reviews: ['cassius miron', 'jaydentkk', 'lala tahir'],
+    faqs: [
+      ['What size composite deck can I get for $50,000 in Ottawa?', 'Around 400 sq ft once railing and stairs are included, depending on height and the product line. A 400 sq ft composite deck with 56 ft of aluminum railing and 5 steps comes to about {sum:400:composite:56:aluminum:5} before footings and tax.'],
+      ['Can I get glass railing on a $50,000 deck?', 'Yes. A 400 sq ft composite deck with 56 ft of glass railing and 6 steps comes to about {sum:400:composite:56:glass:6} before footings and tax. Glass on one side only keeps more of the budget for the deck.'],
+      ['Is $50,000 enough for a PVC deck?', 'Yes. A 360 sq ft PVC deck with 52 ft of aluminum railing and 5 steps comes to about {sum:360:pvc:52:aluminum:5} before footings and tax.'],
+      ['Do you offer financing?', 'We do not offer financing directly, but we can work with a financing partner. Ask us at the consultation.'],
+      ['What is not included in these numbers?', 'Footings (about $2,000 to $4,000 per deck), tax, and features such as lighting, privacy screens, skirting or under-deck drainage, which are priced in your detailed estimate.'],
+    ],
+    related: [
+      ['What a $40,000 deck looks like', '/40k-deck-ottawa', 'A smaller budget.'],
+      ['What a $60,000 deck looks like', '/60k-deck-ottawa', 'The next step up.'],
+      ['20x20 deck cost', '/post/20x20-deck-cost-ottawa', 'A 400 sq ft deck in detail.'],
+      ['Glass vs aluminum railing', '/post/glass-vs-aluminum-railing-ottawa', 'Which railing suits your deck.'],
+      ['Picture-frame deck borders', '/picture-frame-deck-borders-ottawa', 'A detail that fits this budget.'],
+      ['Deck privacy screens', '/deck-privacy-screens-ottawa', 'Privacy beside the table.'],
+    ],
+    updated: '2026-11-30', schema: 'Article',
+    estimateHeading: 'Get your $50,000 plan priced exactly.', estimatePhoto: X.lakeRailing,
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: 'SEO-014', path: '/60k-deck-ottawa', status: 'draft', cluster: 'C Pricing', template: 'Pricing resource',
+    title: 'What a $60,000 Deck Looks Like in Ottawa | Ottawa Deck Pro',
+    desc: 'What $60,000 buys for a deck in Ottawa: 480 to 500 sq ft of composite, a PVC deck with glass railing, two levels or premium stairs. Sample budgets from our pricing.',
+    h1: 'What a $60,000 deck looks like in Ottawa',
+    eyebrow: 'Budget planning guide',
+    lead: 'At $60,000 a deck can be large, premium or both: a 500 sq ft composite deck, a PVC deck with glass railing, or a two-level design with feature stairs.',
+    hero: X.glassGrey,
+    keyword: '$60,000 deck', secondary: ['60k deck Ottawa', 'what does a 60000 deck look like', 'deck budget 60000', 'premium composite deck cost'],
+    answer: 'In Ottawa, $60,000 typically buys a large composite deck of about 450 to 500 sq ft with glass or aluminum railing, or a 400 sq ft PVC deck with glass railing. For example, a 500 sq ft composite deck with 60 ft of glass railing and 8 steps comes to about {sum:500:composite:60:glass:8}, installed and before tax, plus footings at about $2,000 to $4,000. At this level a second level, wider stairs or a border are realistic. These are illustrative combinations from our pricing, not past project budgets.',
+    sections: [
+      {
+        id: 'material', eyebrow: 'By material', h2: 'How much deck $60,000 covers, by material',
+        body: ['The deck surface alone (framing, decking and labour) that $60,000 pays for. Railing, stairs and footings come out of the same budget.'],
+        table: {
+          head: ['Material', 'Installed per sq ft', 'Deck surface for $60,000'],
+          rows: [
+            ['Pressure-treated', '{p:pt}', '{area:60000:pt}'],
+            ['Cedar', '{p:cedar}', '{area:60000:cedar}'],
+            ['Composite', '{p:composite}', '{area:60000:composite}'],
+            ['PVC', '{p:pvc}', '{area:60000:pvc}'],
+          ],
+          note: 'Installed, before tax, from the same pricing as our calculator.',
+        },
+      },
+      {
+        id: 'combos', eyebrow: 'Sample budgets', h2: 'Three ways to spend about $60,000',
+        body: ['Illustrative combinations with railing and stairs. Add about $2,000 to $4,000 for footings.'],
+        table: {
+          head: ['Combination', 'Deck', 'Railing', 'Stairs', 'Total before footings'],
+          rows: [
+            ['480 sq ft composite, 60 ft aluminum railing, 6 steps', '{deck:480:composite}', '{rail:60:aluminum}', '{steps:6}', '{sum:480:composite:60:aluminum:6}'],
+            ['500 sq ft composite, 60 ft glass railing, 8 steps', '{deck:500:composite}', '{rail:60:glass}', '{steps:8}', '{sum:500:composite:60:glass:8}'],
+            ['400 sq ft PVC, 56 ft glass railing, 6 steps', '{deck:400:pvc}', '{rail:56:glass}', '{steps:6}', '{sum:400:pvc:56:glass:6}'],
+          ],
+          note: 'Installed, before tax. Not quotes and not past project budgets.',
+        },
+        photo: X.twoLevel, caption: 'Real Ottawa Deck Pro project: two-level grey composite deck with riser lights and white railing. Budget not published.',
+      },
+      {
+        id: 'includes', eyebrow: 'What it looks like', h2: 'What a $60,000 deck usually includes',
+        body: ['This is where a deck starts to be designed as a whole, not just sized. Depending on the size you choose, the budget can include:'],
+        bullets: [
+          'A deck of around 450 to 500 sq ft in composite, or a smaller PVC deck.',
+          'Two levels joined by wide steps, which suits a high back door or a sloped yard. See [multi-level decks](/multi-level-deck-ottawa).',
+          'Glass railing on the view side, or full black aluminum railing.',
+          'Picture-frame borders and stairs with low-voltage riser lights.',
+          'A privacy screen or skirting, priced in your detailed estimate.',
+        ],
+      },
+      {
+        id: 'design', eyebrow: 'Design first', h2: 'Why design matters more at $60,000',
+        body: [
+          'With more to spend, there are more decisions: level heights, where the stairs land, which sides get glass, where the lights go. Each one is easy to change on a drawing and expensive to change on site.',
+          'That is why our complimentary on-site consultation ends with a detailed estimate, a 2D layout and realistic 3D renderings. You see the deck from the kitchen and from the yard before anything is built, and you can move money between features before you commit.',
+        ],
+        photo: X.frameStairs, caption: 'Real Ottawa Deck Pro project: composite deck with a picture-frame border and lit cascading stairs.',
+      },
+    ],
+    gallery: { eyebrow: 'Recent projects', h2: 'Larger and more detailed decks', sub: 'Real Ottawa Deck Pro projects. Budgets are not published and none is presented as a $60,000 project.', photos: [X.secondStoreyGlass, E.groundWrap, X.raisedScreen, X.multiLevel, X.whiteRailRaised, X.porchStairsLit] },
+    calc: { material: 'composite', length: 24, width: 20, rail: 'glass', stairs: 'short', title: 'See what $60,000 builds.', text: 'Set to a 24 x 20 ft (480 sq ft) composite deck with glass railing. Change the size or materials to compare. Footings and stair counts are confirmed after the site visit.' },
+    reviews: ['Melanie MacKay', 'R As', 'Qamar Sami'],
+    faqs: [
+      ['What size deck can I get for $60,000 in Ottawa?', 'In composite with railing and stairs, about 450 to 500 sq ft, depending on height and the product line. In PVC with glass railing, about 400 sq ft. In pressure-treated wood, much larger.'],
+      ['Can a $60,000 budget include two levels?', 'Often, yes. Two levels add framing and the steps between them ({p-steps} per step), so the total area is usually a little smaller than a single-level deck at the same budget.'],
+      ['Is PVC worth it over composite at this budget?', 'PVC costs more per sq ft ({p:pvc} against {p:composite} for composite) and we show both side by side at the consultation. Both need no staining. The choice usually comes down to the product line, colour and feel you prefer.'],
+      ['What is not included in these numbers?', 'Footings (about $2,000 to $4,000 per deck), tax, and features such as lighting, privacy screens, skirting or under-deck drainage, which are priced in your detailed estimate.'],
+      ['Can I see the design before I commit?', 'Yes. The complimentary consultation includes a detailed estimate, a 2D layout and realistic 3D renderings.'],
+    ],
+    related: [
+      ['What a $50,000 deck looks like', '/50k-deck-ottawa', 'A smaller budget.'],
+      ['What a $75,000 deck looks like', '/75k-deck-ottawa', 'The next step up.'],
+      ['Large backyard decks', '/large-deck-ottawa', 'Decks of 400 sq ft and up.'],
+      ['Multi-level decks', '/multi-level-deck-ottawa', 'Two levels joined by steps.'],
+      ['Custom deck stairs', '/custom-deck-stairs-ottawa', 'Wide, lit and waterfall stairs.'],
+      ['Deck cost in Ottawa', '/post/deck-cost-ottawa', 'Our full pricing guide.'],
+    ],
+    updated: '2026-11-30', schema: 'Article',
+    estimateHeading: 'Get your $60,000 plan priced exactly.', estimatePhoto: X.greyStairs,
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: 'SEO-015', path: '/75k-deck-ottawa', status: 'draft', cluster: 'C Pricing', template: 'Pricing resource',
+    title: 'What a $75,000 Deck Looks Like in Ottawa | Ottawa Deck Pro',
+    desc: 'What $75,000 buys for a deck in Ottawa: 600 sq ft composite or 500 sq ft PVC with glass railing, raised and walkout decks, lit stairs and finished undersides.',
+    h1: 'What a $75,000 deck looks like in Ottawa',
+    eyebrow: 'Budget planning guide',
+    lead: 'At $75,000 a deck becomes a full outdoor living space: 500 to 600 sq ft in composite or PVC, a raised or two-level layout, and the finishing that makes it feel complete.',
+    hero: X.aerialDeck,
+    keyword: '$75,000 deck', secondary: ['75k deck Ottawa', 'what does a 75000 deck look like', 'deck budget 75000', 'luxury composite deck cost Ottawa'],
+    answer: 'In Ottawa, $75,000 typically buys a 500 to 600 sq ft composite or PVC deck with premium railing, a full set of stairs and finishing details. For example, a 500 sq ft PVC deck with 64 ft of glass railing and 8 steps comes to about {sum:500:pvc:64:glass:8}, installed and before tax, plus footings at about $2,000 to $4,000. On a raised or walkout deck, more of the budget goes to height, stairs and the space below. These are illustrative combinations from our pricing, not past project budgets.',
+    sections: [
+      {
+        id: 'material', eyebrow: 'By material', h2: 'How much deck $75,000 covers, by material',
+        body: ['The deck surface alone (framing, decking and labour) that $75,000 pays for. At this budget, railing, stairs and finishing take a larger share, so the deck itself is smaller than these numbers.'],
+        table: {
+          head: ['Material', 'Installed per sq ft', 'Deck surface for $75,000'],
+          rows: [
+            ['Pressure-treated', '{p:pt}', '{area:75000:pt}'],
+            ['Cedar', '{p:cedar}', '{area:75000:cedar}'],
+            ['Composite', '{p:composite}', '{area:75000:composite}'],
+            ['PVC', '{p:pvc}', '{area:75000:pvc}'],
+          ],
+          note: 'Installed, before tax, from the same pricing as our calculator.',
+        },
+        photo: X.elevatedPrivacy, caption: 'Real Ottawa Deck Pro project: elevated composite deck with black aluminum privacy screens above an interlock patio. Budget not published.',
+      },
+      {
+        id: 'combos', eyebrow: 'Sample budgets', h2: 'Three ways to spend about $75,000',
+        body: ['Illustrative combinations with railing and stairs. Add about $2,000 to $4,000 for footings. The 10-step example suits a raised deck; a deck a full storey up usually needs 14 to 16 steps.'],
+        table: {
+          head: ['Combination', 'Deck', 'Railing', 'Stairs', 'Total before footings'],
+          rows: [
+            ['600 sq ft composite, 70 ft aluminum railing, 8 steps', '{deck:600:composite}', '{rail:70:aluminum}', '{steps:8}', '{sum:600:composite:70:aluminum:8}'],
+            ['500 sq ft PVC, 64 ft glass railing, 8 steps', '{deck:500:pvc}', '{rail:64:glass}', '{steps:8}', '{sum:500:pvc:64:glass:8}'],
+            ['600 sq ft PVC, 70 ft aluminum railing, 10 steps', '{deck:600:pvc}', '{rail:70:aluminum}', '{steps:10}', '{sum:600:pvc:70:aluminum:10}'],
+          ],
+          note: 'Installed, before tax. Not quotes and not past project budgets.',
+        },
+      },
+      {
+        id: 'includes', eyebrow: 'What it looks like', h2: 'What a $75,000 deck usually includes',
+        body: ['Projects at this level are usually planned as a whole backyard space rather than a platform. Depending on the size and height, the budget can include:'],
+        bullets: [
+          'A 500 to 600 sq ft deck in composite or PVC, often on two levels or raised over a walkout.',
+          'Glass railing where the view matters and black aluminum elsewhere.',
+          'Wide or wraparound stairs with low-voltage riser lights.',
+          'A finished underside on a raised deck: composite skirting with a storage door, or under-deck drainage with Trex RainEscape so the space below stays dry.',
+          'Privacy walls in aluminum or PVC where the deck faces neighbours.',
+        ],
+      },
+      {
+        id: 'raised', eyebrow: 'Height changes the math', h2: 'A $75,000 raised or walkout deck',
+        body: [
+          'On a deck a full storey up, the same budget buys less area, because height adds taller posts, beams, guards on every open side, a permit and a long stair run. A storey usually takes 14 to 16 steps: 14 steps alone come to about {steps:14}.',
+          'In return you get two spaces: the deck off the kitchen and a covered area below it. See [walkout basement decks](/walkout-basement-deck-ottawa) for how we plan both levels together.',
+        ],
+        photo: X.storeyEnclosure, caption: 'Real Ottawa Deck Pro project: second-storey composite deck with black aluminum railing, stairs and enclosed under-deck storage.',
+      },
+    ],
+    gallery: { eyebrow: 'Recent projects', h2: 'Outdoor living decks we built', sub: 'Real Ottawa Deck Pro projects. Budgets are not published and none is presented as a $75,000 project.', photos: [X.twoLevelWhite, X.raisedStorage, X.wrapStairs, X.riserLights, E.backyardBlack, X.glassStairs] },
+    calc: { material: 'pvc', length: 25, width: 20, rail: 'glass', stairs: 'flight', title: 'See what $75,000 builds.', text: 'Set to a 25 x 20 ft (500 sq ft) PVC deck with glass railing and a full flight of stairs. The stair option is a typical allowance; tall runs are priced per step after the site visit.' },
+    beforeAfter: ['ba-stittsville-covered'],
+    reviews: ['Ahnaf Khan', 'hanan atwy', 'Joelle Makdessi'],
+    faqs: [
+      ['What size deck can I get for $75,000 in Ottawa?', 'With railing and stairs, about 500 to 600 sq ft in composite or PVC on a low to mid-height deck. A deck a full storey up gets less area for the same budget because of the structure and stairs.'],
+      ['Does $75,000 include under-deck drainage or skirting?', 'They can fit within the budget, depending on size. They are priced in your detailed estimate. Drainage has to be planned before the decking goes on.'],
+      ['Do I need a permit for a deck at this level?', 'Height decides, not budget. An attached deck more than 600 mm (24 in) above grade needs a permit in Ottawa. We prepare the drawings and handle it.'],
+      ['Can I add a roof or pergola?', 'Yes. We build roofs over decks, pergolas, screened porches and three-season rooms. They are priced in your detailed estimate, and the framing is planned for them from the start.'],
+      ['Do you offer financing?', 'We do not offer financing directly, but we can work with a financing partner. Ask us at the consultation.'],
+    ],
+    related: [
+      ['What a $60,000 deck looks like', '/60k-deck-ottawa', 'A smaller budget.'],
+      ['What a $100,000 deck looks like', '/100k-deck-ottawa', 'A full outdoor transformation.'],
+      ['Walkout basement decks', '/walkout-basement-deck-ottawa', 'An upper deck and a usable space below.'],
+      ['Elevated and second-storey decks', '/elevated-deck-ottawa', 'Structure, guards and permits.'],
+      ['Deck skirting', '/deck-skirting-ottawa', 'Finish the space under the deck.'],
+      ['Luxury deck construction', '/luxury-deck-ottawa', 'Premium materials and details.'],
+    ],
+    sources: [OTTAWA_PERMITS],
+    updated: '2026-11-30', schema: 'Article',
+    estimateHeading: 'Get your $75,000 plan priced exactly.', estimatePhoto: X.treetopDeck,
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: 'SEO-016', path: '/100k-deck-ottawa', status: 'draft', cluster: 'C Pricing', template: 'Pricing resource',
+    title: 'What a $100,000 Deck Looks Like in Ottawa | Ottawa Deck Pro',
+    desc: 'What a $100,000 deck and outdoor living project looks like in Ottawa: 700 to 1,000 sq ft, PVC and glass, multiple zones and covered space. Sample budgets.',
+    h1: 'What a $100,000 deck looks like in Ottawa',
+    eyebrow: 'Budget planning guide',
+    lead: 'At $100,000 the project is usually a full backyard transformation: a large composite or PVC deck in several zones, glass railing, feature stairs and covered or private space.',
+    hero: X.litScreenPorch,
+    keyword: '$100,000 deck', secondary: ['100k deck Ottawa', '100000 outdoor living project', 'luxury deck cost Ottawa', 'backyard transformation cost Ottawa'],
+    answer: 'In Ottawa, $100,000 typically buys a 700 to 1,000 sq ft composite deck or a 700 sq ft PVC deck with glass railing and full stairs, or a smaller deck plus a roof, pergola or other features. For example, a 700 sq ft PVC deck with 80 ft of glass railing and 14 steps comes to about {sum:700:pvc:80:glass:14}, installed and before tax, plus footings at about $2,000 to $4,000. These are illustrative combinations from our pricing, not past project budgets.',
+    sections: [
+      {
+        id: 'material', eyebrow: 'By material', h2: 'How much deck $100,000 covers, by material',
+        body: ['The deck surface alone (framing, decking and labour) that $100,000 pays for. Few projects at this level spend it all on area: railing, stairs, structure and features take a large share.'],
+        table: {
+          head: ['Material', 'Installed per sq ft', 'Deck surface for $100,000'],
+          rows: [
+            ['Pressure-treated', '{p:pt}', '{area:100000:pt}'],
+            ['Cedar', '{p:cedar}', '{area:100000:cedar}'],
+            ['Composite', '{p:composite}', '{area:100000:composite}'],
+            ['PVC', '{p:pvc}', '{area:100000:pvc}'],
+          ],
+          note: 'Installed, before tax, from the same pricing as our calculator.',
+        },
+        photo: X.loungeBalcony, caption: 'Real Ottawa Deck Pro project: composite deck lounge area with full skirting beneath a glass-railed balcony. Budget not published.',
+      },
+      {
+        id: 'combos', eyebrow: 'Sample budgets', h2: 'Three ways to spend about $100,000',
+        body: ['Illustrative combinations with railing and stairs. Add about $2,000 to $4,000 for footings, more on a very large deck.'],
+        table: {
+          head: ['Combination', 'Deck', 'Railing', 'Stairs', 'Total before footings'],
+          rows: [
+            ['1,000 sq ft composite, 100 ft aluminum railing, 14 steps', '{deck:1000:composite}', '{rail:100:aluminum}', '{steps:14}', '{sum:1000:composite:100:aluminum:14}'],
+            ['800 sq ft composite, 90 ft glass railing, 10 steps', '{deck:800:composite}', '{rail:90:glass}', '{steps:10}', '{sum:800:composite:90:glass:10}'],
+            ['700 sq ft PVC, 80 ft glass railing, 14 steps', '{deck:700:pvc}', '{rail:80:glass}', '{steps:14}', '{sum:700:pvc:80:glass:14}'],
+          ],
+          note: 'Installed, before tax. Not quotes and not past project budgets.',
+        },
+      },
+      {
+        id: 'includes', eyebrow: 'What it looks like', h2: 'What a $100,000 project usually includes',
+        body: ['At this budget, the question is less how big and more what the space does. A typical plan combines several of these:'],
+        bullets: [
+          'Several zones: dining by the kitchen, a lounge, a hot tub area and wide steps to the yard.',
+          'Premium PVC or capped composite, picture-frame borders and inlays, and curved PVC edges or curved stairs where they suit the design.',
+          'Glass railing on the view side, black aluminum elsewhere.',
+          'Low-voltage lighting on stairs, posts and under rails.',
+          'Covered space: a roof over the deck, a pergola, a screened porch or a three-season room, priced in your detailed estimate.',
+          'A finished underside on raised sections: skirting, storage or a dry space below with Trex RainEscape.',
+        ],
+      },
+      {
+        id: 'design', eyebrow: 'See it first', h2: 'Every detail in 3D before we build',
+        body: [
+          'A project of this size has too many decisions to make from a sketch. After the complimentary on-site consultation you get a detailed estimate, a 2D layout and realistic 3D renderings, so you can move budget between area and features before anything is built. Below is a real project: the 3D design the client approved, and the deck our crew built from it.',
+        ],
+      },
+    ],
+    gallery: { eyebrow: 'Recent projects', h2: 'Premium projects we built', sub: 'Real Ottawa Deck Pro projects. Budgets are not published and none is presented as a $100,000 project.', photos: [X.hero, X.glassGrey, X.frameStairs, X.secondStoreyGlass, E.diamondAerial, X.porchStairsLit] },
+    designVsBuilt: true,
+    calc: { material: 'pvc', length: 28, width: 25, rail: 'glass', stairs: 'flight', title: 'See what $100,000 builds.', text: 'Set to a 28 x 25 ft (700 sq ft) PVC deck with glass railing and a full flight of stairs. Roofs, lighting and other features are added in your detailed estimate.' },
+    reviews: ['Peter', 'henry shikongo', 'Mick Schieda'],
+    faqs: [
+      ['What does a $100,000 deck look like in Ottawa?', 'Usually a large deck of 700 to 1,000 sq ft in composite or PVC with glass or aluminum railing and full stairs, or a smaller deck with covered space, lighting and finishing details.'],
+      ['Can a $100,000 budget include a roof or pergola?', 'Yes. We build roofs over decks, pergolas, screened porches and three-season rooms. They are priced in your detailed estimate, and they reduce the deck area the same budget can cover.'],
+      ['Do you build curved decks?', 'Yes. We bend PVC decking on site with a heat-bending machine for curved edges, and we build curved stairs.'],
+      ['Which brands do you install?', 'We install Trex, TimberTech, Fiberon, Deckorators, Regal, Fortress, Envision and Clubhouse, and we can work with other brands too.'],
+      ['Do you offer financing?', 'We do not offer financing directly, but we can work with a financing partner. Ask us at the consultation.'],
+    ],
+    related: [
+      ['What a $75,000 deck looks like', '/75k-deck-ottawa', 'A smaller budget.'],
+      ['Luxury deck construction', '/luxury-deck-ottawa', 'Premium materials and details.'],
+      ['Large backyard decks', '/large-deck-ottawa', 'Decks of 400 sq ft and up.'],
+      ['Modern deck design', '/modern-contemporary-deck-design-ottawa', 'Clean lines, black and glass.'],
+      ['Backyard makeovers', '/backyard-makeover', 'The whole yard, designed together.'],
+      ['Picture-frame deck borders', '/picture-frame-deck-borders-ottawa', 'The finishing border.'],
+    ],
+    updated: '2026-11-30', schema: 'Article',
+    estimateHeading: 'Plan your outdoor transformation.', estimatePhoto: X.elevatedScreen,
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: 'SEO-017', path: '/two-tone-and-multi-colour-decking-ottawa', status: 'draft', cluster: 'D Premium', template: 'Premium design',
+    title: 'Two-Tone and Multi-Colour Decking in Ottawa | Ottawa Deck Pro',
+    desc: 'Two-tone composite and PVC decking in Ottawa: contrasting borders, stair nosing, fascia and inlays, how to pick colours that suit your house, and what it costs.',
+    h1: 'Two-tone and multi-colour decking in Ottawa',
+    eyebrow: 'Colour as a design tool',
+    lead: 'A second board colour on the borders, stairs, fascia or an inlay turns a plain deck into a designed one. Here is where contrast works and how to choose it.',
+    hero: X.riserLights,
+    keyword: 'two tone deck Ottawa', secondary: ['two tone composite decking', 'multi colour deck', 'contrasting deck border', 'deck colour combinations'],
+    answer: 'Two-tone decking uses two board colours on one deck: usually a main field in one colour and a border, stair nosing, fascia or inlay in a darker or lighter one. In composite and PVC the colour is built into the board, so the contrast holds without paint or stain. The boards cost about the same per sq ft in either colour; the extra cost comes from the borders and inlays that create the contrast, which need added framing, more cuts and more labour.',
+    sections: [
+      {
+        id: 'styles', eyebrow: 'Ways to use two colours', h2: 'Two-tone deck styles',
+        body: ['The second colour works best in a few deliberate places, not scattered across the deck.'],
+        table: {
+          head: ['Style', 'Where the second colour goes', 'Effect'],
+          rows: [
+            ['Contrasting border', 'A picture-frame border around the edge.', 'Outlines the deck and hides cut board ends.'],
+            ['Stair nosing', 'The front board of each tread.', 'Makes each step easy to see, especially with riser lights.'],
+            ['Fascia and risers', 'The boards that cover the frame and the stair risers.', 'Frames the deck from the yard.'],
+            ['Inlay', 'A band, diamond or pattern inside the field.', 'A focal point in the middle of the deck.'],
+            ['Zones', 'A different field colour for each area or level.', 'Separates dining from lounging without a step.'],
+          ],
+        },
+        photo: X.pictureFrame, caption: 'Real Ottawa Deck Pro project: composite deck boards with a contrasting picture-frame inlay.',
+      },
+      {
+        id: 'inlays', eyebrow: 'Inlays and patterns', h2: 'Inlays: when contrast becomes the feature',
+        body: [
+          'An inlay sets a shape in a second colour inside the main field of boards. The diamond below is a real example: two contrasting diamonds that mark the centre of each area on a large deck.',
+          'Inlays need blocking in the frame wherever a board ends or changes direction, so they are planned on the drawings before the decking goes on. That makes them easiest on a new deck or a full replacement.',
+        ],
+        photo: E.diamondAerial, caption: 'Real Ottawa Deck Pro project: aerial view of a composite deck with two contrasting diamond inlays.',
+      },
+      {
+        id: 'choose', eyebrow: 'Choosing colours', h2: 'How to choose a colour combination',
+        body: ['We bring physical samples to the consultation so you can see them against your house in daylight. These rules of thumb help narrow the choice:'],
+        bullets: [
+          'Take the darker colour from something already on the house, such as the roof, the window frames or the railing.',
+          'Keep the contrast to two colours. A third colour usually looks busy on a deck.',
+          'Darker boards get warmer in full sun than lighter ones. If the deck faces south or west, consider the lighter colour for the main field.',
+          'Use the darker colour where edges matter for safety: stair nosing and the border at a step down.',
+          'Match the border colour to black or white aluminum railing so the railing and deck read as one design.',
+        ],
+        photo: X.wrapStairs, caption: 'Real Ottawa Deck Pro project: wraparound composite stairs with LED riser lights and contrasting fascia.',
+      },
+      {
+        id: 'cost', eyebrow: 'Planning your budget', h2: 'What two-tone decking costs',
+        body: [
+          'The decking is priced per sq ft whatever the colour: about {p:composite} for composite and {p:pvc} for PVC, installed and before tax. The contrast itself is priced in your detailed estimate, because it depends on how much border, nosing and inlay the design has.',
+        ],
+        table: {
+          head: ['Cost driver', 'Why it moves the price'],
+          rows: [
+            ['Border length', 'The perimeter, plus any bands between zones.'],
+            ['Single or double border', 'A double border doubles the cutting and blocking.'],
+            ['Inlays and patterns', 'Diamonds and bands need the most framing and cutting.'],
+            ['Stairs', '{p-steps} per step, by material and style.'],
+            ['Product lines', 'Some colours are only made in certain product lines, which can change the per sq ft price.'],
+          ],
+        },
+      },
+    ],
+    gallery: { eyebrow: 'Recent projects', h2: 'Two-tone details we built', sub: 'Real Ottawa Deck Pro projects. Captions describe only what is in the photo.', photos: [X.frameStairs, X.multiLevel, E.floatingGrey, X.litStairs, X.brownStairs, X.twoLevel] },
+    calc: { material: 'composite', length: 16, width: 14, rail: 'aluminum', stairs: 'short', title: 'Price the deck first.', text: 'Get a starting range for the deck itself. Borders, nosing and inlays in a second colour are added in your detailed estimate.' },
+    reviews: ['Grayce Trebinskie', 'Jason Hanna', 'Devan Kelly'],
+    faqs: [
+      ['Does two-tone decking cost more?', 'The boards cost about the same per sq ft in either colour. The extra cost comes from the borders, nosing and inlays that create the contrast, which need more framing, cuts and labour.'],
+      ['Can I mix two brands or product lines?', 'It is possible, but we usually recommend two colours from the same product line so the texture, finish and warranty match. We show you samples side by side.'],
+      ['Should the border be darker or lighter?', 'Usually darker. A darker border outlines the deck and hides wear at the edges. A lighter border can work on a dark field. Samples on site settle it.'],
+      ['Can I add a contrasting border to my existing deck?', 'Usually only when the boards are replaced, because the border needs blocking in the frame. A resurfacing or a full replacement is the right time.'],
+      ['Does two-tone work on PVC and wood?', 'Yes on PVC. On wood the contrast comes from stain, which needs refinishing over time, so two-tone is most common on composite and PVC.'],
+    ],
+    related: [
+      ['Picture-frame deck borders', '/picture-frame-deck-borders-ottawa', 'The most common place for a second colour.'],
+      ['Deck fascia and trim', '/premium-fascia-and-trim-details-ottawa', 'Contrasting fascia and risers.'],
+      ['Modern deck design', '/modern-contemporary-deck-design-ottawa', 'Colour palettes for a modern deck.'],
+      ['Custom deck stairs', '/custom-deck-stairs-ottawa', 'Contrasting nosing and lit risers.'],
+      ['Luxury deck construction', '/luxury-deck-ottawa', 'Premium details, planned together.'],
+      ['Composite vs wood decking', '/post/composite-vs-wood-decking-for-ottawa-homeowners-which-is-the-right-choice', 'Pros and cons.'],
+    ],
+    updated: '2026-11-30', schema: 'Service', serviceType: 'Two-tone deck design and installation',
+    estimateHeading: 'Design your colour combination.', estimatePhoto: X.afterCovered,
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: 'SEO-018', path: '/modern-contemporary-deck-design-ottawa', status: 'draft', cluster: 'D Premium', template: 'Premium design',
+    title: 'Modern Deck Design in Ottawa | Contemporary Decks | Ottawa Deck Pro',
+    desc: 'Modern and contemporary deck design in Ottawa: grey and charcoal composite, black aluminum and glass railings, horizontal privacy slats and lit stairs. Free estimate.',
+    h1: 'Modern deck design in Ottawa',
+    eyebrow: 'Clean lines, fewer materials',
+    lead: 'Grey and charcoal boards, black aluminum and glass, horizontal slats and light built into the stairs: the details that make a deck look contemporary, and how we build them.',
+    hero: X.screenClose,
+    keyword: 'modern deck design Ottawa', secondary: ['contemporary deck Ottawa', 'modern composite deck', 'black railing modern deck', 'minimalist deck design'],
+    answer: 'A modern deck is defined by clean lines and a short list of materials: grey, charcoal or warm wood-tone composite or PVC, black aluminum or glass railing, horizontal privacy slats, flush fascia and lighting built into the stairs. The structure is the same as any deck. What makes it modern is the restraint: one board colour or a single contrast, straight runs, simple railing profiles and nothing that looks added on.',
+    sections: [
+      {
+        id: 'elements', eyebrow: 'The vocabulary', h2: 'The elements of a modern deck',
+        body: ['Modern design is mostly a set of consistent choices. These are the ones we come back to most.'],
+        table: {
+          head: ['Element', 'Modern choice', 'Why it works'],
+          rows: [
+            ['Decking', 'Grey, charcoal or a warm wood-tone composite or PVC.', 'Even colour and no staining. Reads as a clean surface.'],
+            ['Railing', 'Black aluminum pickets, or glass panels.', 'Thin profiles keep the view open.'],
+            ['Privacy', 'Horizontal aluminum slats or louvres.', 'Echoes the board lines and blocks the view without a solid wall.'],
+            ['Edges', 'Picture-frame border and matching fascia.', 'No cut board ends, no raw framing.'],
+            ['Stairs', 'Wide, closed risers, low-voltage riser lights.', 'Strong horizontal lines and safe at night.'],
+            ['Underneath', 'Composite skirting or a finished, dry space below.', 'The deck looks like part of the house.'],
+          ],
+        },
+        photo: X.secondStoreyGlass, caption: 'Real Ottawa Deck Pro project: second-storey composite deck with black-framed glass railing.',
+      },
+      {
+        id: 'railing', eyebrow: 'Railing', h2: 'Black aluminum or glass?',
+        body: [
+          'Black aluminum picket railing is the most common modern choice: thin, crisp and low-maintenance. Glass keeps the view fully open and suits decks that look over a yard, a ravine or the water. Many modern decks use both: glass on the view side and pickets on the sides that face neighbours.',
+          'Whatever the style, the guard has to meet the code. For a house deck, the Ontario Building Code requires a guard where the deck is more than 600 mm above the ground next to it, at least 900 mm (about 36 in) high when the deck is 1.8 m or less above grade and at least 1,070 mm (about 42 in) when it is higher. More in our [railing height guide](/post/deck-railing-height-code-ontario-ottawa).',
+        ],
+        photo: X.blackRailCorner, caption: 'Real Ottawa Deck Pro project: grey composite deck with black aluminum railing and a stair opening.',
+      },
+      {
+        id: 'palette', eyebrow: 'Colour', h2: 'Modern colour palettes',
+        body: ['A modern palette is short. These combinations work well on Ottawa homes, from brick to light siding.'],
+        bullets: [
+          'Grey deck, black railing, black privacy slats: the most common modern look, and easy to match to dark window frames.',
+          'Charcoal deck, black railing: darker and more dramatic. Darker boards get warmer in full sun.',
+          'Warm wood-tone composite, black railing: modern lines with a softer, natural colour.',
+          'Light grey deck, white railing: bright and clean, good against light siding.',
+          'Any of the above with a single contrasting border. See [two-tone decking](/two-tone-and-multi-colour-decking-ottawa).',
+        ],
+      },
+      {
+        id: 'cost', eyebrow: 'Planning your budget', h2: 'What a modern deck costs in Ottawa',
+        body: [
+          'Modern decks are priced like any deck: about {p:composite} per sq ft for composite and {p:pvc} for PVC, installed and before tax, with aluminum railing at {r:aluminum} per linear ft and glass at {r:glass}. Stairs are {p-steps} per step and footings usually add about $2,000 to $4,000 per deck. Privacy slats, lighting and skirting are priced in your detailed estimate.',
+          'As an illustration, a 320 sq ft composite deck with 48 ft of aluminum railing and 4 steps comes to about {sum:320:composite:48:aluminum:4}. The same deck with glass railing comes to about {sum:320:composite:48:glass:4}.',
+        ],
+      },
+    ],
+    gallery: { eyebrow: 'Recent projects', h2: 'Modern decks we built', sub: 'Real Ottawa Deck Pro projects. Captions describe only what is in the photo.', photos: [X.glassGrey, E.modernRail, X.privacyCorner, X.whiteRailSide, X.litStairs, X.evening] },
+    calc: { material: 'composite', length: 20, width: 16, rail: 'aluminum', stairs: 'short', title: 'Price your modern deck.', text: 'Set to a 20 x 16 ft composite deck with aluminum railing. Switch to glass to compare. Privacy slats and lighting are added in your detailed estimate.' },
+    reviews: ['Elliott Hardy', 'Joey Eid', 'Peggea B'],
+    faqs: [
+      ['What makes a deck look modern?', 'Clean lines and a short list of materials: one board colour or a single contrast, black aluminum or glass railing, horizontal privacy slats, flush fascia and lit stairs.'],
+      ['Is black railing a good choice for a modern deck?', 'Yes. Black aluminum is the most common modern railing. It is thin, low-maintenance and matches dark window frames. Glass is the other option where the view matters.'],
+      ['Which decking colour looks most modern?', 'Grey and charcoal are the most common, but a warm wood-tone composite with black railing also reads as modern. We bring samples so you can see them against your house.'],
+      ['Can you make my existing deck look modern?', 'Often. New railing, privacy slats and lighting can change the look of a sound deck. If the boards are worn, resurfacing or a [deck replacement](/deck-replacement-ottawa) gives the cleanest result.'],
+      ['Do modern decks cost more?', 'Not by themselves. Cost comes from the material, the railing and the features you choose. Glass railing and premium PVC push a modern deck up; aluminum and composite keep it closer to a standard deck.'],
+    ],
+    related: [
+      ['Two-tone decking', '/two-tone-and-multi-colour-decking-ottawa', 'One contrast, used well.'],
+      ['Deck privacy screens', '/deck-privacy-screens-ottawa', 'Horizontal slats and louvres.'],
+      ['Glass vs aluminum railing', '/post/glass-vs-aluminum-railing-ottawa', 'Which railing suits your deck.'],
+      ['Picture-frame deck borders', '/picture-frame-deck-borders-ottawa', 'Clean edges.'],
+      ['Custom deck stairs', '/custom-deck-stairs-ottawa', 'Wide, closed and lit stairs.'],
+      ['Railings', '/railings', 'Aluminum and glass collections.'],
+    ],
+    sources: [OBC],
+    updated: '2026-11-30', schema: 'Service', serviceType: 'Modern deck design and construction',
+    estimateHeading: 'Design your modern deck.', estimatePhoto: X.greyStairs,
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: 'SEO-019', path: '/outdoor-dining-deck-ottawa', status: 'draft', cluster: 'D Premium', template: 'Premium design',
+    title: 'Outdoor Dining Decks in Ottawa | Size and Layout | Ottawa Deck Pro',
+    desc: 'Plan an outdoor dining deck in Ottawa: how much space a table for 4, 6, 8 or 10 needs, where the BBQ goes, shade and privacy, and what it costs. Free estimate.',
+    h1: 'Outdoor dining decks in Ottawa',
+    eyebrow: 'Built around the table',
+    lead: 'A dining deck starts with the table: how many people, where the BBQ goes, how food gets from the kitchen and where the shade falls at dinner time.',
+    hero: E.backyardBlack,
+    keyword: 'outdoor dining deck Ottawa', secondary: ['deck size for dining table', 'deck for outdoor dining', 'BBQ deck layout', 'how big should a deck be for a table'],
+    answer: 'An outdoor dining deck is sized around the table plus room to pull chairs out and walk behind them. As a guide, a table for six needs roughly a 12x12 ft area and a table for eight about 12x14 ft, plus a clear path of about 3 ft from the door to the stairs and space for the BBQ. In Ottawa, a 16x16 ft (256 sq ft) dining deck costs about {deck:256:pt} in pressure-treated wood and {deck:256:composite} in composite, installed and before tax, before railing, stairs and footings.',
+    sections: [
+      {
+        id: 'size', eyebrow: 'Sizing', h2: 'How big a deck you need for a dining table',
+        body: ['Measure the table, then add about 3 ft on every side where people sit, so chairs can slide out and someone can walk behind them. These are planning areas for the dining zone alone.'],
+        table: {
+          head: ['Table', 'Seats', 'Dining area to plan', 'Smallest deck that works well'],
+          rows: [
+            ['Round or square', '4', 'About 10x10 ft', '12x12 ft'],
+            ['Rectangular', '6', 'About 12x12 ft', '12x16 ft'],
+            ['Rectangular', '8', 'About 12x14 ft', '14x16 ft'],
+            ['Long table', '10', 'About 12x16 ft', '16x20 ft'],
+          ],
+          note: 'Planning guides only. The "smallest deck" column leaves room for a path and a BBQ beside the table. Measure your own table and chairs.',
+        },
+        photo: X.ptLarge, caption: 'Real Ottawa Deck Pro project: large ground-level pressure-treated deck with a dining set and a raised landing.',
+      },
+      {
+        id: 'layout', eyebrow: 'Layout', h2: 'Where the table, BBQ and path go',
+        body: ['A dining deck works when food, people and smoke all have their own route.'],
+        bullets: [
+          'Table close to the kitchen door, so dishes travel the shortest distance.',
+          'BBQ to one side, out of the main path and, where possible, downwind of the table. Follow the grill and decking manufacturers’ guidance on clearances and heat.',
+          'A clear path of about 3 ft from the door to the stairs that does not cut through the table area.',
+          'A landing or wide steps so people can sit and talk while dinner cooks.',
+          'Low-voltage, plug-in lights on posts and stairs for evenings.',
+        ],
+        photo: X.compositeGrill, caption: 'Real Ottawa Deck Pro project: composite deck with black picket railing, a privacy screen and two covered grills.',
+      },
+      {
+        id: 'comfort', eyebrow: 'Shade and privacy', h2: 'Make it comfortable at dinner time',
+        body: [
+          'Ottawa summer evenings are long, and the sun is low in the west at dinner time. A west-facing table can be uncomfortable without shade.',
+          'We build roofs over decks, pergolas and screened porches, so shade can be part of the deck design rather than an umbrella. A privacy screen on the neighbour side or behind the BBQ cuts the view and the wind. See [deck privacy screens](/deck-privacy-screens-ottawa).',
+        ],
+        photo: X.after2, caption: 'Real Ottawa Deck Pro project: new composite deck with a gazebo over a dining set.',
+      },
+      {
+        id: 'cost', eyebrow: 'Planning your budget', h2: 'What a dining deck costs in Ottawa',
+        body: ['Dining decks are priced by area and material. The table below covers common dining deck sizes, deck only.'],
+        table: {
+          head: ['Size', 'Pressure-treated', 'Composite', 'PVC'],
+          rows: [
+            ['12x16 (192 sq ft)', '{deck:192:pt}', '{deck:192:composite}', '{deck:192:pvc}'],
+            ['14x16 (224 sq ft)', '{deck:224:pt}', '{deck:224:composite}', '{deck:224:pvc}'],
+            ['16x20 (320 sq ft)', '{deck:320:pt}', '{deck:320:composite}', '{deck:320:pvc}'],
+          ],
+          note: 'Installed, before tax. Railing ({r:aluminum} per linear ft for aluminum), stairs ({p-steps} per step) and footings (usually about $2,000 to $4,000 per deck) are added on top. Shade structures and privacy screens are priced in your detailed estimate.',
+        },
+      },
+    ],
+    gallery: { eyebrow: 'Recent projects', h2: 'Decks built for eating outside', sub: 'Real Ottawa Deck Pro projects. Captions describe only what is in the photo.', photos: [X.coveredPatio, E.twoLevelTown, X.balcony, X.hero, X.octagon, X.compositeLounge] },
+    calc: { material: 'composite', length: 16, width: 14, rail: 'aluminum', stairs: 'short', title: 'Price your dining deck.', text: 'Set to a 16 x 14 ft composite deck, room for a table for eight. Change the size to fit your table and layout.' },
+    reviews: ['Stephanie Grace Moneva', 'xiaomike', 'Erika Clarke'],
+    faqs: [
+      ['How big should a deck be for a table for six?', 'Plan about 12x12 ft for the table and chairs alone. A 12x16 ft deck leaves room for a path and a BBQ beside it.'],
+      ['How big should a deck be for a table for eight?', 'Plan about 12x14 ft for the dining area. A 14x16 ft deck or larger leaves room to move around it.'],
+      ['Where should the BBQ go on a deck?', 'To one side of the table, out of the main path and, where possible, downwind. Follow the grill and decking manufacturers’ guidance on clearances.'],
+      ['Can you add shade over the dining area?', 'Yes. We build roofs over decks, pergolas and screened porches, planned into the deck framing.'],
+      ['Composite or wood for a dining deck?', 'Both work. Composite and PVC need no staining and are easy to wipe clean after meals. Pressure-treated wood costs less up front but needs regular staining and sealing.'],
+    ],
+    related: [
+      ['Large backyard decks', '/large-deck-ottawa', 'Room for dining and lounging.'],
+      ['16x20 deck cost', '/16x20-deck-cost-ottawa', 'A deck sized for a table and a lounge.'],
+      ['Deck privacy screens', '/deck-privacy-screens-ottawa', 'Block the view and the wind.'],
+      ['Multi-level decks', '/multi-level-deck-ottawa', 'Separate dining and lounge levels.'],
+      ['14x20 deck cost', '/post/14x20-deck-cost-ottawa', 'A 280 sq ft option.'],
+      ['Deck ideas with a hot tub', '/post/deck-with-hot-tub-ottawa', 'Layouts with a hot tub.'],
+    ],
+    updated: '2026-11-30', schema: 'Service', serviceType: 'Outdoor dining deck construction',
+    estimateHeading: 'Plan your dining deck.', estimatePhoto: E.groundWrap,
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: 'SEO-020', path: '/premium-fascia-and-trim-details-ottawa', status: 'draft', cluster: 'D Premium', template: 'Premium design',
+    title: 'Deck Fascia and Trim in Ottawa | Composite and PVC | Ottawa Deck Pro',
+    desc: 'Deck fascia and trim in Ottawa: composite and PVC fascia over the rim joists, stair stringers and risers, matched or contrasting, with skirting below. Free estimate.',
+    h1: 'Premium deck fascia and trim in Ottawa',
+    eyebrow: 'No raw framing in sight',
+    lead: 'Fascia, riser boards and trim cover the frame you would otherwise see from the yard. They are what separate a deck that looks built from one that looks finished.',
+    hero: X.twoLevelWhite,
+    keyword: 'deck fascia Ottawa', secondary: ['composite deck fascia', 'PVC fascia board', 'deck trim', 'deck rim joist cover'],
+    answer: 'Fascia is the finish board that covers the outside of the deck frame: the rim joists, beam faces and stair stringers you would otherwise see from the yard. On a composite or PVC deck we cover them with matching or contrasting fascia, close the stairs with riser boards and finish the edge with a picture-frame border, so no pressure-treated framing shows. Fascia is fastened to allow for the seasonal movement of composite and PVC, and it is priced in your detailed estimate along with the deck.',
+    sections: [
+      {
+        id: 'what', eyebrow: 'What it covers', h2: 'Where fascia and trim go on a deck',
+        body: ['Every deck has a pressure-treated frame under the boards. Fascia and trim cover the parts of it that show.'],
+        table: {
+          head: ['Part', 'What covers it', 'Why it matters'],
+          rows: [
+            ['Rim joists', 'Fascia boards along every exposed side.', 'The most visible part of the frame from the yard.'],
+            ['Beam faces', 'Fascia or skirting on raised decks.', 'On a raised deck the beam is at eye level.'],
+            ['Stair stringers', 'Fascia on the outside of the stairs.', 'Ties the stairs to the deck.'],
+            ['Stair risers', 'Riser boards, often with low-voltage lights.', 'Closed risers look finished and hide the frame.'],
+            ['Deck edge', 'A picture-frame border board.', 'Hides cut board ends along the top edge.'],
+            ['Below the rim', 'Composite, PVC or wood skirting.', 'Closes in the space under a raised deck.'],
+          ],
+        },
+        photo: X.greyRaised, caption: 'Real Ottawa Deck Pro project: grey composite deck with black skirting, railing and stairs.',
+      },
+      {
+        id: 'options', eyebrow: 'Looks', h2: 'Matching or contrasting fascia',
+        body: [
+          'Matching fascia makes the deck read as one solid shape. Contrasting fascia, usually darker, outlines the deck and the stairs and pairs well with a contrasting border on top. Either way we use fascia from the same product family as the decking where possible, so the colour and texture match.',
+        ],
+        bullets: [
+          'Same colour as the decking: quiet and tailored.',
+          'Darker than the decking: outlines the deck from the yard. See [two-tone decking](/two-tone-and-multi-colour-decking-ottawa).',
+          'Fascia plus skirting in the same colour: a raised deck that looks like a solid base.',
+          'Contrasting stair nosing and risers: each step reads clearly, especially at night.',
+        ],
+        photo: X.brownStairs, caption: 'Real Ottawa Deck Pro project: brown composite deck stairs with mitred corners and step lights.',
+      },
+      {
+        id: 'install', eyebrow: 'How it is built', h2: 'Fascia done right',
+        body: [
+          'Composite and PVC move with temperature, and Ottawa swings from deep cold to summer heat. Fascia is fastened and gapped following the manufacturer’s instructions so it can move without buckling or opening at the joints.',
+          'The frame behind it has to be straight. A wavy rim joist shows through any fascia, so we check and correct the rim before trimming. Corners are mitred or butted cleanly, and fascia stops short of the ground so it does not sit in water.',
+        ],
+        photo: X.whiteRailRaised, caption: 'Real Ottawa Deck Pro project: raised composite deck with vertical composite skirting and white aluminum railing.',
+      },
+      {
+        id: 'cost', eyebrow: 'Planning your budget', h2: 'What fascia and trim cost',
+        body: [
+          'The deck is priced per sq ft: about {p:composite} for composite and {p:pvc} for PVC, installed and before tax. Fascia, riser boards and skirting are priced in your detailed estimate, because they depend on how much frame shows.',
+        ],
+        table: {
+          head: ['Cost driver', 'Why it moves the price'],
+          rows: [
+            ['Deck height', 'A raised deck shows more frame, so it needs more fascia and often skirting.'],
+            ['Exposed sides', 'A deck against the house shows three sides; a freestanding or wraparound deck shows more.'],
+            ['Stairs', 'Each flight adds stringer fascia and risers. Stairs are {p-steps} per step.'],
+            ['Contrast and borders', 'A contrasting fascia with a matching border adds cuts and blocking.'],
+            ['Skirting below', 'Priced by area and material, with any access doors.'],
+          ],
+        },
+      },
+    ],
+    gallery: { eyebrow: 'Recent projects', h2: 'Finished edges we built', sub: 'Real Ottawa Deck Pro projects. Captions describe only what is in the photo.', photos: [X.smallComposite, X.glassGrey, E.wideStairs, X.raisedStorage, X.porchStairsLit, X.wrapStairs] },
+    calc: { material: 'composite', length: 16, width: 12, rail: 'aluminum', stairs: 'short', title: 'Price the deck first.', text: 'Get a starting range for the deck itself. Fascia, risers and skirting are added in your detailed estimate.' },
+    reviews: ['Alix Basa', 'Daniela Diaz', 'Paige McGetchie'],
+    faqs: [
+      ['What is deck fascia?', 'The finish board that covers the outside of the deck frame, such as the rim joists, beams and stair stringers, so the pressure-treated framing does not show.'],
+      ['Should fascia match the decking?', 'Either works. Matching fascia is quiet; a darker fascia outlines the deck and the stairs. We show both with samples at the consultation.'],
+      ['Can you add fascia to an existing deck?', 'Often, yes, if the frame is straight and sound. A wavy rim joist shows through fascia, so we check it first.'],
+      ['Is fascia the same as skirting?', 'No. Fascia covers the frame itself. Skirting closes in the space between the frame and the ground. Many raised decks have both. See [deck skirting](/deck-skirting-ottawa).'],
+      ['Why does composite fascia need gaps?', 'Composite and PVC expand and contract with temperature. Gapping and fastening to the manufacturer’s instructions lets the fascia move without buckling.'],
+    ],
+    related: [
+      ['Deck skirting', '/deck-skirting-ottawa', 'Close in the space below the fascia.'],
+      ['Picture-frame deck borders', '/picture-frame-deck-borders-ottawa', 'The top edge of the deck.'],
+      ['Two-tone decking', '/two-tone-and-multi-colour-decking-ottawa', 'Contrasting fascia and borders.'],
+      ['Custom deck stairs', '/custom-deck-stairs-ottawa', 'Risers, nosing and lights.'],
+      ['Modern deck design', '/modern-contemporary-deck-design-ottawa', 'Clean, finished edges.'],
+      ['Deck replacement', '/deck-replacement-ottawa', 'A new deck, finished properly.'],
+    ],
+    updated: '2026-11-30', schema: 'Service', serviceType: 'Deck fascia and trim installation',
+    estimateHeading: 'Finish every edge.', estimatePhoto: E.floatingGrey,
+  },
 ]
 
 /* The /resources hub: categories of guides. Items are live pages and posts, plus SEO_PAGES that are built in this build. */
@@ -1032,6 +1909,11 @@ export const HUB: { id: string; title: string; text: string; items: HubItem[] }[
     ['How much should you budget for a deck?', '/post/how-much-should-you-budget-for-deck-building-in-ottawa', 'Setting a budget'],
     ['Can you build a deck for $5,000?', '/post/can-you-build-a-deck-for-5000-ottawa', 'What a small budget buys'],
     ['Deck estimate: what to expect', '/post/deck-estimate-ottawa', 'How our estimates work'],
+    ['What a $40,000 deck looks like', '/40k-deck-ottawa', 'Sizes and sample budgets'],
+    ['What a $50,000 deck looks like', '/50k-deck-ottawa', 'Sizes and sample budgets'],
+    ['What a $60,000 deck looks like', '/60k-deck-ottawa', 'Sizes and sample budgets'],
+    ['What a $75,000 deck looks like', '/75k-deck-ottawa', 'Sizes and sample budgets'],
+    ['What a $100,000 deck looks like', '/100k-deck-ottawa', 'A full outdoor transformation'],
   ] },
   { id: 'sizes', title: 'Deck sizes and layouts', text: 'Prices and layouts for common deck sizes.', items: [
     ['16x20 deck cost', '/16x20-deck-cost-ottawa', '320 sq ft'],
@@ -1045,6 +1927,7 @@ export const HUB: { id: string; title: string; text: string; items: HubItem[] }[
     ['Multi-level decks', '/multi-level-deck-ottawa', 'Two or more levels joined by steps'],
     ['Walkout basement decks', '/walkout-basement-deck-ottawa', 'An upper deck and a usable space below'],
     ['Luxury deck construction', '/luxury-deck-ottawa', 'Premium materials and details'],
+    ['Large backyard decks', '/large-deck-ottawa', '400 sq ft and up, planned in zones'],
     ['Custom decks', '/decks', 'Materials and how we build'],
     ['Backyard makeovers', '/backyard-makeover', 'Deck, privacy and landscaping together'],
   ] },
@@ -1053,9 +1936,15 @@ export const HUB: { id: string; title: string; text: string; items: HubItem[] }[
     ['Custom deck stairs', '/custom-deck-stairs-ottawa', 'Wide, wraparound and lit stairs'],
     ['Deck skirting', '/deck-skirting-ottawa', 'Close in the space under the deck'],
     ['Picture-frame deck borders', '/picture-frame-deck-borders-ottawa', 'The finishing border'],
+    ['Deck fascia and trim', '/premium-fascia-and-trim-details-ottawa', 'Cover the frame, finish every edge'],
     ['Railings', '/railings', 'Aluminum and glass collections'],
     ['Glass vs aluminum railing', '/post/glass-vs-aluminum-railing-ottawa', 'Which suits your deck'],
     ['Deck railing height code in Ontario', '/post/deck-railing-height-code-ontario-ottawa', 'Guard heights and stairs'],
+  ] },
+  { id: 'design', title: 'Design ideas', text: 'Styles, colours and layouts for your deck.', items: [
+    ['Modern deck design', '/modern-contemporary-deck-design-ottawa', 'Clean lines, black and glass'],
+    ['Two-tone and multi-colour decking', '/two-tone-and-multi-colour-decking-ottawa', 'Borders, nosing and inlays'],
+    ['Outdoor dining decks', '/outdoor-dining-deck-ottawa', 'Sized around the table'],
   ] },
   { id: 'replacement', title: 'Deck replacement and renovation', text: 'Replace, resurface, repair or refinish.', items: [
     ['Deck replacement', '/deck-replacement-ottawa', 'Remove and rebuild'],
