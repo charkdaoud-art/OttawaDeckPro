@@ -1,4 +1,4 @@
-// Ottawa Deck Pro form handler: estimate leads + $5,000 email list, sent through Brevo.
+// Ottawa Deck Pro form handler: estimate leads + $2,500 offer email list, sent through Brevo.
 // Env: BREVO_API_KEY (required), BREVO_LIST_ID, LEAD_TO, MAIL_FROM, API_PORT, JOBBER_* (see jobber.mjs),
 // LEADS_DIR (folder on a Railway volume for the lead backup), LEADS_KEY (password for /api/leads.csv)
 import http from 'node:http'
@@ -248,8 +248,8 @@ async function subscribe(fd, ip, base = SITE) {
   }
   brevo('/smtp/email', {
     sender: FROM, to: [{ email, ...(first ? { name: first } : {}) }],
-    subject: 'Your $5,000 backyard makeover offer is saved',
-    htmlContent: shell(`You're on the list${first ? ', ' + esc(first) : ''}.`, `<p style="font-size:15px;line-height:1.6;margin:0 0 12px">Your <b>$5,000 off</b> offer is saved to this email address. Mention it when you book your consultation and we'll apply it to your project.</p>
+    subject: 'Your $2,500 backyard makeover offer is saved',
+    htmlContent: shell(`You're on the list${first ? ', ' + esc(first) : ''}.`, `<p style="font-size:15px;line-height:1.6;margin:0 0 12px">Your <b>$2,500 off</b> offer is saved to this email address. Mention it when you book your consultation and we'll apply it to your project.</p>
 <p style="font-size:13px;line-height:1.6;color:#6b6f6c;margin:0 0 12px"><b>Offer conditions:</b> valid on new projects with a signed contract of $40,000 or more, before tax. You must join the list before your contract is signed. One offer per household and property. Applied as a credit on your final invoice. No cash value. Cannot be combined with other offers. Available in Ottawa Deck Pro service areas only. Ottawa Deck Pro may change or end this offer at any time; offers already in a signed contract are honoured.</p>
 <p style="font-size:12px;color:#6b6f6c;margin:0">You're receiving this because you joined our list on ottawadeckpro.ca. <a href="${unsubUrl(base, email)}" style="color:#6b6f6c">Unsubscribe</a> anytime.</p>${btn(SITE + '/contacts', 'Start planning your project')}`),
     headers: { 'List-Unsubscribe': `<${unsubUrl(base, email)}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
@@ -257,7 +257,7 @@ async function subscribe(fd, ip, base = SITE) {
   }).catch((e) => console.error('welcome failed', e.message))
   brevo('/smtp/email', {
     sender: FROM, to: LEAD_TO.map((e) => ({ email: e })), replyTo: { email },
-    subject: `New $5,000 offer signup: ${first || email}`,
+    subject: `New $2,500 offer signup: ${first || email}`,
     htmlContent: shell('New email list signup', rows([['Name', first], ['Email', email], ['Consent', consent]])),
     tags: ['offer-signup'],
   }).catch((e) => console.error('signup notice failed', e.message))

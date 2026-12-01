@@ -57,7 +57,7 @@ Goal: replace the Wix site on www.ottawadeckpro.ca without losing 7 months of ra
 - `migration-report.csv`: every original URL with title, meta, canonical, H1, text and link match
 - `qa.py`: rerun after any change to confirm nothing SEO-critical moved
 
-## Email list ($5,000 offer)
+## Email list ($2,500 offer)
 - Set `window.ODP_LIST_ENDPOINT` to the list provider's form endpoint (Mailchimp, Klaviyo or Brevo).
 - Each signup POSTs: email, first_name, consent, consent_text, consent_at, source (offer-pop / offer-footer), page.
 - Keep consent_text and consent_at stored: that's the CASL proof of consent.
@@ -71,7 +71,7 @@ Goal: replace the Wix site on www.ottawadeckpro.ca without losing 7 months of ra
 
 ## Forms: Brevo (replaces Formspree)
 - server/api.mjs runs inside the same Railway container; Caddy proxies /api/lead and /api/subscribe to it.
-- Railway Variables: BREVO_API_KEY (required), BREVO_LIST_ID (the "Website $5,000 offer" list), optional LEAD_TO (comma-separated, default hello@ottawadeckpro.ca), MAIL_FROM.
+- Railway Variables: BREVO_API_KEY (required), BREVO_LIST_ID (the website offer list), optional LEAD_TO (comma-separated, default hello@ottawadeckpro.ca), MAIL_FROM.
 - Check it at /api/health → {"ok":true,"brevo":true,"list":true}.
 - Brevo: authenticate ottawadeckpro.ca (DKIM/DMARC records in GoDaddy) so mail doesn't land in spam.
 - Lead email: branded, reply-to is the customer, photos attached (15MB cap). Customer gets an auto-reply. Signups go to the Brevo list + welcome email with the offer conditions + a notice to you.
