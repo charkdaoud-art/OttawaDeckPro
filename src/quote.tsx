@@ -28,9 +28,10 @@ const CAP: Record<string, string> = {
   'second-storey-wood-deck-lattice-before-rebuild-ottawa': 'Before: weathered second-storey wood deck with lattice privacy panels and wood stairs',
   'second-storey-composite-deck-under-deck-enclosure-ottawa': 'After: second-storey composite deck with black aluminum railing, composite stairs and enclosed under-deck storage',
   '3d-deck-design-rendering-composite-deck-covered-balcony-ottawa': '3D design rendering of a composite deck with picture-frame border and step lights under a covered balcony in Ottawa',
+  'composite-deck-black-aluminum-railing-ottawa': 'Long composite deck with black aluminum railing across the back of a house',
   'composite-deck-wraparound-stairs-led-step-lights-ottawa': 'Wraparound composite stairs with LED riser lights and contrasting fascia',
 }
-const GALLERY = ['luxury-composite-deck-covered-patio-ottawa', 'composite-deck-picture-frame-border-lit-stairs-ottawa', 'aerial-composite-deck-glass-railing-balcony-ottawa', 'grey-composite-deck-glass-railing-ottawa', 'composite-deck-diamond-inlay-privacy-screens-ottawa', 'composite-deck-black-privacy-screen-bbq-area-ottawa', 'outdoor-sauna-cold-plunge-deck-ottawa']
+const GALLERY = ['composite-deck-black-aluminum-railing-ottawa', 'composite-deck-picture-frame-border-lit-stairs-ottawa', 'aerial-composite-deck-glass-railing-balcony-ottawa', 'grey-composite-deck-glass-railing-ottawa', 'composite-deck-diamond-inlay-privacy-screens-ottawa', 'composite-deck-black-privacy-screen-bbq-area-ottawa', 'outdoor-sauna-cold-plunge-deck-ottawa']
 
 // the three reviews the owner picked, word for word from reviews.json (build fails if one is missing)
 const REVIEWS = ['Melanie MacKay', 'Ali Lew', 'lala tahir'].map((n) => {
@@ -169,7 +170,7 @@ export function QuotePage() {
           <div className="mx-auto max-w-[1240px] px-5 py-14 lg:px-8 lg:py-20">
             <H2>Why Ottawa Deck Pro</H2>
             <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {[RATED, 'WSIB covered: every employee and trade', '$5M liability insured: your home is protected', '5-year workmanship warranty, plus manufacturer warranties', 'Free 3D design: see your deck before we build it', 'Family-owned in Stittsville, 50+ years combined'].map((t) => (
+              {[RATED, 'WSIB covered: every employee and trade', '$5M liability insured: your home is protected', '5-year workmanship warranty, plus manufacturer warranties', 'Free 3D design: see your deck before we build it', 'Family-owned in Stittsville'].map((t) => (
                 <li key={t} className="flex items-start gap-3 rounded-2xl bg-white p-5 text-[16px] font-semibold leading-snug text-charcoal shadow-sm"><span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-bronze/15 text-bronze-dark"><Tick /></span>{t}</li>
               ))}
             </ul>
@@ -263,7 +264,6 @@ export function QuotePage() {
               <a href="tel:+16136391744" className="btn btn-ghost-light min-h-[48px] w-full justify-center sm:w-auto"><Phone />Call 613-639-1744</a>
             </div>
             <div className="mt-6 space-y-1 text-[14px] text-ivory/65">
-              <p>Mon to Sat, 8:00 AM to 6:00 PM</p>
               <p>Serving Ottawa, Kanata, Stittsville, Orleans, Almonte, Carleton Place and nearby areas.</p>
               <p>6930 Fallowfield Road, Ottawa, ON</p>
             </div>
