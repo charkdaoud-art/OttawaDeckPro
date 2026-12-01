@@ -28,7 +28,7 @@ put('/decks', 'Custom Deck Construction in Ottawa | Deck Cost Calculator',
     'Composite, PVC, cedar and pressure-treated decks built to Ontario code by our own crew. Price your deck in seconds, then book a free on-site estimate.',
     '/decks = the deck construction service and calculator')
 put('/deck-builder-ottawa', 'Deck Builder Ottawa | Free Estimates | Ottawa Deck Pro',
-    'Looking for a deck builder in Ottawa? Family-owned, WSIB covered and $5M insured, with a 2-year workmanship warranty. Permits handled. Free estimate.',
+    'Looking for a deck builder in Ottawa? Family-owned, WSIB covered and $5M insured, with a 5-year workmanship warranty. Permits handled. Free estimate.',
     '/deck-builder-ottawa = the local "deck builder Ottawa" page')
 
 for p in M:

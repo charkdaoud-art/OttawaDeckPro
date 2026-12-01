@@ -87,7 +87,7 @@ The upfront cost is higher than pressure-treated wood. Over the life of the deck
 
 ## Why golfers choose Ottawa Deck Pro
 
-We are a family-owned team based in Stittsville, with over 50 years of combined experience. We are WSIB covered, carry $5M in liability insurance and back our work with a 2-year workmanship warranty. We design in 3D first, so you see your deck before we build it, then our own crew builds exactly what you approved.
+We are a family-owned team based in Stittsville, with over 50 years of combined experience. We are WSIB covered, carry $5M in liability insurance and back our work with a 5-year workmanship warranty. We design in 3D first, so you see your deck before we build it, then our own crew builds exactly what you approved.
 
 We build across Ottawa, including [Kanata](/composite-deck-kanata), [Stittsville](/deck-builder-stittsville), [Manotick](/deck-builder-manotick) and [Barrhaven](/deck-builder-barrhaven).
 

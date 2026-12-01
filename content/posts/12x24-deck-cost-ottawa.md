@@ -105,7 +105,7 @@ A long, shallow deck has its own design rules.
 
 ## Why Ottawa Deck Pro
 
-We are a family-owned team based in Stittsville, with over 50 years of combined experience. We are WSIB covered, carry $5M in liability insurance and back our work with a 2-year workmanship warranty. We are BBB accredited and rated 5.0 on Google. [Read our reviews](/reviews).
+We are a family-owned team based in Stittsville, with over 50 years of combined experience. We are WSIB covered, carry $5M in liability insurance and back our work with a 5-year workmanship warranty. We are BBB accredited and rated 5.0 on Google. [Read our reviews](/reviews).
 
 We design your deck in 3D first, then our own crew builds exactly what you approved. We build [decks across Ottawa](/decks), including [Barrhaven](/deck-builder-barrhaven), [Orleans](/deck-builder-orleans) and [Nepean](/deck-builder-nepean). Browse the [gallery](/gallery) for ideas.
 

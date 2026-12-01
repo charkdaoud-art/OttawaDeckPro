@@ -125,7 +125,7 @@ You can do this yourself or have it done. We offer [deck staining](/staining) fo
 
 ## Why Ottawa Deck Pro
 
-We are a family-owned team based in Stittsville, with over 50 years of combined experience. We are WSIB covered, carry $5M in liability insurance and back our work with a 2-year workmanship warranty. We are BBB accredited and rated 5.0 on Google. [Read our reviews](/reviews).
+We are a family-owned team based in Stittsville, with over 50 years of combined experience. We are WSIB covered, carry $5M in liability insurance and back our work with a 5-year workmanship warranty. We are BBB accredited and rated 5.0 on Google. [Read our reviews](/reviews).
 
 We design in 3D first, then our own crew builds [wood and composite decks](/decks) across Ottawa, including [Stittsville](/deck-builder-stittsville), [Kanata](/deck-builder-kanata) and [Manotick](/deck-builder-manotick).
 

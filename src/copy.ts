@@ -21,6 +21,12 @@ export const COPY_OVERRIDES: { path: string; i: number; from: string; to: string
     to: 'Yes. Our complimentary professional project planning process includes realistic 3D renderings, together with a custom 2D layout and a detailed construction estimate, to help you visualize your new outdoor space before construction begins.',
     why: 'Old $349 design consultation replaced by the complimentary professional design consultation (owner, Nov 29 2026).',
   },
+  {
+    path: '/faq', i: 40,
+    from: 'Yes, every Ottawa DeckPro project includes a 2-year workmanship warranty. Material warranties vary by manufacturer (up to 25 years for composite or PVC).',
+    to: 'Yes, every Ottawa DeckPro project includes a 5-year workmanship warranty. Material warranties vary by manufacturer (up to 25 years for composite or PVC).',
+    why: 'Workmanship warranty is now 5 years (owner, Dec 1 2026).',
+  },
   // ---- Old prices updated to the calculator (content/collections/pricing.json). Owner approved Nov 29 2026 (seo/OWNER-ANSWERS.md Q13): numbers only.
   { path: '/post/deck-cost-ottawa', i: 6, from: 'Pressure-treated wood deck: $35–$55 per sq ft', to: 'Pressure-treated wood deck: $30–$45 per sq ft', why: 'Prices to pricing.json (owner Q13).' },
   { path: '/post/deck-cost-ottawa', i: 7, from: 'Composite deck: $45–$75 per sq ft', to: 'Composite deck: $65–$100+ per sq ft', why: 'Prices to pricing.json (owner Q13).' },

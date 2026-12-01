@@ -125,7 +125,7 @@ If budget is tight, wood railing on a wood deck is a fair choice. If you want th
 
 ## Why Ottawa Deck Pro
 
-We are a family-owned team based in Stittsville, with over 50 years of combined experience. We are WSIB covered, carry $5M in liability insurance and back our work with a 2-year workmanship warranty. We are BBB accredited and rated 5.0 on Google. Read our [reviews](/reviews).
+We are a family-owned team based in Stittsville, with over 50 years of combined experience. We are WSIB covered, carry $5M in liability insurance and back our work with a 5-year workmanship warranty. We are BBB accredited and rated 5.0 on Google. Read our [reviews](/reviews).
 
 We design in 3D first, so you see the deck and the railing before we build. Then our own crew builds exactly what you approved. We install aluminum railing across the city, including [Kanata](/railings), [Stittsville](/aluminum-railing-stittsville), [Barrhaven](/railings) and [Orleans](/aluminum-railing-orleans).
 

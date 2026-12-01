@@ -29,6 +29,7 @@ Static React SSR + Tailwind rebuild of the old Wix site. Every Wix URL, title, m
 ## Rules from the owner
 - No em dashes in any copy. Short, direct writing.
 - Never invent reviews, stats or facts. Only real ones.
+- Workmanship warranty is 5 years (owner, Dec 1 2026; was 2 years). Manufacturer warranties are separate.
 - No duplicate photos on the homepage. SEO file names for images (city + material + service).
 - $2,500 offer condition ($40k+ signed projects, one per household) stays visible as small print, not hidden.
 - Ask before changing DNS or anything that affects the live site.

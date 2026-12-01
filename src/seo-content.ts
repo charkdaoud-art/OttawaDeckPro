@@ -1951,7 +1951,7 @@ SEO_PAGES.push(
           'Trex Select: 35-year limited residential warranty, per Trex.',
           'Trex Transcend and Transcend Lineage: 50-year limited residential warranty, per Trex.',
           'TimberTech Composite: lines with 25- and 30-year product, fade and stain limited warranties, per TimberTech.',
-          'On top of the manufacturer warranty, our own workmanship is covered for 2 years.',
+          'On top of the manufacturer warranty, our own workmanship is covered for 5 years.',
         ],
         photo: X.greyRaised, caption: 'Real Ottawa Deck Pro project: grey composite deck with black skirting, railing and stairs.',
       },
@@ -2058,7 +2058,7 @@ SEO_PAGES.push(
         bullets: [
           'TimberTech AZEK Advanced PVC: Limited Lifetime Product Warranty and a 50-year fade and stain limited warranty, per TimberTech.',
           'Trex Refuge Pro, Trex\'s PVC line: 50-year limited residential warranty, per Trex.',
-          'Our own workmanship: 2-year warranty on top of the manufacturer\'s.',
+          'Our own workmanship: 5-year warranty on top of the manufacturer\'s.',
         ],
       },
       {
@@ -2091,7 +2091,7 @@ SEO_PAGES.push(
       ['Which PVC brands do you install?', 'We install TimberTech AZEK Advanced PVC and Trex, and we can work with other brands. We show samples side by side at the consultation.'],
       ['Is PVC worth it over composite?', 'Where moisture is the main problem, yes: full shade, hot tubs, pools and waterfront decks. For a sunny, open backyard, composite usually gives you most of the benefit for less.'],
       ['Can you build a curved PVC deck?', 'Yes. We heat-bend PVC boards on site with a dedicated machine for curved edges and curved stairs.'],
-      ['How long is the warranty on PVC decking?', 'It depends on the line. TimberTech lists a Limited Lifetime Product Warranty and a 50-year fade and stain warranty on AZEK Advanced PVC. Our own workmanship carries a 2-year warranty.'],
+      ['How long is the warranty on PVC decking?', 'It depends on the line. TimberTech lists a Limited Lifetime Product Warranty and a 50-year fade and stain warranty on AZEK Advanced PVC. Our own workmanship carries a 5-year warranty.'],
       ['Do you build PVC decks in my area?', 'Yes, across Ottawa, including [Kanata](/deck-builder-kanata), [Stittsville](/deck-builder-stittsville), [Barrhaven](/deck-builder-barrhaven), [Nepean](/deck-builder-nepean) and [Manotick](/deck-builder-manotick).'],
     ],
     related: [

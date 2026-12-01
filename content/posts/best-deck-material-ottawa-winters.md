@@ -117,7 +117,7 @@ Many decks mix materials. A composite deck with an aluminum railing and a PVC se
 
 ## Why Ottawa Deck Pro
 
-We are a family-owned team based in Stittsville, with over 50 years of combined experience. We are WSIB covered, carry $5M in liability insurance and back our work with a 2-year workmanship warranty. We design every deck in 3D first, so you can compare materials and colours before we build, then our own crew builds exactly what you approved. Read what clients say on our [reviews page](/reviews).
+We are a family-owned team based in Stittsville, with over 50 years of combined experience. We are WSIB covered, carry $5M in liability insurance and back our work with a 5-year workmanship warranty. We design every deck in 3D first, so you can compare materials and colours before we build, then our own crew builds exactly what you approved. Read what clients say on our [reviews page](/reviews).
 
 We build composite, PVC, cedar and pressure-treated [decks](/decks) across Ottawa, including [Kanata](/composite-deck-kanata) and [Barrhaven](/deck-builder-barrhaven). [Request your free estimate](/contacts#estimate) and we will get back to you within 1 business day.
 

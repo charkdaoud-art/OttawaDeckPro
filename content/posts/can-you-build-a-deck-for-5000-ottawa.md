@@ -113,7 +113,7 @@ Our [deck cost calculator](/decks#calculator) lets you test any size and materia
 
 ## Why Ottawa Deck Pro
 
-We are a family-owned team based in Stittsville, with over 50 years of combined experience. We are WSIB covered, carry $5M in liability insurance and back our work with a 2-year workmanship warranty. We are BBB accredited and rated 5.0 on Google. [Read our reviews](/reviews).
+We are a family-owned team based in Stittsville, with over 50 years of combined experience. We are WSIB covered, carry $5M in liability insurance and back our work with a 5-year workmanship warranty. We are BBB accredited and rated 5.0 on Google. [Read our reviews](/reviews).
 
 We design every deck in 3D first, so you can see what your budget gets you before anything is built. Our own crew builds [decks across Ottawa](/decks), including [Kanata](/deck-builder-kanata), [Barrhaven](/deck-builder-barrhaven) and [Orleans](/deck-builder-orleans). See the [gallery](/gallery) for ideas.
 

@@ -113,7 +113,7 @@ We design your deck in 3D first, so you can see how a 20x20 footprint fits your 
 
 ## Why Ottawa Deck Pro
 
-We are a family-owned team based in Stittsville, with over 50 years of combined experience. We are WSIB covered, carry $5M in liability insurance and back our work with a 2-year workmanship warranty. We are BBB accredited and rated 5.0 on Google. You can [read our reviews](/reviews).
+We are a family-owned team based in Stittsville, with over 50 years of combined experience. We are WSIB covered, carry $5M in liability insurance and back our work with a 5-year workmanship warranty. We are BBB accredited and rated 5.0 on Google. You can [read our reviews](/reviews).
 
 Our own crew builds [custom decks across Ottawa](/decks), including [Kanata](/deck-builder-kanata), [Barrhaven](/deck-builder-barrhaven) and [Stittsville](/deck-builder-stittsville).
 
