@@ -169,7 +169,7 @@ export function OfferForm({ id, dark = false }: { id: string; dark?: boolean }) 
         <input id={`${id}-name`} name="first_name" type="text" autoComplete="given-name" placeholder="First name" className={inp} />
         <label className="sr-only" htmlFor={`${id}-email`}>Email</label>
         <input id={`${id}-email`} name="email" type="email" autoComplete="email" required placeholder="Email address" className={inp} />
-        <button type="submit" className="btn btn-primary whitespace-nowrap">Get my $5,000 offer</button>
+        <button type="submit" className="btn btn-primary whitespace-nowrap">Get my $2,500 offer</button>
       </div>
       <input type="text" name="company_website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
       <label className={`mt-3 flex items-start gap-2.5 text-[12.5px] leading-snug ${dark ? 'text-ivory/60' : 'text-graphite/60'}`}>
@@ -190,7 +190,7 @@ function OfferBand() {
       <div className="mx-auto grid max-w-[1440px] gap-8 px-5 py-12 lg:grid-cols-[1fr_1.25fr] lg:items-center lg:px-10">
         <div>
           <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-bronze-light">Backyard makeover offer</p>
-          <h2 className="mt-3 font-display text-[clamp(1.9rem,3.4vw,2.8rem)] font-bold leading-[1.05] tracking-tight">Join the list. Get <span className="text-gold">$5,000 off</span> your backyard makeover.</h2>
+          <h2 className="mt-3 font-display text-[clamp(1.9rem,3.4vw,2.8rem)] font-bold leading-[1.05] tracking-tight">Join the list. Get <span className="text-gold">$2,500 off</span> your backyard makeover.</h2>
           <p className="mt-3 text-[14px] text-ivory/60">On signed projects of $40,000+ before tax. Conditions apply.</p>
         </div>
         <OfferForm id="offer-footer" dark />
@@ -207,7 +207,7 @@ function OfferPopup() {
         <img src={imgSrc('luxury-composite-deck-covered-patio-ottawa.webp')} alt="" className="offer-pop-img" loading="lazy" />
         <div className="p-6 sm:p-8">
           <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-bronze-dark">New visitor offer</p>
-          <h2 id="offer-pop-h" className="mt-2 font-display text-[clamp(1.8rem,4vw,2.5rem)] font-bold leading-[1.05] tracking-tight">$5,000 off your backyard makeover</h2>
+          <h2 id="offer-pop-h" className="mt-2 font-display text-[clamp(1.8rem,4vw,2.5rem)] font-bold leading-[1.05] tracking-tight">$2,500 off your backyard makeover</h2>
           <p className="mt-2 text-[15px] text-graphite/70">Join our list for design ideas, seasonal offers and early booking spots.</p>
           <p className="mt-1 text-[13px] font-medium text-graphite/55">On signed projects of $40,000+ before tax. Conditions apply.</p>
           <div className="mt-5"><OfferForm id="offer-pop" /></div>

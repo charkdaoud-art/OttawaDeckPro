@@ -358,7 +358,7 @@
     if (!pop || store.get() || /\/contacts/.test(location.pathname)) return
     store.set('seen'); last = d.activeElement; pop.hidden = false
     var f = pop.querySelector('input[type=email]'); f && setTimeout(function () { f.focus() }, 60)
-    if (window.gtag) gtag('event', 'view_promotion', { promotion_name: 'offer_5000' })
+    if (window.gtag) gtag('event', 'view_promotion', { promotion_name: 'offer_2500' })
   }
   function close() { if (!pop) return; pop.hidden = true; last && last.focus && last.focus() }
   if (pop) {
@@ -381,12 +381,12 @@
       var done = function (sent) {
         if (sent) store.set('joined')
         form.innerHTML = '<div class="py-4"><p class="font-display text-[24px] font-bold">You&rsquo;re on the list.</p><p class="mt-1 text-[14px] opacity-70">' +
-          (sent ? 'Your $5,000 offer is saved to your email. Mention it when you book your consultation.' : 'Preview site: nothing was sent. On the live site this adds you to the Ottawa Deck Pro list.') + '</p></div>'
-        if (sent && window.gtag) gtag('event', 'sign_up', { method: 'offer_5000', form_id: form.getAttribute('data-list') })
-        if (sent && window.fbq) fbq('track', 'CompleteRegistration', { content_name: 'offer_5000' })
+          (sent ? 'Your $2,500 offer is saved to your email. Mention it when you book your consultation.' : 'Preview site: nothing was sent. On the live site this adds you to the Ottawa Deck Pro list.') + '</p></div>'
+        if (sent && window.gtag) gtag('event', 'sign_up', { method: 'offer_2500', form_id: form.getAttribute('data-list') })
+        if (sent && window.fbq) fbq('track', 'CompleteRegistration', { content_name: 'offer_2500' })
       }
       if (!LIST) return done(false)
-      var data = new FormData(form); data.append('source', form.getAttribute('data-list')); data.append('_subject', 'New $5,000 offer signup'); data.append('page', location.pathname); data.append('consent_text', form.querySelector('label span').textContent); data.append('consent_at', new Date().toISOString())
+      var data = new FormData(form); data.append('source', form.getAttribute('data-list')); data.append('_subject', 'New $2,500 offer signup'); data.append('page', location.pathname); data.append('consent_text', form.querySelector('label span').textContent); data.append('consent_at', new Date().toISOString())
       fetch(LIST, { method: 'POST', body: data, headers: { Accept: 'application/json' } }).then(function (r) { if (r.ok) return done(true); return r.json().catch(function () { return {} }).then(function (j) { store.set('seen'); err.textContent = j.error || 'Something went wrong. Please try again.' }) }).catch(function () { err.textContent = 'Something went wrong. Please try again.' })
     })
   })
