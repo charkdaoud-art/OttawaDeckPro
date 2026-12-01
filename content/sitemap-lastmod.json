@@ -40,7 +40,7 @@
   "d": "2026-12-01"
  },
  "/deck-builder-barrhaven": {
-  "h": "cb380ae3e86517d2",
+  "h": "7ab19aefc0e7ae12",
   "d": "2026-12-01"
  },
  "/deck-builder-bells-corners": {
@@ -76,15 +76,15 @@
   "d": "2026-12-01"
  },
  "/deck-builder-kanata": {
-  "h": "aef9b40d9ff132c2",
+  "h": "010873062aa673b7",
   "d": "2026-12-01"
  },
  "/deck-builder-manotick": {
-  "h": "fd420380e363455a",
+  "h": "10e9add1f9b143e3",
   "d": "2026-12-01"
  },
  "/deck-builder-nepean": {
-  "h": "27e4cfa49da23167",
+  "h": "74c79a507700c86c",
   "d": "2026-12-01"
  },
  "/deck-builder-orleans": {
@@ -100,7 +100,7 @@
   "d": "2026-12-01"
  },
  "/deck-builder-stittsville": {
-  "h": "81b7a804d4dfe446",
+  "h": "cc6c82e876822f0c",
   "d": "2026-12-01"
  },
  "/deck-builder-vanier": {
@@ -327,8 +327,16 @@
   "h": "22db355532bab333",
   "d": "2026-12-01"
  },
+ "/composite-decks-ottawa": {
+  "h": "8619692bd3233f7f",
+  "d": "2026-12-01"
+ },
+ "/pvc-decks-ottawa": {
+  "h": "47962d9934336248",
+  "d": "2026-12-01"
+ },
  "/resources": {
-  "h": "aadbfd13d92f7d83",
+  "h": "5697fa55579443a5",
   "d": "2026-12-01"
  }
 }

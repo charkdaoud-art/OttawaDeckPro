@@ -1,5 +1,5 @@
 import React from 'react'
-import { BLOCKS } from './copy'
+import { BLOCKS, TOWNS } from './copy'
 import metaOverrides from '../content/collections/meta-overrides.json'
 import metaJson from '../content/meta.json'
 import { WALKTHROUGHS, COMMERCIAL_STOCK as CS } from './site'
@@ -34,11 +34,13 @@ const M = metaJson as Record<string, { title: string; desc: string; canonical: s
 
 const metaFor = (path: string, extraLd: object[] = []): Meta => {
   const m = M[path]
-  const o = (metaOverrides as any).pages[path] as { title: string; desc: string } | undefined // owner-approved updates (seo/scripts/meta_overrides.py)
+  const o = (TOWNS[path] || (metaOverrides as any).pages[path]) as { title: string; desc: string } | undefined // rewritten town pages (towns.json), then owner-approved updates (seo/scripts/meta_overrides.py)
   return { title: o?.title || m.title, desc: o?.desc || m.desc || undefined, canonical: m.canonical, robots: m.robots || undefined, og: m.og || undefined, ld: m.ld, extraLd }
 }
 const find = (path: string, re: RegExp) => (B[path] || []).find((b) => re.test(b.x || ''))?.x || ''
 
+/* the real Kanata client interview (rewritten Kanata page) */
+const KANATA_VIDEO = { src: 'media/kanata-composite-deck-client-testimonial.mp4', preview: 'media/kanata-composite-deck-client-testimonial-preview.mp4', poster: 'kanata-composite-deck-client-testimonial.webp', caption: 'Client testimonial · Composite deck in Kanata', label: 'Kanata homeowners talk about their new composite deck with Ottawa Deck Pro' }
 /* ---------- families ---------- */
 export const FAMILIES: Record<string, { label: string; parent: [string, string]; photos: Photo[] }> = {
   'deck-builder': { label: 'Deck Builder', parent: ['Decks', '/decks'], photos: [PHOTOS.longRailing, PHOTOS.multiLevel, PHOTOS.greyRaised] },
@@ -131,7 +133,7 @@ export function ExistingPage({ path }: { path: string }) {
         <SeoIntro secs={intro} />
         {cards.length ? <Sections sections={cards} fallbackPhotos={side} /> : null}
         <SeoProof built={built} area={areaName} />
-        <Testimonials heading={tHeads[0]} eyebrow={tHeads[1]} limit={6} />
+        <Testimonials heading={tHeads[0]} eyebrow={tHeads[1]} limit={6} prefer={TOWNS[path]?.prefer} video={TOWNS[path]?.video === 'kanata' ? KANATA_VIDEO : undefined} />
         <Crew />
         {ss.some((x) => x.kind === 'stats') ? <StatsBand dark /> : null}
         <SeoMore title={`More about ${fam.label.toLowerCase()} services in ${areaName}`} secs={later} photos={side} />

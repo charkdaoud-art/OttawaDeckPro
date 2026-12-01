@@ -1,0 +1,795 @@
+{
+ "note": "Batch 2 (owner brief Dec 1 2026): fully rewritten town pages. Same layout and section order as every town page; src/towns.ts swaps the Wix text for this copy and keeps every image, stat, form and original internal link. Facts only from the owner, pricing.json ({p:...} tokens), the City of Ottawa and the conservation authorities (sources below). No invented projects, reviews or numbers.",
+ "sources": [
+  [
+   "City of Ottawa: do I need a building permit for a deck?",
+   "https://ottawa.ca/en/planning-development-and-construction/building-and-renovating/do-i-need-building-permit"
+  ],
+  [
+   "Rideau Valley Conservation Authority: regulations and planning (Section 28 permits; head office 3889 Rideau Valley Drive, Manotick)",
+   "https://rvca.ca/regulations-planning"
+  ],
+  [
+   "RVCA Section 28 FAQ: written permission may be needed for development in a regulated area or floodplain",
+   "https://www.rvca.ca/regulations-planning/rvca-permits-section-28/section-28-faqs"
+  ],
+  [
+   "Mississippi Valley Conservation Authority: Planning and Regulations FAQs (Carp River watershed, permits near watercourses and wetlands)",
+   "https://mvc.on.ca/wp-content/uploads/2025/03/2025-Planning-and-Regulations-FAQs.pdf"
+  ],
+  [
+   "Ottawa Septic System Office (septic approvals in the City of Ottawa, run from the RVCA office in Manotick)",
+   "https://www.ottawasepticsystemoffice.ca/"
+  ]
+ ],
+ "towns": {
+  "/deck-builder-kanata": {
+   "title": "Deck Builder Kanata | Walkout & Composite Decks",
+   "desc": "Kanata deck builder for walkout, raised and composite decks, from Beaverbrook to Kanata Lakes. Designed in 3D, built by our own crew. Free estimate.",
+   "prefer": "Kanata",
+   "video": "kanata",
+   "hero": "New decks, deck replacements and full backyards for Kanata homes, from the older streets of Beaverbrook to the newer lots in Kanata Lakes and Bridlewood.",
+   "intro": [
+    [
+     "h2",
+     "A Kanata deck, planned for your lot"
+    ],
+    [
+     "p",
+     "Kanata covers a lot of ground. Beaverbrook, Katimavik-Hazeldean and Glen Cairn have established homes and mature yards, while Kanata Lakes, Bridlewood, Morgan's Grant and Kanata North are built around newer, tighter lots. A deck that suits a 1970s split-level is rarely right for a new walkout, so every Kanata project starts on site: we measure the yard, the doors and the drop in grade before anything is drawn."
+    ],
+    [
+     "p",
+     "Our crew is based next door in Stittsville, so Kanata is a short drive for site visits and the build itself. Some projects go further than a deck, so we also plan full [backyard makeovers](/backyard-makeover) with railings, privacy and lighting in one design."
+    ]
+   ],
+   "local": [
+    [
+     "h2",
+     "Kanata homes and the decks they need"
+    ],
+    [
+     "p",
+     "In the older parts of Kanata, a lot of decks are simply at the end of their life: greyed pressure-treated boards, wobbly stairs and railings that were never meant to last this long. Replacing one is a good moment to rethink the layout, not just the boards. See how we handle [deck replacement](/deck-replacement-ottawa)."
+    ],
+    [
+     "p",
+     "Newer Kanata homes often sit on a raised main floor or a walkout basement. That usually means an [elevated deck](/elevated-deck-ottawa) off the kitchen, stairs that land where you actually walk, and a privacy screen facing the closest neighbour. For a walkout, the space under the deck matters as much as the deck itself: see our [walkout basement decks](/walkout-basement-deck-ottawa)."
+    ],
+    [
+     "h2",
+     "Permits, creeks and condo rules in Kanata"
+    ],
+    [
+     "p",
+     "Kanata is part of the City of Ottawa, so the City issues the building permit. An attached deck needs one at any size once its walking surface is more than 600 mm (24 in.) above the ground next to it, and the City's zoning setbacks still apply to a low deck. Our [deck permit guide](/post/deck-permit-ottawa) explains the rules."
+    ],
+    [
+     "p",
+     "Parts of Kanata drain to the Carp River and Shirley's Brook, in the Mississippi Valley Conservation Authority's watershed. If your yard backs onto a creek, pond or wetland, a conservation authority permit can be needed as well, so we check the regulation maps before we design."
+    ],
+    [
+     "h2",
+     "Deck styles that suit Kanata"
+    ],
+    [
+     "li",
+     "Raised composite decks with black aluminum railing off a raised main floor."
+    ],
+    [
+     "li",
+     "Two-level decks on walkout lots: an upper deck off the kitchen and a covered patio underneath."
+    ],
+    [
+     "li",
+     "Glass railing where a yard backs onto green space or a golf course and the view is the point."
+    ],
+    [
+     "li",
+     "Low-maintenance boards on replacement decks: compare [composite decks](/composite-decks-ottawa) and [PVC decks](/pvc-decks-ottawa)."
+    ]
+   ],
+   "makeover": [
+    [
+     "p",
+     "BACKYARD MAKEOVERS IN KANATA"
+    ],
+    [
+     "p",
+     "Watch the Kanata client interview on this page: homeowners talking about their new composite deck, on camera, in their own backyard. A project like theirs works best planned as a whole yard, with the deck, railing, stairs and lighting decided together in a 3D design before the first post goes in."
+    ]
+   ],
+   "why": [
+    [
+     "h3",
+     "WHY KANATA HOMEOWNERS CHOOSE OTTAWA DECK PRO"
+    ],
+    [
+     "li",
+     "A local crew based in neighbouring Stittsville."
+    ],
+    [
+     "li",
+     "Kanata homeowners talking about their composite deck in the video on this page."
+    ],
+    [
+     "li",
+     "Every deck designed in 3D first, so you approve the layout before we build."
+    ],
+    [
+     "li",
+     "Permits, inspections and conservation authority checks handled as part of the job."
+    ],
+    [
+     "li",
+     "Our own crew on site, backed by a 2-year workmanship warranty."
+    ],
+    [
+     "p",
+     "Finishing the deck with a new railing? See our [aluminum and glass railings](/railings) for Kanata homes."
+    ]
+   ],
+   "faq": [
+    [
+     "h4",
+     "Kanata deck questions"
+    ],
+    [
+     "h2",
+     "Do I need a permit for a deck in Kanata?"
+    ],
+    [
+     "p",
+     "Kanata follows the City of Ottawa's rules. An attached deck needs a building permit when its walking surface is more than 600 mm (24 in.) above the ground beside it, whatever its size. Zoning setbacks apply either way. We prepare the drawings and apply for you."
+    ],
+    [
+     "h2",
+     "My Kanata home has a walkout basement. What kind of deck works?"
+    ],
+    [
+     "p",
+     "Usually an elevated deck off the main floor with stairs to the yard, and a decision about the space underneath: an open patio, a covered patio or enclosed storage. We plan both levels together so the posts, stairs and drainage work for the patio too."
+    ],
+    [
+     "h2",
+     "Can you keep the frame and just replace the boards on an older Kanata deck?"
+    ],
+    [
+     "p",
+     "Sometimes. We check the footings, beams and joists first. If the structure is sound and the right height, new composite or PVC boards may be an option. If it is not, a full replacement is the safer choice, and we will show you why."
+    ],
+    [
+     "h2",
+     "What does a new deck cost in Kanata?"
+    ],
+    [
+     "p",
+     "The same as anywhere in Ottawa: about {p:pt} per sq ft for pressure-treated, {p:composite} for composite and {p:pvc} for PVC, installed and before tax. Railing, stairs and footings are extra. Use the calculator on this page for a quick range."
+    ]
+   ],
+   "fences": "Need privacy around the new yard too? We also build [fences in Ottawa](/fences), from PVC privacy panels to chain link.",
+   "cta": [
+    [
+     "h2",
+     "PLAN YOUR KANATA DECK WITH US"
+    ],
+    [
+     "p",
+     "Tell us about your yard in Kanata. We start with a call about the project and budget, then a complimentary on-site design consultation with a detailed estimate and 3D renderings."
+    ]
+   ]
+  },
+  "/deck-builder-stittsville": {
+   "title": "Stittsville Deck Builder | Our Home Base",
+   "desc": "Ottawa Deck Pro is based in Stittsville. Composite, PVC and wood decks for Fairwinds, Jackson Trails, Crossing Bridge and the village. Free estimate.",
+   "prefer": "Stittsville",
+   "hero": "Stittsville is our home base. We build decks, railings and backyards for our own neighbours, from the village core to Fairwinds and Jackson Trails.",
+   "intro": [
+    [
+     "h2",
+     "Decks built by your Stittsville neighbours"
+    ],
+    [
+     "p",
+     "Ottawa Deck Pro is a family-owned team based in Stittsville. When you hire us here, the people who design your deck live and work a few minutes away, and a site visit or a quick question in person is easy to arrange."
+    ],
+    [
+     "p",
+     "Stittsville mixes the older village around Stittsville Main Street with newer neighbourhoods like Fairwinds, Jackson Trails, Crossing Bridge and Westwood. Some clients want a single new deck; others want the whole yard redone, which is where our [backyard makeovers](/backyard-makeover) come in."
+    ]
+   ],
+   "local": [
+    [
+     "h2",
+     "Village lots and new subdivisions"
+    ],
+    [
+     "p",
+     "Homes near the village core and on Stittsville's older streets often have deeper yards, mature trees and a tired wood deck from decades ago. These yards give room for a larger deck, a separate dining and lounge area, or a deck that steps down to a patio or pool."
+    ],
+    [
+     "p",
+     "In the newer subdivisions, yards are usually shallower and the neighbours are closer. A compact composite deck with a [privacy screen](/deck-privacy-screens-ottawa), wide steps and good use of the space under any stairs tends to work better than a large platform."
+    ],
+    [
+     "h2",
+     "Building rules for Stittsville decks"
+    ],
+    [
+     "p",
+     "Stittsville is in the City of Ottawa, which issues deck permits here. The trigger is height: a deck attached to the house needs a permit once its surface is more than 600 mm above the ground beside it. Even a low deck has to respect zoning setbacks from your lot lines. More detail in our [permit guide](/post/deck-permit-ottawa)."
+    ],
+    [
+     "p",
+     "Poole Creek, which runs through Stittsville, flows to the Carp River in the Mississippi Valley Conservation Authority's watershed. If your lot borders a creek, pond or wetland, ask us to check whether its permit applies before you settle on a design."
+    ],
+    [
+     "h2",
+     "What Stittsville clients often choose"
+    ],
+    [
+     "li",
+     "Composite decks with black aluminum railing, the most common pairing on newer homes. See [composite decks](/composite-decks-ottawa)."
+    ],
+    [
+     "li",
+     "PVC boards for decks in full shade under mature trees, where moisture lingers. See [PVC decks](/pvc-decks-ottawa)."
+    ],
+    [
+     "li",
+     "Wide steps or a landing down to a patio, instead of one narrow staircase."
+    ],
+    [
+     "li",
+     "A full replacement of an older wood deck, often with a new layout. See [deck replacement](/deck-replacement-ottawa)."
+    ]
+   ],
+   "makeover": [
+    [
+     "p",
+     "THE WHOLE YARD IN STITTSVILLE"
+    ],
+    [
+     "p",
+     "Because we are local, Stittsville makeovers are easy to phase: the deck and railing one season, privacy screens or lighting the next. Several of our Google reviews come from Stittsville homeowners, and you will find them in the reviews on this page."
+    ]
+   ],
+   "why": [
+    [
+     "h3",
+     "WHY STITTSVILLE HOMEOWNERS CHOOSE OTTAWA DECK PRO"
+    ],
+    [
+     "li",
+     "We are based in Stittsville, not driving in from across the city."
+    ],
+    [
+     "li",
+     "Reviews on this page from Stittsville clients, in their own words."
+    ],
+    [
+     "li",
+     "A complimentary design consultation with a 2D layout and 3D renderings."
+    ],
+    [
+     "li",
+     "Permits and inspections handled for you."
+    ],
+    [
+     "li",
+     "WSIB coverage, $5M liability insurance and a 2-year workmanship warranty."
+    ],
+    [
+     "p",
+     "Our [aluminum and glass railings](/railings) are built by the same Stittsville crew."
+    ]
+   ],
+   "faq": [
+    [
+     "h4",
+     "Stittsville deck questions"
+    ],
+    [
+     "h2",
+     "Where is Ottawa Deck Pro based?"
+    ],
+    [
+     "p",
+     "In Stittsville. Our office is at 6930 Fallowfield Road, and our crew works across Ottawa from here."
+    ],
+    [
+     "h2",
+     "My Stittsville yard is small. Is a deck still worth it?"
+    ],
+    [
+     "p",
+     "Often, yes. A well-planned compact deck with wide steps, a privacy screen and storage under the stairs can make a small yard far more usable than a patio alone. The 3D design shows you how the space will feel before you commit."
+    ],
+    [
+     "h2",
+     "Do I need a permit for a low deck in Stittsville?"
+    ],
+    [
+     "p",
+     "A low deck, 600 mm or less above the ground, usually does not need a building permit in the City of Ottawa, but it still has to meet zoning setbacks. Raised decks attached to the house need a permit at any size."
+    ],
+    [
+     "h2",
+     "How much does a deck cost in Stittsville?"
+    ],
+    [
+     "p",
+     "Installed and before tax: about {p:pt} per sq ft for pressure-treated, {p:cedar} for cedar, {p:composite} for composite and {p:pvc} for PVC. Railing, stairs and footings are added on top. The calculator on this page gives a quick range."
+    ]
+   ],
+   "fences": "Finishing the yard? We also install [fences in Ottawa](/fences), including PVC privacy fencing for Stittsville backyards.",
+   "cta": [
+    [
+     "h2",
+     "START YOUR STITTSVILLE PROJECT"
+    ],
+    [
+     "p",
+     "Send us your project and we will call to talk through the yard and budget, then come by for a complimentary on-site design consultation."
+    ]
+   ]
+  },
+  "/deck-builder-barrhaven": {
+   "title": "Barrhaven Deck Builder | Decks for New Build Homes",
+   "desc": "Decks for Barrhaven homes and townhouses: Half Moon Bay, Stonebridge, Chapman Mills and Longfields. Privacy, drainage and permits planned in. Free quote.",
+   "prefer": "Barrhaven",
+   "hero": "Decks for Barrhaven homes and townhouses, from Half Moon Bay and Stonebridge to Chapman Mills and Longfields, planned around close neighbours and newer lots.",
+   "intro": [
+    [
+     "h2",
+     "A deck that finishes a Barrhaven home"
+    ],
+    [
+     "p",
+     "Much of Barrhaven was built in the last few decades, and many homes still have a patio door that opens onto lawn or a small builder platform. Adding a proper deck is often the first big project after moving in, and the one that changes how the house works in summer."
+    ],
+    [
+     "p",
+     "We design for the way Barrhaven lots are laid out: close side yards, rear neighbours in view, and grading set by the builder. If you want more than a deck, our [backyard makeovers](/backyard-makeover) plan the whole yard at once."
+    ]
+   ],
+   "local": [
+    [
+     "h2",
+     "Newer lots, close neighbours"
+    ],
+    [
+     "p",
+     "In neighbourhoods like Half Moon Bay, Stonebridge, Chapman Mills, Longfields and Davidson Heights, the yard is often modest and overlooked from two or three sides. A [privacy screen](/deck-privacy-screens-ottawa) on the deck, a layout that keeps the table away from the property line and stairs that leave room for grass make a big difference."
+    ],
+    [
+     "p",
+     "Newer lots are graded so water runs along the side and rear lot lines. We plan footings, skirting and stairs so the deck does not block that drainage, and we keep the space under the deck open where water needs to move."
+    ],
+    [
+     "h2",
+     "Townhouses, permits and the Jock River"
+    ],
+    [
+     "p",
+     "If your Barrhaven townhouse is part of a condominium corporation, the area behind it may be a common element. Talk to your condo board first: changes there usually need its approval, and we can provide drawings for the request."
+    ],
+    [
+     "p",
+     "Barrhaven is in the City of Ottawa, so the City handles deck permits. A deck attached to the house needs one once it is more than 600 mm above the ground, and zoning setbacks apply at any height. Our [permit guide](/post/deck-permit-ottawa) covers the details."
+    ],
+    [
+     "p",
+     "Lots near the Jock River, the Rideau River or Chapman Mills Conservation Area can fall inside the Rideau Valley Conservation Authority's regulated area, where its written permission may be needed. We check before we design."
+    ],
+    [
+     "h2",
+     "Popular choices in Barrhaven"
+    ],
+    [
+     "li",
+     "Composite decks that never need staining, for busy families. See [composite decks](/composite-decks-ottawa)."
+    ],
+    [
+     "li",
+     "Raised decks off the kitchen with stairs down to a patio. See [elevated decks](/elevated-deck-ottawa)."
+    ],
+    [
+     "li",
+     "Aluminum privacy walls on the side facing the neighbours."
+    ],
+    [
+     "li",
+     "PVC for the most moisture resistance and the longest warranties. See [PVC decks](/pvc-decks-ottawa)."
+    ]
+   ],
+   "makeover": [
+    [
+     "p",
+     "FROM BARE YARD TO FINISHED SPACE"
+    ],
+    [
+     "p",
+     "A lot of Barrhaven yards start almost empty, which makes them easy to plan properly. Deck, privacy, lighting and the path to the gate can be designed together in 3D, then built in one go or in stages that fit your budget."
+    ]
+   ],
+   "why": [
+    [
+     "h3",
+     "WHY BARRHAVEN HOMEOWNERS CHOOSE OTTAWA DECK PRO"
+    ],
+    [
+     "li",
+     "Layouts designed for close neighbours and builder-graded lots."
+    ],
+    [
+     "li",
+     "Drawings you can take to your condo board or the City."
+    ],
+    [
+     "li",
+     "Conservation authority checks for lots near the river."
+    ],
+    [
+     "li",
+     "A complimentary design consultation with 3D renderings."
+    ],
+    [
+     "li",
+     "Our own crew, with a 2-year workmanship warranty."
+    ],
+    [
+     "p",
+     "Add [aluminum or glass railing](/railings) to match the rest of the house."
+    ]
+   ],
+   "faq": [
+    [
+     "h4",
+     "Barrhaven deck questions"
+    ],
+    [
+     "h2",
+     "My Barrhaven townhouse is in a condo corporation. Can I still build a deck?"
+    ],
+    [
+     "p",
+     "Often, but check with your condo board first. If the yard is a common element, changes usually need the board's approval. We can give you drawings and material details for the request."
+    ],
+    [
+     "h2",
+     "My new home has a patio door and no deck. Where do I start?"
+    ],
+    [
+     "p",
+     "Measure nothing yet: book a consultation. We look at the door height, the grading and the yard, then design the deck, stairs and privacy together so it fits the lot and the permit rules."
+    ],
+    [
+     "h2",
+     "Is my lot near the Jock River affected by extra rules?"
+    ],
+    [
+     "p",
+     "Possibly. Land near the Jock River, the Rideau River and some other features can be in the Rideau Valley Conservation Authority's regulated area, where its permission may be needed. We check this early."
+    ],
+    [
+     "h2",
+     "How much does a deck cost in Barrhaven?"
+    ],
+    [
+     "p",
+     "About {p:composite} per sq ft for composite and {p:pvc} for PVC, installed and before tax, or {p:pt} for pressure-treated. Privacy walls, railing, stairs and footings are priced in your detailed estimate."
+    ]
+   ],
+   "fences": "Want a fence to go with the deck? We also install [fences in Ottawa](/fences), including PVC privacy fences that suit Barrhaven yards.",
+   "cta": [
+    [
+     "h2",
+     "GET YOUR BARRHAVEN DECK STARTED"
+    ],
+    [
+     "p",
+     "Send us your Barrhaven project. We will talk through the yard and budget, then design the deck with you at a complimentary on-site consultation."
+    ]
+   ]
+  },
+  "/deck-builder-nepean": {
+   "title": "Nepean Deck Builder | Deck Replacement & New Decks",
+   "desc": "Nepean deck builder for replacements and new decks in Centrepointe, Craig Henry, Crestview and Manordale. Low-upkeep boards for shaded yards.",
+   "prefer": "Nepean",
+   "hero": "Deck replacements and new decks for Nepean's established neighbourhoods, from Centrepointe and Craig Henry to Crestview and Manordale.",
+   "intro": [
+    [
+     "h2",
+     "Mature yards deserve a better deck"
+    ],
+    [
+     "p",
+     "Much of Nepean was built between the 1950s and the 1980s. That means bigger, treed yards and, often, a deck that was built a long time ago and has been patched ever since. For many Nepean homes the question is not a first deck but a replacement, and a layout that fits how the family uses the yard today."
+    ],
+    [
+     "p",
+     "Nepean also includes Bells Corners and Barrhaven, which have their own pages: [Bells Corners](/deck-builder-bells-corners) and [Barrhaven](/deck-builder-barrhaven). For a complete outdoor redo, see our [backyard makeovers](/backyard-makeover)."
+    ]
+   ],
+   "local": [
+    [
+     "h2",
+     "Older decks, mature trees"
+    ],
+    [
+     "p",
+     "In neighbourhoods like Centrepointe, Craig Henry, Crestview, Meadowlands, Manordale and Qualicum, mature trees shade a lot of decks. Shade keeps wood damp, so older pressure-treated decks here often show moss, soft boards and loose stairs. Capped composite and PVC resist that moisture far better and never need staining."
+    ],
+    [
+     "p",
+     "Tree roots also matter when we place footings. Where roots or tight access make large holes a problem, we often recommend helical piles, which are screwed into the ground with very little digging. They are our preferred footing where the site suits them."
+    ],
+    [
+     "h2",
+     "Rules that apply in Nepean"
+    ],
+    [
+     "p",
+     "Nepean is part of the City of Ottawa, and the City issues deck permits. A replacement deck follows the same rules as a new one: if it is attached and more than 600 mm above the ground, it needs a permit, and zoning setbacks apply. A replacement is also the time to bring guards and stairs up to current code. Our [permit guide](/post/deck-permit-ottawa) has more."
+    ],
+    [
+     "p",
+     "If your lot backs onto the Greenbelt, a park or a pathway, the deck has to stay within your property line. We work from your survey so nothing ends up where it should not."
+    ],
+    [
+     "h2",
+     "What we often build in Nepean"
+    ],
+    [
+     "li",
+     "Full replacements of old wood decks, with new framing and a better layout. See [deck replacement](/deck-replacement-ottawa)."
+    ],
+    [
+     "li",
+     "PVC decks for heavily shaded yards. See [PVC decks](/pvc-decks-ottawa)."
+    ],
+    [
+     "li",
+     "Composite decks with aluminum railing for low upkeep. See [composite decks](/composite-decks-ottawa)."
+    ],
+    [
+     "li",
+     "Ground-level decks that replace an old patio or a low, rotting platform."
+    ]
+   ],
+   "makeover": [
+    [
+     "p",
+     "RETHINKING AN OLDER NEPEAN YARD"
+    ],
+    [
+     "p",
+     "Replacing a decades-old deck is a chance to fix what never worked: stairs in the wrong place, a deck too small for a table, no privacy from the neighbours. We design the new deck around the yard you have now, mature trees included."
+    ]
+   ],
+   "why": [
+    [
+     "h3",
+     "WHY NEPEAN HOMEOWNERS CHOOSE OTTAWA DECK PRO"
+    ],
+    [
+     "li",
+     "Replacement projects planned from the footings up, not just new boards."
+    ],
+    [
+     "li",
+     "Helical piles where tree roots or tight access make digging hard."
+    ],
+    [
+     "li",
+     "Low-maintenance composite and PVC suited to shaded yards."
+    ],
+    [
+     "li",
+     "3D design first, so you see the new layout before demolition."
+    ],
+    [
+     "li",
+     "Permits handled, with a 2-year workmanship warranty on our work."
+    ],
+    [
+     "p",
+     "Older railing too? We install [aluminum and glass railings](/railings) across Nepean."
+    ]
+   ],
+   "faq": [
+    [
+     "h4",
+     "Nepean deck questions"
+    ],
+    [
+     "h2",
+     "Does a replacement deck in Nepean need a permit?"
+    ],
+    [
+     "p",
+     "If the new deck is attached to the house and more than 600 mm above the ground, yes, the same as a new deck. Zoning setbacks apply whatever the height. We handle the application."
+    ],
+    [
+     "h2",
+     "Can you build around mature trees?"
+    ],
+    [
+     "p",
+     "Yes. We plan footings to avoid major roots, often with helical piles, and we can frame around a trunk with room to grow. Shade also guides the material choice: PVC and capped composite handle damp, shaded decks well."
+    ],
+    [
+     "h2",
+     "Should I replace the whole deck or just the boards?"
+    ],
+    [
+     "p",
+     "It depends on the structure. On many older Nepean decks the framing and footings are the real problem. We inspect them and tell you honestly whether resurfacing is an option."
+    ],
+    [
+     "h2",
+     "How much does a replacement deck cost in Nepean?"
+    ],
+    [
+     "p",
+     "Removal of the old deck is added to the new build. The new deck itself runs about {p:pt} per sq ft in pressure-treated, {p:composite} in composite and {p:pvc} in PVC, installed and before tax, plus railing, stairs and footings."
+    ]
+   ],
+   "fences": "Replacing an old fence as well? We install [fences in Ottawa](/fences), from PVC privacy panels to ornamental iron.",
+   "cta": [
+    [
+     "h2",
+     "REPLACE YOUR NEPEAN DECK"
+    ],
+    [
+     "p",
+     "Send us photos of your current deck and yard in Nepean. We will talk it through, then visit for a complimentary on-site design consultation."
+    ]
+   ]
+  },
+  "/deck-builder-manotick": {
+   "title": "Manotick Deck Builder | Custom Decks Near the Rideau",
+   "desc": "Custom decks in Manotick: riverfront decks, larger lots, covered decks and screened porches near the Rideau River, designed in 3D. Free estimate.",
+   "prefer": "Manotick",
+   "hero": "Custom decks for Manotick homes, from the village near Watson's Mill to larger lots along the Rideau River and the newer streets of Mahogany.",
+   "intro": [
+    [
+     "h2",
+     "Decks for village homes and river lots"
+    ],
+    [
+     "p",
+     "Manotick sits on the Rideau River, with a historic village core, Long Island, larger lots around it and newer homes in Mahogany. Many properties here have more space and better views than a typical suburban yard, and the deck is usually designed to make the most of both."
+    ],
+    [
+     "p",
+     "That often means more than one level, a covered area or a screened porch, and railings that keep the view open. When the plan grows beyond a deck, we design it as a full [backyard makeover](/backyard-makeover)."
+    ]
+   ],
+   "local": [
+    [
+     "h2",
+     "Building near the Rideau River"
+    ],
+    [
+     "p",
+     "The Rideau Valley Conservation Authority, headquartered in Manotick, regulates land near the river, its floodplain, shorelines and wetlands. If your property is in a regulated area, its written permission may be needed before a deck is built, on top of the City of Ottawa building permit. We check the regulation mapping at the start of every waterfront project."
+    ],
+    [
+     "p",
+     "Manotick is part of the City of Ottawa, so the City issues the building permit. Attached decks more than 600 mm above the ground need one at any size, and zoning setbacks apply to every deck. See our [permit guide](/post/deck-permit-ottawa)."
+    ],
+    [
+     "p",
+     "If your home is on a septic system, the deck and its footings must stay clear of the tank and the leaching bed. We confirm where they are before we place a single footing. Septic approvals in Ottawa go through the Ottawa Septic System Office."
+    ],
+    [
+     "h2",
+     "Deck ideas for Manotick lots"
+    ],
+    [
+     "li",
+     "Glass railing on decks facing the river, so the view stays clear. Compare railings on our [railings page](/railings)."
+    ],
+    [
+     "li",
+     "Covered decks, screened porches and three-season rooms for longer evenings outside."
+    ],
+    [
+     "li",
+     "Multi-level decks that follow a sloping lot down toward the water. See [multi-level decks](/multi-level-deck-ottawa)."
+    ],
+    [
+     "li",
+     "PVC boards near the water for maximum moisture resistance. See [PVC decks](/pvc-decks-ottawa) and [composite decks](/composite-decks-ottawa)."
+    ]
+   ],
+   "makeover": [
+    [
+     "p",
+     "MORE SPACE, MORE OPTIONS"
+    ],
+    [
+     "p",
+     "Bigger Manotick lots leave room for separate zones: a dining deck off the kitchen, a lounge level lower down, a hot tub or a covered porch. Planning them together in 3D keeps the stairs, posts and sightlines working as one design."
+    ]
+   ],
+   "why": [
+    [
+     "h3",
+     "WHY MANOTICK HOMEOWNERS CHOOSE OTTAWA DECK PRO"
+    ],
+    [
+     "li",
+     "Conservation authority checks on riverfront lots, done before design."
+    ],
+    [
+     "li",
+     "Covered decks, screened porches and three-season rooms, not just open decks."
+    ],
+    [
+     "li",
+     "Footings planned around septic systems and slopes."
+    ],
+    [
+     "li",
+     "A Manotick client review on this page."
+    ],
+    [
+     "li",
+     "Our own crew and a 2-year workmanship warranty."
+    ]
+   ],
+   "faq": [
+    [
+     "h4",
+     "Manotick deck questions"
+    ],
+    [
+     "h2",
+     "Do I need conservation authority approval for a deck in Manotick?"
+    ],
+    [
+     "p",
+     "Only if your property is in a regulated area, such as near the Rideau River, its floodplain, a shoreline or a wetland. There, the Rideau Valley Conservation Authority's written permission may be needed as well as the City permit. We check this first."
+    ],
+    [
+     "h2",
+     "Can you build a deck on a home with a septic system?"
+    ],
+    [
+     "p",
+     "Yes, as long as the deck and footings stay clear of the tank and leaching bed. We locate them before design and plan the footings around them."
+    ],
+    [
+     "h2",
+     "Can you add a roof or screened porch to a Manotick deck?"
+    ],
+    [
+     "p",
+     "Yes. We build roofs over decks, pergolas, screened porches and three-season rooms, and plan the framing for them from the start."
+    ],
+    [
+     "h2",
+     "How much does a deck cost in Manotick?"
+    ],
+    [
+     "p",
+     "Pricing is the same across Ottawa: about {p:composite} per sq ft for composite and {p:pvc} for PVC, installed and before tax. Glass railing runs about {r:glass} per linear ft. Roofs, porches and footings are priced in your detailed estimate."
+    ]
+   ],
+   "fences": "Need fencing for a larger Manotick property? We also install [fences in Ottawa](/fences), including ornamental iron and PVC.",
+   "cta": [
+    [
+     "h2",
+     "DESIGN YOUR MANOTICK DECK"
+    ],
+    [
+     "p",
+     "Tell us about your Manotick property. After a first call about the project and budget, we visit for a complimentary on-site design consultation with 3D renderings."
+    ]
+   ]
+  }
+ }
+}

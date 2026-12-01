@@ -3,6 +3,8 @@
    Complimentary consultation model (Nov 29 2026): the FAQ answers on estimates and the old $349 design fee are updated. */
 import blocksJson from '../content/blocks.json'
 import type { Block } from './parse'
+import townsJson from '../content/collections/towns.json'
+import pricingJson from '../content/collections/pricing.json'
 
 
 const DB_FROM = 'Most decks range between $40–$90 per square foot depending on materials and design'
@@ -46,4 +48,41 @@ for (const o of COPY_OVERRIDES) {
   const b = BLOCKS[o.path]?.[o.i]
   if (!b || b.x !== o.from) throw new Error(`copy override no longer matches ${o.path}[${o.i}]`)
   b.x = o.to
+}
+
+/* Batch 2 (owner brief Dec 1 2026): rewritten town pages (content/collections/towns.json).
+   The Wix text on these pages is replaced; every image, stat, testimonial, brand strip, form and /contacts button stays in place,
+   so the page keeps the same layout and section order. Prices come from pricing.json ({p:id}, {r:id}). */
+export const TOWNS = (townsJson as any).towns as Record<string, { title: string; desc: string; prefer?: string; video?: string; hero: string; intro: [string, string][]; local: [string, string][]; makeover: [string, string][]; why: [string, string][]; faq: [string, string][]; fences: string; cta: [string, string][] }>
+const PRICING = pricingJson as any
+const fillPrice = (t: string) => t
+  .replace(/\{p:(\w+)\}/g, (_, id) => { const m = PRICING.materials.find((x: any) => x.id === id); if (!m) throw new Error('unknown price ' + id); return `$${m.low} to $${m.high}${m.plus ? '+' : ''}` })
+  .replace(/\{r:(\w+)\}/g, (_, id) => { const r = PRICING.railings.find((x: any) => x.id === id); if (!r) throw new Error('unknown railing ' + id); return `$${r.low} to $${r.high}` })
+const mk = (list: [string, string][]): Block[] => list.map(([t, x]) => ({ t, x: fillPrice(x) }))
+for (const [path, town] of Object.entries(TOWNS)) {
+  const o = BLOCKS[path]
+  if (!o) throw new Error('town page not found: ' + path)
+  const at = (re: RegExp, t?: string) => { const i = o.findIndex((b) => (!t || b.t === t) && re.test((b.x || '').trim())); if (i < 0) throw new Error(`${path}: section ${re} not found`); return i }
+  const h1 = o.findIndex((b) => b.t === 'h1')
+  const heroP = o.findIndex((b, i) => i > h1 && b.t === 'p')
+  const intro = at(/^Ottawa.s Trusted Deck Builders$/, 'h2')
+  const work = at(/^OUR WORK$/, 'h3')
+  const local = at(/^#\s*1 DECK BUILDER/i, 'h2')
+  const quote = o.slice(intro, work).find((b) => b.t === 'a' && b.h === '/contacts')
+  const estimate = [...o].reverse().find((b) => b.t === 'a' && b.h === '/contacts')
+  const group = (re: RegExp) => { const i = at(re, 'h2'); const g = [o[i]]; for (let j = i + 1; j < o.length && (o[j].t === 'h5' || o[j].t === 'img'); j++) g.push(o[j]); return g }
+  const head = o.slice(0, intro).map((b, i) => (i === heroP ? { ...b, x: town.hero } : b))
+  BLOCKS[path] = [
+    ...head,
+    ...mk(town.intro), ...(quote ? [quote] : []),
+    ...o.slice(work, local),
+    ...mk(town.local),
+    ...group(/^HOW OUR CLIENTS DESCRIBE US$/),
+    ...mk(town.makeover),
+    ...mk(town.why),
+    ...group(/^HIGH-PERFORMANCE MATERIALS/),
+    ...mk(town.faq),
+    { t: 'p', x: town.fences },
+    ...mk(town.cta), ...(estimate ? [estimate] : []),
+  ]
 }

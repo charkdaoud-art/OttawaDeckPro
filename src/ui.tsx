@@ -349,13 +349,16 @@ export const Stars = ({ size = 15 }: { size?: number }) => <span className="star
 
 /* Review collage: Google rating summary, real client reviews, the client video and real project photos */
 export const REVIEW_PICS = [PHOTOS.riserLights, PHOTOS.whiteRailStairs, PHOTOS.screenClose, PHOTOS.secondStoreyGlass, PHOTOS.elevatedPrivacy, PHOTOS.stairDetail]
-export function Testimonials({ heading, eyebrow, noVideo = false, video, limit, allHref, showAll = false, headingTag = 'h2' }: { heading?: string; eyebrow?: string; noVideo?: boolean; video?: { src: string; preview: string; poster: string; caption: string; label: string }; limit?: number; allHref?: string; showAll?: boolean; headingTag?: 'h1' | 'h2' }) {
+export function Testimonials({ heading, eyebrow, noVideo = false, video, limit, allHref, showAll = false, headingTag = 'h2', prefer }: { prefer?: string; heading?: string; eyebrow?: string; noVideo?: boolean; video?: { src: string; preview: string; poster: string; caption: string; label: string }; limit?: number; allHref?: string; showAll?: boolean; headingTag?: 'h1' | 'h2' }) {
   const V = video || { src: 'media/testimonial-reel.mp4', preview: 'media/testimonial-preview.mp4', poster: 'ottawa-deck-pro-client-testimonial.webp', caption: 'Client testimonial · Ottawa Deck Pro on Instagram', label: 'Client video testimonial' }
   const ALL = ((reviewsJson as any).items as any[]).map((r) => ({ ...r, area: r.area || (TESTIMONIALS.find((t) => t.name === r.name) || ({} as any)).area || '' })) // every written review from the Google listing
   // homepage: the original site testimonials first, then the newest Google reviews
   const lim = showAll ? 0 : (limit || 6) // everywhere except /reviews: a short wall, then a link to the full page
   allHref = showAll ? allHref : (allHref || '/reviews')
-  const R = lim ? [...ALL.filter((r) => TESTIMONIALS.some((t) => t.name === r.name)), ...ALL.filter((r) => !TESTIMONIALS.some((t) => t.name === r.name))].slice(0, lim) : ALL
+  // town pages: reviews from that town (its area label, or the reviewer naming it) come first; nothing is relabelled
+  const local = (r: any) => !!prefer && new RegExp('\\b' + prefer + '\\b', 'i').test(r.area + ' ' + r.quote)
+  const base = [...ALL.filter((r) => TESTIMONIALS.some((t) => t.name === r.name)), ...ALL.filter((r) => !TESTIMONIALS.some((t) => t.name === r.name))]
+  const R = lim ? (prefer ? [...base.filter(local), ...base.filter((r) => !local(r))] : base).slice(0, lim) : ALL
   const G = (settingsJson as any).googleRating
   const FIRST = R.length
   const H = headingTag

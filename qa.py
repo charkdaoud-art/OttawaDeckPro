@@ -23,6 +23,8 @@ REMOVED |= {'get a free quote', 'get an estimate'}
 SKIP_TEXT = re.compile(r'^(email|phone|address|timing|text)\s*:|^\*|^instant quote|^shop$|^submit$|^\[\]', re.I)
 # owner-approved title/description updates (content/collections/meta-overrides.json, Nov 30 2026)
 _OV = json.load(open('content/collections/meta-overrides.json'))['pages'] if os.path.exists('content/collections/meta-overrides.json') else {}
+_TOWNS = json.load(open('content/collections/towns.json'))['towns'] if os.path.exists('content/collections/towns.json') else {}  # batch 2: rewritten town pages (owner, Dec 1 2026)
+_OV = {**_OV, **{k: {'title': v['title'], 'desc': v['desc']} for k, v in _TOWNS.items()}}
 def want_title(p): return _OV[p]['title'] if p in _OV else M[p]['title']
 def want_desc(p): return _OV[p]['desc'] if p in _OV else (M[p]['desc'] or '')
 rows = []; all_ok = True
@@ -53,9 +55,10 @@ for p in sorted(M):
     # content coverage: every heading, paragraph and list item from the original page
     texts = [norm(b.get('x')) for b in B[p] if b['t'] in ('p', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6') and b.get('x')]
     texts = [t for t in texts if t and not SKIP_TEXT.search(t) and 'google.com/maps' not in t and t not in REMOVED]
+    if p in _TOWNS: texts = []  # rewritten with owner approval: copy checked by the similarity report, links still checked below
     bodyc = body.replace(' ', '')
     missing = [t for t in texts if t.replace(' ', '') not in bodyc]
-    missing += ['UPDATED PRICE NOT SHOWN: ' + t for (pp, t) in PRICE_NEW if pp == p and t.replace(' ', '') not in bodyc]
+    missing += ['UPDATED PRICE NOT SHOWN: ' + t for (pp, t) in PRICE_NEW if pp == p and p not in _TOWNS and t.replace(' ', '') not in bodyc]
     # internal links from the original page body
     orig_links = set(re.sub(r'^https://www\.ottawadeckpro\.ca', '', b.get('h') or '') or '/' for b in B[p] if b['t'] == 'a' and (b.get('h') or '').startswith(('/', 'https://www.ottawadeckpro.ca')))
     for b in B[p]:

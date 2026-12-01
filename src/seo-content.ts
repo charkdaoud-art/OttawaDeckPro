@@ -1899,6 +1899,212 @@ export const SEO_PAGES: SeoPage[] = [
 ]
 
 /* The /resources hub: categories of guides. Items are live pages and posts, plus SEO_PAGES that are built in this build. */
+/* ------------------------------------------------------------------
+   Batch 2 pillar pages (owner brief Dec 1 2026). Brands confirmed by the owner (Trex, TimberTech, AZEK).
+   Manufacturer warranty terms from the manufacturers' own pages, checked Dec 1 2026 (see sources). */
+const TREX_DECKING: Src = ['Trex: composite decking lines and limited residential warranties (checked Dec 1 2026)', 'https://www.trex.com/products/decking/']
+const TT_AZEK: Src = ['TimberTech: AZEK Advanced PVC and TimberTech Composite warranties (checked Dec 1 2026)', 'https://timbertech.com/azek-decking']
+const TOWN_LINKS: Related[] = [
+  ['Deck builder in Kanata', '/deck-builder-kanata', 'Walkout and raised decks, Beaverbrook to Kanata Lakes.'],
+  ['Deck builder in Stittsville', '/deck-builder-stittsville', 'Our home base.'],
+  ['Deck builder in Barrhaven', '/deck-builder-barrhaven', 'Decks for newer homes and townhouses.'],
+  ['Deck builder in Nepean', '/deck-builder-nepean', 'Replacements in mature, shaded yards.'],
+  ['Deck builder in Manotick', '/deck-builder-manotick', 'Decks near the Rideau River.'],
+]
+SEO_PAGES.push(
+  {
+    id: 'SEO-021', path: '/composite-decks-ottawa', status: 'published', cluster: 'G Materials', template: 'Material',
+    title: 'Composite Decks in Ottawa | Trex & TimberTech',
+    desc: 'Composite decks in Ottawa: Trex and TimberTech boards, real installed pricing, warranties, winter care and design options. Designed in 3D. Free estimate.',
+    h1: 'Composite decks in Ottawa',
+    eyebrow: 'Low-maintenance decking',
+    lead: 'Capped composite boards from Trex and TimberTech, built on a properly engineered frame by our own crew, for a deck that never needs staining.',
+    hero: X.longRailing,
+    keyword: 'composite deck Ottawa', secondary: ['composite decking Ottawa', 'composite deck builder Ottawa', 'Trex deck Ottawa', 'TimberTech deck Ottawa', 'composite deck cost Ottawa'],
+    answer: 'A composite deck uses boards made from a mix of wood fibre and plastic, protected by a hard outer shell called a cap. The cap resists fading, staining and moisture, so the deck never needs sanding, staining or sealing. In Ottawa, a composite deck costs about {p:composite} per sq ft installed, before tax, and the leading lines carry manufacturer warranties of 25 to 50 years.',
+    sections: [
+      {
+        id: 'cost', eyebrow: 'Pricing', h2: 'What a composite deck costs in Ottawa',
+        body: [
+          'Our installed price for composite decking is about {p:composite} per sq ft before tax, the same range our calculator uses. Where a project lands in that range depends on the board line, the height of the deck, borders and stairs. Railing, stairs and footings are priced on top.',
+          'Two illustrations from our pricing, not past project budgets: a 16x20 ft composite deck (320 sq ft) comes to about {deck:320:composite} for the deck surface. Add 40 ft of aluminum railing at {rail:40:aluminum} and a short set of steps at {steps:4}. Footings usually add about $2,000 to $4,000 per deck.',
+        ],
+        table: {
+          head: ['Item', 'Installed, before tax'],
+          rows: [
+            ['Composite decking', '{p:composite} per sq ft'],
+            ['Aluminum railing', '{r:aluminum} per linear ft'],
+            ['Glass railing', '{r:glass} per linear ft'],
+            ['Stairs', '{p-steps} per step'],
+            ['Footings', 'Usually about $2,000 to $4,000 per deck'],
+          ],
+          note: 'For the price of a specific size, see our [16x20 deck cost](/16x20-deck-cost-ottawa) and [composite deck cost per square foot](/post/composite-deck-cost-per-square-foot-ottawa) guides.',
+        },
+      },
+      {
+        id: 'brands', eyebrow: 'Brands we install', h2: 'Trex and TimberTech composite, and what their warranties cover',
+        body: [
+          'We install Trex and TimberTech composite, among other brands, and show you samples side by side at the consultation. Both make several lines at different price points, and the warranty grows with the line.',
+        ],
+        bullets: [
+          'Trex Enhance: 25-year limited residential warranty, per Trex.',
+          'Trex Select: 35-year limited residential warranty, per Trex.',
+          'Trex Transcend and Transcend Lineage: 50-year limited residential warranty, per Trex.',
+          'TimberTech Composite: lines with 25- and 30-year product, fade and stain limited warranties, per TimberTech.',
+          'On top of the manufacturer warranty, our own workmanship is covered for 2 years.',
+        ],
+        photo: X.greyRaised, caption: 'Real Ottawa Deck Pro project: grey composite deck with black skirting, railing and stairs.',
+      },
+      {
+        id: 'winter', eyebrow: 'Built for Ottawa', h2: 'Why composite suits Ottawa winters',
+        body: [
+          'Ottawa decks sit under snow for months and then go through spring thaw, rain and summer sun. Wood boards absorb that moisture, then crack, cup and need restaining. A capped composite board keeps water out of the surface, so it does not need sealing before winter or sanding in spring.',
+          'The boards are only half the story. The frame underneath is still lumber, and in a freeze-thaw climate its footings and spacing decide how long the deck lasts. Composite needs the joist spacing its manufacturer specifies, and the footings have to sit below frost. That is why we plan the framing in the drawings, and why we prefer helical piles where the site suits them.',
+        ],
+        bullets: [
+          'Cleaning: Trex recommends a rinse and mild dish soap with warm water, mainly to keep the surface from getting slippery.',
+          'Snow: follow your board maker\'s care guide for shovels and ice melt before the first storm.',
+          'Compare materials in our guide to the [best deck material for Ottawa winters](/post/best-deck-material-ottawa-winters).',
+        ],
+      },
+      {
+        id: 'compare', eyebrow: 'Composite, PVC or wood', h2: 'How composite compares',
+        body: ['Composite sits between pressure-treated wood and PVC on price, and needs far less upkeep than wood.'],
+        table: {
+          head: ['', 'Pressure-treated', 'Composite', 'PVC'],
+          rows: [
+            ['Installed price per sq ft', '{p:pt}', '{p:composite}', '{p:pvc}'],
+            ['Staining or sealing', 'Every few years', 'Never', 'Never'],
+            ['Wood fibre in the board', 'All wood', 'Yes, under a cap', 'None'],
+            ['Manufacturer warranty', 'Not applicable', '25 to 50 years by line', 'Up to lifetime by line'],
+          ],
+          note: 'Still deciding? Read [composite vs wood decking](/post/composite-vs-wood-decking-for-ottawa-homeowners-which-is-the-right-choice) or see our [PVC decks](/pvc-decks-ottawa) page.',
+        },
+      },
+      {
+        id: 'design', eyebrow: 'Design options', h2: 'Make it look custom',
+        body: [
+          'Composite takes the same design details as any premium deck: [picture-frame borders](/picture-frame-deck-borders-ottawa), [custom stairs](/custom-deck-stairs-ottawa) with riser lights, [skirting](/deck-skirting-ottawa) and [privacy screens](/deck-privacy-screens-ottawa). Every one is drawn into your 3D design, so you see it before we build.',
+        ],
+      },
+    ],
+    gallery: { eyebrow: 'Recent projects', h2: 'Composite decks we built', sub: 'Real Ottawa Deck Pro projects. Captions describe only what is in the photo.', photos: [X.glassGrey, X.wrapStairs, X.twoLevelWhite, X.smallComposite, X.raisedStorage, E.backyardBlack] },
+    designVsBuilt: true,
+    calc: { material: 'composite', length: 16, width: 20, rail: 'aluminum', stairs: 'short', title: 'Price a composite deck.', text: 'Set to a 16 x 20 ft composite deck with aluminum railing and a few steps. Change the size or compare with PVC and wood in one tap.' },
+    reviews: ['Joey Eid', 'jaydentkk', 'Paige McGetchie'],
+    faqs: [
+      ['How much does a composite deck cost in Ottawa?', 'About {p:composite} per sq ft installed, before tax. Railing, stairs and footings are extra. As an illustration, a 16x20 ft deck surface comes to about {deck:320:composite}.'],
+      ['Which composite brands do you install?', 'We install Trex and TimberTech composite, and other brands too, including Fiberon and Deckorators. We bring samples to the consultation so you can compare colours and textures.'],
+      ['How long does a composite deck last?', 'The boards carry manufacturer warranties of 25 to 50 years depending on the line. How long the whole deck lasts also depends on the framing and footings, which is why we design those in detail. See [how long a composite deck lasts](/post/how-long-does-a-composite-deck-last-ottawa).'],
+      ['Does composite need maintenance?', 'No staining or sealing. A rinse and a wash with mild soap and warm water keeps it clean, as Trex recommends.'],
+      ['Is composite or PVC better?', 'Composite costs less and suits most decks. PVC has no wood fibre at all, so it is the stronger choice for fully shaded decks, around hot tubs and pools and near water. See [PVC decks](/pvc-decks-ottawa).'],
+      ['Do you install composite decks outside Ottawa proper?', 'Yes. We build across Ottawa and nearby communities, including [Kanata](/deck-builder-kanata), [Stittsville](/deck-builder-stittsville), [Barrhaven](/deck-builder-barrhaven), [Nepean](/deck-builder-nepean) and [Manotick](/deck-builder-manotick).'],
+    ],
+    related: [
+      ...TOWN_LINKS,
+      ['PVC decks in Ottawa', '/pvc-decks-ottawa', 'No wood fibre, longest warranties.'],
+      ['Composite deck cost per sq ft', '/post/composite-deck-cost-per-square-foot-ottawa', 'Composite pricing in detail.'],
+    ],
+    sources: [TREX_DECKING, TT_AZEK],
+    updated: '2026-12-01', schema: 'Service', serviceType: 'Composite deck construction',
+    estimateHeading: 'Plan your composite deck.', estimatePhoto: X.evening,
+  },
+  {
+    id: 'SEO-022', path: '/pvc-decks-ottawa', status: 'published', cluster: 'G Materials', template: 'Material',
+    title: 'PVC Decks in Ottawa | TimberTech AZEK & Trex',
+    desc: 'PVC decks in Ottawa: TimberTech AZEK and Trex PVC boards with no wood fibre, long warranties and real installed pricing. Curved PVC too. Free estimate.',
+    h1: 'PVC decks in Ottawa',
+    eyebrow: 'Premium decking',
+    lead: 'Boards with no wood fibre at all, for decks in deep shade, around hot tubs and pools and near water, installed by our own crew.',
+    hero: X.secondStoreyGlass,
+    keyword: 'PVC deck Ottawa', secondary: ['PVC decking Ottawa', 'AZEK deck Ottawa', 'TimberTech AZEK Ottawa', 'PVC vs composite decking', 'curved PVC deck'],
+    answer: 'PVC decking is made entirely of synthetic material, with no wood fibre, so there is nothing in the board to absorb water or feed mould. It never needs staining, it is the most moisture-resistant decking we install, and premium PVC lines carry the longest manufacturer warranties. In Ottawa, a PVC deck costs about {p:pvc} per sq ft installed, before tax.',
+    sections: [
+      {
+        id: 'why', eyebrow: 'Why PVC', h2: 'Where PVC earns its price',
+        body: [
+          'PVC costs more than composite, so it is worth it where moisture is the main enemy. Because there is no wood in the board, there is nothing to swell, rot or grow mould inside it.',
+        ],
+        bullets: [
+          'Decks in full shade under mature trees, where boards stay damp.',
+          'Around hot tubs and pools, with constant splashing. See [decks with hot tubs](/post/deck-with-hot-tub-ottawa).',
+          'Near the water, on lakes and along the Rideau.',
+          'Curved designs: we bend PVC boards on site with a heat-bending machine for curved edges and curved stairs.',
+        ],
+        photo: X.greyWater, caption: 'Real Ottawa Deck Pro project: grey deck with black railing overlooking the water.',
+      },
+      {
+        id: 'cost', eyebrow: 'Pricing', h2: 'What a PVC deck costs in Ottawa',
+        body: [
+          'Our installed price for PVC decking is about {p:pvc} per sq ft before tax, compared with {p:composite} for composite. Railing, stairs and footings are priced on top, the same as any deck.',
+          'As an illustration from our pricing, not a past project budget: a 16x20 ft PVC deck surface comes to about {deck:320:pvc}, against {deck:320:composite} in composite. Over the life of the deck, weigh that difference against never staining and the longer warranty.',
+        ],
+        table: {
+          head: ['Item', 'Installed, before tax'],
+          rows: [
+            ['PVC decking', '{p:pvc} per sq ft'],
+            ['Glass railing', '{r:glass} per linear ft'],
+            ['Aluminum railing', '{r:aluminum} per linear ft'],
+            ['Stairs', '{p-steps} per step'],
+            ['Footings', 'Usually about $2,000 to $4,000 per deck'],
+          ],
+        },
+      },
+      {
+        id: 'brands', eyebrow: 'Brands and warranties', h2: 'TimberTech AZEK and Trex PVC',
+        body: [
+          'We install TimberTech AZEK Advanced PVC and Trex boards, and we bring samples to your consultation. Warranty terms come from the manufacturers and depend on the line.',
+        ],
+        bullets: [
+          'TimberTech AZEK Advanced PVC: Limited Lifetime Product Warranty and a 50-year fade and stain limited warranty, per TimberTech.',
+          'Trex Refuge Pro, Trex\'s PVC line: 50-year limited residential warranty, per Trex.',
+          'Our own workmanship: 2-year warranty on top of the manufacturer\'s.',
+        ],
+      },
+      {
+        id: 'winter', eyebrow: 'Built for Ottawa', h2: 'PVC through an Ottawa winter',
+        body: [
+          'Snow, meltwater and freeze-thaw are hard on anything that holds moisture. PVC boards do not absorb water, so they do not need sealing before winter. As with composite, the frame and footings underneath do the real structural work, so we design them to the board maker\'s spacing and below frost, often on helical piles.',
+          'Before the first snowfall, check your board maker\'s care guide for shovels and ice melt. Read more in [best deck material for Ottawa winters](/post/best-deck-material-ottawa-winters).',
+        ],
+      },
+      {
+        id: 'compare', eyebrow: 'PVC or composite', h2: 'PVC vs composite at a glance',
+        body: ['Both never need staining. The difference is what the board is made of, and what that costs.'],
+        table: {
+          head: ['', 'Composite', 'PVC'],
+          rows: [
+            ['Installed price per sq ft', '{p:composite}', '{p:pvc}'],
+            ['What the board is made of', 'Wood fibre and plastic, under a cap', 'Fully synthetic, no wood fibre'],
+            ['Best for', 'Most backyard decks', 'Shade, water, hot tubs, pools, curves'],
+            ['Staining or sealing', 'Never', 'Never'],
+          ],
+          note: 'See our [composite decks](/composite-decks-ottawa) page for the composite side.',
+        },
+      },
+    ],
+    gallery: { eyebrow: 'Recent projects', h2: 'Premium decks we built', sub: 'Real Ottawa Deck Pro projects. Captions describe only what is in the photo. Ask to see PVC samples at your consultation.', photos: [X.aerialDeck, X.luxuryCovered, X.riserLights, X.elevatedPrivacy, X.whiteRailRaised, E.diamondAerial] },
+    calc: { material: 'pvc', length: 16, width: 20, rail: 'glass', stairs: 'short', title: 'Price a PVC deck.', text: 'Set to a 16 x 20 ft PVC deck with glass railing and a few steps. Change the size, or switch to composite to compare.' },
+    reviews: ['cassius miron', 'lala tahir', 'Grayce Trebinskie'],
+    faqs: [
+      ['How much does a PVC deck cost in Ottawa?', 'About {p:pvc} per sq ft installed, before tax, plus railing, stairs and footings. A 16x20 ft PVC deck surface comes to about {deck:320:pvc} as an illustration.'],
+      ['Which PVC brands do you install?', 'We install TimberTech AZEK Advanced PVC and Trex, and we can work with other brands. We show samples side by side at the consultation.'],
+      ['Is PVC worth it over composite?', 'Where moisture is the main problem, yes: full shade, hot tubs, pools and waterfront decks. For a sunny, open backyard, composite usually gives you most of the benefit for less.'],
+      ['Can you build a curved PVC deck?', 'Yes. We heat-bend PVC boards on site with a dedicated machine for curved edges and curved stairs.'],
+      ['How long is the warranty on PVC decking?', 'It depends on the line. TimberTech lists a Limited Lifetime Product Warranty and a 50-year fade and stain warranty on AZEK Advanced PVC. Our own workmanship carries a 2-year warranty.'],
+      ['Do you build PVC decks in my area?', 'Yes, across Ottawa, including [Kanata](/deck-builder-kanata), [Stittsville](/deck-builder-stittsville), [Barrhaven](/deck-builder-barrhaven), [Nepean](/deck-builder-nepean) and [Manotick](/deck-builder-manotick).'],
+    ],
+    related: [
+      ...TOWN_LINKS,
+      ['Composite decks in Ottawa', '/composite-decks-ottawa', 'The lower-cost low-maintenance option.'],
+      ['Luxury deck construction', '/luxury-deck-ottawa', 'Premium details, planned in 3D.'],
+    ],
+    sources: [TT_AZEK, TREX_DECKING],
+    updated: '2026-12-01', schema: 'Service', serviceType: 'PVC deck construction',
+    estimateHeading: 'Plan your PVC deck.', estimatePhoto: X.porchStairsLit,
+  },
+)
+
 export type HubItem = [string, string, string]
 export const HUB: { id: string; title: string; text: string; items: HubItem[] }[] = [
   { id: 'pricing', title: 'Deck pricing and budgeting', text: 'What decks, railings and stairs cost in Ottawa, from the same pricing as our calculator.', items: [
@@ -1923,6 +2129,8 @@ export const HUB: { id: string; title: string; text: string; items: HubItem[] }[
     ['20x20 deck cost', '/post/20x20-deck-cost-ottawa', '400 sq ft'],
   ] },
   { id: 'types', title: 'Deck types', text: 'Raised, multi-level and custom decks.', items: [
+    ['Composite decks in Ottawa', '/composite-decks-ottawa', 'Trex and TimberTech composite'],
+    ['PVC decks in Ottawa', '/pvc-decks-ottawa', 'TimberTech AZEK and Trex PVC'],
     ['Elevated and second-storey decks', '/elevated-deck-ottawa', 'Decks above a walkout or a raised floor'],
     ['Multi-level decks', '/multi-level-deck-ottawa', 'Two or more levels joined by steps'],
     ['Walkout basement decks', '/walkout-basement-deck-ottawa', 'An upper deck and a usable space below'],
