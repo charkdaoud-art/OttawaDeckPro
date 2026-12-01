@@ -1034,7 +1034,7 @@ export const SEO_PAGES: SeoPage[] = [
 
   /* ============================ BATCH 3 (drafts, Nov 30 2026) ============================ */
   {
-    id: 'SEO-011', path: '/large-deck-ottawa', status: 'draft', cluster: 'A General construction', template: 'Residential service',
+    id: 'SEO-011', path: '/large-deck-ottawa', status: 'published', cluster: 'A General construction', template: 'Residential service',
     title: 'Large Backyard Decks in Ottawa | 400 to 1,000+ sq ft | Ottawa Deck Pro',
     desc: 'Large backyard decks in Ottawa, from 400 to 1,000+ sq ft: zones for dining and lounging, beams and footings sized for the span, prices by material. Free estimate.',
     h1: 'Large backyard decks in Ottawa',
@@ -1146,7 +1146,7 @@ export const SEO_PAGES: SeoPage[] = [
 
   /* ------------------------------------------------------------------ */
   {
-    id: 'SEO-012', path: '/40k-deck-ottawa', status: 'draft', cluster: 'C Pricing', template: 'Pricing resource',
+    id: 'SEO-012', path: '/40k-deck-ottawa', status: 'published', cluster: 'C Pricing', template: 'Pricing resource',
     title: 'What a $40,000 Deck Looks Like in Ottawa | Ottawa Deck Pro',
     desc: 'What $40,000 buys for a deck in Ottawa: how much deck each material covers, sample composite, PVC and wood combinations with railing and stairs, and what to add later.',
     h1: 'What a $40,000 deck looks like in Ottawa',
@@ -1234,7 +1234,7 @@ export const SEO_PAGES: SeoPage[] = [
 
   /* ------------------------------------------------------------------ */
   {
-    id: 'SEO-013', path: '/50k-deck-ottawa', status: 'draft', cluster: 'C Pricing', template: 'Pricing resource',
+    id: 'SEO-013', path: '/50k-deck-ottawa', status: 'published', cluster: 'C Pricing', template: 'Pricing resource',
     title: 'What a $50,000 Deck Looks Like in Ottawa | Ottawa Deck Pro',
     desc: 'What $50,000 buys for a deck in Ottawa: 400 sq ft composite or 360 sq ft PVC with railing and stairs, glass vs aluminum, and the details that fit the budget.',
     h1: 'What a $50,000 deck looks like in Ottawa',
@@ -1316,7 +1316,7 @@ export const SEO_PAGES: SeoPage[] = [
 
   /* ------------------------------------------------------------------ */
   {
-    id: 'SEO-014', path: '/60k-deck-ottawa', status: 'draft', cluster: 'C Pricing', template: 'Pricing resource',
+    id: 'SEO-014', path: '/60k-deck-ottawa', status: 'published', cluster: 'C Pricing', template: 'Pricing resource',
     title: 'What a $60,000 Deck Looks Like in Ottawa | Ottawa Deck Pro',
     desc: 'What $60,000 buys for a deck in Ottawa: 480 to 500 sq ft of composite, a PVC deck with glass railing, two levels or premium stairs. Sample budgets from our pricing.',
     h1: 'What a $60,000 deck looks like in Ottawa',
@@ -1398,7 +1398,7 @@ export const SEO_PAGES: SeoPage[] = [
 
   /* ------------------------------------------------------------------ */
   {
-    id: 'SEO-015', path: '/75k-deck-ottawa', status: 'draft', cluster: 'C Pricing', template: 'Pricing resource',
+    id: 'SEO-015', path: '/75k-deck-ottawa', status: 'published', cluster: 'C Pricing', template: 'Pricing resource',
     title: 'What a $75,000 Deck Looks Like in Ottawa | Ottawa Deck Pro',
     desc: 'What $75,000 buys for a deck in Ottawa: 600 sq ft composite or 500 sq ft PVC with glass railing, raised and walkout decks, lit stairs and finished undersides.',
     h1: 'What a $75,000 deck looks like in Ottawa',
@@ -1482,7 +1482,7 @@ export const SEO_PAGES: SeoPage[] = [
 
   /* ------------------------------------------------------------------ */
   {
-    id: 'SEO-016', path: '/100k-deck-ottawa', status: 'draft', cluster: 'C Pricing', template: 'Pricing resource',
+    id: 'SEO-016', path: '/100k-deck-ottawa', status: 'published', cluster: 'C Pricing', template: 'Pricing resource',
     title: 'What a $100,000 Deck Looks Like in Ottawa | Ottawa Deck Pro',
     desc: 'What a $100,000 deck and outdoor living project looks like in Ottawa: 700 to 1,000 sq ft, PVC and glass, multiple zones and covered space. Sample budgets.',
     h1: 'What a $100,000 deck looks like in Ottawa',
@@ -1564,7 +1564,7 @@ export const SEO_PAGES: SeoPage[] = [
 
   /* ------------------------------------------------------------------ */
   {
-    id: 'SEO-017', path: '/two-tone-and-multi-colour-decking-ottawa', status: 'draft', cluster: 'D Premium', template: 'Premium design',
+    id: 'SEO-017', path: '/two-tone-and-multi-colour-decking-ottawa', status: 'published', cluster: 'D Premium', template: 'Premium design',
     title: 'Two-Tone and Multi-Colour Decking in Ottawa | Ottawa Deck Pro',
     desc: 'Two-tone composite and PVC decking in Ottawa: contrasting borders, stair nosing, fascia and inlays, how to pick colours that suit your house, and what it costs.',
     h1: 'Two-tone and multi-colour decking in Ottawa',
@@ -1650,7 +1650,7 @@ export const SEO_PAGES: SeoPage[] = [
 
   /* ------------------------------------------------------------------ */
   {
-    id: 'SEO-018', path: '/modern-contemporary-deck-design-ottawa', status: 'draft', cluster: 'D Premium', template: 'Premium design',
+    id: 'SEO-018', path: '/modern-contemporary-deck-design-ottawa', status: 'published', cluster: 'D Premium', template: 'Premium design',
     title: 'Modern Deck Design in Ottawa | Contemporary Decks | Ottawa Deck Pro',
     desc: 'Modern and contemporary deck design in Ottawa: grey and charcoal composite, black aluminum and glass railings, horizontal privacy slats and lit stairs. Free estimate.',
     h1: 'Modern deck design in Ottawa',
@@ -1728,7 +1728,7 @@ export const SEO_PAGES: SeoPage[] = [
 
   /* ------------------------------------------------------------------ */
   {
-    id: 'SEO-019', path: '/outdoor-dining-deck-ottawa', status: 'draft', cluster: 'D Premium', template: 'Premium design',
+    id: 'SEO-019', path: '/outdoor-dining-deck-ottawa', status: 'published', cluster: 'D Premium', template: 'Premium design',
     title: 'Outdoor Dining Decks in Ottawa | Size and Layout | Ottawa Deck Pro',
     desc: 'Plan an outdoor dining deck in Ottawa: how much space a table for 4, 6, 8 or 10 needs, where the BBQ goes, shade and privacy, and what it costs. Free estimate.',
     h1: 'Outdoor dining decks in Ottawa',
@@ -1811,7 +1811,7 @@ export const SEO_PAGES: SeoPage[] = [
 
   /* ------------------------------------------------------------------ */
   {
-    id: 'SEO-020', path: '/premium-fascia-and-trim-details-ottawa', status: 'draft', cluster: 'D Premium', template: 'Premium design',
+    id: 'SEO-020', path: '/premium-fascia-and-trim-details-ottawa', status: 'published', cluster: 'D Premium', template: 'Premium design',
     title: 'Deck Fascia and Trim in Ottawa | Composite and PVC | Ottawa Deck Pro',
     desc: 'Deck fascia and trim in Ottawa: composite and PVC fascia over the rim joists, stair stringers and risers, matched or contrasting, with skirting below. Free estimate.',
     h1: 'Premium deck fascia and trim in Ottawa',
