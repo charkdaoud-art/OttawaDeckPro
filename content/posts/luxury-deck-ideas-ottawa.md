@@ -8,7 +8,7 @@ cover: aerial-composite-deck-glass-railing-balcony-ottawa.webp
 coverAlt: Aerial view of a luxury composite deck with lit stairs under a glass railing balcony in Ottawa
 keyword: luxury deck ideas Ottawa
 category: Luxury & golf
-status: draft
+status: published
 ---
 A luxury deck is not just a bigger deck. It is a deck that feels like part of the house: the right materials, clean details, good light after dark and a layout built around how you actually live outside. If you are collecting **luxury deck ideas for Ottawa** homes, this guide covers the features that make the biggest difference here.
 
