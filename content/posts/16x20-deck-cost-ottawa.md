@@ -8,7 +8,7 @@ cover: custom-deck-aluminum-railing-ottawa.webp
 coverAlt: Deck with black aluminum railing beside sliding doors in Ottawa
 keyword: 16x20 deck cost Ottawa
 category: Pricing
-status: draft
+status: published
 ---
 A 16x20 deck in Ottawa typically costs about **$9,600 to $14,400 in pressure-treated wood**, **$16,000 to $22,400 in cedar**, **$20,800 to $32,000+ in composite** and **$27,200 to $38,400+ in PVC**, installed and before tax. Railings and stairs are extra. That is the short answer to the **16x20 deck cost** question Ottawa homeowners ask Google most.
 
