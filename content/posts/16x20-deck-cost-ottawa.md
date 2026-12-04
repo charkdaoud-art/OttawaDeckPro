@@ -4,8 +4,8 @@ description: How much should a 16x20 deck cost in Ottawa? Real 2026 installed pr
 h1: How Much Should a 16x20 Deck Cost in Ottawa? (2026 Prices)
 slug: 16x20-deck-cost-ottawa
 date: 2026-12-04
-cover: composite-deck-black-railing-stittsville.webp
-coverAlt: Composite deck with black aluminum railing and a wide step in Stittsville, Ottawa
+cover: custom-deck-aluminum-railing-ottawa.webp
+coverAlt: Deck with black aluminum railing beside sliding doors in Ottawa
 keyword: 16x20 deck cost Ottawa
 category: Pricing
 status: draft
@@ -96,7 +96,7 @@ Want to try your own layout? Our [deck cost calculator](/decks#calculator) uses 
 
 Height is the biggest swing factor. A 16x20 deck at ground level needs short posts and simple framing. Raise it to a walkout or second-storey door and you need taller posts, larger beams, a full flight of stairs and a railing on every open side.
 
-![Raised deck with black aluminum railing above a walkout basement in Ottawa](raised-deck-walkout-basement-ottawa.webp "A raised deck above a walkout needs taller posts, a full railing and stairs.")
+![Raised deck with black aluminum and glass railing in Ottawa](wood-deck-black-aluminum-railing-ottawa.webp "A raised deck needs taller posts and a railing on every open side.")
 
 ### Permits
 
