@@ -8,7 +8,7 @@ cover: floating-composite-deck-ottawa.webp
 coverAlt: Ground-level grey composite deck with square corners beside an Ottawa home
 keyword: 3-4-5 rule deck
 category: Materials
-status: draft
+status: published
 ---
 The **3-4-5 rule for decks** is a simple way to make a perfect 90 degree corner. Measure 3 feet along one side of the corner and 4 feet along the other. When the straight distance between those two marks is exactly 5 feet, the corner is square. Builders use it to lay out a deck against the house before any footing is dug.
 
