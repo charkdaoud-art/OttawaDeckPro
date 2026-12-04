@@ -8,7 +8,7 @@ cover: ottawa-backyard-lounge-area.webp
 coverAlt: Ground-level composite deck with lounge seating and steps down to the backyard in Ottawa
 keyword: backyard putting green and deck ideas
 category: Luxury & golf
-status: draft
+status: published
 ---
 A lot of the homeowners we build for are golfers. Once the deck plan is on the table, the next question is often the same: can we fit a putting green out back? If you are collecting **backyard putting green and deck ideas** for an Ottawa yard, the answer is usually yes, as long as the deck and the green are planned together from the start.
 
