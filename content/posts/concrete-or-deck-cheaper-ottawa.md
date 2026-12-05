@@ -8,7 +8,7 @@ cover: composite-deck-covered-patio-after-ottawa.webp
 coverAlt: Ground-level composite deck in front of a covered patio in Ottawa
 keyword: is it cheaper to lay concrete or build a deck
 category: Pricing
-status: draft
+status: published
 ---
 **Is it cheaper to lay concrete or build a deck?** It depends on your yard. On flat ground right at grade, compare a concrete quote with our lowest deck price: a ground-level pressure-treated deck at **$30 to $45 per square foot**, installed and before tax. Once the outdoor space has to sit above the ground, such as at a walkout door or on a sloped lot, a slab poured on the ground cannot reach it, and a deck is usually the practical choice.
 
