@@ -8,7 +8,7 @@ cover: raised-deck-walkout-basement-ottawa.webp
 coverAlt: Raised deck with black aluminum railing above a walkout basement in Ottawa
 keyword: most expensive part of building a deck
 category: Pricing
-status: draft
+status: published
 ---
 The **most expensive part of building a deck** is usually the deck itself: the framing, the decking boards and the labour to build them. In Ottawa that runs about **$30 to $45 per square foot in pressure-treated wood** and up to **$85 to $120+ in PVC**, installed and before tax. The big exception is railing. On a raised deck with **glass railing**, the railing can cost as much as the deck surface, or more.
 
