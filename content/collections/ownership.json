@@ -1,28 +1,45 @@
 {
-  "note": "Property Insights: lifespan ranges and the 10/20-year cost-of-ownership assumptions, in one place. Every value is editable by visitors on the page; results are labelled illustrative. DRAFT values for the owner to approve: set confirmed:true once checked (the production build refuses unconfirmed values). Build cost per sq ft always comes from pricing.json. Owner: replace sealPerSqFt with Ottawa Deck Pro's own staining price if you prefer (you sell staining).",
-  "confirmed": false,
+  "note": "Property Insights: lifespan ranges and the 10/20-year cost-of-ownership assumptions, in one place. Owner-approved Dec 6, 2026. Wood (pressure-treated, cedar): stain $8 to $12 per sq ft depending on stain tone, every 2 to 3 years, plus $4 per sq ft prep (washing and sanding) with each restain. Composite and PVC: no staining; a light hose-down by the homeowner, minimal cost. Costs are shown as a range: low = cheaper stain at the longer interval, high = dearer stain at the shorter interval. Build cost per sq ft always comes from pricing.json. Visitors can edit every value on the page.",
+  "confirmed": true,
+  "confirmedBy": "Owner, Dec 6, 2026",
   "materials": {
     "pt": {
       "lifespan": [
         10,
         15
       ],
-      "lifespanNote": "Draft range for a maintained pressure-treated deck surface in Ottawa. No manufacturer warranty basis.",
-      "sealEveryYears": 2,
-      "sealPerSqFt": 2.5,
-      "cleanPerSqFtYear": 0.25,
-      "repairsPctYear": 1.5
+      "lifespanNote": "Typical range for a maintained pressure-treated deck surface in Ottawa. No manufacturer warranty basis.",
+      "repairsPctYear": 1.5,
+      "stainPerSqFt": [
+        8,
+        12
+      ],
+      "prepPerSqFt": 4,
+      "stainEveryYears": [
+        2,
+        3
+      ],
+      "cleanPerSqFtYear": 0,
+      "upkeepNote": "Restain every 2 to 3 years: $8 to $12 per sq ft depending on stain tone, plus $4 per sq ft prep (washing and sanding)."
     },
     "cedar": {
       "lifespan": [
         15,
         20
       ],
-      "lifespanNote": "Draft range for a maintained cedar deck surface in Ottawa. No manufacturer warranty basis.",
-      "sealEveryYears": 2,
-      "sealPerSqFt": 2.75,
-      "cleanPerSqFtYear": 0.25,
-      "repairsPctYear": 1.5
+      "lifespanNote": "Typical range for a maintained cedar deck surface in Ottawa. No manufacturer warranty basis.",
+      "repairsPctYear": 1.5,
+      "stainPerSqFt": [
+        8,
+        12
+      ],
+      "prepPerSqFt": 4,
+      "stainEveryYears": [
+        2,
+        3
+      ],
+      "cleanPerSqFtYear": 0,
+      "upkeepNote": "Restain every 2 to 3 years: $8 to $12 per sq ft depending on stain tone, plus $4 per sq ft prep (washing and sanding)."
     },
     "composite": {
       "lifespan": [
@@ -30,10 +47,18 @@
         50
       ],
       "lifespanNote": "Major brands warrant residential composite boards for 25 to 50 years depending on the line (see our composite lifespan guide). A warranty is not a lifespan, and framing matters as much as boards.",
-      "sealEveryYears": 0,
-      "sealPerSqFt": 0,
-      "cleanPerSqFtYear": 0.2,
-      "repairsPctYear": 0.3
+      "repairsPctYear": 0.3,
+      "stainPerSqFt": [
+        0,
+        0
+      ],
+      "prepPerSqFt": 0,
+      "stainEveryYears": [
+        0,
+        0
+      ],
+      "cleanPerSqFtYear": 0,
+      "upkeepNote": "No staining. Light wash, minimal cost."
     },
     "pvc": {
       "lifespan": [
@@ -41,17 +66,25 @@
         50
       ],
       "lifespanNote": "Select PVC lines carry lifetime residential warranties; others 25 to 50 years. A warranty is not a lifespan, and framing matters as much as boards.",
-      "sealEveryYears": 0,
-      "sealPerSqFt": 0,
-      "cleanPerSqFtYear": 0.2,
-      "repairsPctYear": 0.2
+      "repairsPctYear": 0.2,
+      "stainPerSqFt": [
+        0,
+        0
+      ],
+      "prepPerSqFt": 0,
+      "stainEveryYears": [
+        0,
+        0
+      ],
+      "cleanPerSqFtYear": 0,
+      "upkeepNote": "No staining. Light wash, minimal cost."
     }
   },
   "sources": {
     "lifespan_pt": "10 to 15 years for pressure-treated pine deck boards (InterNACHI, cited by Trex: trex.com/deck-ideas/how-long-does-a-deck-last; HomeAdvisor: homeadvisor.com cedar vs pressure-treated). Many sources quote 15 to 20 with good maintenance.",
     "lifespan_cedar": "15 to 20 years (HomeAdvisor cedar vs pressure-treated).",
     "lifespan_composite_pvc": "Composite boards average about 25 years (InterNACHI via Trex); residential warranties run 25 to 50 years by line, select PVC lifetime (see our composite lifespan blog post).",
-    "seal": "Professional staining about $2 to $4 per sq ft including prep (Angi), labour alone $1 to $2.50 (HomeAdvisor); re-stain every 2 to 3 years (Bob Vila). We use $2.50 every 2 years for pressure-treated and $2.75 for cedar.",
-    "clean_repairs": "Owner judgement, not sourced: cleaning about $0.20 to $0.25 per sq ft a year; repair allowance 1.5% of build cost a year for wood, 0.2% to 0.3% for composite and PVC."
+    "seal": "Owner pricing (Dec 6, 2026): $8 to $12 per sq ft staining depending on tone, every 2 to 3 years, plus $4 per sq ft prep each time.",
+    "clean_repairs": "Repairs allowance 1.5% of build cost a year for wood, 0.3% composite, 0.2% PVC (unchanged). Composite and PVC cleaning: homeowner hose-down, $0."
   }
 }

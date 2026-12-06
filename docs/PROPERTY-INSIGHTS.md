@@ -111,9 +111,33 @@ Nothing below is done yet. Each step waits for the owner's go-ahead. Setting Rai
    - `PI_SECRET`: a long random value generated and set only in Railway, never printed or committed
    - `PI_FROM_EMAIL=hello@ottawadeckpro.ca`, `PI_FROM_NAME=Ottawa Deck Pro`, `PI_REPLY_TO=hello@ottawadeckpro.ca` (these are also the code defaults)
    - Optional: `PI_LINK_EPOCH` (change it to revoke every private report link at once)
-2. **Owner approves `content/collections/ownership.json`** and sets `confirmed: true`. The production build refuses unconfirmed values by design.
+   - `PI_GOOGLE_MAPS_KEY`: Google Maps Platform browser key for address autocomplete (see "Address autocomplete" below). Optional: without it the address field is plain text.
+   - `PI_ARCGIS_KEY`: ArcGIS Location Platform API key for the aerial view on the PDF cover (see "PDF cover image" below). Optional: without it the cover shows a branded graphic.
+2. **Ownership assumptions:** approved by the owner on Dec 6, 2026 (`confirmed: true`).
 3. **Owner confirms no photo in `server/report-assets/` or the recommendation cards is from the 95 Bradford Street project.**
 4. **Brevo** (no changes needed): sender hello@ottawadeckpro.ca is active; domain ottawadeckpro.ca is authenticated (DKIM + DMARC via Cloudflare). Optional: rename the sender display name from "Ottawa deck pro" to "Ottawa Deck Pro" (the API already sends the correct name). PI attributes, including PI_LAST_SOURCE and PI_LAST_SOURCE_AT, exist on list 17.
 5. **Sump** reviews: Property Insights fires no generate_lead or Google Ads conversion (verified in QA); `window.ODP_PI_ANALYTICS` stays off.
 6. **Merge** `feature/property-insights` into `main` (Railway auto-deploys), then check `/api/health?check=1` shows the property database loaded, run one real lookup, unlock and PDF download, and resubmit the sitemap in Search Console.
 7. **Memory**: the API runs with `--max-old-space-size=320`. Expect about 170 MB at rest and about 310 MB under heavy PDF use (measured). No plan change needed.
+
+## PDF cover image
+
+The cover shows the homeowner's own address from above, generated when the PDF is requested and never stored. Provider: **Esri ArcGIS Location Platform** (server/map.mjs): geocoding with `forStorage=false` plus World Imagery tiles at zoom 19.
+
+- **Why Esri:** Esri's static map terms explicitly allow static maps in printed or digital reports for customers, with attribution. Google Maps Platform terms restrict storing or caching content, and a downloaded PDF is a stored copy; Street View has the same issue. Mapbox allows print with its logo and attribution, but its terms are less explicit for customer reports.
+- **Attribution (printed under the image and in Sources):** "Aerial imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community. Powered by Esri."
+- **Cost:** free tier of 20,000 geocodes (not stored) and 2,000,000 basemap tiles a month. One PDF uses 1 geocode and about 12 tiles, so roughly 20,000 PDFs a month stay free. After that: $0.50 per 1,000 geocodes and $0.15 per 1,000 tiles.
+- **Setup:** create a free ArcGIS Location Platform account, create an API key with the Geocoding and Basemaps privileges, keep pay-as-you-go off (requests stop at the free tier instead of billing), and set `PI_ARCGIS_KEY` in Railway.
+- **Privacy:** only the street address is sent to Esri ("123 Main St, Ottawa, ON"), never a name or email. Consider one line in the privacy policy saying addresses are sent to a mapping provider to create the report image (owner to approve the wording).
+- **Safeguards:** only a confident rooftop or parcel match on the same civic number in the Ottawa area is used; anything else, a timeout (4 s) or a missing key falls back to the branded graphic. Never a stock or project photo.
+
+## Address autocomplete
+
+Google Places API (New) suggestions on the tool's address field and the homepage lookup (assets/pi-places.js). Suggestions come only from Google, never from the permit database; the lookup is unchanged (same exact-match API, same rate limits, the homeowner still confirms and submits). Choosing a suggestion fills street, unit and postal code from Google's address; our matcher handles Crescent/Cres, Street/St, directions, units (19-260, #19, Unit 19) and French names (Chemin de la Crevasse = CREVASSE CHEMIN DE LANE).
+
+- **Limits:** Canada only, City of Ottawa bounding box, street addresses only; Quebec suggestions are dropped.
+- **Cost control:** Google's script loads only when someone focuses an address field; one session per search, ended by one Place Details (Essentials) call; 280 ms debounce; nothing sent until a number and 4+ characters are typed; at most 12 suggestion requests per session.
+- **Pricing (USD):** Autocomplete Requests: 10,000 free a month, then $2.83 per 1,000. Place Details Essentials: 10,000 free, then $5.00 per 1,000. About 4 suggestion requests and 1 details call per search: free up to about 2,500 searches a month; about $28 at 5,000; about $85 at 10,000 (less if Google counts the requests as session usage).
+- **Setup (Google Cloud):** create a project with billing, enable "Maps JavaScript API" and "Places API (New)", create an API key restricted to HTTP referrers `https://www.ottawadeckpro.ca/*` and `https://ottawadeckpro-production.up.railway.app/*` and to those two APIs. Set quota caps (for example 1,000 autocomplete requests and 300 Place Details a day) and a budget alert. Then set `PI_GOOGLE_MAPS_KEY` in Railway.
+- **Required by Google:** the "powered by Google" logo is shown under the suggestions. Google's Places policies also require a public privacy policy and terms that reference Google's: add one line to the privacy policy that address suggestions are provided by Google Maps and subject to Google's Privacy Policy and Terms (owner to approve the wording; the privacy page is Wix text).
+- **Privacy:** what the homeowner types in the address field is sent to Google for suggestions; no name or email.

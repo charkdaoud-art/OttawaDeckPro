@@ -8,6 +8,8 @@
 //   PI_OUTBOX             folder for outbox mode (default ./.pi-outbox)
 //   PI_BREVO_LIST_ID      Brevo list for homeowners who opt in to marketing (only used in live mode)
 //   PI_FROM_EMAIL, PI_FROM_NAME, PI_REPLY_TO   report sender (default hello@ottawadeckpro.ca, Ottawa Deck Pro)
+//   PI_GOOGLE_MAPS_KEY    Google Maps browser key for address autocomplete (Places API New; optional, see assets/pi-places.js)
+//   PI_ARCGIS_KEY         ArcGIS Location Platform key for the PDF cover aerial view (optional; see map.mjs)
 //   PI_SECRET             signing secret for lookup tokens (default: derived from BREVO_API_KEY or random per process)
 // Nothing here touches the estimate form, Jobber, GA4, Google Ads or attribution.
 import fs from 'node:fs'
@@ -51,7 +53,15 @@ function db() {
   return null
 }
 // Memory: keep each property as a compact JSON string and parse it only when looked up.
-function compact(d) { const m = new Map(); for (const k in d.props) m.set(k, JSON.stringify(d.props[k])); d.count = m.size; d.props = null; d.store = m }
+function compact(d) { const m = new Map(); for (const k in d.props) m.set(k, JSON.stringify(d.props[k])); d.count = m.size; d.props = null; d.store = m; d.frIdx = frIndex(m) }
+// French street names: the City files them inverted ("CREVASSE CHEMIN DE LANE" for "Chemin de la Crevasse"), while Google and
+// homeowners write "Chemin de la Crevasse". Fallback index on the civic number plus the street's name words (street-type words,
+// articles and directions removed). Only streets with French words are indexed, and a match must be unique.
+const FR_STOP = new Set('RUE CHEMIN CH AV AVENUE BOUL BOULEVARD BD PROM PROMENADE PL PLACE CROIS CROISSANT COUR CERCLE VOIE PRIVE ALLEE IMPASSE MONTEE SENTIER TERRASSE CARRE COTE RANG DE DU DES LA LE LES L D AU AUX LANE ST STREET AVE RD ROAD CRT COURT DR DRIVE WAY PRIV PRIVATE CRES CRESCENT CIR CIRCLE TERR TERRACE GDNS GARDENS GATE E W N S EST OUEST NORD SUD'.split(' '))
+const FR_MARK = new Set('RUE CHEMIN CH AV BOUL PROM CROIS CROISSANT COUR CERCLE VOIE PRIVE ALLEE IMPASSE MONTEE SENTIER COTE DE DU DES LA LE LES L D'.split(' '))
+const frWords = (st) => String(st).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).filter(Boolean)
+const frSig = (st) => { const w = frWords(st); return w.some((x) => FR_MARK.has(x)) ? w.filter((x) => !FR_STOP.has(x)).sort().join(' ') : '' }
+function frIndex(m) { const idx = new Map(); for (const k of m.keys()) { const [num, , st] = k.split('|'); const sig = frSig(st); if (sig.length >= 3) { const kk = num + '|' + sig; idx.set(kk, [...(idx.get(kk) || []), k]) } } return idx }
 const getProp = (d, k) => { const s = d.store.get(k); return s ? JSON.parse(s) : null }
 // ---------- neighbourhood insights: broad-area aggregates only ----------
 // Areas are former municipalities (Ottawa) or Gatineau sectors / Cantley. An area is shown only with at least
@@ -142,7 +152,7 @@ export function parseAddress(input, unitField = '', postalField = '') {
     num = num.replace(/^0+(?=\d)/, '')
     const street = normStreet(t)
     if (!street.core || street.core.length < 2 || !/[A-Z]/.test(street.core)) return null
-    return { num, unit, street, postal }
+    return { num, unit, street, postal, rawStreet: t }
   }
   const pc = withCity !== null ? attempt(withCity) : null
   if (pc) { pc.city = city; return pc }
@@ -177,6 +187,11 @@ export function findProperty(parsed) {
     const base = keys.filter((k) => parts(k)[1] === '')
     const bs = [...new Set(base.map((k) => parts(k)[2] + '|' + (parts(k)[3] || '')))]
     if (bs.length === 1) return { match: 'building', key: base[0], prop: getProp(d, base[0]) }
+  }
+  const sig = frSig(parsed.rawStreet || street.full)
+  if (sig.length >= 3 && d.frIdx) {
+    const fk = (d.frIdx.get(`${num}|${sig}`) || []).filter((k) => parts(k)[1] === unit && fsaOk(getProp(d, k)) && cityOk(k))
+    if (new Set(fk.map((k) => parts(k)[2])).size === 1) return { match: 'close', key: fk[0], prop: getProp(d, fk[0]) }
   }
   return { match: 'none' }
 }
@@ -264,7 +279,7 @@ function pdfInputs(b) {
   const assessment = a && ['maintenance', 'repairs', 'resurfacing', 'replacement', 'new_build'].includes(a.result) ? { result: a.result, hazard: a.hazard === true, material: ['pt', 'cedar', 'composite', 'pvc'].includes(a.material) ? a.material : null, reasons: Array.isArray(a.reasons) ? a.reasons.slice(0, 8).map((x) => clean(x, 140)) : [] } : null
   const c = b.calc && typeof b.calc === 'object' && b.calc.price ? { price: clean(b.calc.price, 40), selections: clean(b.calc.selections, 200) } : null
   const assume = {}
-  if (b.assume && typeof b.assume === 'object') for (const m of ['pt', 'cedar', 'composite', 'pvc']) { const x = b.assume[m]; if (!x || typeof x !== 'object') continue; assume[m] = Object.fromEntries(Object.entries({ sealEveryYears: num(x.sealEveryYears, 0, 20), sealPerSqFt: num(x.sealPerSqFt, 0, 50), cleanPerSqFtYear: num(x.cleanPerSqFtYear, 0, 20), repairsPctYear: num(x.repairsPctYear, 0, 20), lifespan: Array.isArray(x.lifespan) ? [num(x.lifespan[0], 1, 100), num(x.lifespan[1], 1, 100)] : undefined }).filter(([, v]) => v !== undefined)) }
+  if (b.assume && typeof b.assume === 'object') for (const m of ['pt', 'cedar', 'composite', 'pvc']) { const x = b.assume[m]; if (!x || typeof x !== 'object') continue; assume[m] = Object.fromEntries(Object.entries({ stainPerSqFt: Array.isArray(x.stainPerSqFt) ? [num(x.stainPerSqFt[0], 0, 50), num(x.stainPerSqFt[1], 0, 50)] : undefined, prepPerSqFt: num(x.prepPerSqFt, 0, 50), stainEveryYears: Array.isArray(x.stainEveryYears) ? [num(x.stainEveryYears[0], 0, 20), num(x.stainEveryYears[1], 0, 20)] : undefined, cleanPerSqFtYear: num(x.cleanPerSqFtYear, 0, 20), repairsPctYear: num(x.repairsPctYear, 0, 20), lifespan: Array.isArray(x.lifespan) ? [num(x.lifespan[0], 1, 100), num(x.lifespan[1], 1, 100)] : undefined }).filter(([, v]) => v !== undefined)) }
   return { first: clean(b.first, 40).replace(/[^\p{L}\p{M} .'-]/gu, ''), assessment, calc: c, facing: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].includes(b.facing) ? b.facing : null, area: num(b.area, 40, 2000) ?? null, assume, years: b.years === 10 ? 10 : 20, withReplace: b.withReplace !== false }
 }
 
@@ -331,6 +346,9 @@ const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) && s.length <= 200
 const unsubUrl = (email) => `${SITE}/api/unsubscribe?e=${encodeURIComponent(email)}&t=${crypto.createHmac('sha256', UNSUB_SECRET).update(email.toLowerCase()).digest('hex').slice(0, 32)}`
 const lockOn = () => Date.now() < Date.parse('2027-03-01T05:00:00Z')
 
+let OWN = null
+function ownership() { if (OWN) return OWN; for (const f of [path.join(HERE, 'ownership.json'), path.join(HERE, '../content/collections/ownership.json')]) { try { OWN = JSON.parse(fs.readFileSync(f, 'utf8')); return OWN } catch {} } return (OWN = { materials: {} }) }
+const matNote = (id) => { const m = ownership().materials?.[id]; return m ? `${m.lifespan[0]} to ${m.lifespan[1]} years. ${m.upkeepNote}` : '' }
 let PRICING = null
 function pricing() {
   if (PRICING) return PRICING
@@ -369,7 +387,7 @@ export function reportHtml({ first, result, assessment, calc, consent, email, ad
     : assessment?.age ? p(`You told us your deck is about <b>${esc(assessment.age)}</b> old.`) : p('No deck permit was found in the records we have.')
   const rec = assessment?.result && REC[assessment.result]
   const assessBlock = rec ? p(`<b>${esc(rec.title)}.</b> ${esc(rec.text)}`) + (assessment.reasons?.length ? `<ul style="margin:6px 0 10px 18px;padding:0;font-size:14px;line-height:1.6;color:#3f4542">${assessment.reasons.slice(0, 6).map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : '') + (assessment.hazard ? p('<b>Safety note:</b> based on what you reported, avoid using the affected part of the deck until it has been professionally assessed.', 'background:#FFF4E5;border-radius:10px;padding:12px 14px;color:#7a4a00') : '') + p('This is a preliminary recommendation based on your answers. It is not a structural inspection and it does not confirm that a deck is safe.', 'font-size:13px;color:#6b6f6c') : p('You have not completed the condition check yet. It takes about a minute on the Property Insights page.')
-  const mats = (P.materials || []).map((m) => `<tr><td style="padding:8px 10px 8px 0;border-bottom:1px solid #ebe7de;font-weight:700;font-size:14px">${esc(m.label)}</td><td style="padding:8px 0;border-bottom:1px solid #ebe7de;font-size:14px;color:#3f4542">$${m.low} to $${m.high}${m.plus ? '+' : ''} per sq ft installed</td><td style="padding:8px 0 8px 10px;border-bottom:1px solid #ebe7de;font-size:13px;color:#6b6f6c">${{ pt: 'Lowest upfront cost. Needs regular staining or sealing.', cedar: 'Natural wood look. Needs regular finishing.', composite: 'No staining or sealing. Capped boards resist fading and stains.', pvc: 'All-synthetic boards. Lightest and most moisture resistant.' }[m.id] || ''}</td></tr>`).join('')
+  const mats = (P.materials || []).map((m) => `<tr><td style="padding:8px 10px 8px 0;border-bottom:1px solid #ebe7de;font-weight:700;font-size:14px">${esc(m.label)}</td><td style="padding:8px 0;border-bottom:1px solid #ebe7de;font-size:14px;color:#3f4542">$${m.low} to $${m.high}${m.plus ? '+' : ''} per sq ft installed</td><td style="padding:8px 0 8px 10px;border-bottom:1px solid #ebe7de;font-size:13px;color:#6b6f6c">${esc(matNote(m.id))}</td></tr>`).join('')
   const calcBlock = calc?.price ? p(`Your preliminary price: <b style="font-size:18px">${esc(calc.price)}</b>`) + (calc.selections ? p(esc(calc.selections), 'font-size:13.5px;color:#6b6f6c') : '') + p('Preliminary pricing for a typical Ottawa install, before tax. Final pricing depends on professional measurements, site conditions, structural requirements, material selections and the final scope.', 'font-size:12.5px;color:#6b6f6c') : p('Try the deck cost calculator on the Property Insights page for a preliminary price.')
   const ideas = (result?.ideas || []).map((i) => `<tr><td style="padding:6px 0;font-size:14.5px;line-height:1.55;color:#3f4542"><b style="color:#20252A">${esc(i.title)}.</b> ${esc(i.text)}</td></tr>`).join('')
   const footerMarketing = consent ? `You agreed to receive occasional emails from Ottawa Deck Pro. <a href="${unsubUrl(email)}" style="color:#9ccf6c">Unsubscribe</a> at any time.` : 'This is a one-time email with the report you asked for. You have not been added to any mailing list.'
@@ -434,6 +452,9 @@ export async function handle(req, res, ip) {
   if (!route.startsWith('/api/property/')) return false
   const send = (code, obj) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' }); res.end(JSON.stringify(obj)) }
   try {
+    if (req.method === 'GET' && route === '/api/property/places-config') { // public browser key for address autocomplete (restricted to our domain in Google Cloud)
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'public, max-age=3600' }); res.end(JSON.stringify({ key: process.env.PI_GOOGLE_MAPS_KEY || '' })); return true
+    }
     if (req.method === 'GET' && route === '/api/property/token') {
       if (over('tok', ip, 40, 600000)) return send(429, { ok: false, error: 'Too many requests. Please try again in a few minutes.' }), true
       return send(200, { ok: true, t: makeToken(ip) }), true
@@ -452,9 +473,11 @@ export async function handle(req, res, ip) {
       pdfBusy++
       try {
         const { buildReportPdf } = await import('./pdf.mjs')
+        const { coverMap } = await import('./map.mjs')
+        const map = f ? await coverMap(f.prop.a) : null // aerial view of the address, fetched now and never stored
         const t0 = Date.now()
-        const buf = await buildReportPdf({ result: f ? publicResult(f, {}) : null, ...pdfInputs(body) })
-        console.log('property pdf', f ? 'report' : 'guide', buf.length, 'bytes', Date.now() - t0, 'ms')
+        const buf = await buildReportPdf({ result: f ? publicResult(f, {}) : null, ...pdfInputs(body), map })
+        console.log('property pdf', f ? 'report' : 'guide', map ? 'aerial' : 'graphic', buf.length, 'bytes', Date.now() - t0, 'ms')
         res.writeHead(200, { 'content-type': 'application/pdf', 'content-length': buf.length, 'content-disposition': 'attachment; filename="Ottawa-Deck-Pro-Property-Report.pdf"', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' })
         res.end(buf); return true
       } finally { pdfBusy-- }

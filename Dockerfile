@@ -15,7 +15,7 @@ COPY --from=build /app/dist /srv
 # server runtime dependency (pdfkit, for the Property Insights PDF): installed from server/package-lock.json, no dev packages
 COPY server/package.json server/package-lock.json /app/
 RUN cd /app && npm ci --omit=dev --no-audit --no-fund
-COPY server/api.mjs server/jobber.mjs server/property.mjs server/pdf.mjs content/collections/consultation.json content/collections/pricing.json content/collections/ownership.json content/collections/pi-guidance.json /app/
+COPY server/api.mjs server/jobber.mjs server/property.mjs server/pdf.mjs server/map.mjs content/collections/consultation.json content/collections/pricing.json content/collections/ownership.json content/collections/pi-guidance.json /app/
 COPY server/fonts /app/fonts
 COPY server/report-assets /app/report-assets
 # Property Insights permit database: server side only (never under /srv, so Caddy cannot serve it)

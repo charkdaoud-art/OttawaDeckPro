@@ -114,11 +114,12 @@ execSync(`npx tailwindcss -c tailwind.config.cjs -i styles/input.css -o ${OUT}/a
 fs.copyFileSync('assets/site.js', path.join(OUT, 'assets/site.js'))
 fs.copyFileSync('assets/property-insights.js', path.join(OUT, 'assets/property-insights.js'))
 fs.copyFileSync('assets/property-insights-plan.js', path.join(OUT, 'assets/property-insights-plan.js'))
+fs.copyFileSync('assets/pi-places.js', path.join(OUT, 'assets/pi-places.js'))
 // cache-bust: every build gives site.css / site.js a new ?v= so browsers never mix old styles with new pages
 {
   const v = crypto.createHash('md5').update(fs.readFileSync(path.join(OUT, 'assets/site.css'))).update(fs.readFileSync(path.join(OUT, 'assets/site.js')))
-.update(fs.readFileSync(path.join(OUT, 'assets/property-insights.js'))).update(fs.readFileSync(path.join(OUT, 'assets/property-insights-plan.js'))).digest('hex').slice(0, 10)
-  const walk = (d: string) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (f.endsWith('.html')) fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/(assets\/(?:site\.(?:css|js)|property-insights(?:-plan)?\.js))(?=["'])/g, `$1?v=${v}`)) } }
+.update(fs.readFileSync(path.join(OUT, 'assets/property-insights.js'))).update(fs.readFileSync(path.join(OUT, 'assets/property-insights-plan.js'))).update(fs.readFileSync(path.join(OUT, 'assets/pi-places.js'))).digest('hex').slice(0, 10)
+  const walk = (d: string) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (f.endsWith('.html')) fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/(assets\/(?:site\.(?:css|js)|property-insights(?:-plan)?\.js|pi-places\.js))(?=["'])/g, `$1?v=${v}`)) } }
   walk(OUT)
 }
 fs.cpSync('public/img', path.join(OUT, 'img'), { recursive: true })

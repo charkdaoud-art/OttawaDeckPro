@@ -77,7 +77,7 @@
     if (!form.confirm.checked) { setStatus('Please confirm you own, live at, or are authorized to research this property.', true); form.confirm.focus(); return }
     if (form.website.value) return
     var btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.classList.add('busy')
-    setStatus('Searching City of Ottawa permit records…')
+    setStatus('Looking up your property…')
     track('property_lookup_started')
     var q = { street: street, unit: unit, postal: postal }
     ;(demo ? demoLookup(street, unit) : post('/api/property/lookup', { street: street, unit: unit, postal: postal, confirm: true, hp: '' })).then(function (res) {
@@ -224,7 +224,7 @@
       html += '<li class="pi-tl-item g-' + esc(e.group) + (e.superseded ? ' is-old' : '') + '"><span class="pi-tl-year">' + (e.year || 'Date not recorded') + '</span><span class="pi-tl-dot">' + ico(e.group) + '</span><div class="pi-tl-card"><p class="pi-tl-title">' + esc(e.summary) + '</p>' +
         '<p class="pi-tl-tags"><span>' + esc(e.label) + '</span><span>' + esc(e.actionLabel) + '</span>' + (e.superseded ? '<span class="warn">Later replaced or demolished</span>' : '') + (e.confidence === 'medium' ? '<span class="soft">Description may be ambiguous</span>' : '') + (e.partialSource ? '<span class="soft">From a partial year of records</span>' : '') + '</p></div></li>'
     })
-    html += '</ol><p class="pi-cov">' + esc(coverageNote(b.coverage)) + '</p></div>'
+    html += '</ol><p class="pi-cov">A permit is not proof the work was built.</p></div>'
     // ideas
     if (b.ideas && b.ideas.length) {
       html += '<div class="pi-ideas-wrap"><h3 class="pi-h3">Your backyard potential</h3><div class="pi-ideas">' + b.ideas.map(function (i) { return '<article class="pi-idea">' + photoTag(i.id) + '<div><b>' + esc(i.title) + '</b><p>' + esc(i.text) + '</p></div></article>' }).join('') + '</div></div>'
@@ -246,8 +246,8 @@
   function renderNone(b, q) {
     var outside = b.match === 'outside'
     var html = '<div class="pi-none reveal in"><p class="eyebrow text-bronze-dark">Your property</p><h2 class="pi-addr">' + (outside ? 'Property Insights covers Ottawa only for now.' : 'No matching permit records were found for this address.') + '</h2>' +
-      (outside ? '<p>Our records come from City of Ottawa building permits. Gatineau and the Outaouais may be added later. You can still check your deck’s condition, price a new deck and get the free planning guide below.</p>' : '<p>This does not mean the property has never had improvements. Records may be incomplete or unavailable, filed under a different address format, or outside the years we cover (July 2011 to October 2026). In Ottawa, many low ground-level decks do not need a permit at all.</p>') +
-      '<p class="pi-cov">' + esc(coverageNote(b.coverage)) + '</p>' +
+      (outside ? '<p>Gatineau and the Outaouais may be added later. You can still check your deck’s condition, price a new deck and get the free planning guide below.</p>' : '<p>This does not mean the property has never had improvements. Records may be incomplete or unavailable, filed under a different address format, or outside the years we cover (July 2011 to October 2026). In Ottawa, many low ground-level decks do not need a permit at all.</p>') +
+      '' +
       '<div class="pi-none-age"><label for="pi-manual-age"><b>Know roughly how old your deck is?</b></label><select id="pi-manual-age" class="pi-select"><option value="">Choose an age</option><option value="0-5">Under 5 years</option><option value="5-10">5 to 10 years</option><option value="10-15">10 to 15 years</option><option value="15-20">15 to 20 years</option><option value="20+">Over 20 years</option><option value="none">I don’t have a deck</option></select></div>' +
       '<div class="pi-none-grid">' +
       '<a href="#assess" class="pi-none-card"><b>Check your deck’s condition</b><span>Ten quick questions, instant recommendation.</span></a>' +
@@ -334,7 +334,7 @@
       page('<h2>Recommended next steps</h2><ol class="pr-steps"><li><b>Plan your investment.</b> Instant online pricing, or a quick call with our team.</li><li><b>Meet your deck experts.</b> A complimentary visit to measure and talk through ideas.</li><li><b>Visualize your project.</b> A detailed estimate, a 2D layout and realistic 3D renderings.</li><li><b>Bring it to life.</b> Approve your proposal and our crew builds it.</li></ol>' +
         '<div class="pr-cta"><div><p class="pr-big"><b>Your complimentary estimate</b></p><p>Call or text ' + esc(CFG.phone) + ', email hello@ottawadeckpro.ca or scan the code to start planning at ottawadeckpro.ca/property-insights.</p><p>Ottawa Deck Pro, 6930 Fallowfield Road, Ottawa, ON</p></div><img src="' + esc(CFG.qr) + '" alt="QR code to ottawadeckpro.ca/property-insights"></div>' +
         '<div class="pr-photos">' + (CFG.reportPhotos || []).map(function (p) { return '<img src="' + esc(p) + '" alt="">' }).join('') + '</div>' +
-        '<p class="pr-legal">' + esc(CFG.licence) + ' Ottawa only; Gatineau and the Outaouais may be added later. Permit records may be incomplete and are shown for information only. This report is not an official City of Ottawa or municipal document, a property inspection, a structural assessment, a certification or a title search. Pricing is preliminary and subject to site conditions, design, structural requirements and final scope.</p>')
+        '<p class="pr-legal">' + 'A permit is not proof the work was built. This report is not a property inspection, a structural assessment, a certification or a title search. Pricing is preliminary and subject to site conditions, design, structural requirements and final scope. ' + esc(CFG.licence) + '</p>')
   }
 
   function titleCase(s) { return String(s || '').toLowerCase().replace(/\b([a-z])/g, function (m) { return m.toUpperCase() }).replace(/\bUnit\b/, 'unit').replace(/\b(St|Ave|Dr|Rd|Cres|Crt|Cir|Pl|Terr|Blvd|Priv|Hts|Pky|Sq|Pk) ?(N|S|E|W)?$/i, function (m) { return m }).replace(/\b([NSEW])$/, function (m) { return m.toUpperCase() }) }
@@ -487,5 +487,5 @@
       track('property_report_view', {})
     }).catch(function () {})
   }
-  try { var pre = sessionStorage.getItem('pi_address'); if (pre && form) { sessionStorage.removeItem('pi_address'); form.street.value = pre; setTimeout(function () { form.confirm.focus() }, 300); setStatus('Confirm the box below, then tap Discover My Property.') } } catch (e) {}
+  try { var pre = sessionStorage.getItem('pi_address'); if (pre && form) { sessionStorage.removeItem('pi_address'); var pa = {}; try { pa = JSON.parse(pre) } catch (x) { pa = { street: pre } } if (typeof pa === 'string') pa = { street: pa }; form.street.value = pa.street || ''; if (pa.unit && form.unit) form.unit.value = pa.unit; if (pa.postal && form.postal) form.postal.value = pa.postal; if ((pa.unit || pa.postal) && form.querySelector('details.pi-more')) form.querySelector('details.pi-more').open = true; setTimeout(function () { form.confirm.focus() }, 300); setStatus('Confirm the box below, then tap Discover My Property.') } } catch (e) {}
 })()

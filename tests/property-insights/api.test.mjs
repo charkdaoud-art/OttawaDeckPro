@@ -130,11 +130,14 @@ import http from 'node:http'
 const calls = []
 const mock = http.createServer((req, res) => { let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => {
   calls.push({ m: req.method, u: req.url, body: b ? JSON.parse(b) : null })
+  if (req.url.startsWith('/geocode')) { const u = new URL(req.url, 'http://x'); const line = u.searchParams.get('singleLine'); const num = (line.match(/^\d+/) || [])[0]; res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ candidates: /^999 /.test(line) ? [] : [{ score: 100, location: { x: -75.90, y: 45.31 }, attributes: { Addr_type: 'PointAddress', AddNum: /^7 /.test(line) ? '8' : num, RegionAbbr: 'ON' } }] })) }
+  if (req.url.startsWith('/tiles/')) { res.writeHead(200, { 'content-type': 'image/jpeg' }); return res.end(fs.readFileSync(path.join(ROOT, 'server/report-assets/frame.jpg'))) }
   if (req.method === 'GET' && req.url.startsWith('/contacts/')) { const e = decodeURIComponent(req.url.split('/')[2]); const known = { 'existing@example.com': { listIds: [7], attributes: { PI_ACQ_SOURCE: 'quote_form', PI_CONDITION: 'repairs' } }, 'onlist@example.com': { listIds: [7, 42], attributes: { PI_ACQ_SOURCE: 'website' } }, 'blocked@example.com': { emailBlacklisted: true, listIds: [7], attributes: {} }, 'listunsub@example.com': { listIds: [7], listUnsubscribed: [42], attributes: {} } }
     if (known[e]) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ email: e, ...known[e] })) } res.writeHead(404); return res.end('{}') }
   res.writeHead(req.method === 'PUT' ? 204 : 201, { 'content-type': 'application/json' }); res.end('{}') }) }).listen(3998)
 const LPORT = 3997, LBASE = `http://127.0.0.1:${LPORT}`
-const live = spawn('node', [path.join(ROOT, 'server/api.mjs')], { env: { ...process.env, API_PORT: String(LPORT), PI_DB: path.join(ROOT, 'tests/property-insights/fixture.json.gz'), PI_REPORT_EMAIL: 'live', PI_BREVO_LIST_ID: '42', BREVO_API_KEY: 'xkeysib-test', BREVO_BASE: 'http://127.0.0.1:3998', JOBBER_CLIENT_ID: '', LEADS_DIR: '' }, stdio: 'ignore' })
+let liveLog = ''
+const live = spawn('node', [path.join(ROOT, 'server/api.mjs')], { env: { ...process.env, API_PORT: String(LPORT), PI_DB: path.join(ROOT, 'tests/property-insights/fixture.json.gz'), PI_REPORT_EMAIL: 'live', PI_BREVO_LIST_ID: '42', BREVO_API_KEY: 'xkeysib-test', BREVO_BASE: 'http://127.0.0.1:3998', PI_ARCGIS_KEY: 'test-key', PI_GOOGLE_MAPS_KEY: 'test-browser-key', PI_ARCGIS_GEOCODE: 'http://127.0.0.1:3998/geocode', PI_ARCGIS_TILES: 'http://127.0.0.1:3998/tiles', JOBBER_CLIENT_ID: '', LEADS_DIR: '' }, stdio: ['ignore', 'pipe', 'pipe'] }); live.stdout.on('data', (d) => (liveLog += d)); live.stderr.on('data', (d) => (liveLog += d))
 for (let i = 0; i < 40; i++) { try { await fetch(LBASE + '/api/health'); break } catch { await sleep(150) } }
 async function liveUnlock(street, extra, ip) {
   const tk = (await (await fetch(LBASE + '/api/property/token', { headers: { 'x-real-ip': ip } })).json()).t; await sleep(1300)
@@ -189,6 +192,46 @@ await t('Brevo: the follow-up report email after an unlock uses the updated subj
   assert.equal(calls.filter((x) => x.u === '/smtp/email').pop().body.subject, 'Your Updated Ottawa Deck Pro Property Report')
   assert.equal((await send(false)).status, 200); await sleep(300)
   assert.equal(calls.filter((x) => x.u === '/smtp/email').pop().body.subject, 'Your Ottawa Deck Pro Property Report Is Ready')
+})
+
+await t('PDF cover: aerial view of the address when the key is set; address only is sent; nothing else', async () => {
+  calls.length = 0; liveLog = ''
+  const r = await liveUnlock('20 Testmulti Ave', { email: 'noconsent@example.com', consent: false }, '10.20.0.9')
+  const pdf = await fetch(LBASE + '/api/property/pdf', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': '10.20.0.9' }, body: JSON.stringify({ r: r.reportLink, first: 'Alex' }) })
+  assert.equal(pdf.status, 200); assert.equal(pdf.headers.get('content-type'), 'application/pdf'); await pdf.arrayBuffer(); await sleep(200)
+  const g = calls.find((c) => c.u.startsWith('/geocode')); assert.ok(g, 'geocoded')
+  const q = new URL(g.u, 'http://x').searchParams; assert.equal(q.get('singleLine'), '20 TESTMULTI AVE, Ottawa, ON'); assert.equal(q.get('forStorage'), 'false'); assert.doesNotMatch(g.u, /Alex|example\.com/i)
+  assert.ok(calls.filter((c) => c.u.startsWith('/tiles/19/')).length >= 6, 'imagery tiles at zoom 19'); assert.match(liveLog, /property pdf report aerial/)
+})
+await t('PDF cover: no confident match (other civic number, or none) means the branded graphic, still a PDF', async () => {
+  const { coverMap } = await import(path.join(ROOT, 'server/map.mjs'))
+  const env = { ...process.env }; Object.assign(process.env, { PI_ARCGIS_KEY: 'k', PI_ARCGIS_GEOCODE: 'http://127.0.0.1:3998/geocode', PI_ARCGIS_TILES: 'http://127.0.0.1:3998/tiles' })
+  assert.equal(await coverMap('7 Wrong St'), null); assert.equal(await coverMap('999 Nowhere Rd'), null); assert.ok((await coverMap('20 Testmulti Ave'))?.tiles.length >= 6)
+  delete process.env.PI_ARCGIS_KEY; assert.equal(await coverMap('20 Testmulti Ave'), null); Object.assign(process.env, env)
+})
+await t('Cost of ownership uses the owner-approved upkeep numbers (range)', async () => {
+  const { costRows } = await import(path.join(ROOT, 'server/pdf.mjs'))
+  const rows = Object.fromEntries(costRows(300, 20, false, null).map((r) => [r.id, r]))
+  assert.deepEqual(rows.pt.restains, [6, 10]); assert.deepEqual(rows.pt.stain, [6 * 300 * (8 + 4), 10 * 300 * (12 + 4)])
+  assert.deepEqual(rows.cedar.stain, rows.pt.stain); assert.deepEqual(rows.composite.stain, [0, 0]); assert.deepEqual(rows.pvc.stain, [0, 0])
+  assert.equal(rows.composite.upkeep[0], 20 * rows.composite.build[0] * 0.003)
+  const own = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/collections/ownership.json'), 'utf8')); assert.equal(own.confirmed, true)
+})
+
+await t('Autocomplete: browser key served only from the env var; empty without it', async () => {
+  assert.deepEqual(await (await fetch(LBASE + '/api/property/places-config')).json(), { key: 'test-browser-key' })
+  assert.deepEqual(await (await fetch(BASE + '/api/property/places-config')).json(), { key: '' })
+})
+await t('Google-style addresses match our records (full street types, directions, units, French names)', async () => {
+  const code = `process.env.PI_DB = ${JSON.stringify(path.join(ROOT, 'server/data/property-insights.json.gz'))}; console.log = () => {}
+const { lookupPublic } = await import(${JSON.stringify(path.join(ROOT, 'server/property.mjs'))})
+const out = {}; for (const q of ['122 Osprey Crescent', '122 Osprey Crescent, Kanata, ON K2M 2Z9, Canada', '986 Cahill Drive West', '185 Urbancrest Private', '19-260 York Street', '260 York Street #19', '102 Chemin de la Crevasse', '1313 Cour du Grand-Chêne', '2801 Promenade des Mésanges', '9999 Chemin de la Crevasse', '122 Rue Osprey']) out[q] = lookupPublic(q).address || null
+process.stdout.write(JSON.stringify(out))`
+  const r = await new Promise((res) => { const c = spawn('node', ['--input-type=module', '-e', code]); let o = ''; c.stdout.on('data', (d) => (o += d)); c.on('close', () => res(JSON.parse(o))) })
+  assert.equal(r['122 Osprey Crescent'], '122 OSPREY CRES'); assert.equal(r['122 Osprey Crescent, Kanata, ON K2M 2Z9, Canada'], '122 OSPREY CRES'); assert.equal(r['986 Cahill Drive West'], '986 CAHILL DR W'); assert.equal(r['185 Urbancrest Private'], '185 URBANCREST PRIV')
+  assert.match(r['19-260 York Street'], /260 unit 19 YORK ST/); assert.match(r['260 York Street #19'], /260 unit 19 YORK ST/)
+  assert.equal(r['102 Chemin de la Crevasse'], '102 CREVASSE CHEMIN DE LANE'); assert.equal(r['1313 Cour du Grand-Chêne'], '1313 GRAND CHENE COUR DU CRT'); assert.equal(r['2801 Promenade des Mésanges'], '2801 DES MESANGES DR')
+  assert.equal(r['9999 Chemin de la Crevasse'], null); assert.equal(r['122 Rue Osprey'], null)
 })
 await t('Brevo: no consent means report email only, no contact calls', async () => {
   calls.length = 0

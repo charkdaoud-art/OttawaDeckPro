@@ -12,7 +12,7 @@ import settingsJson from '../content/collections/settings.json'
 
 export const PI_PATH = '/property-insights'
 import pricingJson from '../content/collections/pricing.json'
-const MAT_NOTE: Record<string, string> = { pt: 'Lowest upfront cost. Needs regular staining or sealing.', cedar: 'Natural wood look. Needs regular finishing.', composite: 'No staining or sealing. Capped boards resist fading and stains.', pvc: 'All-synthetic boards. Lightest and most moisture resistant.' }
+const MAT_NOTE: Record<string, string> = Object.fromEntries(Object.entries((ownershipJson as any).materials).map(([k, m]: [string, any]) => [k, `${m.lifespan[0]} to ${m.lifespan[1]} years. ${m.upkeepNote}`]))
 const MATS = (pricingJson as any).materials.map((m: any) => ({ label: m.label, low: m.low, high: m.high, plus: m.plus, note: MAT_NOTE[m.id] || '' }))
 import ownershipJson from '../content/collections/ownership.json'
 import guidanceJson from '../content/collections/pi-guidance.json'
@@ -27,15 +27,15 @@ export const PI_LICENCE_URL = 'https://www.ottawa.ca/opendata' // City page with
 
 export const PI_FAQ: [string, string][] = [
   ['How do I find out how old my deck is?', 'A deck permit is one of the best clues. Enter your address above to see when a deck permit was issued for your property, if one is on record. The permit year is when the City approved the work, so the deck itself was usually built in the same season or soon after. If the deck has been rebuilt since, or was built without a permit, the record will not tell the whole story. Previous owners, home inspection reports and the materials themselves can fill the gaps.'],
-  ['Does a permit record mean the work was completed?', 'No. A permit is issued before construction starts. The records show that the City issued a permit for a project at that address, not that the work was finished, inspected or built exactly as described. That is why we call them recorded permit events.'],
-  ['Why can’t I find any records for my address?', 'Records may be missing for many reasons: the work happened before 2011 or in a year we do not have yet, it was filed under a different address format or unit number, or it did not need a permit. In Ottawa, a low ground-level deck often does not need a building permit at all. No record does not mean no improvements were ever made. You can still use the condition check, the cost calculator and the free report.'],
-  ['Which years and areas do the records cover?', 'Ottawa only for now: City of Ottawa building permit records from July 2011 to October 2026. The City does not publish January to June 2011, so that period is missing. Gatineau and the Outaouais may be added later. We add new months as the City publishes them.'],
+  ['Does a permit record mean the work was completed?', 'No. A permit is issued before construction starts. The records show that a permit was issued for a project at that address, not that the work was finished, inspected or built exactly as described. That is why we call them recorded permit events.'],
+  ['Why can’t I find any records for my address?', 'Records may be missing for many reasons: the work happened before our records begin, it was filed under a different address format or unit number, or it did not need a permit. In Ottawa, a low ground-level deck often does not need a building permit at all. No record does not mean no improvements were ever made. You can still use the condition check, the cost calculator and the free report.'],
+  ['Which areas does Property Insights cover?', 'Ottawa only for now. Gatineau and the Outaouais may be added later.'],
   ['Why do you ask for my email?', 'You can see how many records we found for your address right away. To unlock the full personalized report, we ask for your first name and email: your results open on the page and we email you a copy to keep, with a private link that works for 30 days. Marketing emails are a separate choice, off by default, and you can unsubscribe at any time. The lookup itself does not save your address.'],
   ['When should I replace my deck instead of repairing it?', 'It depends on the structure, not just the boards. Soft or rotting framing, loose railings, unstable stairs, sagging or movement are signs to have the deck professionally assessed. If the frame and footings are sound, new boards and railings (resurfacing) can be an option. If they are not, or you want a different size or layout, replacement usually makes more sense. Our condition check gives you a preliminary recommendation in about a minute.'],
   ['Do I need a permit to replace my deck in Ottawa?', 'It depends mainly on how high the deck is above the ground and whether it is attached to the house. Our guide to [deck permits in Ottawa](/post/deck-permit-ottawa) explains the rules in plain English. We handle permits for the projects we build.'],
 ]
 
-const TRUST = ['Free property insights', 'No obligation', 'Based on publicly available City of Ottawa building permit records', 'Personalized outdoor living recommendations', 'Locally owned and family operated']
+const TRUST = ['Free property insights', 'No obligation', 'Your home’s recorded permit history', 'Personalized outdoor living recommendations', 'Locally owned and family operated']
 
 const Q = ({ name, label, opts, hint }: { name: string; label: string; opts: [string, string][]; hint?: string }) => (
   <fieldset className="pi-q" data-q={name}>
@@ -80,7 +80,7 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
               <ol className="pi-howto"><li><b>1</b>Enter your address</li><li><b>2</b>See what’s on record</li><li><b>3</b>Unlock your full report with your name and email</li></ol>
               <label className="pi-field">
                 <span>Your street address</span>
-                <span className="pi-input"><Svg k="pin" /><input name="street" type="text" required autoComplete="street-address" placeholder="e.g. 123 Maple Crescent" maxLength={120} enterKeyHint="search" aria-describedby="pi-search-help" /></span>
+                <span className="pi-input"><Svg k="pin" /><input name="street" type="text" required autoComplete="street-address" placeholder="e.g. 123 Maple Crescent" maxLength={120} enterKeyHint="search" aria-describedby="pi-search-help" data-pi-places /></span>
               </label>
               <details className="pi-more">
                 <summary>Add a unit number or postal code (optional)</summary>
@@ -218,7 +218,7 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
               <Eyebrow>What the records can tell you</Eyebrow>
               <h2 className="mt-4 font-display text-[clamp(1.7rem,3vw,2.5rem)] font-bold leading-tight tracking-tight">How old is my deck, really?</h2>
               <div className="prose-odp mt-5 space-y-4 text-[16px] leading-relaxed text-graphite/80">
-                <p>When a deck needs a building permit in Ottawa, the City records the address, the type of project and the date the permit was issued. That date is a strong clue to when your deck was built.</p>
+                <p>When a deck needs a building permit in Ottawa, the permit records the address, the type of project and the date it was issued. That date is a strong clue to when your deck was built.</p>
                 <p>It is a clue, not a certificate. A permit is issued before construction, a deck may have been rebuilt without a new permit, and many low ground-level decks never needed one. If several deck permits are on record, each one is shown so you can see the history for yourself.</p>
                 <p>Warranties are not lifespans either. How long a deck lasts depends on the framing, footings and how it was built and maintained, not just the boards. Our guide on <a href={href('/post/how-long-does-a-composite-deck-last-ottawa')} className="underline decoration-bronze underline-offset-4">how long a composite deck lasts</a> explains what to look for.</p>
               </div>
@@ -259,7 +259,8 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
 
       <section className="bg-charcoal text-ivory/55">
         <div className="mx-auto max-w-[1180px] px-5 pb-10 pt-2 text-[12.5px] leading-relaxed lg:px-10">
-          <p>{PI_LICENCE} <a href={PI_LICENCE_URL} className="underline underline-offset-4" rel="noopener">City of Ottawa Open Data Licence (version 2.0)</a>. Source: City of Ottawa building permits issued July 2011 to October 2026 (January to June 2011 is not published by the City). Ottawa only for now; Gatineau and the Outaouais may be added later. Records may be incomplete and are shown for information only. A permit record is not proof the work was built. This is not an official City of Ottawa document, a property inspection, a title search or a legal record. Ottawa Deck Pro is not affiliated with the City of Ottawa. {PRELIM_NOTE}</p>
+          <p>A permit record is not proof the work was built. Property Insights is shown for information only and is not a property inspection, a title search or a legal record. {PRELIM_NOTE}</p>
+          <p className="mt-2">{PI_LICENCE} <a href={PI_LICENCE_URL} className="underline underline-offset-4" rel="noopener">Licence</a></p>
         </div>
       </section>
 
@@ -268,6 +269,7 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
       <script dangerouslySetInnerHTML={{ __html: `window.ODP_PI=${JSON.stringify({ rating: `${RATING.value} from ${RATING.count} Google reviews`, phone: BRAND.phone, phoneHref: BRAND.phoneHref, consentText: CONSENT_TEXT, preview: CTX.preview, links: { decks: href('/decks') }, photos: PI_PHOTOS(), toolUrl: ORIGIN + PI_PATH, logo: imgSrc('ottawa-deck-pro-logo.png'), coverPhoto: imgSrc(PHOTOS.luxuryCovered.file), qr: imgSrc('property-insights-qr-ottawa-deck-pro.png'), reportPhotos: [PHOTOS.frameStairs, PHOTOS.storeyEnclosure, PHOTOS.screenBbq].map((p) => imgSrc(p.file)), materials: MATS, prelim: PRELIM_NOTE, licence: PI_LICENCE, licenceUrl: PI_LICENCE_URL, guidance: guidanceJson, plan: PLAN_CFG, geo: { ON: { lat: 45.4215, lon: -75.6972, name: 'Ottawa' } }, recPhotos: REC_PHOTOS(), links: { decks: href('/decks'), '/decks': href('/decks'), '/railings': href('/railings'), '/backyard-makeover': href('/backyard-makeover'), '/wellness': href('/wellness'), '/gallery': href('/gallery'), '/post/deck-permit-ottawa': href('/post/deck-permit-ottawa') } })};` }} />
       <script src={asset('assets/property-insights-plan.js')} defer />
       <script src={asset('assets/property-insights.js')} defer />
+      <script src={asset('assets/pi-places.js')} defer />
     </Document>
   )
 }
@@ -285,7 +287,7 @@ export function PropertyInsightsPromo({ variant = 'band', dark = false }: { vari
           <p className="mt-5 max-w-xl text-[17.5px] leading-relaxed text-ivory/75">Discover your property’s recorded improvement history, assess your deck and explore what replacing it could cost today. Free for Ottawa homeowners.</p>
           <ul className="pi-home-pts mt-6">{['When your deck permit was issued', 'Your home’s recorded improvement timeline', 'Condition check, costs and a branded PDF report'].map((t) => <li key={t}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>{t}</li>)}</ul>
           <form className="pi-home-form mt-8" action={href(PI_PATH)} data-pi-home>
-            <label className="pi-field"><span>Your Ottawa street address</span><span className="pi-input"><Svg k="pin" /><input data-pi-street type="text" required autoComplete="street-address" placeholder="e.g. 123 Maple Crescent" maxLength={120} aria-label="Your Ottawa street address" /></span></label>
+            <label className="pi-field"><span>Your Ottawa street address</span><span className="pi-input"><Svg k="pin" /><input data-pi-street data-pi-places type="text" required autoComplete="street-address" placeholder="e.g. 123 Maple Crescent" maxLength={120} aria-label="Your Ottawa street address" /></span></label>
             <button type="submit" className="ef-submit">Get My Free Property Report <Arrow /></button>
             <p className="mt-3 text-center text-[12.5px] text-graphite/70">Free. You see what’s on record first; your name and email unlock the full report.</p>
           </form>
@@ -299,7 +301,8 @@ export function PropertyInsightsPromo({ variant = 'band', dark = false }: { vari
           <div className="pi-hv-chips"><span>Condition check</span><span>10 and 20 year costs</span><span>PDF report</span></div>
         </div>
       </div>
-      <script dangerouslySetInnerHTML={{ __html: `(function(){var f=document.querySelector('[data-pi-home]');if(!f)return;f.addEventListener('submit',function(e){e.preventDefault();var v=f.querySelector('[data-pi-street]').value.trim();try{sessionStorage.setItem('pi_address',v)}catch(x){}location.href=f.getAttribute('action')})})();` }} />
+      <script src={asset('assets/pi-places.js')} defer />
+      <script dangerouslySetInnerHTML={{ __html: `(function(){var f=document.querySelector('[data-pi-home]');if(!f)return;f.addEventListener('submit',function(e){e.preventDefault();var i=f.querySelector('[data-pi-street]'),v=JSON.stringify({street:i.value.trim(),unit:i.getAttribute('data-pi-unit')||'',postal:i.getAttribute('data-pi-postal')||''});try{sessionStorage.setItem('pi_address',v)}catch(x){}location.href=f.getAttribute('action')})})();` }} />
     </section>
   )
   const inner = (
