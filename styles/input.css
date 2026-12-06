@@ -1011,3 +1011,5 @@ html.has-occ .site-header { top: var(--occ-h); }
 .pi-ac-i:hover, .pi-ac-i.on { background: #F2F7EC; }
 .pi-ac-g { display: flex; justify-content: flex-end; padding: 8px 14px; border-top: 1px solid #EFECE5; }
 .pi-ac-g img { height: 15px; width: auto; }
+/* unlock form fields have no icons: normal padding (the estimate form's 46px/44px is for its icons) */
+.pi-unlock .ef-input input { padding: 0 16px; }
