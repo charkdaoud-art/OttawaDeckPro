@@ -10,6 +10,7 @@ import { Document, Crumbs, crumbLd, Testimonials, faqLd, EstimateSection, Btn, A
 import { Transformations } from './divisions'
 import { consultPins, pickFaqs, toQA, MoreFaqs } from './faqs'
 import { DeckCalculator } from './calculator'
+import { PropertyInsightsPromo } from './property-insights'
 import { ConsultOfferCompact } from './consult'
 import { HUB_PAGE } from './seo-content'
 import { CTX } from './lib'
@@ -133,7 +134,10 @@ export function DecksPage({ metaFor }: { metaFor: (p: string, ld?: object[]) => 
       <section id="calculator" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10 lg:py-24">
         <Head light eyebrow="Deck cost calculator" title={x(path, 26)} sub="Set your size, material, railing and stairs to see a preliminary price in seconds. No personal information needed." />
         <DeckCalculator />
+        <PropertyInsightsPromo variant="inline" dark />
       </div></section>
+
+      <PropertyInsightsPromo />
 
       <section className="bg-sand"><div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-16 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:px-10 lg:py-24">
         <div className="reveal">

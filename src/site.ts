@@ -164,6 +164,7 @@ export const AREAS = [
 
 export const NAV = [
   { label: 'Residential', href: '/decks', items: [
+    { label: 'Property Insights', href: '/property-insights', desc: 'Free tool: how old is your deck?' },
     { label: 'Custom Deck Construction', href: '/decks', desc: 'Composite, PVC, cedar and pressure-treated' },
     { label: 'Aluminum & Glass Railings', href: '/railings', desc: 'Picket, panoramic glass and hybrid' },
     { label: 'Backyard Makeovers', href: '/backyard-makeover', desc: 'Deck, railing and layout together' },

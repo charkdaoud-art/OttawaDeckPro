@@ -1,0 +1,965 @@
+{
+ "generated": "2026-12-06",
+ "files": [
+  {
+   "file": "2011PermitsJuly-December.xlsx",
+   "sha256": "29c9313a421841ca77aa914a66ff96f7e3cc7d07fcae0fa05243b63e020ed738",
+   "role": "City of Ottawa issued permits",
+   "sheets": [
+    {
+     "sheet": "Sheet1",
+     "rows": 5920,
+     "used": true,
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "file": "2012permits.xlsx",
+   "sha256": "1c8e3b3824cebf90788c4d7810de2b8b920d5d94dbb7564eb021dac8771cf16e",
+   "role": "City of Ottawa issued permits",
+   "sheets": [
+    {
+     "sheet": "Sheet1",
+     "rows": 10170,
+     "used": true,
+     "reason": ""
+    },
+    {
+     "sheet": "Jan. SUMMARY",
+     "rows": 24,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Feb. SUMMARY",
+     "rows": 24,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Mar. SUMMARY",
+     "rows": 25,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Apr. SUMMARY",
+     "rows": 24,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "May. SUMMARY",
+     "rows": 25,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Jun. SUMMARY",
+     "rows": 24,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Jul. SUMMARY",
+     "rows": 25,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Aug. SUMMARY",
+     "rows": 25,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Sept. SUMMARY",
+     "rows": 24,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Oct. SUMMARY",
+     "rows": 25,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Nov. SUMMARY",
+     "rows": 25,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Dec. SUMMARY",
+     "rows": 25,
+     "used": false,
+     "reason": "summary or empty sheet"
+    }
+   ]
+  },
+  {
+   "file": "ODP_Ottawa_direct_mail_address_list.xlsx",
+   "sha256": "8a8ef60e19d33db5da4ad63bfad8c2c77179cd0177d37bd3d2efae7670b1f95b",
+   "role": "supplement: City permits Dec 2023 to Oct 2026, pre-filtered (partial coverage)",
+   "sheets": [
+    {
+     "sheet": "Permits (filtered)",
+     "rows": 2407
+    }
+   ]
+  },
+  {
+   "file": "ODP_aging_decks_2597_homes.xlsx",
+   "sha256": "b0e5be5317229bd75ea8b35eb7385f77b632d664ffb370cbaaa60484771a387a",
+   "role": "supplement: deck permits 2011 to 2018 (adds 2014 and 2015 deck permits; the rest repeat City rows and are removed as duplicates)",
+   "sheets": [
+    {
+     "sheet": "All 2597 homes",
+     "rows": 2597
+    }
+   ]
+  },
+  {
+   "file": "Permits2013.xlsx",
+   "sha256": "3f8a6d9ace8b1f817992cb283090de532174de6a454fe86568156da0880cc8d8",
+   "role": "City of Ottawa issued permits",
+   "sheets": [
+    {
+     "sheet": "Sheet1",
+     "rows": 10406,
+     "used": true,
+     "reason": ""
+    },
+    {
+     "sheet": "Jan. Summary",
+     "rows": 26,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Feb. Summary",
+     "rows": 50,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Mar. Summary",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Apr. Summary",
+     "rows": 47,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "May. Summary",
+     "rows": 50,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Jun. Summary",
+     "rows": 45,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Jul. Summary",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Aug. Summary",
+     "rows": 28,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Sept. Summary",
+     "rows": 25,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Oct. Summary",
+     "rows": 27,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Nov. Summary",
+     "rows": 25,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Dec. Summary",
+     "rows": 24,
+     "used": false,
+     "reason": "summary or empty sheet"
+    }
+   ]
+  },
+  {
+   "file": "Permits2022EN.xls",
+   "sha256": "ddf05a271086af8e047f5d0bb661eff405094e8a6aeda1042e7f1d07a8a22a26",
+   "role": "City of Ottawa issued permits",
+   "sheets": [
+    {
+     "sheet": "Permits",
+     "rows": 11828,
+     "used": true,
+     "reason": ""
+    },
+    {
+     "sheet": "January 2022",
+     "rows": 50,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "February 2022",
+     "rows": 48,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "March 2022",
+     "rows": 48,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "April 2022",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "May 2022",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "June 2022",
+     "rows": 48,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "July 2022",
+     "rows": 50,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "August 2022",
+     "rows": 50,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "September 2022",
+     "rows": 50,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "October 2022",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "November 2022",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "December 2022",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    }
+   ]
+  },
+  {
+   "file": "Permits2023EN.xlsx",
+   "sha256": "d9ecc4f762298de34699700e747b12ca6d5215257decc78ce8fa97d54353e030",
+   "role": "City of Ottawa issued permits",
+   "sheets": [
+    {
+     "sheet": "Permits",
+     "rows": 8818,
+     "used": true,
+     "reason": ""
+    },
+    {
+     "sheet": "January 2023",
+     "rows": 48,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "February 2023",
+     "rows": 50,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "March 2023",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "April 2023",
+     "rows": 54,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "May 2023",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "June 2023",
+     "rows": 54,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "July 2023",
+     "rows": 56,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "August 2023",
+     "rows": 54,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "September 2023",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "October 2023",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "November 2023",
+     "rows": 54,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "December 2023",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    }
+   ]
+  },
+  {
+   "file": "jan-dec.xlsx",
+   "sha256": "7fec77c78b84304bfdee4547aeda49bf55ef535ee4bfccf02d142c28ad1006fa",
+   "role": "City of Ottawa issued permits",
+   "sheets": [
+    {
+     "sheet": "Summary",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Details",
+     "rows": 10279,
+     "used": true,
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "file": "jan-dec17.xlsx",
+   "sha256": "dcc8e66a57387ca33cdc55702870d351e6a9c46c76abcf24beec4897938a0f16",
+   "role": "City of Ottawa issued permits",
+   "sheets": [
+    {
+     "sheet": "Detail",
+     "rows": 10844,
+     "used": true,
+     "reason": ""
+    },
+    {
+     "sheet": "Summary",
+     "rows": 54,
+     "used": false,
+     "reason": "summary or empty sheet"
+    }
+   ]
+  },
+  {
+   "file": "jan-dec18.xlsx",
+   "sha256": "e7724f626a9a63321b7212a3c9bbc5198534f0e22b75cc8cb426e79acee5924f",
+   "role": "City of Ottawa issued permits",
+   "sheets": [
+    {
+     "sheet": "Detail",
+     "rows": 11006,
+     "used": true,
+     "reason": ""
+    },
+    {
+     "sheet": "Summary",
+     "rows": 56,
+     "used": false,
+     "reason": "summary or empty sheet"
+    }
+   ]
+  },
+  {
+   "file": "odp_permits_gatineau_cantley.numbers",
+   "sha256": "b8c7c3bff6e3568fdaf84b11612f5a6d4db34dd65e4772ccd2d64f4d57b0e5f3",
+   "role": "Quebec: Gatineau (2006 to 2016 full years, selected months 2019 to 2022 and 2025) and Cantley (selected months of 2026), residential permits",
+   "sheets": [
+    {
+     "sheet": "Summary",
+     "rows": 51,
+     "used": false,
+     "reason": "summary"
+    },
+    {
+     "sheet": "Gatineau",
+     "rows": 53702,
+     "used": true,
+     "reason": ""
+    },
+    {
+     "sheet": "Aylmer",
+     "rows": 16341,
+     "used": false,
+     "reason": "subset of the Gatineau sheet (duplicate rows)"
+    },
+    {
+     "sheet": "Cantley",
+     "rows": 100,
+     "used": true,
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "file": "permits-2019.xlsx",
+   "sha256": "03db5f69942b81462fd09c9f184010f27a4478323e50c357a8ec6b3df4e7bb10",
+   "role": "City of Ottawa issued permits",
+   "sheets": [
+    {
+     "sheet": "Permits",
+     "rows": 11898,
+     "used": true,
+     "reason": ""
+    },
+    {
+     "sheet": "Jan. Summary",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Feb. Summary",
+     "rows": 50,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Mar. Summary",
+     "rows": 50,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Apr. Summary",
+     "rows": 50,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "May. Summary",
+     "rows": 56,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "June Summary",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "July Summary",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Aug. Summary",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Sept. Summary",
+     "rows": 50,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Oct. Summary",
+     "rows": 50,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Nov. 2019",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Dec. 2019",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    }
+   ]
+  },
+  {
+   "file": "permits-2020.xls",
+   "sha256": "163ac246111afafee42806d441e6a06999f08906c7ed2d3c9beb243c266bcecb",
+   "role": "City of Ottawa issued permits",
+   "sheets": [
+    {
+     "sheet": "Permits 2020",
+     "rows": 12549,
+     "used": true,
+     "reason": ""
+    },
+    {
+     "sheet": "Sheet2",
+     "rows": 0,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Jan Summary",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Feb Summary",
+     "rows": 48,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Mar Summary",
+     "rows": 50,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Apr Summary",
+     "rows": 42,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "May Summary",
+     "rows": 50,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Jun Summary",
+     "rows": 56,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Jul Summary",
+     "rows": 54,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Aug Summary",
+     "rows": 50,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Sept Summary",
+     "rows": 54,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Oct Summary",
+     "rows": 48,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Nov Summary",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Dec Summary",
+     "rows": 48,
+     "used": false,
+     "reason": "summary or empty sheet"
+    }
+   ]
+  },
+  {
+   "file": "permits_2021_EN.xls",
+   "sha256": "b3528f7bc0cc02ceff31ac9a2ce64d8a10e42d031f53f3874c2fdaa3f9415b34",
+   "role": "City of Ottawa issued permits",
+   "sheets": [
+    {
+     "sheet": "Permits",
+     "rows": 14077,
+     "used": true,
+     "reason": ""
+    },
+    {
+     "sheet": "January 2021",
+     "rows": 50,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "February 2021",
+     "rows": 50,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "March 2021",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "April 2021",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "May 2021",
+     "rows": 48,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "June 2021",
+     "rows": 56,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "July 2021",
+     "rows": 50,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "August 2021",
+     "rows": 52,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "September 2021",
+     "rows": 50,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "October 2021",
+     "rows": 48,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "November 2021",
+     "rows": 50,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "December 2021",
+     "rows": 50,
+     "used": false,
+     "reason": "summary or empty sheet"
+    }
+   ]
+  }
+ ],
+ "stats": {
+  "raw_rows_read": 122799,
+  "raw_permit_records": 122786,
+  "quebec_rows_read": 53773,
+  "quebec_excluded": {
+   "tree cutting, wells and signs (not a home improvement)": 805
+  },
+  "quebec_duplicate_sheet_rows_not_read": 16340,
+  "excluded": {
+   "non-residential building type or description": 22871,
+   "plumbing-only permit": 2860,
+   "temporary, sign or cancelled permit": 9,
+   "unusable address": 5
+  },
+  "residential_rows_before_dedup": 151275,
+  "duplicates_removed": {
+   "identical row (same permit, address, date and description)": 2172,
+   "same address, same day, same project (across files)": 178,
+   "same permit number at the same address (repeated row or other sheet)": 33,
+   "revision of a permit already listed for the address": 2
+  },
+  "duplicates_removed_total": 2385,
+  "residential_permit_records": 148890,
+  "unique_properties": 118488,
+  "years_available": [
+   2006,
+   2007,
+   2008,
+   2009,
+   2010,
+   2011,
+   2012,
+   2013,
+   2014,
+   2015,
+   2016,
+   2017,
+   2018,
+   2019,
+   2020,
+   2021,
+   2022,
+   2023,
+   2024,
+   2025,
+   2026
+  ],
+  "deck_related_permits": 8690,
+  "pool_related_permits": 17832,
+  "addition_related_permits": 5811,
+  "category_counts": {
+   "new_home": 63241,
+   "garage": 20505,
+   "interior": 15832,
+   "pool": 15165,
+   "accessory": 10283,
+   "exterior": 9991,
+   "deck": 8690,
+   "basement": 6295,
+   "addition": 5811,
+   "home": 4746,
+   "porch": 3834,
+   "secondary_unit": 3506,
+   "structural": 3333,
+   "balcony": 3199,
+   "hot_tub": 2522,
+   "other": 1465,
+   "sunroom": 1460,
+   "fireplace": 1131,
+   "covered_structure": 823,
+   "fire_repair": 700,
+   "gazebo": 259,
+   "pool_house": 145,
+   "pergola": 76,
+   "cabana": 42,
+   "greenhouse": 14,
+   "outdoor_kitchen": 5
+  },
+  "primary_counts": {
+   "new_home": 63084,
+   "pool": 15096,
+   "accessory": 9867,
+   "deck": 8690,
+   "exterior": 7911,
+   "interior": 7550,
+   "basement": 5844,
+   "addition": 4811,
+   "home": 4746,
+   "garage": 3977,
+   "porch": 3610,
+   "secondary_unit": 3139,
+   "structural": 2791,
+   "hot_tub": 2333,
+   "other": 1465,
+   "sunroom": 1316,
+   "fireplace": 875,
+   "covered_structure": 557,
+   "balcony": 553,
+   "fire_repair": 309,
+   "gazebo": 206,
+   "pool_house": 83,
+   "cabana": 39,
+   "pergola": 33,
+   "greenhouse": 5
+  },
+  "action_counts": {
+   "new": 118019,
+   "alteration": 21166,
+   "demolition": 3249,
+   "replacement": 2971,
+   "repair": 2419,
+   "extension": 825,
+   "removed": 241
+  },
+  "confidence_counts": {
+   "high": 146643,
+   "low": 1465,
+   "medium": 782
+  },
+  "records_for_review": 285,
+  "earliest_permit": "2006-01",
+  "latest_permit": "2026-10-30",
+  "missing_issue_date": 0,
+  "supplement_records_kept": 3046,
+  "quebec_records_kept": 54068,
+  "quebec_properties": 35677,
+  "by_year": {
+   "2006": {
+    "city": 0,
+    "supplement": 0,
+    "quebec": 4804
+   },
+   "2007": {
+    "city": 0,
+    "supplement": 0,
+    "quebec": 4776
+   },
+   "2008": {
+    "city": 0,
+    "supplement": 0,
+    "quebec": 4780
+   },
+   "2009": {
+    "city": 0,
+    "supplement": 0,
+    "quebec": 5160
+   },
+   "2010": {
+    "city": 0,
+    "supplement": 0,
+    "quebec": 5547
+   },
+   "2011": {
+    "city": 4661,
+    "supplement": 0,
+    "quebec": 4896
+   },
+   "2012": {
+    "city": 7634,
+    "supplement": 0,
+    "quebec": 4946
+   },
+   "2013": {
+    "city": 7779,
+    "supplement": 0,
+    "quebec": 4370
+   },
+   "2014": {
+    "city": 0,
+    "supplement": 334,
+    "quebec": 4385
+   },
+   "2015": {
+    "city": 0,
+    "supplement": 335,
+    "quebec": 4348
+   },
+   "2016": {
+    "city": 7992,
+    "supplement": 0,
+    "quebec": 4125
+   },
+   "2017": {
+    "city": 7827,
+    "supplement": 0,
+    "quebec": 0
+   },
+   "2018": {
+    "city": 8732,
+    "supplement": 0,
+    "quebec": 0
+   },
+   "2019": {
+    "city": 9454,
+    "supplement": 0,
+    "quebec": 364
+   },
+   "2020": {
+    "city": 10319,
+    "supplement": 0,
+    "quebec": 611
+   },
+   "2021": {
+    "city": 11386,
+    "supplement": 0,
+    "quebec": 421
+   },
+   "2022": {
+    "city": 9405,
+    "supplement": 0,
+    "quebec": 288
+   },
+   "2023": {
+    "city": 6587,
+    "supplement": 0,
+    "quebec": 0
+   },
+   "2024": {
+    "city": 0,
+    "supplement": 1034,
+    "quebec": 0
+   },
+   "2025": {
+    "city": 0,
+    "supplement": 679,
+    "quebec": 147
+   },
+   "2026": {
+    "city": 0,
+    "supplement": 664,
+    "quebec": 100
+   }
+  },
+  "lookup_db_bytes_gz": 3553547,
+  "lookup_db_bytes_raw": 30523324
+ }
+}

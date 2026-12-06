@@ -7,3 +7,9 @@ preview/
 .env*
 
 redirects.caddy
+
+# Property Insights: original City spreadsheets and the internal cleaned files stay local (see data/property-insights/README.md)
+data/property-insights/raw/
+data/property-insights/processed/
+.pi-outbox/
+__pycache__/

@@ -8,6 +8,7 @@ import path from 'node:path'
 import { BRAND, ORIGIN, PHOTOS } from './site'
 import { href, imgSrc } from './lib'
 import { Document, Crumbs, crumbLd, EstimateSection, Btn, Arrow, Eyebrow, type Meta } from './ui'
+import { PropertyInsightsPromo } from './property-insights'
 
 export type BlogPost = { slug: string; path: string; title: string; description: string; h1: string; date: string; cover: string; coverAlt: string; keyword: string; category: string; status: string; body: string; words: number; faqs: [string, string][] }
 const DIR = path.resolve('content/posts')
@@ -109,6 +110,7 @@ export function NewPost({ post }: { post: BlogPost }) {
           <div className="mt-8 divide-y divide-graphite/10 border-y border-graphite/10">{post.faqs.map(([q, a]) => <details key={q} className="group py-5"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[17px] font-semibold">{q}<span className="text-bronze-dark transition group-open:rotate-45">+</span></summary><p className="mt-3 text-[16px] leading-relaxed text-graphite/75">{inline(a)}</p></details>)}</div>
         </div></section>
       ) : null}
+      {/deck|railing|pool|backyard/i.test(post.keyword + ' ' + post.title) ? <PropertyInsightsPromo /> : null}
       <EstimateSection photo={PHOTOS.luxuryCovered} />
     </Document>
   )

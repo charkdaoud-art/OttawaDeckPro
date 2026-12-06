@@ -1,0 +1,295 @@
+/* /property-insights: homeowner property history, deck age, condition check, preliminary pricing and report.
+   Aliases /deck-age and /property-history are 301s (content/collections/redirects.json); /d is the postcard short link (Caddyfile).
+   Lookups run on the server (server/property.mjs). The page never contains permit data; results are drawn by
+   assets/property-insights.js after a single-address lookup. The calculator and the estimate form are the site's
+   existing components, unchanged. Property Insights analytics events are prepared but switched off (see the script). */
+import React from 'react'
+import { Document, Eyebrow, Btn, Arrow, Img, EstimateSection, FaqBlock, faqLd, Crumbs, crumbLd, Svg } from './ui'
+import { PHOTOS, ORIGIN, BRAND } from './site'
+import { DeckCalculator, CalcIntro, PRELIM_NOTE } from './calculator'
+import { CTX, asset, imgSrc, href } from './lib'
+import settingsJson from '../content/collections/settings.json'
+
+export const PI_PATH = '/property-insights'
+import pricingJson from '../content/collections/pricing.json'
+const MAT_NOTE: Record<string, string> = { pt: 'Lowest upfront cost. Needs regular staining or sealing.', cedar: 'Natural wood look. Needs regular finishing.', composite: 'No staining or sealing. Capped boards resist fading and stains.', pvc: 'All-synthetic boards. Lightest and most moisture resistant.' }
+const MATS = (pricingJson as any).materials.map((m: any) => ({ label: m.label, low: m.low, high: m.high, plus: m.plus, note: MAT_NOTE[m.id] || '' }))
+const RATING = (settingsJson as any).googleRating as { value: string; count: string }
+const CONSENT_TEXT = 'Yes, send me occasional deck planning tips, project ideas and offers from Ottawa Deck Pro by email. I can unsubscribe at any time.' // same wording as server/property.mjs (CONSENT_VERSION pi-consent-2026-12-06)
+export const PI_LICENCE = 'Contains information licensed under the Open Government Licence – City of Ottawa.' // City of Ottawa Open Data licence 2.0 attribution statement, as published
+
+export const PI_FAQ: [string, string][] = [
+  ['How do I find out how old my deck is?', 'A deck permit is one of the best clues. Enter your address above to see when a deck permit was issued for your property, if one is on record. The permit year is when the City approved the work, so the deck itself was usually built in the same season or soon after. If the deck has been rebuilt since, or was built without a permit, the record will not tell the whole story. Previous owners, home inspection reports and the materials themselves can fill the gaps.'],
+  ['Does a permit record mean the work was completed?', 'No. A permit is issued before construction starts. The records show that the City issued a permit for a project at that address, not that the work was finished, inspected or built exactly as described. That is why we call them recorded permit events.'],
+  ['Why can’t I find any records for my address?', 'Records may be missing for many reasons: the work happened before 2011 or in a year we do not have yet, it was filed under a different address format or unit number, or it did not need a permit. In Ottawa, a low ground-level deck often does not need a building permit at all. No record does not mean no improvements were ever made. You can still use the condition check, the cost calculator and the free report.'],
+  ['Which years and areas do the records cover?', 'Ottawa: City of Ottawa building permit data from July 2011 to October 2026. Years 2014 and 2015 include deck permits only, and 2024 to 2026 include selected permit types only. Gatineau: residential permits from 2006 to 2016, plus selected months of 2019 to 2022 and 2025. Cantley: selected months of 2026. We add new years as they are published.'],
+  ['Why do you ask for my email?', 'You can see how many records we found for your address right away. To unlock the full personalized report, we ask for your first name and email: your results open on the page and we email you a copy to keep, with a private link that works for 30 days. Marketing emails are a separate choice, off by default, and you can unsubscribe at any time. The lookup itself does not save your address.'],
+  ['When should I replace my deck instead of repairing it?', 'It depends on the structure, not just the boards. Soft or rotting framing, loose railings, unstable stairs, sagging or movement are signs to have the deck professionally assessed. If the frame and footings are sound, new boards and railings (resurfacing) can be an option. If they are not, or you want a different size or layout, replacement usually makes more sense. Our condition check gives you a preliminary recommendation in about a minute.'],
+  ['Do I need a permit to replace my deck in Ottawa?', 'It depends mainly on how high the deck is above the ground and whether it is attached to the house. Our guide to [deck permits in Ottawa](/post/deck-permit-ottawa) explains the rules in plain English. We handle permits for the projects we build.'],
+]
+
+const TRUST = ['Free property insights', 'No obligation', 'Based on publicly available City of Ottawa building permit records', 'Personalized outdoor living recommendations', 'Locally owned and family operated', 'Now including Gatineau and Cantley']
+
+const Q = ({ name, label, opts, hint }: { name: string; label: string; opts: [string, string][]; hint?: string }) => (
+  <fieldset className="pi-q" data-q={name}>
+    <legend>{label}</legend>
+    {hint ? <p className="pi-q-hint">{hint}</p> : null}
+    <div className="pi-chips">{opts.map(([v, l]) => <label key={v} className="pi-chip"><input type="radio" name={name} value={v} /><span>{l}</span></label>)}</div>
+  </fieldset>
+)
+
+// idea card photos (real Ottawa Deck Pro projects from the photo library)
+const PI_PHOTOS = () => Object.fromEntries(Object.entries({ assess: PHOTOS.before1, upgrade: PHOTOS.riserLights, pool: PHOTOS.pool, connect: PHOTOS.afterCovered, covered: PHOTOS.litScreenPorch, newbuild: PHOTOS.twoLevel, new: PHOTOS.groundComposite, lighting: PHOTOS.litStairs }).map(([k, p]) => [k, { src: imgSrc(p.file), alt: p.alt }]))
+
+export function PropertyInsightsPage({ demo }: { demo?: object }) {
+  const url = ORIGIN + PI_PATH
+  const trail: [string, string][] = [['Home', '/'], ['Property Insights', PI_PATH]]
+  const meta = {
+    title: 'Property Insights: How Old Is My Deck? | Ottawa Deck Pro',
+    desc: 'Look up your Ottawa home’s recorded building permit history, see when your deck permit was issued, check your deck’s condition and get preliminary replacement pricing. Free.',
+    canonical: url,
+    og: ORIGIN + '/img/property-insights-how-old-is-your-deck-ottawa.jpg',
+    extraLd: [
+      { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Ottawa Deck Pro Property Insights', url, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' }, provider: { '@type': 'LocalBusiness', '@id': ORIGIN + '/#business', name: BRAND.name }, description: 'Free tool for Ottawa homeowners: recorded building permit history, deck permit age, a deck condition check and preliminary deck pricing.' },
+      crumbLd(trail), faqLd(PI_FAQ),
+    ],
+  }
+  return (
+    <Document meta={meta}>
+      {/* HERO + ADDRESS SEARCH */}
+      <section className="pi-hero relative isolate overflow-hidden bg-charcoal text-ivory">
+        <div className="absolute inset-0 -z-10"><Img photo={PHOTOS.aerialDeck} eager className="h-full w-full object-cover opacity-45" /></div>
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-charcoal/80 via-charcoal/70 to-charcoal" />
+        <div className="mx-auto max-w-[1440px] px-5 pb-14 pt-32 lg:px-10 lg:pb-20 lg:pt-40">
+          <Crumbs trail={trail} />
+          <div className="mt-6 grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-end">
+            <div className="reveal">
+              <p className="eyebrow text-bronze-light">Property Insights</p>
+              <h1 className="mt-4 font-display text-[clamp(2.4rem,6vw,5rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">What does your property’s history reveal?</h1>
+              <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-ivory/80">Discover your home’s recorded improvement history, find out how old your deck could be, and explore your backyard’s potential.</p>
+              <ul className="pi-trust mt-8">{TRUST.map((t) => <li key={t}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>{t}</li>)}</ul>
+            </div>
+            <form className="pi-search reveal" id="pi-search" noValidate data-pi-search autoComplete="on">
+              <p className="pi-search-k"><span className="ef-dot" />Free personalized report</p>
+              <ol className="pi-howto"><li><b>1</b>Enter your address</li><li><b>2</b>See what’s on record</li><li><b>3</b>Unlock your full report with your name and email</li></ol>
+              <label className="pi-field">
+                <span>Your street address</span>
+                <span className="pi-input"><Svg k="pin" /><input name="street" type="text" required autoComplete="street-address" placeholder="e.g. 123 Maple Crescent" maxLength={120} enterKeyHint="search" aria-describedby="pi-search-help" /></span>
+              </label>
+              <details className="pi-more">
+                <summary>Add a unit number or postal code (optional)</summary>
+                <div className="pi-more-grid">
+                  <label className="pi-field"><span>Unit</span><span className="pi-input"><input name="unit" type="text" maxLength={8} placeholder="e.g. 4" autoComplete="address-line2" /></span></label>
+                  <label className="pi-field"><span>Postal code</span><span className="pi-input"><input name="postal" type="text" maxLength={7} placeholder="K2S 1A1" autoComplete="postal-code" /></span></label>
+                </div>
+              </details>
+              <label className="pi-confirm"><input type="checkbox" name="confirm" required /><span>I own, live at, or am authorized to research this property.</span></label>
+              <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden="true" />
+              <button type="submit" className="ef-submit pi-go">Discover My Property <Arrow /></button>
+              <p className="pi-status" role="status" aria-live="polite" data-pi-status id="pi-search-help">We show how many records we found right away. Your first name and email unlock the full report, which we also email to you.</p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      {CTX.preview && demo ? <div className="pi-demo" data-pi-demo-bar><b>Preview demo.</b> This preview runs without the server, using invented test addresses. Try <button type="button" data-pi-try="20 Testmulti Ave">20 Testmulti Ave</button> <button type="button" data-pi-try="40 Testpool Dr">40 Testpool Dr</button> <button type="button" data-pi-try="50 Testreno Way">50 Testreno Way</button> <button type="button" data-pi-try="999 Testnowhere Rd">999 Testnowhere Rd</button></div> : null}
+
+      {/* RESULTS (filled by assets/property-insights.js) */}
+      <section id="pi-results" className="pi-results bg-ivory" hidden aria-live="polite" tabIndex={-1}>
+        <div className="mx-auto max-w-[1180px] px-5 py-12 lg:px-10 lg:py-16" data-pi-results />
+      </section>
+
+      {/* HOW IT WORKS (always visible; doubles as the explainer before a search) */}
+      <section className="bg-white" id="how-it-works">
+        <div className="mx-auto max-w-[1180px] px-5 py-14 lg:px-10 lg:py-20">
+          <div className="max-w-2xl"><Eyebrow>How it works</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-bold leading-tight tracking-tight">From your address to a plan, in four steps.</h2></div>
+          <ol className="pi-steps mt-10">
+            {[
+              ['Discover', 'See the building permits recorded for your property, including any deck permits.'],
+              ['Assess', 'Answer ten quick questions about your deck for a preliminary recommendation.'],
+              ['Price', 'Explore what a new or replacement deck could cost today, with our deck cost calculator.'],
+              ['Plan', 'Get your free report by email, or talk to our team about your project.'],
+            ].map(([t, d], i) => <li key={t} className="reveal"><span>{String(i + 1).padStart(2, '0')}</span><b>{t}</b><p>{d}</p></li>)}
+          </ol>
+        </div>
+      </section>
+
+      {/* CONDITION CHECK */}
+      <section id="assess" className="bg-sand/60">
+        <div className="mx-auto grid max-w-[1180px] gap-10 px-5 py-14 lg:grid-cols-[0.8fr_1.2fr] lg:px-10 lg:py-20">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <Eyebrow>Deck condition check</Eyebrow>
+            <h2 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-bold leading-tight tracking-tight">How is your deck holding up?</h2>
+            <p className="mt-5 text-[16.5px] leading-relaxed text-graphite/75">Works with or without a permit record. Ten quick questions, and you get a preliminary recommendation based on clear rules: maintenance, repairs, resurfacing, replacement or a new deck.</p>
+            <div className="mt-7 overflow-hidden rounded-[22px]"><Img photo={PHOTOS.beforeStorey} className="aspect-[4/3] w-full object-cover" sizes="(min-width:1024px) 34vw, 100vw" /></div>
+            <p className="mt-3 text-[13px] text-graphite/55">A weathered second-storey deck before our crew rebuilt it.</p>
+          </div>
+          <form className="pi-assess" data-pi-assess noValidate>
+            <div className="pi-assess-bar" aria-hidden="true"><span data-pi-assess-bar /></div>
+            <Q name="has" label="1. Do you currently have a deck?" opts={[['yes', 'Yes'], ['no', 'No'], ['unsure', 'Not sure']]} />
+            <div data-pi-if-deck>
+              <Q name="age" label="2. Approximately how old is it?" hint="Your permit year can help, if one was found above." opts={[['0-5', 'Under 5 years'], ['5-10', '5 to 10 years'], ['10-15', '10 to 15 years'], ['15-20', '15 to 20 years'], ['20+', 'Over 20 years'], ['unknown', 'Not sure']]} />
+              <Q name="material" label="3. What is the decking made of?" opts={[['pt', 'Pressure-treated wood'], ['cedar', 'Cedar'], ['composite', 'Composite'], ['pvc', 'PVC'], ['unknown', 'Not sure']]} />
+              <Q name="boards" label="4. Are boards cracked, splintered or deteriorating?" opts={[['none', 'No'], ['some', 'A few'], ['many', 'Many']]} />
+              <Q name="rot" label="5. Is there visible rot or soft wood?" opts={[['none', 'No'], ['some', 'In spots'], ['widespread', 'In many places']]} />
+              <Q name="rail" label="6. Are any railings loose?" opts={[['no', 'No'], ['yes', 'Yes']]} />
+              <Q name="stairs" label="7. What shape are the stairs in?" opts={[['fine', 'Solid'], ['worn', 'Worn'], ['unstable', 'Damaged or unstable'], ['none', 'No stairs']]} />
+              <Q name="move" label="8. Any movement, sagging or uneven surfaces?" opts={[['no', 'No'], ['some', 'A little'], ['yes', 'Yes, noticeable']]} />
+              <Q name="upkeep" label="9. Is maintenance becoming a problem?" opts={[['no', 'No'], ['some', 'Somewhat'], ['lots', 'Yes, it is a lot of work']]} />
+            </div>
+            <Q name="layout" label="10. Are you thinking about changing the layout or size?" opts={[['no', 'No'], ['maybe', 'Maybe'], ['yes', 'Yes']]} />
+            <button type="submit" className="btn btn-dark mt-2 w-full justify-center">See my recommendation <Arrow /></button>
+            <p className="pi-small">Have photos? Add them to your estimate request below. They go straight to our team with your request.</p>
+            <div className="pi-assess-out" data-pi-assess-out hidden tabIndex={-1} aria-live="polite" />
+            <details className="pi-rules">
+              <summary>How the recommendation is worked out</summary>
+              <ul>
+                <li>No deck: new deck construction.</li>
+                <li>Noticeable movement, damaged or unstable stairs, loose railings or widespread rot are treated as possible structural concerns. We recommend a professional assessment and ask you to avoid using the affected area until then.</li>
+                <li>Points add up for board damage, rot, railings, stairs, movement, maintenance and age. Low totals point to maintenance, middle totals to repairs, and high totals or an older deck with wear to replacement.</li>
+                <li>Worn boards or heavy upkeep with no structural concerns point to resurfacing, if the frame passes a professional check.</li>
+                <li>A new size or layout points to replacement.</li>
+              </ul>
+              <p>This is a preliminary recommendation based on your answers. It is not a structural inspection and it never confirms that a deck is safe.</p>
+            </details>
+          </form>
+        </div>
+      </section>
+
+      {/* COST: the site's existing calculator, unchanged */}
+      <section id="pi-cost" className="calc-band text-ivory">
+        <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+          <DeckCalculator id="pi-calc" target="#estimate" intro={<CalcIntro eyebrow="Plan your investment" title="What would your new deck cost today?" text="Choose a size, material, railing and stairs for a preliminary budget. Same pricing as our deck cost calculator." points={['Pressure-treated, cedar, composite or PVC', 'Railings and stairs included', 'No personal information required', 'Complimentary project guidance']} />} />
+          <p className="mx-auto mt-6 max-w-3xl text-center text-[13px] leading-relaxed text-ivory/55">Lighting, privacy screens, covered structures and other upgrades are priced in your detailed estimate. All figures are preliminary budget estimates, subject to site conditions, design, structural requirements and final scope.</p>
+        </div>
+      </section>
+
+      {/* REPORT */}
+      <section id="report" className="bg-ivory">
+        <div className="mx-auto grid max-w-[1180px] gap-10 px-5 py-14 lg:grid-cols-[1fr_1fr] lg:items-center lg:px-10 lg:py-20">
+          <div>
+            <Eyebrow>Free report and planning guide</Eyebrow>
+            <h2 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-bold leading-tight tracking-tight">Your property. Your possibilities. Your personalized report.</h2>
+            <p className="mt-4 text-[16px] leading-relaxed text-graphite/70">Finished the condition check or the calculator? Send yourself an updated report with your answers and preliminary price. No records found? You still get the planning guide, material comparison and next steps.</p>
+            <ul className="check-list mt-6">
+              {['Your recorded improvement timeline and deck permit history', 'Approximate deck age and your condition check results', 'Maintenance, resurfacing or replacement considerations', 'Material comparison and your preliminary price', 'Backyard ideas, project inspiration and a 2027 planning guide'].map((t) => <li key={t}>{t}</li>)}
+            </ul>
+          </div>
+          <form className="pi-report ef" data-pi-report noValidate>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="field ef-field"><span>First name<i aria-hidden="true"> *</i></span><span className="ef-input"><Svg k="user" /><input name="first" type="text" autoComplete="given-name" required maxLength={60} placeholder="First name" /></span></label>
+              <label className="field ef-field"><span>Phone (optional)</span><span className="ef-input"><Svg k="phone" /><input name="phone" type="tel" autoComplete="tel" inputMode="tel" maxLength={30} placeholder="613-555-0123" /></span></label>
+              <label className="field ef-field sm:col-span-2"><span>Email<i aria-hidden="true"> *</i></span><span className="ef-input"><Svg k="mail" /><input name="email" type="email" autoComplete="email" required maxLength={200} placeholder="you@email.com" /></span></label>
+            </div>
+            <label className="pi-consent"><input type="checkbox" name="consent" value="yes" /><span>{CONSENT_TEXT}</span></label>
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden="true" />
+            <button type="submit" className="ef-submit">Email my free report <Arrow /></button>
+            <p className="pi-small">You will get your report whether or not you tick the box. Sent by Ottawa Deck Pro, {BRAND.street}, Ottawa, ON, {BRAND.phone}, {BRAND.email}. Marketing emails include an unsubscribe link. The report includes the address you searched.</p>
+            <p className="form-status" role="status" aria-live="polite" data-pi-report-status />
+          </form>
+        </div>
+      </section>
+
+      {/* EDUCATION */}
+      <section className="bg-white">
+        <div className="mx-auto max-w-[1180px] px-5 py-14 lg:px-10 lg:py-20">
+          <div className="grid gap-12 lg:grid-cols-2">
+            <div>
+              <Eyebrow>What the records can tell you</Eyebrow>
+              <h2 className="mt-4 font-display text-[clamp(1.7rem,3vw,2.5rem)] font-bold leading-tight tracking-tight">How old is my deck, really?</h2>
+              <div className="prose-odp mt-5 space-y-4 text-[16px] leading-relaxed text-graphite/80">
+                <p>When a deck needs a building permit in Ottawa, the City records the address, the type of project and the date the permit was issued. That date is a strong clue to when your deck was built.</p>
+                <p>It is a clue, not a certificate. A permit is issued before construction, a deck may have been rebuilt without a new permit, and many low ground-level decks never needed one. If several deck permits are on record, each one is shown so you can see the history for yourself.</p>
+                <p>Warranties are not lifespans either. How long a deck lasts depends on the framing, footings and how it was built and maintained, not just the boards. Our guide on <a href={href('/post/how-long-does-a-composite-deck-last-ottawa')} className="underline decoration-bronze underline-offset-4">how long a composite deck lasts</a> explains what to look for.</p>
+              </div>
+            </div>
+            <div>
+              <Eyebrow>When to act</Eyebrow>
+              <h2 className="mt-4 font-display text-[clamp(1.7rem,3vw,2.5rem)] font-bold leading-tight tracking-tight">Maintain, resurface or replace?</h2>
+              <div className="pi-paths mt-6">
+                {[
+                  ['Maintain', 'Cosmetic wear only. Clean, refinish wood on schedule and check railings, stairs and connections every year.'],
+                  ['Repair', 'Damage in specific spots. A professional assessment tells you whether targeted repairs will do.'],
+                  ['Resurface', 'New boards and railings on a sound frame. The structure must be professionally assessed first.'],
+                  ['Replace', 'Structural concerns, widespread wear, or a new size and layout. Start with an on-site assessment.'],
+                ].map(([t, d]) => <div key={t} className="pi-path reveal"><b>{t}</b><p>{d}</p></div>)}
+              </div>
+              <div className="mt-6 flex flex-wrap gap-3"><Btn to="#assess" variant="dark">Check my deck’s condition <Arrow /></Btn><Btn to="/decks" variant="outline">Explore deck replacement options</Btn></div>
+            </div>
+          </div>
+          <div className="mt-14 grid gap-4 sm:grid-cols-3">
+            {[PHOTOS.after1, PHOTOS.storeyEnclosure, PHOTOS.afterCovered].map((p) => <div key={p.file} className="overflow-hidden rounded-[20px]"><Img photo={p} className="aspect-[4/3] w-full object-cover" sizes="(min-width:640px) 33vw, 100vw" /></div>)}
+          </div>
+          <p className="mt-3 text-center text-[13px] text-graphite/55">Recent Ottawa Deck Pro projects. <a href={href('/gallery')} className="underline underline-offset-4">See more of our work</a></p>
+        </div>
+      </section>
+
+      <FaqBlock heading="Property Insights questions" qa={PI_FAQ} />
+
+      {/* carry results into the existing estimate form, only when the homeowner asks */}
+      <div className="bg-charcoal" id="pi-prefill-wrap" hidden data-pi-prefill-wrap>
+        <div className="mx-auto max-w-[1440px] px-5 pt-10 lg:px-10">
+          <div className="pi-prefill">
+            <p><b>Add your Property Insights to your estimate request?</b> We will fill in the project details below with your address, condition check and preliminary price. You can edit or remove anything before you send.</p>
+            <button type="button" className="btn btn-primary" data-pi-prefill>Add my results</button>
+          </div>
+        </div>
+      </div>
+      <EstimateSection heading="Discuss your backyard transformation." sub="Request a professional deck assessment, explore replacement options or start planning a new deck. Reply within 24 hours." />
+
+      <section className="bg-charcoal text-ivory/55">
+        <div className="mx-auto max-w-[1180px] px-5 pb-10 pt-2 text-[12.5px] leading-relaxed lg:px-10">
+          <p>{PI_LICENCE} Source: <a href="https://www.ottawa.ca/opendata" className="underline underline-offset-4" rel="noopener">City of Ottawa Open Data</a>, building permits issued July 2011 to October 2026. Gatineau and Cantley: permit lists published by the Ville de Gatineau and the Municipalité de Cantley. Records may be incomplete and are shown for information only. They are not a property inspection, title search or legal record. Ottawa Deck Pro is not affiliated with the City of Ottawa or any municipality. This is not an official municipal document. {PRELIM_NOTE}</p>
+        </div>
+      </section>
+
+      {CTX.preview && demo ? <script type="application/json" id="pi-demo" dangerouslySetInnerHTML={{ __html: JSON.stringify(demo).replace(/</g, '\\u003c') }} /> : null}
+      <script dangerouslySetInnerHTML={{ __html: `window.ODP_PI=${JSON.stringify({ rating: `${RATING.value} from ${RATING.count} Google reviews`, phone: BRAND.phone, phoneHref: BRAND.phoneHref, consentText: CONSENT_TEXT, preview: CTX.preview, links: { decks: href('/decks') }, photos: PI_PHOTOS(), toolUrl: ORIGIN + PI_PATH, logo: imgSrc('ottawa-deck-pro-logo.png'), coverPhoto: imgSrc(PHOTOS.luxuryCovered.file), qr: imgSrc('property-insights-qr-ottawa-deck-pro.png'), reportPhotos: [PHOTOS.frameStairs, PHOTOS.storeyEnclosure, PHOTOS.screenBbq].map((p) => imgSrc(p.file)), materials: MATS, prelim: PRELIM_NOTE, licence: PI_LICENCE })};` }} />
+      <script src={asset('assets/property-insights.js')} defer />
+    </Document>
+  )
+}
+
+/** Homepage, service page and blog promo for the tool: one component, used in several places. */
+export function PropertyInsightsPromo({ variant = 'band', dark = false }: { variant?: 'band' | 'card' | 'inline' | 'lookup'; dark?: boolean }) {
+  if (variant === 'lookup') return (
+    <section className="pi-home relative isolate overflow-hidden bg-charcoal text-ivory">
+      <div className="absolute inset-0 -z-10"><Img photo={PHOTOS.aerialDeck} className="h-full w-full object-cover opacity-35" /></div>
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-charcoal via-charcoal/85 to-charcoal/40" />
+      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-14 lg:grid-cols-[1fr_0.9fr] lg:items-center lg:px-10 lg:py-20">
+        <div className="reveal">
+          <p className="eyebrow text-bronze-light">Free tool · Property Insights</p>
+          <h2 className="mt-4 font-display text-[clamp(2.2rem,5vw,4rem)] font-extrabold leading-[1] tracking-[-0.03em]">How old is your deck?</h2>
+          <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-ivory/75">Discover your property’s recorded improvement history, assess your deck and explore what replacing it could cost today.</p>
+        </div>
+        <form className="pi-home-form reveal" action={href(PI_PATH)} data-pi-home>
+          <label className="pi-field"><span>Your street address</span><span className="pi-input"><Svg k="pin" /><input data-pi-street type="text" required autoComplete="street-address" placeholder="e.g. 123 Maple Crescent" maxLength={120} aria-label="Your street address" /></span></label>
+          <button type="submit" className="ef-submit">Discover my property <Arrow /></button>
+          <p className="mt-3 text-center text-[12.5px] text-graphite/55">Free. Your full report is unlocked with your name and email.</p>
+        </form>
+      </div>
+      <script dangerouslySetInnerHTML={{ __html: `(function(){var f=document.querySelector('[data-pi-home]');if(!f)return;f.addEventListener('submit',function(e){e.preventDefault();var v=f.querySelector('[data-pi-street]').value.trim();try{sessionStorage.setItem('pi_address',v)}catch(x){}location.href=f.getAttribute('action')})})();` }} />
+    </section>
+  )
+  if (variant === 'inline') return (
+    <p className={`pi-inline ${dark ? 'text-ivory/75' : 'text-graphite/75'}`}><b className={dark ? 'text-ivory' : 'text-graphite'}>How old is your deck?</b> Look up your home’s recorded permit history with our free <a href={href(PI_PATH)} className="underline decoration-bronze underline-offset-4">Property Insights</a> tool.</p>
+  )
+  const inner = (
+    <div className={`pi-promo reveal ${dark ? 'pi-promo-dark' : ''}`}>
+      <div className="pi-promo-copy">
+        <p className={`eyebrow ${dark ? 'text-bronze-light' : 'text-bronze-dark'}`}>Free tool · Property Insights</p>
+        <h2 className="mt-3 font-display text-[clamp(1.6rem,3vw,2.4rem)] font-bold leading-tight tracking-tight">How old is your deck?</h2>
+        <p className={`mt-3 max-w-lg text-[16px] leading-relaxed ${dark ? 'text-ivory/70' : 'text-graphite/70'}`}>Enter your address to see your home’s recorded building permits, when your deck permit was issued and what a replacement could cost today.</p>
+        <div className="mt-6 flex flex-wrap gap-3"><Btn to={PI_PATH}>Discover my property <Arrow /></Btn></div>
+      </div>
+      <div className="pi-promo-viz" aria-hidden="true">
+        <p className="pi-promo-ex">Example</p>
+        <div className="pi-promo-line"><span>2012</span><i>Deck construction permit</i></div>
+        <div className="pi-promo-line"><span>2019</span><i>Swimming pool enclosure permit</i></div>
+        <div className="pi-promo-line on"><span>{new Date().getFullYear()}</span><i>Deck permit issued about {new Date().getFullYear() - 2012} years ago</i></div>
+      </div>
+    </div>
+  )
+  if (variant === 'card') return inner
+  return <section className={dark ? 'bg-charcoal text-ivory' : 'bg-white'}><div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">{inner}</div></section>
+}

@@ -19,6 +19,16 @@
 	}
 	encode zstd gzip
 
+	# postcard short link (Property Insights, direct mail 2027): 302 so the campaign can change later.
+	# Any query on the card URL (e.g. ?v=wave1) is kept and comes first, so it can override the defaults.
+	@postcard_q {
+		path /d /d/
+		expression {query} != ""
+	}
+	redir @postcard_q /property-insights?{query}&utm_source=postcard&utm_medium=direct_mail&utm_campaign=property_insights_2027 302
+	@postcard path /d /d/
+	redir @postcard /property-insights?utm_source=postcard&utm_medium=direct_mail&utm_campaign=property_insights_2027 302
+
 	# permanent 301s, generated from content/collections/redirects.json (old Wix URLs, merged town pages)
 	import redirects.caddy
 

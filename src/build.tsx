@@ -20,6 +20,7 @@ import { execSync } from 'node:child_process'
 import metaJson from '../content/meta.json'
 import { CTX, REDIRECTS, finalPath } from './lib'
 import { QuotePage } from './quote'
+import { PropertyInsightsPage, PI_PATH } from './property-insights'
 import { ORIGIN } from './site'
 import { loadPosts, NewPost } from './blog'
 import { SeoTopicPage, ResourcesHub, builtSeoPages, hubBuilt } from './seopages'
@@ -57,6 +58,12 @@ for (const bp of loadPosts(preview)) { if (existing.includes(bp.path)) throw new
 }
 for (const p of PRODUCTS) routes.push(['/wellness/products/' + p.slug, () => <WellnessProduct p={p} />])
 routes.push(['/quote', () => <QuotePage />]) // Google Ads landing page: noindex, not linked, not in the sitemap
+// Property Insights tool. Preview builds get a demo with invented addresses (no server in the preview); production never does.
+{
+  if (routes.some(([p]) => p === PI_PATH)) throw new Error('URL conflict: ' + PI_PATH)
+  const demo = preview ? JSON.parse(execSync('node tests/property-insights/demo.mjs', { encoding: 'utf8' }).trim()) : undefined
+  routes.push([PI_PATH, () => <PropertyInsightsPage demo={demo} />])
+}
 
 // redirects: every target is a live page (one hop, no chains, no loops) and no live page is redirected away
 {
@@ -102,10 +109,11 @@ for (const [p, render] of routes) {
 fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true })
 execSync(`npx tailwindcss -c tailwind.config.cjs -i styles/input.css -o ${OUT}/assets/site.css --minify`, { stdio: 'pipe' })
 fs.copyFileSync('assets/site.js', path.join(OUT, 'assets/site.js'))
+fs.copyFileSync('assets/property-insights.js', path.join(OUT, 'assets/property-insights.js'))
 // cache-bust: every build gives site.css / site.js a new ?v= so browsers never mix old styles with new pages
 {
-  const v = crypto.createHash('md5').update(fs.readFileSync(path.join(OUT, 'assets/site.css'))).update(fs.readFileSync(path.join(OUT, 'assets/site.js'))).digest('hex').slice(0, 10)
-  const walk = (d: string) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (f.endsWith('.html')) fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/(assets\/site\.(?:css|js))(?=["'])/g, `$1?v=${v}`)) } }
+  const v = crypto.createHash('md5').update(fs.readFileSync(path.join(OUT, 'assets/site.css'))).update(fs.readFileSync(path.join(OUT, 'assets/site.js'))).update(fs.readFileSync(path.join(OUT, 'assets/property-insights.js'))).digest('hex').slice(0, 10)
+  const walk = (d: string) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (f.endsWith('.html')) fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/(assets\/(?:site\.(?:css|js)|property-insights\.js))(?=["'])/g, `$1?v=${v}`)) } }
   walk(OUT)
 }
 fs.cpSync('public/img', path.join(OUT, 'img'), { recursive: true })

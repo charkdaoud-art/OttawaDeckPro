@@ -69,6 +69,8 @@
   "/pvc-deck-stittsville": "/deck-builder-stittsville",
   "/pvc-deck-vanier": "/deck-builder-vanier",
   "/pvc-deck-westboro": "/deck-builder-westboro",
-  "/welness": "/wellness"
+  "/welness": "/wellness",
+  "/deck-age": "/property-insights",
+  "/property-history": "/property-insights"
  }
 }

@@ -13,6 +13,7 @@ import { Document, PageHero, Sections, Crumbs, crumbLd, StatsBand, Testimonials,
 import { DeckCalculator, CalcIntro, MAT_PHOTO } from './calculator'
 import { Fold, seoSwap, SeoIntro, SeoWork, SeoMore, SEO_COVER, SEO_FAM, SEO_REMOVED } from './seo'
 import { ConsultOffer, ConsultOfferCompact } from './consult'
+import { PropertyInsightsPromo } from './property-insights'
 import { Divisions, Reels, ShowroomMap, LiveFeed, CommercialSpotlight, Transformations, ProjectWizard, Team, Crew, Media, Panel, WalkReel } from './divisions'
 import { TESTIMONIALS } from './site'
 import { consultPins, pickFaqs, toQA, MoreFaqs, FaqLibrary, FAQS, FAQ_TOTAL, type Faq } from './faqs'
@@ -141,6 +142,7 @@ export function ExistingPage({ path }: { path: string }) {
         <MoreFaqs items={more} heading={`${fam.label} questions, answered`} />
         {brands ? <Brands heading={plain(brands.heading?.x || '')} /> : null}
         <RelatedAreas family={famKey!} current={area} />
+        {famKey && /deck/.test(famKey) ? <PropertyInsightsPromo /> : null}
         {consultPage ? <ConsultOfferCompact pricing={calc ? '#deck-pricing' : undefined} /> : null}
         <EstimateSection heading={plain((ss.find((x) => x.kind === 'contact') as any)?.heading?.x || '') || undefined} photo={estPhoto} />
         <CrumbsFooter trail={trail} />
@@ -276,6 +278,9 @@ export function Home() {
       </section>
 
       <TrustBar />
+
+      {/* Property Insights: homepage address lookup (src/property-insights.tsx) */}
+      <PropertyInsightsPromo variant="lookup" />
 
       {/* before/after */}
       <Transformations />

@@ -1,0 +1,490 @@
+// Property Insights API (/api/property/*). Homeowner-initiated lookups of recorded City of Ottawa building permits.
+// The permit database (server/data/property-insights.json.gz, built by tools/property-insights/ingest.py) stays on the server:
+// it is never served as a file, never listed, and each lookup returns one property only, after an exact address match.
+//
+// Env (all optional; safe defaults):
+//   PI_DB                 path to the database (default: next to this file, data/property-insights.json.gz)
+//   PI_REPORT_EMAIL       off (default) | outbox (write report emails to PI_OUTBOX, for local review) | live (send through Brevo)
+//   PI_OUTBOX             folder for outbox mode (default ./.pi-outbox)
+//   PI_BREVO_LIST_ID      Brevo list for homeowners who opt in to marketing (only used in live mode)
+//   PI_SECRET             signing secret for lookup tokens (default: derived from BREVO_API_KEY or random per process)
+// Nothing here touches the estimate form, Jobber, GA4, Google Ads or attribution.
+import fs from 'node:fs'
+import zlib from 'node:zlib'
+import crypto from 'node:crypto'
+import path from 'node:path'
+
+const HERE = path.dirname(new URL(import.meta.url).pathname)
+const SITE = 'https://www.ottawadeckpro.ca'
+const PHONE = '613-639-1744'
+const MODE = ['off', 'outbox', 'live'].includes(process.env.PI_REPORT_EMAIL) ? process.env.PI_REPORT_EMAIL : 'off'
+const OUTBOX = process.env.PI_OUTBOX || path.resolve('.pi-outbox')
+const LIST_ID = Number(process.env.PI_BREVO_LIST_ID || 0)
+const BREVO = process.env.BREVO_BASE || 'https://api.brevo.com/v3'
+const CONSENT_VERSION = 'pi-consent-2026-12-06'
+export const CONSENT_TEXT = 'Yes, send me occasional deck planning tips, project ideas and offers from Ottawa Deck Pro by email. I can unsubscribe at any time.'
+
+function readKey(raw) {
+  raw = String(raw || '').trim()
+  if (!raw || raw.startsWith('xkeysib-')) return raw
+  try { const j = JSON.parse(Buffer.from(raw, 'base64').toString('utf8')); if (j && j.api_key) return String(j.api_key) } catch {}
+  return raw
+}
+const KEY = readKey(process.env.BREVO_API_KEY)
+const SECRET = crypto.createHash('sha256').update('odp-property-insights:' + (process.env.PI_SECRET || KEY || crypto.randomBytes(32).toString('hex'))).digest()
+const UNSUB_SECRET = crypto.createHash('sha256').update('odp-unsub:' + KEY).digest() // same scheme as api.mjs, so /api/unsubscribe accepts it
+
+// ---------- database ----------
+let DB = null, DB_ERR = null
+function db() {
+  if (DB || DB_ERR) return DB
+  const cands = [process.env.PI_DB, path.join(HERE, 'data/property-insights.json.gz'), path.join(HERE, 'property-insights.json.gz')].filter(Boolean)
+  for (const f of cands) {
+    try { DB = JSON.parse(zlib.gunzipSync(fs.readFileSync(f)).toString('utf8')); DB.file = path.basename(f); console.log('property insights db', Object.keys(DB.props).length, 'properties'); return DB } catch (e) { DB_ERR = e.message }
+  }
+  console.error('property insights db not loaded:', DB_ERR)
+  return null
+}
+export const status = () => { const d = db(); return d ? { loaded: true, properties: Object.keys(d.props).length, generated: d.generated, coverage: d.coverage, reportEmail: MODE, list: !!LIST_ID } : { loaded: false, error: DB_ERR, reportEmail: MODE } }
+
+// ---------- address normalisation (mirrors tools/property-insights/ingest.py) ----------
+const SUFFIX = { STREET: 'ST', ST: 'ST', AVENUE: 'AVE', AVE: 'AVE', AV: 'AVE', DRIVE: 'DR', DR: 'DR', ROAD: 'RD', RD: 'RD', CRESCENT: 'CRES', CRES: 'CRES', CR: 'CRES', CRESC: 'CRES', WAY: 'WAY', PRIVATE: 'PRIV', PRIV: 'PRIV', PVT: 'PRIV', CIRCLE: 'CIR', CIR: 'CIR', CIRC: 'CIR', CIRCUIT: 'CIR', COURT: 'CRT', CRT: 'CRT', CT: 'CRT', PLACE: 'PL', PL: 'PL', LANE: 'LANE', LN: 'LANE', LA: 'LANE', TERRACE: 'TERR', TERR: 'TERR', TER: 'TERR', RIDGE: 'RIDGE', RDG: 'RIDGE', WALK: 'WALK', BOULEVARD: 'BLVD', BLVD: 'BLVD', BOUL: 'BLVD', HEIGHTS: 'HTS', HTS: 'HTS', HGTS: 'HTS', GROVE: 'GROVE', GR: 'GROVE', GRV: 'GROVE', ROW: 'ROW', MEWS: 'MEWS', DRIVEWAY: 'DRWY', DRWY: 'DRWY', PROMENADE: 'PROM', PROM: 'PROM', TRAIL: 'TRAIL', TRL: 'TRAIL', TR: 'TRAIL', GATE: 'GATE', GT: 'GATE', BAY: 'BAY', PARKWAY: 'PKY', PKY: 'PKY', PKWY: 'PKY', GARDENS: 'GDNS', GARDEN: 'GDNS', GDN: 'GDNS', GDNS: 'GDNS', SQUARE: 'SQ', SQ: 'SQ', PARK: 'PK', PK: 'PK', LOOP: 'LOOP', CANYON: 'CANYON', KEY: 'KEY', LINE: 'LINE', SIDEROAD: 'SDRD', SDRD: 'SDRD', HIGHWAY: 'HWY', HWY: 'HWY', CONCESSION: 'CONC', CONC: 'CONC', COMMON: 'CMN', CMN: 'CMN', CLOSE: 'CLOSE', GREEN: 'GRN', GRN: 'GRN', GLEN: 'GLEN', VIEW: 'VIEW', VISTA: 'VISTA', HOLLOW: 'HOLLOW', LANDING: 'LANDNG', LANDNG: 'LANDNG', POINT: 'PT', PT: 'PT', HILL: 'HILL', HEATH: 'HEATH', CROSSING: 'CROSS', CROSS: 'CROSS', RUN: 'RUN', PATH: 'PATH', END: 'END', MANOR: 'MANOR', WOOD: 'WOOD' }
+const DIRS = { N: 'N', NORTH: 'N', S: 'S', SOUTH: 'S', E: 'E', EAST: 'E', W: 'W', WEST: 'W' }
+
+const FR_PREFIX = { RUE: 'RUE', CHEMIN: 'CH', CH: 'CH', AVENUE: 'AV', AV: 'AV', BOULEVARD: 'BOUL', BOUL: 'BOUL', BD: 'BOUL', PROMENADE: 'PROM', PROM: 'PROM', PLACE: 'PL', CROISSANT: 'CROIS', CROIS: 'CROIS', COURS: 'COURS', COUR: 'COUR', VOIE: 'VOIE', PRIVE: 'PRIVE', IMPASSE: 'IMP', IMP: 'IMP', MONTEE: 'MONTEE', ALLEE: 'ALLEE', RANG: 'RANG', ROUTE: 'RTE', RTE: 'RTE', CARRE: 'CARRE', TERRASSE: 'TSSE', SENTIER: 'SENT', PASSAGE: 'PASS', COTE: 'COTE', QUAI: 'QUAI' }
+const FR_DIRS = { EST: 'E', OUEST: 'O', NORD: 'N', SUD: 'S', E: 'E', O: 'O', N: 'N', S: 'S' }
+const ARTICLES = /^(?:DE LA |DE L'|DE L |DES |DU |DE |D'|D |LA |LE |LES |L'|L )/
+export const deaccent = (t) => String(t || '').normalize('NFKD').replace(/[̀-ͯ]/g, '')
+const saint = (c) => c.replace(/^SAINT /, 'ST ').replace(/^SAINTE /, 'STE ')
+
+/** Mirrors norm_street() in tools/property-insights/ingest.py exactly (English suffix style and French prefix style). */
+export function normStreet(road) {
+  let r = deaccent(road).toUpperCase().replace(/’/g, "'").replace(/[.,]/g, ' ').replace(/-/g, ' ').replace(/[^A-Z0-9' /]/g, ' ').replace(/\s+/g, ' ').trim()
+  if (!r) return { full: '', core: '', suffix: '', dir: '' }
+  const w = r.split(' ')
+  if (w.length > 1 && FR_PREFIX[w[0]] && !SUFFIX[w[w.length - 1]]) {
+    const prefix = FR_PREFIX[w[0]], rest = w.slice(1)
+    let dir = ''
+    if (rest.length > 1 && FR_DIRS[rest[rest.length - 1]]) dir = FR_DIRS[rest.pop()]
+    let core = rest.join(' ')
+    for (;;) { const c2 = core.replace(ARTICLES, ''); if (c2 === core || !c2) break; core = c2 }
+    core = saint(core.replace(/'/g, ' ').trim())
+    return { full: [prefix, core, dir].filter(Boolean).join(' '), core, suffix: prefix, dir, fr: true }
+  }
+  let dir = '', suffix = ''
+  if (w.length > 2 && DIRS[w[w.length - 1]]) dir = DIRS[w.pop()]
+  if (w.length > 1 && SUFFIX[w[w.length - 1]]) suffix = SUFFIX[w.pop()]
+  let core = w.join(' ').replace(/'/g, ' ').replace(/\s+/g, ' ').trim()
+  core = saint(core.replace(/^MOUNT /, 'MT '))
+  return { full: [core, suffix, dir].filter(Boolean).join(' '), core, suffix, dir }
+}
+export const normPostal = (p) => { const s = String(p || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return /^[A-Z]\d[A-Z]\d[A-Z]\d$/.test(s) ? s.slice(0, 3) + ' ' + s.slice(3) : '' }
+
+/** "Unit 5, 39 Main Street West, Ottawa ON K2S 1P1" | "5-39 Main St" | "39 Main St #5" -> { num:'39', unit:'5', street:{...}, postal:'K2S 1P1' } */
+const ON_CITIES = 'OTTAWA|KANATA|NEPEAN|ORLEANS|STITTSVILLE|BARRHAVEN|MANOTICK|GLOUCESTER|CUMBERLAND|RICHMOND|CARP|GREELY|OSGOODE|METCALFE|NAVAN|NORTH GOWER|DUNROBIN|CONSTANCE BAY|VANIER|ROCKCLIFFE|RIVERSIDE SOUTH|FINDLAY CREEK|WESTBORO'
+const QC_CITIES = 'GATINEAU|AYLMER|HULL|BUCKINGHAM|MASSON ANGERS|MASSON|ANGERS|CANTLEY'
+export function parseAddress(input, unitField = '', postalField = '') {
+  const raw = deaccent(input).toUpperCase().replace(/\s+/g, ' ').trim().slice(0, 160)
+  let postal = normPostal(postalField)
+  let s = raw
+  const pm = /\b([A-Z]\d[A-Z])\s?(\d[A-Z]\d)\b/.exec(s)
+  if (pm) { postal = postal || pm[1] + ' ' + pm[2]; s = s.replace(pm[0], ' ') }
+  s = s.replace(/,?\s*\b(ON|ONT|ONTARIO|QC|QUE|QUEBEC|CANADA)\b\.?\s*$/g, ' ').replace(/\s+/g, ' ').trim()
+  let city = ''
+  const cm = new RegExp(`(?:,|\\s)\\s*(${ON_CITIES}|${QC_CITIES})\\s*(?:,.*)?$`).exec(s)
+  const withCity = cm ? s.slice(0, cm.index) : null
+  if (cm) city = cm[1].replace('MASSON ANGERS', 'ANGERS').replace('MASSON', 'ANGERS')
+  const attempt = (str) => {
+    let t = str.replace(/,/g, ' ').replace(/\s+/g, ' ').trim()
+    let unit = String(unitField || '').toUpperCase().replace(/^(UNIT|APT|SUITE|#)\s*/, '').replace(/[^A-Z0-9]/g, '').slice(0, 8)
+    const um = /\s(?:UNIT|APT|APARTMENT|SUITE|#)\s*([A-Z0-9]{1,6})\b/.exec(' ' + t)
+    if (um) { unit = unit || um[1]; t = (' ' + t).replace(um[0], ' ').trim() }
+    let m = /^([A-Z0-9]{1,6})\s*-\s*(\d+)\s*([A-Z])?\s+(.+)$/.exec(t), num = ''
+    if (m) { unit = unit || m[1]; num = m[2] + (m[3] || ''); t = m[4] }
+    else { m = /^(\d+)\s*([A-Z](?=\s))?\s*(.+)$/.exec(t); if (!m) return null; num = m[1] + (m[2] || ''); t = m[3] }
+    num = num.replace(/^0+(?=\d)/, '')
+    const street = normStreet(t)
+    if (!street.core || street.core.length < 2 || !/[A-Z]/.test(street.core)) return null
+    return { num, unit, street, postal }
+  }
+  const pc = withCity !== null ? attempt(withCity) : null
+  if (pc) { pc.city = city; return pc }
+  const p = attempt(s)
+  if (p) p.city = ''
+  return p
+}
+
+const QC_AREA = new Set(['GATINEAU', 'AYLMER', 'HULL', 'BUCKINGHAM', 'ANGERS', 'CANTLEY'])
+/** Exact match first, then a street-type tolerant match that must be unambiguous. Never lists other addresses.
+ *  Ottawa keys: number|unit|street. Quebec keys: number|unit|street|AREA (Gatineau sector or Cantley). */
+export function findProperty(parsed) {
+  const d = db()
+  if (!d || !parsed) return { match: 'none' }
+  const { num, unit, street, postal, city } = parsed
+  const fsaOk = (p) => !postal || !p.p.length || p.p.some((x) => x.slice(0, 3) === postal.slice(0, 3))
+  const parts = (k) => k.split('|')
+  const cityOk = (k) => { const area = parts(k)[3]; if (!city) return true; if (QC_AREA.has(city)) return area ? (city === 'GATINEAU' || area === city) : false; return !area }
+  const exactKey = `${num}|${unit}|${street.full}`
+  if (d.props[exactKey] && fsaOk(d.props[exactKey]) && cityOk(exactKey)) return { match: 'exact', key: exactKey, prop: d.props[exactKey] }
+  let keys = (d.alt[`${num}|${street.core}`] || []).filter((k) => fsaOk(d.props[k]) && cityOk(k))
+  if (street.suffix) keys = keys.filter((k) => normStreet(parts(k)[2]).suffix === street.suffix)
+  if (street.dir) keys = keys.filter((k) => normStreet(parts(k)[2]).dir === street.dir)
+  const sameUnit = keys.filter((k) => parts(k)[1] === unit)
+  const places = [...new Set(sameUnit.map((k) => parts(k)[2] + '|' + (parts(k)[3] || '')))]
+  if (places.length === 1) return { match: street.suffix ? 'exact' : 'close', key: sameUnit[0], prop: d.props[sameUnit[0]] }
+  if (places.length > 1) return { match: 'ambiguous', needsCity: new Set(sameUnit.map((k) => parts(k)[2])).size === 1 }
+  if (!unit && keys.some((k) => parts(k)[1])) return { match: 'needs_unit' }
+  if (unit) { // records filed under the building address, not the unit
+    const base = keys.filter((k) => parts(k)[1] === '')
+    const bs = [...new Set(base.map((k) => parts(k)[2] + '|' + (parts(k)[3] || '')))]
+    if (bs.length === 1) return { match: 'building', key: base[0], prop: d.props[base[0]] }
+  }
+  return { match: 'none' }
+}
+
+// ---------- insights ----------
+const DECKISH = new Set(['deck'])
+const OUTDOOR = new Set(['deck', 'balcony', 'porch', 'sunroom', 'pergola', 'gazebo', 'cabana', 'outdoor_kitchen', 'covered_structure', 'accessory', 'greenhouse'])
+const POOL = new Set(['pool', 'hot_tub', 'pool_house'])
+const ACTION_LABEL = { new: 'New construction', replacement: 'Replacement', alteration: 'Alteration', extension: 'Extension', repair: 'Repair', removed: 'Removal', demolition: 'Demolition' }
+
+export function shapeEvents(prop) {
+  const d = db()
+  return prop.e.map(([date, primary, also, action, summary, conf, superseded, srcYear, partial]) => ({
+    date, year: date ? Number(date.slice(0, 4)) : null, category: primary, label: d.categories[primary]?.label || 'Residential improvement', group: d.categories[primary]?.group || 'home',
+    also: also.map((c) => d.categories[c]?.label || c), alsoIds: also, action, actionLabel: ACTION_LABEL[action] || 'Permit', summary,
+    confidence: conf === 2 ? 'high' : conf === 1 ? 'medium' : 'low', superseded: !!superseded, partialSource: !!partial,
+  })).sort((a, b) => (a.date || '0000').localeCompare(b.date || '0000'))
+}
+
+export function deckInsight(events, now = new Date()) {
+  const thisYear = now.getFullYear()
+  const all = events.filter((e) => e.category === 'deck' || e.alsoIds.includes('deck'))
+  if (!all.length) return { found: false }
+  // a later demolition of the house (or of the deck) means an earlier deck record no longer describes what is there
+  const decks = all.filter((e) => !e.superseded && e.year)
+  const undated = all.filter((e) => !e.year).length
+  if (!decks.length) return { found: false, supersededOnly: !undated, undatedOnly: !!undated, count: all.length }
+  const last = decks[decks.length - 1]
+  const removed = last.action === 'removed' || last.action === 'demolition'
+  const years = thisYear - last.year
+  const band = years >= 20 ? 'older' : years >= 12 ? 'mature' : years >= 6 ? 'established' : 'recent'
+  return {
+    found: true, removed, count: decks.length, latestYear: last.year, latestDate: last.date, yearsSince: years, band, latestAction: last.action,
+    latestActionLabel: last.actionLabel, firstYear: decks[0].year, multiple: decks.length > 1,
+    kinds: decks.map((e) => ({ year: e.year, action: e.actionLabel, summary: e.summary })),
+  }
+}
+
+export function ideasFor(events, deck) {
+  const cats = new Set(events.flatMap((e) => (e.superseded ? [] : [e.category, ...e.alsoIds])))
+  const out = []
+  const newest = events.reduce((m, e) => Math.max(m, e.year || 0), 0)
+  if (deck.found && deck.removed) out.push({ id: 'new', title: 'Plan your next deck', text: 'The most recent deck record at this address is a removal. If you are planning a new deck, start with a size and material for a preliminary price.' })
+  else if (deck.found && deck.yearsSince >= 10) out.push({ id: 'assess', title: 'A condition check for your deck', text: 'Your recorded deck permit is ' + deck.yearsSince + ' years old. A walk-around of the boards, railings, stairs and footings tells you whether maintenance, resurfacing or a full replacement makes the most sense.' })
+  else if (deck.found) out.push({ id: 'upgrade', title: 'Upgrades for a newer deck', text: 'Lighting, privacy screens and railing upgrades can refresh a newer deck without rebuilding it.' })
+  if ([...cats].some((c) => POOL.has(c))) out.push({ id: 'pool', title: 'Poolside living', text: 'A pool permit is on record. Composite poolside decking, privacy screens and a shaded lounge area can turn the pool into the centre of the backyard.' })
+  if (cats.has('addition') || cats.has('sunroom')) out.push({ id: 'connect', title: 'Connect inside and outside', text: 'An addition or sunroom is on record. A deck or landing at the same level can link the new space to the yard.' })
+  if (['covered_structure', 'pergola', 'gazebo', 'porch', 'cabana'].some((c) => cats.has(c))) out.push({ id: 'covered', title: 'Make the covered space work harder', text: 'A covered outdoor structure is on record. Lighting, railing upgrades and finished flooring can extend how often you use it.' })
+  if (cats.has('new_home') && newest >= new Date().getFullYear() - 6 && !deck.found) out.push({ id: 'newbuild', title: 'A custom deck for a newer home', text: 'A newer home on record with no deck permit found. Many new homes start with a basic step or landing: a custom deck can be designed around how you want to use the yard.' })
+  if (!deck.found && !out.some((o) => o.id === 'newbuild')) out.push({ id: 'new', title: 'Plan a new deck', text: 'No deck permit was found in the records we have. If you are planning a deck, start with a size and material and see a preliminary price below.' })
+  out.push({ id: 'lighting', title: 'Light it for evenings', text: 'Low-voltage plug-in step and post lighting makes stairs safer at night and adds hours to the deck season.' })
+  return out.slice(0, 4)
+}
+
+function publicResult(found, parsed) {
+  const d = db()
+  const events = shapeEvents(found.prop)
+  const deck = deckInsight(events)
+  return {
+    match: found.match, address: found.prop.a + (found.match === 'building' && parsed.unit ? ` (building address; unit ${parsed.unit} not listed separately)` : ''),
+    municipality: found.prop.m, buildingType: found.prop.t,
+    region: found.prop.r || 'ON', events: events.map(({ alsoIds, ...e }) => e), deck, ideas: ideasFor(events, deck), coverage: d.coverage[found.prop.r || 'ON'],
+  }
+}
+
+// teaser shown before the email step: how many records and which general kinds, nothing else (no years, no deck age)
+const TEASE = [
+  ['deck', 'Deck permits', ['deck']], ['porch', 'Porches and balconies', ['porch', 'balcony']], ['pool', 'Pools and hot tubs', ['pool', 'hot_tub', 'pool_house']],
+  ['outdoor', 'Outdoor structures', ['sunroom', 'pergola', 'gazebo', 'cabana', 'outdoor_kitchen', 'covered_structure', 'accessory', 'greenhouse', 'garage']],
+  ['addition', 'Additions and new living space', ['addition', 'secondary_unit']], ['home', 'Home construction', ['new_home']],
+  ['reno', 'Renovations and repairs', ['basement', 'interior', 'exterior', 'structural', 'fireplace', 'fire_repair', 'home', 'other']],
+]
+function teaserResult(found, ip) {
+  const evs = found.prop.e
+  const cats = TEASE.map(([id, label, ids]) => ({ id, label, count: evs.filter((e) => ids.includes(e[1]) || e[2].some((c) => ids.includes(c))).length })).filter((c) => c.count)
+  return { match: found.match, count: evs.length, categories: cats, region: found.prop.r || 'ON', deckRecord: cats.some((c) => c.id === 'deck'), unlock: makeUnlock(found.key, ip) }
+}
+
+// ---------- abuse protection ----------
+const ipHash = (ip) => crypto.createHmac('sha256', SECRET).update(String(ip)).digest('hex').slice(0, 16)
+function sign(payload) { return crypto.createHmac('sha256', SECRET).update(payload).digest('base64url').slice(0, 32) }
+export function makeToken(ip, now = Date.now()) { const n = crypto.randomBytes(8).toString('hex'); const p = `${now}.${n}.${ipHash(ip)}`; return `${now}.${n}.${sign(p)}` }
+export function makeUnlock(key, ip, now = Date.now()) { const k = Buffer.from(key).toString('base64url'); return `${k}.${now}.${sign(`u.${k}.${now}.${ipHash(ip)}`)}` }
+export function checkUnlock(u, ip, now = Date.now()) {
+  const [k, ts, sig] = String(u || '').split('.')
+  if (!k || !ts || !sig || now - Number(ts) > 60 * 60 * 1000 || !(now >= Number(ts))) return null
+  const want = sign(`u.${k}.${ts}.${ipHash(ip)}`)
+  if (sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return null
+  const key = Buffer.from(k, 'base64url').toString('utf8'); const d = db()
+  return d && d.props[key] ? { key, prop: d.props[key], match: 'exact' } : null
+}
+const LINK_EPOCH = process.env.PI_LINK_EPOCH || '1' // change this value to revoke every private report link at once
+export function makeReportLink(key, days = 30, now = Date.now()) { const k = Buffer.from(key).toString('base64url'), exp = now + days * 86400000; return `${k}.${exp}.${sign(`r.${LINK_EPOCH}.${k}.${exp}`)}` }
+export function checkReportLink(r, now = Date.now()) {
+  const [k, exp, sig] = String(r || '').split('.')
+  if (!k || !exp || !sig || now > Number(exp)) return null
+  const want = sign(`r.${LINK_EPOCH}.${k}.${exp}`)
+  if (sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return null
+  const key = Buffer.from(k, 'base64url').toString('utf8'), d = db()
+  return d && d.props[key] ? { key, prop: d.props[key], match: 'exact', exp: Number(exp) } : null
+}
+const usedNonces = new Map()
+export function checkToken(tok, ip, now = Date.now()) {
+  const [ts, n, sig] = String(tok || '').split('.')
+  if (!ts || !n || !sig) return 'missing'
+  const age = now - Number(ts)
+  if (!(age >= 1200)) return 'too fast'
+  if (age > 30 * 60 * 1000) return 'expired'
+  const want = sign(`${ts}.${n}.${ipHash(ip)}`)
+  if (sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return 'invalid'
+  const uses = (usedNonces.get(n) || 0) + 1
+  usedNonces.set(n, uses)
+  if (usedNonces.size > 20000) usedNonces.clear()
+  return uses > 6 ? 'reused' : '' // one page load allows a few retries (typos), not a crawl
+}
+const buckets = new Map()
+function over(name, ip, max, windowMs) {
+  const k = name + ':' + ipHash(ip), now = Date.now()
+  const list = (buckets.get(k) || []).filter((t) => now - t < windowMs)
+  list.push(now); buckets.set(k, list)
+  if (buckets.size > 50000) buckets.clear()
+  return list.length > max
+}
+const distinct = new Map() // ip -> Set of address keys looked up in the last 24 h
+function tooManyAddresses(ip, key) {
+  const k = ipHash(ip), now = Date.now(), e = distinct.get(k)
+  const cur = e && now - e.t < 86400000 ? e : { t: now, s: new Set() }
+  cur.s.add(key); distinct.set(k, cur)
+  if (distinct.size > 50000) distinct.clear()
+  return cur.s.size > 12
+}
+let globalWin = { t: Date.now(), n: 0 }
+function globalBusy() { const now = Date.now(); if (now - globalWin.t > 3600000) globalWin = { t: now, n: 0 }; return ++globalWin.n > 1500 }
+
+// ---------- report email ----------
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+const clean = (s, n = 200) => String(s ?? '').trim().slice(0, n)
+const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) && s.length <= 200
+const unsubUrl = (email) => `${SITE}/api/unsubscribe?e=${encodeURIComponent(email)}&t=${crypto.createHmac('sha256', UNSUB_SECRET).update(email.toLowerCase()).digest('hex').slice(0, 32)}`
+const lockOn = () => Date.now() < Date.parse('2027-03-01T05:00:00Z')
+
+let PRICING = null
+function pricing() {
+  if (PRICING) return PRICING
+  for (const f of [path.join(HERE, 'pricing.json'), path.join(HERE, '../content/collections/pricing.json')]) { try { PRICING = JSON.parse(fs.readFileSync(f, 'utf8')); return PRICING } catch {} }
+  return { materials: [] }
+}
+
+const REC = {
+  maintenance: { title: 'Maintenance', text: 'Your answers point to mostly cosmetic wear. Regular cleaning, keeping debris off the boards, refinishing wood on schedule and a yearly look at railings, stairs and connections help a deck last.' },
+  repairs: { title: 'Repairs', text: 'Your answers point to wear in specific areas. A professional assessment will tell you whether targeted repairs are the right fix.' },
+  resurfacing: { title: 'Resurfacing', text: 'New boards and railings on the existing frame can give you a new deck surface for less than a full rebuild. The framing, footings, connections and overall structure must be professionally assessed first to confirm they can be kept.' },
+  replacement: { title: 'Replacement', text: 'Your answers point to substantial wear, structural concerns or a new layout. An on-site professional assessment and preliminary replacement pricing are the best next steps.' },
+  new_build: { title: 'New deck construction', text: 'No existing deck. Start with a size and material for preliminary pricing, then a complimentary design consultation.' },
+}
+
+export function reportHtml({ first, result, assessment, calc, consent, email, addressLine, link = '' }) {
+  const P = pricing()
+  const img = (f) => `${SITE}/img/email/${f}`
+  const font = "font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif"
+  const h2 = (t) => `<div style="font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#5C8F31;margin:0 0 10px">${esc(t)}</div>`
+  const card = (inner, bg = '#F7F5F0') => `<tr><td style="padding:10px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${bg};border-radius:16px"><tr><td style="padding:22px">${inner}</td></tr></table></td></tr>`
+  const p = (t, extra = '') => `<p style="margin:0 0 10px;font-size:15px;line-height:1.6;color:#3f4542;${extra}">${t}</p>`
+  const cta = (path, label) => `<a href="${SITE}${path}${path.includes('?') ? '&' : '?'}utm_source=brevo&utm_medium=email&utm_campaign=property_insights_report" style="display:inline-block;background:#7CBC42;color:#121614;font-weight:700;font-size:15px;text-decoration:none;padding:13px 24px;border-radius:999px">${esc(label)}</a>`
+  let timeline = ''
+  if (result && result.events?.length) {
+    timeline = result.events.map((e) => `<tr><td style="padding:9px 12px 9px 0;vertical-align:top;font-weight:800;font-size:15px;color:#20252A;width:54px">${e.year || 'n/a'}</td><td style="padding:9px 0;border-bottom:1px solid #ebe7de;font-size:14.5px;line-height:1.5;color:#3f4542">${esc(e.summary)}${e.superseded ? ' <span style="color:#8a8f8b">(later replaced or demolished)</span>' : ''}</td></tr>`).join('')
+    timeline = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${timeline}</table>` + p('These are recorded permit events, not confirmation that the work was completed as described.', 'font-size:13px;color:#6b6f6c;margin-top:12px')
+  } else {
+    timeline = p('No matching permit records were found for this address in the records we have. That does not mean no work was ever done: records can be incomplete, filed under a different address format or outside the years we cover.')
+  }
+  const deck = result?.deck
+  const deckBlock = deck?.found && deck.removed
+    ? p(`The most recent deck record at this address is a <b>${esc(deck.latestActionLabel.toLowerCase())}</b> permit from ${deck.latestYear}.`)
+    : deck?.found
+    ? p(`<b>Your deck permit was issued approximately ${deck.yearsSince} year${deck.yearsSince === 1 ? '' : 's'} ago</b> (${deck.latestYear}).`) + p('Actual deck age depends on when construction was completed and whether the original deck is still there.', 'font-size:13.5px;color:#6b6f6c') + (deck.multiple ? p(`${deck.count} deck-related permits are on record: ${deck.kinds.map((k) => `${k.year} (${esc(k.action.toLowerCase())})`).join(', ')}.`) : '')
+    : assessment?.age ? p(`You told us your deck is about <b>${esc(assessment.age)}</b> old.`) : p('No deck permit was found in the records we have.')
+  const rec = assessment?.result && REC[assessment.result]
+  const assessBlock = rec ? p(`<b>${esc(rec.title)}.</b> ${esc(rec.text)}`) + (assessment.reasons?.length ? `<ul style="margin:6px 0 10px 18px;padding:0;font-size:14px;line-height:1.6;color:#3f4542">${assessment.reasons.slice(0, 6).map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : '') + (assessment.hazard ? p('<b>Safety note:</b> based on what you reported, avoid using the affected part of the deck until it has been professionally assessed.', 'background:#FFF4E5;border-radius:10px;padding:12px 14px;color:#7a4a00') : '') + p('This is a preliminary recommendation based on your answers. It is not a structural inspection and it does not confirm that a deck is safe.', 'font-size:13px;color:#6b6f6c') : p('You have not completed the condition check yet. It takes about a minute on the Property Insights page.')
+  const mats = (P.materials || []).map((m) => `<tr><td style="padding:8px 10px 8px 0;border-bottom:1px solid #ebe7de;font-weight:700;font-size:14px">${esc(m.label)}</td><td style="padding:8px 0;border-bottom:1px solid #ebe7de;font-size:14px;color:#3f4542">$${m.low} to $${m.high}${m.plus ? '+' : ''} per sq ft installed</td><td style="padding:8px 0 8px 10px;border-bottom:1px solid #ebe7de;font-size:13px;color:#6b6f6c">${{ pt: 'Lowest upfront cost. Needs regular staining or sealing.', cedar: 'Natural wood look. Needs regular finishing.', composite: 'No staining or sealing. Capped boards resist fading and stains.', pvc: 'All-synthetic boards. Lightest and most moisture resistant.' }[m.id] || ''}</td></tr>`).join('')
+  const calcBlock = calc?.price ? p(`Your preliminary price: <b style="font-size:18px">${esc(calc.price)}</b>`) + (calc.selections ? p(esc(calc.selections), 'font-size:13.5px;color:#6b6f6c') : '') + p('Preliminary pricing for a typical Ottawa install, before tax. Final pricing depends on professional measurements, site conditions, structural requirements, material selections and the final scope.', 'font-size:12.5px;color:#6b6f6c') : p('Try the deck cost calculator on the Property Insights page for a preliminary price.')
+  const ideas = (result?.ideas || []).map((i) => `<tr><td style="padding:6px 0;font-size:14.5px;line-height:1.55;color:#3f4542"><b style="color:#20252A">${esc(i.title)}.</b> ${esc(i.text)}</td></tr>`).join('')
+  const footerMarketing = consent ? `You agreed to receive occasional emails from Ottawa Deck Pro. <a href="${unsubUrl(email)}" style="color:#9ccf6c">Unsubscribe</a> at any time.` : 'This is a one-time email with the report you asked for. You have not been added to any mailing list.'
+  return `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>
+<body style="margin:0;padding:0;background:#EFEBE2;${font};color:#20252A">
+<div style="display:none;max-height:0;overflow:hidden">Your recorded permit history, deck insights and next steps.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EFEBE2"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;background:#ffffff;border-radius:22px;overflow:hidden">
+  <tr><td style="background:#121614;padding:26px 28px;color:#F4F1EA">
+    <img src="${img('ottawa-deck-pro-logo-email.png')}" width="44" height="44" alt="Ottawa Deck Pro" style="display:block;border:0;margin-bottom:16px">
+    <div style="font-size:12px;font-weight:700;letter-spacing:.24em;color:#9ccf6c;text-transform:uppercase">Personalized Property &amp; Outdoor Living Report</div>
+    <div style="font-size:28px;line-height:1.15;font-weight:800;margin-top:10px">Your property. Your possibilities.</div>
+    <div style="font-size:15px;color:#cfd2cf;margin-top:10px">${first ? esc(first) + ', here' : 'Here'} is your personalized report for <b style="color:#fff">${esc(addressLine)}</b>.</div>
+  </td></tr>
+  ${link ? `<tr><td align="center" style="padding:24px 28px 6px"><a href="${SITE}/property-insights?r=${encodeURIComponent(link)}&utm_source=brevo&utm_medium=email&utm_campaign=property_insights_report" style="display:inline-block;background:#7CBC42;color:#121614;font-weight:800;font-size:16px;text-decoration:none;padding:15px 28px;border-radius:999px">View your full report</a><div style="font-size:13px;color:#6b6f6c;margin-top:10px;line-height:1.5">Your private link works for 30 days. From the report page you can download a PDF, print it or share it with family. Anyone with the link can see the report, so share it only with people you choose.</div></td></tr>` : ''}
+  <tr><td style="height:14px"></td></tr>
+  ${card(h2('Recorded improvement timeline') + timeline)}
+  ${card(h2('Deck insights') + deckBlock)}
+  ${card(h2('Your condition check') + assessBlock, '#F2F7EC')}
+  ${card(h2('What would a new deck cost today?') + calcBlock + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">${mats}</table>`)}
+  ${ideas ? card(h2('Ideas for your backyard') + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${ideas}</table>`) : ''}
+  <tr><td style="padding:10px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+    <td width="50%" style="padding:0 6px 0 0;vertical-align:top"><img src="${img('3d-deck-design-covered-balcony-email.jpg')}" width="280" alt="3D design of a composite deck under a covered balcony" style="display:block;width:100%;height:auto;border:0;border-radius:14px"><div style="font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8a8f8b;padding-top:8px;text-align:center">The 3D design</div></td>
+    <td width="50%" style="padding:0 0 0 6px;vertical-align:top"><img src="${img('built-deck-covered-balcony-email.jpg')}" width="280" alt="The same deck built by Ottawa Deck Pro" style="display:block;width:100%;height:auto;border:0;border-radius:14px"><div style="font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#5C8F31;padding-top:8px;text-align:center">Built by our crew</div></td>
+  </tr></table></td></tr>
+  ${card(h2('Planning a 2027 project') + p('1. <b>Plan your investment.</b> Instant online pricing, or a quick call with our team.') + p('2. <b>Meet your deck experts.</b> A complimentary visit to measure and talk through ideas.') + p('3. <b>Visualize your project.</b> A detailed estimate, a 2D layout and realistic 3D renderings.') + p('4. <b>Bring it to life.</b> Approve your proposal and our crew builds it.') + (lockOn() ? p('<b>Winter price lock:</b> sign by February 28, 2027 and lock in 2026 pricing for a build that starts by June 30, 2027.', 'background:#F2F7EC;border-radius:10px;padding:12px 14px') : ''))}
+  <tr><td align="center" style="padding:22px 28px 30px">
+    ${cta('/property-insights#estimate', 'Get your free estimate')}
+    <div style="font-size:14px;color:#5a5f5c;margin-top:14px">Questions? Call or text <a href="tel:6136391744" style="color:#20252A;font-weight:700;text-decoration:none">${PHONE}</a></div>
+  </td></tr>
+  <tr><td style="padding:0 24px 26px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px dashed #cfd8c4;border-radius:16px"><tr><td style="padding:18px 20px;font-size:14px;line-height:1.6;color:#3f4542" align="center"><b>Do your friends know how old their deck is?</b><br>Know someone who just bought a home or is planning a backyard? Send them the free tool: <a href="${SITE}/property-insights?utm_source=share&utm_medium=email&utm_campaign=property_insights_referral" style="color:#3E7A1F;font-weight:700">ottawadeckpro.ca/property-insights</a></td></tr></table></td></tr>
+  <tr><td style="padding:22px 28px;background:#121614;color:#cfd2cf;font-size:12px;line-height:1.7" align="center">
+    <div style="color:#fff;font-weight:700;font-size:13px">Ottawa Deck Pro</div>
+    <div>6930 Fallowfield Road, Ottawa, ON · ${PHONE} · <a href="mailto:hello@ottawadeckpro.ca" style="color:#9ccf6c">hello@ottawadeckpro.ca</a> · <a href="${SITE}" style="color:#9ccf6c">ottawadeckpro.ca</a></div>
+    <div style="margin-top:10px;color:#8a8f8b">Permit information comes from City of Ottawa building permit records (Open Data) and, for Gatineau and Cantley, from published municipal permit lists. It may be incomplete. This is not an official municipal document. It is shown for information only and is not a property inspection, title search or legal record.</div>
+    <div style="margin-top:10px;color:#8a8f8b">You requested this report on ottawadeckpro.ca. ${footerMarketing}</div>
+  </td></tr>
+</table></td></tr></table></body></html>`
+}
+
+async function brevoPost(p, body) {
+  const r = await fetch(BREVO + p, { method: 'POST', headers: { 'api-key': KEY, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(body) })
+  if (!r.ok && !(p === '/contacts' && r.status === 204)) throw new Error(`Brevo ${p} ${r.status}: ${(await r.text()).slice(0, 200)}`)
+}
+
+// ---------- HTTP ----------
+async function readJson(req, max = 20000) {
+  const chunks = []; let n = 0
+  for await (const c of req) { n += c.length; if (n > max) throw Object.assign(new Error('too large'), { status: 413 }); chunks.push(c) }
+  try { return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}') } catch { throw Object.assign(new Error('bad json'), { status: 400 }) }
+}
+
+function lookupFrom(body) {
+  const parsed = parseAddress(clean(body.street, 160), clean(body.unit, 12), clean(body.postal, 10))
+  if (!parsed) return { parsed: null, found: { match: 'invalid' } }
+  return { parsed, found: findProperty(parsed) }
+}
+
+/** Returns true when the request was a /api/property route and has been answered. */
+export async function handle(req, res, ip) {
+  const route = req.url.split('?')[0]
+  if (!route.startsWith('/api/property/')) return false
+  const send = (code, obj) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' }); res.end(JSON.stringify(obj)) }
+  try {
+    if (req.method === 'GET' && route === '/api/property/token') {
+      if (over('tok', ip, 40, 600000)) return send(429, { ok: false, error: 'Too many requests. Please try again in a few minutes.' }), true
+      return send(200, { ok: true, t: makeToken(ip) }), true
+    }
+    if (req.method !== 'POST' || !['/api/property/lookup', '/api/property/report', '/api/property/unlock', '/api/property/view'].includes(route)) return send(404, { ok: false }), true
+    if (!db()) return send(503, { ok: false, error: 'Property Insights is temporarily unavailable. Please call ' + PHONE + '.' }), true
+    const body = await readJson(req)
+    if (clean(body.hp)) return send(200, { ok: true, match: 'none' }), true // honeypot
+    if (route === '/api/property/unlock') return send(...(await unlock(body, ip))), true
+    if (route === '/api/property/view') { // private report link (from the email or shared by the homeowner)
+      if (over('vw', ip, 30, 600000)) return send(429, { ok: false, error: 'Too many requests. Please try again later.' }), true
+      const f = checkReportLink(body.r)
+      if (!f) return send(410, { ok: false, error: 'This report link has expired or is no longer valid. Search the address again for a fresh report.' }), true
+      return send(200, { ok: true, ...publicResult(f, {}), linkExpires: new Date(f.exp).toISOString().slice(0, 10) }), true
+    }
+    const tokErr = checkToken(body.t, ip)
+    if (tokErr) return send(tokErr === 'too fast' ? 425 : 403, { ok: false, error: 'Please refresh the page and try again.', code: 'token' }), true
+
+    if (route === '/api/property/lookup') {
+      if (body.confirm !== true) return send(400, { ok: false, error: 'Please confirm you own, live at or are authorized to research this property.' }), true
+      if (over('lk10', ip, 15, 600000) || over('lk24', ip, 60, 86400000)) return send(429, { ok: false, error: 'You have reached the lookup limit for now. Please try again later or call ' + PHONE + '.' }), true
+      if (globalBusy()) return send(503, { ok: false, error: 'Property Insights is busy right now. Please try again shortly.' }), true
+      const { parsed, found } = lookupFrom(body)
+      if (found.match === 'invalid') return send(400, { ok: false, error: 'Enter a full street address with a house number, for example 123 Main Street.' }), true
+      if (found.key && tooManyAddresses(ip, found.key)) return send(429, { ok: false, error: 'You have looked up several properties today. Please call ' + PHONE + ' and we will help.' }), true
+      console.log('property lookup', found.match) // no address in logs
+      if (['exact', 'close', 'building'].includes(found.match)) return send(200, { ok: true, teaser: true, address: found.prop.a, ...teaserResult(found, ip) }), true
+      return send(200, { ok: true, match: found.match, needsCity: !!found.needsCity, coverage: db().coverage }), true
+    }
+
+    // report request: delivered by email; marketing consent is separate and optional
+    if (over('rp', ip, 4, 3600000)) return send(429, { ok: false, error: 'Too many report requests. Please try again later.' }), true
+    const first = clean(body.first, 60).replace(/[<>]/g, ''), email = clean(body.email, 200).toLowerCase(), phone = clean(body.phone, 30).replace(/[^\d+()\- .]/g, '')
+    if (!first) return send(400, { ok: false, error: 'Please enter your first name.' }), true
+    if (!isEmail(email)) return send(400, { ok: false, error: 'Please enter a valid email address.' }), true
+    const consent = body.consent === true
+    const { parsed, found } = body.street ? lookupFrom(body) : { parsed: null, found: { match: 'none' } }
+    const result = ['exact', 'close', 'building'].includes(found.match) ? publicResult(found, parsed) : null
+    const addressLine = result ? result.address : (parsed ? `${parsed.num}${parsed.unit ? ' unit ' + parsed.unit : ''} ${parsed.street.full}` : 'your property')
+    const a = body.assessment && typeof body.assessment === 'object' ? body.assessment : null
+    const assessment = a ? { result: Object.keys(REC).includes(a.result) ? a.result : '', age: clean(a.age, 40), hazard: a.hazard === true, reasons: Array.isArray(a.reasons) ? a.reasons.slice(0, 8).map((r) => clean(r, 160)) : [] } : null
+    const c = body.calc && typeof body.calc === 'object' ? body.calc : null
+    const calc = c && c.price ? { price: clean(c.price, 60), selections: clean(c.selections, 240) } : null
+    if (MODE === 'off') return send(503, { ok: false, error: 'Report emails are not switched on yet. Please call ' + PHONE + '.' }), true
+    const mode = await deliver({ first, email, phone, consent, body, result, assessment, calc, addressLine, link: result ? makeReportLink(found.key) : '' })
+    return send(200, { ok: true, mode }), true
+  } catch (e) {
+    console.error('property error', e.message)
+    return send(e.status || 500, { ok: false, error: 'Something went wrong. Please call ' + PHONE + '.' }), true
+  }
+}
+
+/** Sends (or, locally, saves) the report email; adds the contact to the Brevo list only with marketing consent. Returns the mode used. */
+async function deliver({ first, email, phone, consent, body, result, assessment, calc, addressLine, link }) {
+  const html = reportHtml({ first, result, assessment, calc, consent, email, addressLine, link })
+  const subject = 'Your Ottawa Deck Pro Property Report Is Ready'
+  if (MODE === 'off') return 'off'
+  if (MODE === 'outbox') {
+    fs.mkdirSync(OUTBOX, { recursive: true })
+    const id = new Date().toISOString().replace(/[:.]/g, '-') + '-' + crypto.randomBytes(3).toString('hex')
+    fs.writeFileSync(path.join(OUTBOX, id + '.html'), html)
+    fs.writeFileSync(path.join(OUTBOX, id + '.json'), JSON.stringify({ to: email, subject, consent, brevoContact: consent ? contactAttrs({ first, phone, body, assessment, calc }) : null, listId: consent ? (LIST_ID || 'PI_BREVO_LIST_ID not set') : null }, null, 1))
+    console.log('property report (outbox)', consent ? 'with consent' : 'report only')
+    return 'outbox'
+  }
+  await brevoPost('/smtp/email', { sender: { name: 'Ottawa Deck Pro', email: process.env.MAIL_FROM || 'hello@ottawadeckpro.ca' }, to: [{ email, name: first }], replyTo: { email: 'hello@ottawadeckpro.ca', name: 'Ottawa Deck Pro' }, subject, htmlContent: html, tags: ['property-insights-report'], ...(consent ? { headers: { 'List-Unsubscribe': `<${unsubUrl(email)}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } } : {}) })
+  if (consent && LIST_ID) await brevoPost('/contacts', { email, updateEnabled: true, listIds: [LIST_ID], attributes: contactAttrs({ first, phone, body, assessment, calc }) }).catch((e) => console.error('property list add failed', e.message))
+  console.log('property report sent', consent ? 'with consent' : 'report only')
+  return 'live'
+}
+
+/** Email step: name + email unlock the full results on screen, and the same report is emailed. */
+async function unlock(body, ip) {
+  if (clean(body.hp)) return [200, { ok: true, match: 'none' }]
+  if (over('ul', ip, 8, 3600000)) return [429, { ok: false, error: 'Too many requests. Please try again later or call ' + PHONE + '.' }]
+  const found = checkUnlock(body.u, ip)
+  if (!found) return [403, { ok: false, error: 'Your search has expired. Please search your address again.', code: 'expired' }]
+  const first = clean(body.first, 60).replace(/[<>]/g, ''), email = clean(body.email, 200).toLowerCase(), phone = clean(body.phone, 30).replace(/[^\d+()\- .]/g, '')
+  if (!first) return [400, { ok: false, error: 'Please enter your first name.', field: 'first' }]
+  if (!isEmail(email)) return [400, { ok: false, error: 'Please enter a valid email address.', field: 'email' }]
+  const consent = body.consent === true
+  const result = publicResult(found, {})
+  let emailed = 'off'
+  try { emailed = await deliver({ first, email, phone, consent, body, result, assessment: null, calc: null, addressLine: result.address, link: makeReportLink(found.key) }) }
+  catch (e) { console.error('property unlock email failed', e.message); emailed = 'failed' }
+  return [200, { ok: true, ...result, emailed, reportLink: makeReportLink(found.key) }]
+}
+
+// Brevo contact attributes for opted-in homeowners. No street address and no permit details are stored in Brevo.
+function contactAttrs({ first, phone, body, assessment, calc }) {
+  const src = body.attribution && typeof body.attribution === 'object' ? body.attribution : {}
+  return {
+    FIRSTNAME: first, ...(phone ? { PI_PHONE: phone } : {}), PI_REPORT_REQUESTED: new Date().toISOString().slice(0, 10),
+    PI_CONSENT: true, PI_CONSENT_AT: new Date().toISOString(), PI_CONSENT_VERSION: CONSENT_VERSION, PI_CONSENT_SOURCE: 'property-insights report form',
+    PI_ACQ_SOURCE: clean(src.utm_source || src.source || 'website', 60), PI_INTEREST: clean(body.interest, 60), PI_CONDITION: assessment?.result || '',
+    PI_TIMEFRAME: clean(body.timeframe, 40), PI_CALC_DONE: !!calc, PI_REFERRED: !!src.ref, PI_REGION: clean(body.region, 4),
+  }
+}
+
+/** Full public answer for one address (used by the preview demo builder and tests; same output as the lookup route). */
+export function lookupPublic(street, unit = '', postal = '') {
+  const { parsed, found } = lookupFrom({ street, unit, postal })
+  if (found.match === 'invalid') return { ok: false, error: 'invalid' }
+  if (['exact', 'close', 'building'].includes(found.match)) return { ok: true, ...publicResult(found, parsed) }
+  return { ok: true, match: found.match, coverage: db()?.coverage }
+}

@@ -9,6 +9,7 @@ import { BRAND, ORIGIN, PHOTOS, type Photo } from './site'
 import { CTX, href, imgSrc, Inline } from './lib'
 import { Document, CrumbsFooter, crumbLd, faqLd, EstimateSection, Btn, Arrow, Eyebrow, Img, TrustBar, FaqBlock, Stars, GLogo, type Meta } from './ui'
 import { DeckCalculator, CalcIntro } from './calculator'
+import { PropertyInsightsPromo } from './property-insights'
 import { ConsultOffer } from './consult'
 import { DesignVsBuilt } from './pages'
 import { SEO_PAGES, HUB, HUB_PAGE, type SeoPage, type Section } from './seo-content'
@@ -173,6 +174,7 @@ function Calc({ p }: { p: SeoPage }) {
     <section id="deck-pricing" className="calc-band text-ivory">
       <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
         <DeckCalculator id={p.id.toLowerCase()} material={c.material} length={c.length} width={c.width} rail={c.rail} stairs={c.stairs} intro={<CalcIntro title={c.title} text={c.text} />} />
+        <PropertyInsightsPromo variant="inline" dark />
       </div>
     </section>
   )

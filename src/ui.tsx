@@ -242,7 +242,7 @@ function Footer() {
           <div>
             <h2 className="footer-h">Quick links</h2>
             <ul className="space-y-2.5 text-[15px] text-ivory/70">
-              {[['Home', '/'], ['Decks', '/decks'], ['Railing', '/railings'], ['Staining', '/staining'], ['Fences', '/fences'], ['Blog', '/blog'], ['Gallery', '/gallery'], ['FAQ', '/faq'], ...(hubLive() ? [['Resources and planning guides', '/resources']] : []), ['Contact', '/contacts']].map(([l, h]) => <li key={l}><a href={href(h)} className="hover:text-ivory">{l}</a></li>)}
+              {[['Home', '/'], ['How old is my deck? (free tool)', '/property-insights'], ['Decks', '/decks'], ['Railing', '/railings'], ['Staining', '/staining'], ['Fences', '/fences'], ['Blog', '/blog'], ['Gallery', '/gallery'], ['FAQ', '/faq'], ...(hubLive() ? [['Resources and planning guides', '/resources']] : []), ['Contact', '/contacts']].map(([l, h]) => <li key={l}><a href={href(h)} className="hover:text-ivory">{l}</a></li>)}
             </ul>
           </div>
           <div>

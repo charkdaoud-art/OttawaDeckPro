@@ -1,0 +1,124 @@
+// Property Insights API tests against the synthetic fixture (no real addresses, no email sent, no Brevo, no Jobber).
+// Run: node tests/property-insights/api.test.mjs
+import { spawn } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+import assert from 'node:assert/strict'
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..')
+const PORT = 3999, BASE = `http://127.0.0.1:${PORT}`
+const OUTBOX = fs.mkdtempSync('/tmp/pi-outbox-')
+const srv = spawn('node', [path.join(ROOT, 'server/api.mjs')], { env: { ...process.env, API_PORT: String(PORT), PI_DB: path.join(ROOT, 'tests/property-insights/fixture.json.gz'), PI_REPORT_EMAIL: 'outbox', PI_OUTBOX: OUTBOX, PI_BREVO_LIST_ID: '99', BREVO_API_KEY: '', BREVO_BASE: 'http://127.0.0.1:9/never', JOBBER_CLIENT_ID: '', LEADS_DIR: '' }, stdio: ['ignore', 'pipe', 'pipe'] })
+let logs = ''
+srv.stdout.on('data', (d) => (logs += d)); srv.stderr.on('data', (d) => (logs += d))
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+let ipN = 1
+const results = []
+async function t(name, fn) { try { await fn(); results.push(['PASS', name]) } catch (e) { results.push(['FAIL', name, e.message]) } }
+async function token(ip) { const r = await fetch(BASE + '/api/property/token', { headers: { 'x-real-ip': ip } }); return (await r.json()).t }
+async function lookup(body, { ip = `10.0.0.${ipN++}`, wait = 1300, tok } = {}) {
+  const tk = tok ?? (await token(ip)); if (wait) await sleep(wait)
+  const r = await fetch(BASE + '/api/property/lookup', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': ip }, body: JSON.stringify({ confirm: true, t: tk, ...body }) })
+  return { status: r.status, body: await r.json() }
+}
+
+async function unlockReq(u, extra = {}, ip) { const r = await fetch(BASE + '/api/property/unlock', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': ip }, body: JSON.stringify({ u, first: 'Test', email: 'test@example.com', consent: false, ...extra }) }); return { status: r.status, body: await r.json() } }
+async function full(body, extra = {}) { const ip = `10.1.${ipN++ % 250}.${ipN % 250}`; const t = await lookup(body, { ip }); if (!t.body.unlock) return t; return unlockReq(t.body.unlock, extra, ip) }
+
+for (let i = 0; i < 40; i++) { try { await fetch(BASE + '/api/health'); break } catch { await sleep(150) } }
+
+await t('health reports the property database', async () => { const h = await (await fetch(BASE + '/api/health')).json(); assert.equal(h.property.loaded, true); assert.equal(h.property.properties, 19) })
+await t('lookup shows a teaser only: counts and kinds, no years, no deck age, no history', async () => {
+  const { body } = await lookup({ street: '20 Testmulti Ave' })
+  assert.equal(body.teaser, true); assert.equal(body.count, 3); assert.deepEqual(body.categories.map((c) => c.label), ['Deck permits'])
+  assert.ok(!('events' in body) && !('deck' in body)); assert.doesNotMatch(JSON.stringify(body), /20(1|2)\d/)
+})
+await t('unlock needs a first name and a valid email', async () => {
+  const ip = '10.2.0.1'; const tz = await lookup({ street: '10 Testdeck Cres' }, { ip })
+  assert.equal((await unlockReq(tz.body.unlock, { first: '' }, ip)).status, 400); assert.equal((await unlockReq(tz.body.unlock, { email: 'bad' }, ip)).status, 400)
+  const ok = await unlockReq(tz.body.unlock, {}, ip); assert.equal(ok.status, 200); assert.equal(ok.body.deck.found, true); assert.equal(ok.body.emailed, 'outbox'); assert.ok(ok.body.reportLink)
+})
+await t('unlock code is bound to the visitor and cannot be forged', async () => {
+  const tz = await lookup({ street: '10 Testdeck Cres' }, { ip: '10.2.0.2' })
+  assert.equal((await unlockReq(tz.body.unlock, {}, '10.2.0.3')).status, 403)
+  const forged = Buffer.from('20||TESTMULTI AVE').toString('base64url') + '.' + tz.body.unlock.split('.').slice(1).join('.')
+  assert.equal((await unlockReq(forged, {}, '10.2.0.2')).status, 403)
+})
+await t('private report link opens the full report; tampered link refused', async () => {
+  const u = await full({ street: '40 Testpool Dr' })
+  const ok = await (await fetch(BASE + '/api/property/view', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': '10.3.0.1' }, body: JSON.stringify({ r: u.body.reportLink }) })).json()
+  assert.equal(ok.ok, true); assert.equal(ok.events[0].category, 'pool'); assert.ok(ok.linkExpires)
+  const bad = u.body.reportLink.slice(0, -2) + (u.body.reportLink.endsWith('a') ? 'bb' : 'aa')
+  assert.equal((await fetch(BASE + '/api/property/view', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': '10.3.0.1' }, body: JSON.stringify({ r: bad }) })).status, 410)
+})
+await t('Quebec: French street names match with or without articles and accents', async () => {
+  for (const a of ['12 Rue de la Testerie, Aylmer', '12 rue Testerie, Aylmer QC', '12 RUE DE LA TESTÉRIE, Aylmer']) { const { body } = await full({ street: a }); assert.equal(body.match, 'exact', a); assert.equal(body.region, 'QC'); assert.equal(body.deck.latestYear, 2008); assert.equal(body.events.length, 2) }
+})
+await t('Quebec: same street in two Gatineau sectors asks for the sector', async () => { const { body } = await lookup({ street: '12 Rue de la Testerie' }); assert.equal(body.match, 'ambiguous'); assert.equal(body.needsCity, true); assert.equal((await lookup({ street: '12 Rue de la Testerie, Hull' })).body.count, 1) })
+await t('Quebec: duplex range 29..31 found at both numbers; porch is not counted as a deck', async () => { const a = await full({ street: '31 Rue Testduplex' }); assert.equal(a.body.events[0].category, 'porch'); assert.equal(a.body.deck.found, false); assert.equal((await lookup({ street: '29 Rue Testduplex' })).body.count, 1) })
+await t('Quebec: tree-cutting permits are excluded; Cantley deck with month-only date', async () => { assert.equal((await lookup({ street: '8 Boulevard Teste' })).body.match, 'none'); const c = await full({ street: '5 Montee Test-Amour, Cantley' }); assert.equal(c.body.deck.latestYear, 2026); assert.equal(c.body.events[0].confidence, 'medium') })
+await t('one deck permit', async () => { const { body } = await full({ street: '10 Testdeck Crescent' }); assert.equal(body.match, 'exact'); assert.equal(body.deck.found, true); assert.equal(body.deck.latestYear, 2012); assert.equal(body.deck.count, 1) })
+await t('multiple deck permits keep their own actions', async () => { const { body } = await full({ street: '20 testmulti ave' }); assert.equal(body.deck.count, 3); assert.deepEqual(body.deck.kinds.map((k) => k.action), ['New construction', 'Replacement', 'Extension']); assert.equal(body.deck.latestYear, 2022) })
+await t('deck inside an addition permit is found', async () => { const { body } = await full({ street: '30 Testaddition Street' }); assert.equal(body.deck.found, true); assert.ok(body.events[0].also.includes('Home addition')) })
+await t('pool but no deck', async () => { const { body } = await full({ street: '40 Testpool Drive' }); assert.equal(body.deck.found, false); assert.equal(body.events[0].category, 'pool'); assert.ok(body.ideas.some((i) => i.id === 'pool')) })
+await t('several residential permits in date order', async () => { const { body } = await full({ street: '50 Testreno Way' }); assert.deepEqual(body.events.map((e) => e.year), [2012, 2016, 2018, 2021]); assert.ok(!JSON.stringify(body).match(/windows and siding|Finish the basement/), 'raw descriptions must not leak') })
+await t('no matching records', async () => { const { body } = await lookup({ street: '999 Testnowhere Road' }); assert.equal(body.match, 'none'); assert.ok(body.coverage) })
+await t('incomplete address is rejected', async () => { const { status, body } = await lookup({ street: 'Testdeck Crescent' }); assert.equal(status, 400); assert.match(body.error, /house number/) })
+await t('wrong house number is not matched to a neighbour', async () => { const { body } = await lookup({ street: '11 Testdeck Crescent' }); assert.equal(body.match, 'none') })
+await t('street type spelled out (Circle vs CIRC)', async () => { const { body } = await full({ street: '60 Testloop Circle' }); assert.equal(body.match, 'exact'); assert.equal(body.events[0].summary.startsWith('Covered deck'), true) })
+await t('street type left off still matches when unique', async () => { const { body } = await lookup({ street: '10 Testdeck' }); assert.equal(body.match, 'close') })
+await t('street type left off with two streets of that name asks for more', async () => { const { body } = await lookup({ street: '120 Testtwin' }); assert.equal(body.match, 'ambiguous') })
+await t('unit needed when the address has several units', async () => { const { body } = await lookup({ street: '70 Testrow Private' }); assert.equal(body.match, 'needs_unit'); assert.ok(!('events' in body)) })
+await t('unit field and Canada Post unit-number style both work', async () => { const a = await full({ street: '70 Testrow Pvt', unit: '2' }); const b = await full({ street: '1-70 Testrow Private' }); assert.equal(a.body.match, 'exact'); assert.equal(b.body.match, 'exact'); assert.equal(a.body.deck.latestAction, 'new'); assert.equal(b.body.deck.latestAction, 'replacement') })
+await t('duplicate record across spreadsheets shown once', async () => { const { body } = await full({ street: '80 Testdup St' }); assert.equal(body.events.length, 1) })
+await t('demolished house hides the old deck from deck insights', async () => { const { body } = await full({ street: '90 Testrebuild Avenue' }); assert.equal(body.deck.found, false); assert.equal(body.events[0].superseded, true); assert.equal(body.events.length, 3) })
+await t('missing permit date handled', async () => { const { body } = await full({ street: '100 Testnodate St' }); assert.equal(body.events[0].year, null); assert.equal(body.deck.found, false); assert.equal(body.deck.undatedOnly, true) })
+await t('ambiguous wording flagged as medium confidence', async () => { const { body } = await full({ street: '110 Testbalc Lane' }); assert.equal(body.events[0].confidence, 'medium') })
+await t('non-residential and plumbing-only records are excluded', async () => { assert.equal((await lookup({ street: '130 Testoffice Rd' })).body.match, 'none'); assert.equal((await lookup({ street: '140 Testplumb St' })).body.match, 'none') })
+await t('postal code that does not match is not a match', async () => { assert.equal((await lookup({ street: '10 Testdeck Cres', postal: 'K1A 0A1' })).body.match, 'none'); assert.equal((await lookup({ street: '10 Testdeck Cres, Ottawa, ON K2S 1A1' })).body.match, 'exact') })
+await t('no contractor, permit number or value in any response', async () => { const { body } = await full({ street: '50 Testreno Way' }); const s = JSON.stringify(body); assert.ok(!/TEST CONTRACTOR|1200005|12345|Ward 6/.test(s)) })
+await t('ownership confirmation required', async () => { const ip = '10.9.0.1'; const tk = await token(ip); await sleep(1300); const r = await fetch(BASE + '/api/property/lookup', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': ip }, body: JSON.stringify({ street: '10 Testdeck Cres', t: tk }) }); assert.equal(r.status, 400) })
+await t('token required, bound to the visitor and not instant', async () => {
+  assert.equal((await lookup({ street: '10 Testdeck Cres' }, { tok: '' , wait: 0 })).status, 403)
+  const other = await token('10.9.0.2'); await sleep(1300)
+  assert.equal((await lookup({ street: '10 Testdeck Cres' }, { ip: '10.9.0.3', tok: other, wait: 0 })).status, 403)
+  const ip = '10.9.0.4'; const fast = await token(ip)
+  assert.equal((await lookup({ street: '10 Testdeck Cres' }, { ip, tok: fast, wait: 0 })).status, 425)
+})
+await t('honeypot gets a quiet empty answer', async () => { const { body } = await lookup({ street: '10 Testdeck Cres', hp: 'x' }); assert.equal(body.match, 'none') })
+await t('rate limit: 15 lookups per 10 minutes per visitor', async () => {
+  const ip = '10.9.9.9'; const tks = [await token(ip), await token(ip), await token(ip)]; await sleep(1300); let last
+  for (let i = 0; i < 17; i++) last = (await fetch(BASE + '/api/property/lookup', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': ip }, body: JSON.stringify({ confirm: true, t: tks[Math.floor(i / 6)], street: `${200 + i} Testenum St` }) })).status
+  assert.equal(last, 429)
+})
+await t('report without marketing consent: email only, no list', async () => {
+  const ip = '10.8.0.1'; const tk = await token(ip); await sleep(1300)
+  const r = await fetch(BASE + '/api/property/report', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': ip }, body: JSON.stringify({ t: tk, first: 'Sam', email: 'sam@example.com', consent: false, street: '20 Testmulti Ave', assessment: { result: 'resurfacing', age: '10 to 15 years', reasons: ['Boards worn'], hazard: false } }) })
+  assert.equal(r.status, 200)
+  const mf = fs.readdirSync(OUTBOX).filter((f) => f.endsWith('.json')).find((f) => JSON.parse(fs.readFileSync(path.join(OUTBOX, f), 'utf8')).to === 'sam@example.com')
+  const meta = JSON.parse(fs.readFileSync(path.join(OUTBOX, mf), 'utf8'))
+  assert.equal(meta.consent, false); assert.equal(meta.brevoContact, null)
+  const html = fs.readFileSync(path.join(OUTBOX, mf.replace('.json', '.html')), 'utf8')
+  assert.match(html, /one-time email/); assert.doesNotMatch(html, /Unsubscribe/); assert.match(html, /approximately 4 years ago/); assert.match(html, /Resurfacing/)
+})
+await t('report with marketing consent: contact prepared without address', async () => {
+  const ip = '10.8.0.2'; const tk = await token(ip); await sleep(1300)
+  const r = await fetch(BASE + '/api/property/report', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': ip }, body: JSON.stringify({ t: tk, first: 'Alex', email: 'alex@example.com', phone: '613-555-0100', consent: true, street: '40 Testpool Dr', calc: { price: '$20,000 to $30,000', selections: '16 x 12 ft composite' }, attribution: { utm_source: 'postcard' } }) })
+  assert.equal(r.status, 200)
+  const f = fs.readdirSync(OUTBOX).filter((x) => x.endsWith('.json')).find((x) => JSON.parse(fs.readFileSync(path.join(OUTBOX, x), 'utf8')).to === 'alex@example.com')
+  const meta = JSON.parse(fs.readFileSync(path.join(OUTBOX, f), 'utf8'))
+  assert.equal(meta.consent, true); assert.equal(meta.listId, 99); assert.equal(meta.brevoContact.PI_CONSENT, true); assert.equal(meta.brevoContact.PI_ACQ_SOURCE, 'postcard'); assert.equal(meta.brevoContact.PI_CALC_DONE, true)
+  assert.ok(!JSON.stringify(meta.brevoContact).match(/TESTPOOL|Testpool|40 /), 'no address in Brevo attributes')
+  const html = fs.readFileSync(path.join(OUTBOX, f.replace('.json', '.html')), 'utf8')
+  assert.match(html, /Unsubscribe/); assert.match(html, /\$20,000 to \$30,000/); assert.match(html, /Poolside living/)
+})
+await t('report requires a valid email and a name', async () => { const ip = '10.8.0.3'; const tk = await token(ip); await sleep(1300); const r = await fetch(BASE + '/api/property/report', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': ip }, body: JSON.stringify({ t: tk, first: 'X', email: 'nope' }) }); assert.equal(r.status, 400) })
+await t('unknown property routes return 404, GET lookup refused', async () => { assert.equal((await fetch(BASE + '/api/property/all')).status, 404); assert.equal((await fetch(BASE + '/api/property/lookup')).status, 404) })
+await t('logs never contain an address or email', async () => { assert.doesNotMatch(logs, /TESTDECK|Testdeck|sam@example|alex@example/i) })
+await t('existing form routes still answer as before', async () => { const r = await fetch(BASE + '/api/lead', { method: 'POST', headers: { 'x-real-ip': '10.7.0.1' }, body: new FormData() }); assert.equal(r.status, 503) /* no Brevo key in tests: same answer as before this change */ })
+
+srv.kill()
+const fails = results.filter((r) => r[0] === 'FAIL')
+for (const r of results) console.log(r.join(' | '))
+console.log(`\n${results.length - fails.length}/${results.length} passed`)
+process.exit(fails.length ? 1 : 0)
