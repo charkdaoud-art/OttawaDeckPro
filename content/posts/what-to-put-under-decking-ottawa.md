@@ -8,7 +8,7 @@ cover: ground-level-composite-deck-pvc-privacy-fence-ottawa.webp
 coverAlt: New ground-level composite deck in Ottawa with landscape fabric and stone going in around it
 keyword: what do you put underneath decking
 category: Materials
-status: draft
+status: published
 ---
 **What do you put underneath decking?** For most Ottawa decks, the answer is a layer of landscape fabric covered with clean crushed stone. The fabric blocks weeds but lets water through. The stone keeps the ground tidy and helps rain drain away. The most important thing under any deck is not a product, though. It is good drainage and airflow, so the framing can dry out.
 
