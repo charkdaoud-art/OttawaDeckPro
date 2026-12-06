@@ -239,7 +239,7 @@ async function lead(fd, ip, base, opts = {}) {
   console.log('lead sent', ip, service, area, '| source:', leadSource, '| first landing:', attr.first_landing || '-', '| utm:', attr.last_utm_source || attr.first_utm_source || '-')
   // save the contact as a Jobber client; runs after the lead is safe, and a failure only sends the owner a heads-up
   const toJobber = () => opts.estimate
-    ? jobber.saveEstimate({ name, email, phone, address: area, ...opts.estimate }).then((r) => console.log('jobber estimate request', r.existing ? 'on existing client' : 'on new client', r.notesInJobber ? 'with notes' : 'without notes'))
+    ? jobber.saveEstimate({ name, email, phone, address: area, ...opts.estimate }).then((r) => console.log('jobber estimate request', r.existing ? 'on existing client' : 'on new client', r.noted ? 'with note' : 'note not added'))
     : jobber.saveClient({ name, email, phone, address: area, company }).then((r) => console.log('jobber client', r.existing ? 'already existed' : 'created'))
   if (jobber.connected()) toJobber().catch((e) => {
     jobber.state.lastError = { at: new Date().toISOString(), msg: String(e.message).slice(0, 300) }
@@ -306,7 +306,7 @@ async function estimateRoute(req, res, send) {
     const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim()
     const base = /^(www\.)?ottawadeckpro\.ca$|\.up\.railway\.app$/.test(host) ? 'https://' + host : SITE
     const notify = ({ attachment, skipped }) => property.estimateAlert({ name: first, email, phone, address, want, condition, timeframe, note, attachment, skipped, result: ctx?.result, link: ctx?.link, attribution: attr, fallback: LEAD_TO })
-    const r = await lead(out, ip, base, { source: 'Property Insights', consult: want !== 'other', notes, notify, estimate: { title: `Property Insights: ${property.WANTS[want]}`, notes } })
+    const r = await lead(out, ip, base, { source: 'Property Insights', consult: want !== 'other', notes, notify, estimate: { notes } })
     if (r.status !== 200) return send(r.status, { ok: false, error: r.error })
     property.estimateBrevo(email)
     console.log('property estimate request', want, ctx ? 'from report' : 'typed')

@@ -152,11 +152,11 @@ Google Places API (New) suggestions on the tool's address field and the homepage
 - Pre-fill: the unlock creates an encrypted estimate token (AES-256-GCM, 30 days, `?e=`). It holds no readable personal info, and the page removes it from the address bar on open. `/api/property/estimate-start` returns first name, email and address. In the PDF the token is used only for the same property.
 - Form asks only for phone (required), what they want (new, replace, repair or refresh, railing, other), timeframe, and an optional note or photos.
 - Submit (`/api/property/estimate`) runs the same `lead()` pipeline as the site estimate form: lead backup and customer confirmation. The normal lead email is replaced by the single ESTIMATE REQUEST alert (it carries the photos). If the alert can't be sent, the request fails like the site form does, and the backup records it. Lead source "Property Insights".
-- Jobber: finds an existing client by email, then by phone; otherwise creates one. Then creates a Jobber request titled "Property Insights: {choice}" with notes (deck record, condition, timeframe, note, private report link). Report downloads never touch Jobber. Failure sends the usual "Not saved in Jobber" email.
+- Jobber (client-only): finds an existing client by email, then by phone; otherwise creates one. The request details (wants, deck record, condition, timeframe, note, private report link) are added as a client note. No Jobber request is created. Report downloads never touch Jobber. If the client can't be saved, the usual "Not saved in Jobber" email goes out; if only the note fails, it is logged and no email is sent (the ESTIMATE REQUEST alert has every detail).
 - Alert: "ESTIMATE REQUEST: {name}, {address}" to `PI_NOTIFY_EMAIL` (falls back to `LEAD_TO` if unset), reply-to the homeowner, tag `property-insights-estimate-alert`.
 - Brevo: `PI_LAST_SOURCE=property_insights_estimate` and `PI_LAST_SOURCE_AT` only when the contact exists, has `PI_CONSENT=true` and is not blocklisted. No list or status changes.
 - Analytics: `generate_lead` with `form_name: property_insights` plus Meta `Lead`, same as the estimate form. No GA4 or Ads settings changed.
-- **Jobber setup (one time, after deploy):** in the Jobber Developer Center add the requests write scope to the app, open `/api/jobber/connect`, then save the new `JOBBER_REFRESH_TOKEN` in Railway. Until then the client is still saved and the owner gets a "Not saved in Jobber" note for the request.
+- **Jobber setup:** the existing app scopes (clients read and write) are enough. The requests scope is not used.
 
 ## 6-month email list (CASL implied consent)
 

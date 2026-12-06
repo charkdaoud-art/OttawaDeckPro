@@ -1,5 +1,5 @@
-// Jobber: save every website lead as a Jobber client. Property Insights estimate requests also create a Jobber request
-// (needs the app's requests write scope; see saveEstimate).
+// Jobber: save every website lead as a Jobber client. Property Insights estimate requests are client-only:
+// the request details go in a client note (see saveEstimate). No Jobber requests are created.
 // Env: JOBBER_CLIENT_ID, JOBBER_CLIENT_SECRET, JOBBER_REFRESH_TOKEN (from /api/jobber/connect),
 //      JOBBER_TOKEN_FILE (optional, only needed if refresh token rotation is ON), JOBBER_BASE (tests)
 import crypto from 'node:crypto'
@@ -142,42 +142,45 @@ async function findClient(email, phone) {
     return (d.clients?.nodes || []).find((c) => (c.phones || []).some((p) => String(p.number).replace(/\D/g, '').slice(-10) === digits)) || null
   } catch (e) { console.error('jobber phone search skipped', e.message); return null }
 }
-let reqSchema = null
-async function requestFields() {
-  if (reqSchema) return reqSchema
-  const m = await gql(`{ m: __type(name: "Mutation") { fields { name args { name ${T} } } } }`)
-  const rc = (m.m?.fields || []).find((f) => f.name === 'requestCreate')
-  const args = Object.fromEntries((rc?.args || []).map((a) => [a.name, unwrap(a.type)]))
+let noteSchema = null
+// the client-note mutation this Jobber API version offers (e.g. clientCreateNote), read from the live schema
+async function noteFields() {
+  if (noteSchema) return noteSchema
+  const m = await gql(`{ m: __type(name: "Mutation") { fields { name ${T} args { name ${T} } } } }`)
+  const f = (m.m?.fields || []).find((x) => /client/i.test(x.name) && /note/i.test(x.name) && /create/i.test(x.name))
+  const args = Object.fromEntries((f?.args || []).map((a) => [a.name, unwrap(a.type)]))
   const input = args.input ? await describe(args.input.name) : {}
-  reqSchema = { exists: !!rc, args, input }
-  console.log('jobber request schema', JSON.stringify({ args: Object.keys(args), input: Object.keys(input) }))
-  return reqSchema
+  const out = f ? unwrap(f.type).name : null
+  const pd = out ? await gql(`query($n: String!) { t: __type(name: $n) { fields { name } } }`, { n: out }) : null
+  const payload = (pd?.t?.fields || []).map((x) => x.name)
+  noteSchema = { name: f?.name || null, args, input, payload }
+  console.log('jobber note schema', JSON.stringify({ name: noteSchema.name, args: Object.keys(args), input: Object.keys(input), payload }))
+  return noteSchema
 }
-// creates a request on the client; the notes go in the first free-text field this API version offers
-export async function createRequest(clientId, { title, notes }) {
-  const { exists, args, input } = await requestFields()
-  if (!exists || !args.input) throw new Error('requestCreate is not available (check the Jobber app has the requests write scope, then reconnect)')
-  const i = {}, vars = { i }
-  if (input.clientId) i.clientId = clientId
-  if (input.title) i.title = String(title).slice(0, 120)
-  const nk = ['instructions', 'description', 'details', 'notes', 'note'].find((k) => input[k] && input[k].name === 'String' && !input[k].list)
-  if (nk) i[nk] = notes
+/** Adds a note to the client. Text goes in the first text field the input offers (message, body, ...). */
+export async function addClientNote(clientId, text) {
+  const { name, args, input, payload } = await noteFields()
+  if (!name || !args.input) throw new Error('no client note mutation in this Jobber API version')
+  const nk = ['message', 'body', 'content', 'text', 'note'].find((k) => input[k] && input[k].name === 'String' && !input[k].list)
+  if (!nk) throw new Error('client note has no text field')
+  const i = { [nk]: String(text).slice(0, 5000) }, vars = { i }
   let sig = `$i: ${args.input.name}!`, call = 'input: $i'
-  if (args.clientId && !input.clientId) { sig += ', $c: EncodedId!'; call += ', clientId: $c'; vars.c = clientId }
-  const d = await gql(`mutation(${sig}) { requestCreate(${call}) { request { id } userErrors { message path } } }`, vars)
-  const errs = d.requestCreate?.userErrors || []
-  if (errs.length || !d.requestCreate?.request?.id) throw new Error('Jobber rejected request: ' + errs.map((e) => e.message).join('; ').slice(0, 200))
-  return { id: d.requestCreate.request.id, notesField: nk || null }
+  if (input.clientId) i.clientId = clientId
+  else if (args.clientId) { sig += `, $c: ${args.clientId.name}!`; call += ', clientId: $c'; vars.c = clientId }
+  const ue = payload.includes('userErrors') ? 'userErrors { message path }' : '__typename'
+  const d = await gql(`mutation(${sig}) { ${name}(${call}) { ${ue} } }`, vars)
+  const errs = d[name]?.userErrors || []
+  if (errs.length) throw new Error('Jobber rejected the note: ' + errs.map((e) => e.message).join('; ').slice(0, 200))
+  return true
 }
-/** Property Insights estimate: existing client (email, then phone) or a new one, then a request with the notes. */
-export async function saveEstimate({ name, email, phone, address, title, notes }) {
+/** Property Insights estimate: existing client (email, then phone) or a new one, with the request details as a client note.
+ *  Throws only when the client itself can't be saved. A note failure is logged and returned, never thrown:
+ *  the ESTIMATE REQUEST alert already carries every detail. */
+export async function saveEstimate({ name, email, phone, address, notes }) {
   const found = await findClient(email, phone)
   const client = found ? { id: found.id, existing: true } : await saveClient({ name, email, phone, address })
-  try {
-    const r = await createRequest(client.id, { title, notes })
-    if (!r.notesField) console.log('jobber request created without notes: this API version has no free-text field on requests')
-    return { ...client, request: r.id, notesInJobber: !!r.notesField }
-  } catch (e) { e.message = (client.existing ? 'client already existed' : 'client created') + ', but the request was not: ' + e.message; throw e }
+  try { await addClientNote(client.id, notes); return { ...client, noted: true } }
+  catch (e) { console.error('jobber note not added', (client.existing ? 'existing client' : 'new client') + ':', e.message); return { ...client, noted: false, noteError: e.message } }
 }
 
 // one-time owner setup: /api/jobber/connect -> Jobber login -> /api/jobber/callback
@@ -193,7 +196,7 @@ export async function callback(base, code, st) {
   const p = pending.get(st); pending.delete(st)
   if (!p || p.exp < Date.now()) throw new Error('This link expired. Start again from /api/jobber/connect.')
   await token({ grant_type: 'authorization_code', code, redirect_uri: base + '/api/jobber/callback', code_verifier: p.verifier })
-  schema = null
+  schema = null; noteSchema = null
   const d = await gql('{ account { name } }')
   return { account: d.account?.name || 'your Jobber account', refresh }
 }

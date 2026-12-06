@@ -145,20 +145,22 @@ const mock = http.createServer((req, res) => { let b = ''; req.on('data', (c) =>
   if (req.method === 'GET' && req.url.startsWith('/contacts/')) { const e = decodeURIComponent(req.url.split('/')[2]); const known = { 'existing@example.com': { listIds: [7], attributes: { PI_ACQ_SOURCE: 'quote_form', PI_CONDITION: 'repairs' } }, 'onlist@example.com': { listIds: [7, 42], attributes: { PI_ACQ_SOURCE: 'website' } }, 'blocked@example.com': { emailBlacklisted: true, listIds: [7], attributes: {} }, 'listunsub@example.com': { listIds: [7], listUnsubscribed: [42], attributes: {} }, 'consented@example.com': { listIds: [42], attributes: { PI_CONSENT: true } }, 'blockedc@example.com': { emailBlacklisted: true, listIds: [42], attributes: { PI_CONSENT: true } }, 'implied@example.com': { listIds: [43], attributes: { PI_IMPLIED_AT: '2026-10-01', PI_ACQ_SOURCE: 'property_insights' } }, 'unsub43@example.com': { listIds: [7], listUnsubscribed: [43], attributes: {} }, 'implied.optin@example.com': { listIds: [43], attributes: { PI_IMPLIED_AT: '2026-11-01' } } }
     if (known[e]) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ email: e, ...known[e] })) } res.writeHead(404); return res.end('{}') }
   res.writeHead(req.method === 'PUT' ? 204 : 201, { 'content-type': 'application/json' }); res.end('{}') }) }).listen(3998)
-// mock Jobber: OAuth token + GraphQL (introspection, client search, clientCreate, requestCreate)
+// mock Jobber: OAuth token + GraphQL (introspection, client search, clientCreate, clientCreateNote)
+let noteFail = false
 const jcalls = []
 const T = (name, kind = 'SCALAR') => ({ name, kind, ofType: null })
-const TYPES = { ClientCreateInput: [['firstName', T('String')], ['lastName', T('String')], ['emails', { name: null, kind: 'LIST', ofType: T('EmailCreateAttributes', 'INPUT_OBJECT') }], ['phones', { name: null, kind: 'LIST', ofType: T('PhoneNumberCreateAttributes', 'INPUT_OBJECT') }]], RequestCreateInput: [['clientId', T('EncodedId')], ['title', T('String')], ['instructions', T('String')]] }
+const TYPES = { ClientCreateInput: [['firstName', T('String')], ['lastName', T('String')], ['emails', { name: null, kind: 'LIST', ofType: T('EmailCreateAttributes', 'INPUT_OBJECT') }], ['phones', { name: null, kind: 'LIST', ofType: T('PhoneNumberCreateAttributes', 'INPUT_OBJECT') }]], ClientCreateNoteInput: [['message', T('String')]] }
 const jmock = http.createServer((req, res) => { let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => {
   const json = (o) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)) }
   if (req.url.startsWith('/api/oauth/token')) return json({ access_token: 'acc', refresh_token: 'ref', expires_in: 3600 })
   const { query = '', variables = {} } = JSON.parse(b || '{}'); jcalls.push({ query, variables })
+  if (query.includes('__type(name: $n) { fields { name } }')) return json({ data: { t: { fields: variables.n === 'ClientCreateNotePayload' ? [{ name: 'clientNote' }, { name: 'userErrors' }] : [] } } })
   if (query.includes('__type(name: $n)')) return json({ data: { t: { inputFields: (TYPES[variables.n] || []).map(([name, type]) => ({ name, type })) } } })
-  if (query.includes('__type(name: "Mutation")')) return json({ data: { m: { fields: [{ name: 'propertyCreate', args: [{ name: 'clientId', type: T('EncodedId') }, { name: 'input', type: T('PropertyCreateInput', 'INPUT_OBJECT') }] }, { name: 'requestCreate', args: [{ name: 'input', type: T('RequestCreateInput', 'INPUT_OBJECT') }] }] } } })
+  if (query.includes('__type(name: "Mutation")')) return json({ data: { m: { fields: [{ name: 'propertyCreate', args: [{ name: 'clientId', type: T('EncodedId') }, { name: 'input', type: T('PropertyCreateInput', 'INPUT_OBJECT') }] }, { name: 'requestCreate', type: T('RequestCreatePayload', 'OBJECT'), args: [{ name: 'input', type: T('RequestCreateInput', 'INPUT_OBJECT') }] }, { name: 'clientCreateNote', type: T('ClientCreateNotePayload', 'OBJECT'), args: [{ name: 'clientId', type: T('EncodedId') }, { name: 'input', type: T('ClientCreateNoteInput', 'INPUT_OBJECT') }] }] } } })
   if (query.includes('clients(first: 5')) return json({ data: { clients: { nodes: variables.q === 'existing-jobber@example.com' ? [{ id: 'C-email', emails: [{ address: 'existing-jobber@example.com' }] }] : [] } } })
   if (query.includes('clients(first: 10')) return json({ data: { clients: { nodes: variables.q === '6135550000' ? [{ id: 'C-phone', phones: [{ number: '(613) 555-0000' }] }] : [] } } })
+  if (query.includes('clientCreateNote(')) return json({ data: { clientCreateNote: { userErrors: noteFail ? [{ message: 'not allowed', path: [] }] : [] } } })
   if (query.includes('clientCreate')) return json({ data: { clientCreate: { client: { id: 'C-new' }, userErrors: [] } } })
-  if (query.includes('requestCreate')) return json({ data: { requestCreate: { request: { id: 'R-1' }, userErrors: [] } } })
   return json({ data: {} })
 }) }).listen(3996)
 const LPORT = 3997, LBASE = `http://127.0.0.1:${LPORT}`
@@ -323,9 +325,11 @@ await t('Estimate: one team email (the ESTIMATE REQUEST alert, with photos), no 
   const al = await waitFor(() => calls.find((c) => c.u === '/smtp/email' && (c.body.tags || []).includes('property-insights-estimate-alert')))
   assert.ok(al, 'estimate alert'); assert.match(al.body.subject, /^ESTIMATE REQUEST: Alex, 10 Testdeck Cres/); assert.deepEqual(al.body.replyTo, { email: 'alex.new@example.com', name: 'Alex' }); assert.deepEqual(al.body.to, [{ email: 'alerts@example.test' }, { email: 'owner@example.test' }])
   assert.match(al.body.textContent, /Phone: 613-555-1212/); assert.match(al.body.textContent, /Wants: Replace my deck/); assert.match(al.body.textContent, /Condition: Resurfacing/); assert.match(al.body.textContent, /Private report link \(30 days\): https:\/\/www\.ottawadeckpro\.ca\/property-insights\?r=/)
-  const rq = await waitFor(() => jcalls.find((c) => c.query.includes('requestCreate(')))
-  assert.ok(rq, 'jobber request'); assert.ok(jcalls.some((c) => c.query.includes('clientCreate'))); assert.equal(rq.variables.i.clientId, 'C-new'); assert.equal(rq.variables.i.title, 'Property Insights: Replace my deck')
-  for (const re of [/Deck record: /, /Condition: Resurfacing/, /Timeframe: Spring 2027/, /Private report \(30 days\): https:\/\/www\.ottawadeckpro\.ca\/property-insights\?r=/, /Note from the homeowner: Old boards are soft\./]) assert.match(rq.variables.i.instructions, re)
+  const rq = await waitFor(() => jcalls.find((c) => c.query.includes('clientCreateNote(')))
+  assert.ok(rq, 'jobber client note'); assert.ok(jcalls.some((c) => c.query.includes('clientCreate('))); assert.equal(rq.variables.c, 'C-new')
+  assert.ok(!jcalls.some((c) => /requestCreate\(/.test(c.query)), 'no Jobber request is created')
+  for (const re of [/Wants: Replace my deck/, /Deck record: /, /Condition: Resurfacing/, /Timeframe: Spring 2027/, /Private report \(30 days\): https:\/\/www\.ottawadeckpro\.ca\/property-insights\?r=/, /Note from the homeowner: Old boards are soft\./]) assert.match(rq.variables.i.message, re)
+  await sleep(300); assert.ok(!calls.some((c) => (c.body?.tags || []).includes('jobber-failed')), 'no Not saved in Jobber email')
 })
 await t('Estimate: the email\'s View-report link also carries the pre-fill code; a request from a shared report link (no code) still gets the deck record and report link', async () => {
   const r = await liveUnlock('10 Testdeck Cres', { email: 'view.link@example.com', consent: false }, '10.50.0.9')
@@ -335,18 +339,26 @@ await t('Estimate: the email\'s View-report link also carries the pre-fill code;
   assert.equal((await est({ r: r.reportLink, first: 'Jo', email: 'jo.family@example.com', address: '10 Testdeck Cres, Ottawa', phone: '613-555-4545', want: 'repair' }, '10.50.0.10')).status, 200)
   const al = await waitFor(() => calls.find((c) => c.u === '/smtp/email' && (c.body.tags || []).includes('property-insights-estimate-alert')))
   assert.match(al.body.textContent, /Deck record: (?!None|No)/); assert.ok(al.body.textContent.includes('property-insights?r=' + encodeURIComponent(r.reportLink)))
-  const rq = await waitFor(() => jcalls.find((c) => c.query.includes('requestCreate('))); assert.match(rq.variables.i.instructions, /Private report \(30 days\): https:/)
+  const rq = await waitFor(() => jcalls.find((c) => c.query.includes('clientCreateNote('))); assert.match(rq.variables.i.message, /Private report \(30 days\): https:/)
   jcalls.length = 0
   assert.equal((await est({ r: 'bogus.1.2', first: 'Jo', email: 'jo2@example.com', address: '1 Test St', phone: '613-555-4546', want: 'repair' }, '10.50.0.11')).status, 200, 'bad report link is ignored, request still goes through')
-  assert.ok(await waitFor(() => jcalls.find((c) => c.query.includes('requestCreate('))), 'settled before the next test')
+  assert.ok(await waitFor(() => jcalls.find((c) => c.query.includes('clientCreateNote('))), 'settled before the next test')
 })
 await t('Estimate: no duplicate Jobber clients (existing email, then existing phone)', async () => {
   jcalls.length = 0
   assert.equal((await est({ first: 'Pat', email: 'existing-jobber@example.com', address: '1 Test St, Ottawa', phone: '613-555-3434', want: 'new' }, '10.50.0.3')).status, 200)
-  let rq = await waitFor(() => jcalls.find((c) => c.query.includes('requestCreate('))); assert.equal(rq.variables.i.clientId, 'C-email'); assert.ok(!jcalls.some((c) => c.query.includes('clientCreate')))
+  let rq = await waitFor(() => jcalls.find((c) => c.query.includes('clientCreateNote('))); assert.equal(rq.variables.c, 'C-email'); assert.ok(!jcalls.some((c) => c.query.includes('clientCreate(')))
   jcalls.length = 0
   assert.equal((await est({ first: 'Pat', email: 'someone.else@example.com', address: '1 Test St, Ottawa', phone: '(613) 555-0000', want: 'railing' }, '10.50.0.4')).status, 200)
-  rq = await waitFor(() => jcalls.find((c) => c.query.includes('requestCreate('))); assert.equal(rq.variables.i.clientId, 'C-phone'); assert.ok(!jcalls.some((c) => c.query.includes('clientCreate')))
+  rq = await waitFor(() => jcalls.find((c) => c.query.includes('clientCreateNote('))); assert.equal(rq.variables.c, 'C-phone'); assert.ok(!jcalls.some((c) => c.query.includes('clientCreate(')))
+})
+await t('Estimate: if Jobber refuses the note, the client is still saved and no "Not saved in Jobber" email is sent', async () => {
+  noteFail = true; calls.length = 0; jcalls.length = 0
+  assert.equal((await est({ first: 'Lee', email: 'note.fail@example.com', address: '1 Test St, Ottawa', phone: '613-555-6767', want: 'new' }, '10.50.0.12')).status, 200)
+  assert.ok(await waitFor(() => jcalls.find((c) => c.query.includes('clientCreateNote('))), 'note attempted'); assert.ok(jcalls.some((c) => c.query.includes('clientCreate(')), 'client created')
+  await sleep(500); noteFail = false
+  assert.ok(!calls.some((c) => (c.body?.tags || []).includes('jobber-failed')), 'no heads-up email'); assert.ok(calls.some((c) => (c.body?.tags || []).includes('property-insights-estimate-alert')), 'alert still sent')
+  assert.match(liveLog, /jobber note not added new client: Jobber rejected the note: not allowed/)
 })
 await t('Estimate: phone and choice required; nothing reaches Jobber or email when invalid', async () => {
   calls.length = 0; jcalls.length = 0
