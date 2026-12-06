@@ -21,6 +21,7 @@ import metaJson from '../content/meta.json'
 import { CTX, REDIRECTS, finalPath } from './lib'
 import { QuotePage } from './quote'
 import { PropertyInsightsPage, PI_PATH } from './property-insights'
+import { PrivacyPage, PRIVACY_PATH, PRIVACY } from './privacy'
 import { ORIGIN } from './site'
 import { loadPosts, NewPost } from './blog'
 import { SeoTopicPage, ResourcesHub, builtSeoPages, hubBuilt } from './seopages'
@@ -63,6 +64,8 @@ routes.push(['/quote', () => <QuotePage />]) // Google Ads landing page: noindex
   if (routes.some(([p]) => p === PI_PATH)) throw new Error('URL conflict: ' + PI_PATH)
   const demo = preview ? JSON.parse(execSync('node tests/property-insights/demo.mjs', { encoding: 'utf8' }).trim()) : undefined
   routes.push([PI_PATH, () => <PropertyInsightsPage demo={demo} />])
+  // privacy policy: preview only until the owner approves the text (content/collections/privacy.json approved:true)
+  if (preview || PRIVACY.approved) { if (routes.some(([p]) => p === PRIVACY_PATH)) throw new Error('URL conflict: ' + PRIVACY_PATH); routes.push([PRIVACY_PATH, () => <PrivacyPage />]) }
 }
 
 // redirects: every target is a live page (one hop, no chains, no loops) and no live page is redirected away

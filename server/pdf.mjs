@@ -380,7 +380,7 @@ export function buildReportPdf({ result = null, first = '', assessment = null, c
     doc.font('B').fontSize(8.8).fillColor(C.ink).text('Family-owned in Stittsville, with more than 1,500 decks built, a mix of wood and Trex. 6930 Fallowfield Road, Ottawa, ON · 613-639-1744 · hello@ottawadeckpro.ca · ottawadeckpro.ca', L + 52, ay2 + 17, { width: CW - 52, lineGap: 1.2 })
     // fine print, last page only: permit disclaimer, report limits, required licence attribution (with the licence link)
     doc.page.margins.bottom = 0 // fine print sits inside the bottom margin; never start a new page
-    doc.font('B').fontSize(6.6).fillColor(C.muted).text('A permit is not proof the work was built. This report is not a property inspection, a structural assessment, a certification or a title search. Condition results come from your own answers; pricing and cost comparisons are preliminary and illustrative, not a quote.' + (map?.tiles?.length ? ' Cover image: ' + map.attribution : ''), L, H - 78, { width: CW, lineGap: 0.8 })
+    doc.font('B').fontSize(6.6).fillColor(C.muted).text('A permit is not proof the work was built. Not an official City of Ottawa document. This report is not a property inspection, a structural assessment, a certification or a title search. Condition results come from your own answers; pricing and cost comparisons are preliminary and illustrative, not a quote.' + (map?.tiles?.length ? ' Cover image: ' + map.attribution : ''), L, H - 78, { width: CW, lineGap: 0.8 })
     doc.text('Contains information licensed under the Open Government Licence – City of Ottawa.', L, doc.y + 2, { width: CW, link: 'https://www.ottawa.ca/opendata', underline: false })
 
     // ---------- footers ----------

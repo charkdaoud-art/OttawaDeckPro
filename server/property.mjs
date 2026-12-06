@@ -422,7 +422,7 @@ export function reportHtml({ first, result, assessment, calc, consent, email, ad
   <tr><td style="padding:22px 28px;background:#121614;color:#cfd2cf;font-size:12px;line-height:1.7" align="center">
     <div style="color:#fff;font-weight:700;font-size:13px">Ottawa Deck Pro</div>
     <div>6930 Fallowfield Road, Ottawa, ON · ${PHONE} · <a href="mailto:hello@ottawadeckpro.ca" style="color:#9ccf6c">hello@ottawadeckpro.ca</a> · <a href="${SITE}" style="color:#9ccf6c">ottawadeckpro.ca</a></div>
-    <div style="margin-top:10px;color:#8a8f8b">Contains information licensed under the Open Government Licence – City of Ottawa (<a href="https://www.ottawa.ca/opendata" style="color:#9ccf6c">Open Data Licence 2.0</a>). Permit records may be incomplete, and a permit is not proof the work was built. Ottawa only for now. This is not an official City of Ottawa document. It is shown for information only and is not a property inspection, title search or legal record.</div>
+    <div style="margin-top:10px;color:#8a8f8b;font-size:11px">A permit is not proof the work was built. Not an official City of Ottawa document. This report is not a property inspection, a structural assessment, a certification or a title search; pricing is preliminary and illustrative, not a quote. <a href="https://www.ottawa.ca/opendata" style="color:#8a8f8b">Contains information licensed under the Open Government Licence – City of Ottawa.</a></div>
     <div style="margin-top:10px;color:#8a8f8b">You requested this report on ottawadeckpro.ca. ${footerMarketing}</div>
   </td></tr>
 </table></td></tr></table></body></html>`

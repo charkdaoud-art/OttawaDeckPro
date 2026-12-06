@@ -6,6 +6,8 @@ import settingsJson from '../content/collections/settings.json'
 import consultJson from '../content/collections/consultation.json'
 import { BRAND, NAV, STATS, TESTIMONIALS, ORIGIN, TRACKING, FORMS, PHOTOS, type Photo, PRICE_LOCK_UNTIL, priceLockOn } from './site'
 import { CTX, href, asset, imgSrc, wixImage, Inline, plain, isCaps } from './lib'
+import privacyJson from '../content/collections/privacy.json'
+const PRIVACY_OK = !!(privacyJson as any).approved
 import type { Block, Card, Section } from './parse'
 
 /* ---------- primitives ---------- */
@@ -266,7 +268,7 @@ function Footer() {
           </div>
         </div>
         <div className="mt-16 flex flex-col gap-3 border-t border-ivory/10 pt-6 text-[12px] text-ivory/40 sm:flex-row sm:justify-between">
-          <p>© {new Date().getFullYear()} Ottawa Deck Pro. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Ottawa Deck Pro. All rights reserved.{CTX.preview || PRIVACY_OK ? <> · <a href={href('/privacy-policy')} className="underline underline-offset-4 hover:text-ivory/70">Privacy policy</a></> : null}</p>
           {CTX.preview ? <p>Preview build. Not the live site.</p> : null}
         </div>
       </div>

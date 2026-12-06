@@ -16,6 +16,7 @@ const MAT_NOTE: Record<string, string> = Object.fromEntries(Object.entries((owne
 const MATS = (pricingJson as any).materials.map((m: any) => ({ label: m.label, low: m.low, high: m.high, plus: m.plus, note: MAT_NOTE[m.id] || '' }))
 import ownershipJson from '../content/collections/ownership.json'
 import guidanceJson from '../content/collections/pi-guidance.json'
+import privacyJson from '../content/collections/privacy.json'
 const PLAN_CFG = { ownership: ownershipJson, prices: Object.fromEntries((pricingJson as any).materials.map((m: any) => [m.id, { low: m.low, high: m.high }])) }
 // recommendation photos: real Ottawa Deck Pro projects
 const SAUNA = { file: 'outdoor-sauna-cold-plunge-deck-ottawa.webp', alt: 'Cedar glass-front sauna and cold plunge on a composite deck under a louvred aluminum pergola' }
@@ -259,8 +260,8 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
 
       <section className="bg-charcoal text-ivory/55">
         <div className="mx-auto max-w-[1180px] px-5 pb-10 pt-2 text-[12.5px] leading-relaxed lg:px-10">
-          <p>A permit record is not proof the work was built. Property Insights is shown for information only and is not a property inspection, a title search or a legal record. {PRELIM_NOTE}</p>
-          <p className="mt-2">{PI_LICENCE} <a href={PI_LICENCE_URL} className="underline underline-offset-4" rel="noopener">Licence</a></p>
+          <p>A permit record is not proof the work was built. Not an official City of Ottawa document. Property Insights is shown for information only and is not a property inspection, a title search or a legal record. {PRELIM_NOTE}</p>
+          <p className="mt-2">{PI_LICENCE} <a href={PI_LICENCE_URL} className="underline underline-offset-4" rel="noopener">Licence</a>{CTX.preview || (privacyJson as any).approved ? <> · <a href={href('/privacy-policy#insights')} className="underline underline-offset-4">How we handle your address</a></> : null}</p>
         </div>
       </section>
 
