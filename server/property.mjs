@@ -8,6 +8,7 @@
 //   PI_OUTBOX             folder for outbox mode (default ./.pi-outbox)
 //   PI_BREVO_LIST_ID      Brevo list for homeowners who opt in to marketing (only used in live mode)
 //   PI_FROM_EMAIL, PI_FROM_NAME, PI_REPLY_TO   report sender (default hello@ottawadeckpro.ca, Ottawa Deck Pro)
+//   PI_NOTIFY_EMAIL       internal lead alert recipients, comma-separated (no alert when unset)
 //   PI_GOOGLE_MAPS_KEY    Google Maps browser key for address autocomplete (Places API New; optional, see assets/pi-places.js)
 //   PI_ARCGIS_KEY         ArcGIS Location Platform key for the PDF cover aerial view (optional; see map.mjs)
 //   PI_SECRET             signing secret for lookup tokens (default: derived from BREVO_API_KEY or random per process)
@@ -428,6 +429,55 @@ export function reportHtml({ first, result, assessment, calc, consent, email, ad
 </table></td></tr></table></body></html>`
 }
 
+// ---------- internal lead alert (not marketing) ----------
+// Every unlock and every "email my report" request sends a short alert to PI_NOTIFY_EMAIL (comma-separated), with
+// reply-to set to the homeowner. Sent whether or not they consented and even if they are blocklisted in Brevo.
+// Fire-and-forget: never awaited by the homeowner's request; a failure is logged and nothing else happens.
+const ALERT_TAG = 'property-insights-lead-alert'
+const notifyList = () => [...new Set(String(process.env.PI_NOTIFY_EMAIL || '').split(',').map((x) => x.trim().toLowerCase()).filter(isEmail))].slice(0, 5)
+const COND_LABEL = { maintenance: 'Maintenance', repairs: 'Repairs', resurfacing: 'Resurfacing', replacement: 'Replacement', new_build: 'New build' }
+const tcase = (t) => String(t || '').toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\bUnit\b/g, 'unit')
+export function alertContent({ first, email, phone, consent, body, result, assessment, addressLine, link, updated, now = new Date() }) {
+  const src = body.attribution && typeof body.attribution === 'object' ? body.attribution : {}
+  const postal = clean(body.postal, 10).toUpperCase()
+  const addr = [tcase(addressLine), result?.municipality, 'Ottawa, ON', postal].filter(Boolean).join(', ')
+  const tf = clean(body.timeframe, 40), dk = result?.deck
+  const source = [clean(src.utm_source, 60), clean(src.utm_medium, 60), clean(src.utm_campaign, 60)].filter(Boolean).join(' / ') || (src.ref ? 'Shared link' : 'Direct or organic')
+  const when = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', dateStyle: 'long', timeStyle: 'short' }).format(now) + ' (Toronto)'
+  const rows = [
+    ['First name', first], ['Email', email], ...(phone ? [['Phone', phone]] : []), ['Address', addr],
+    ['Region', (result?.region || clean(body.region, 4)) === 'QC' ? 'Quebec' : 'Ottawa (ON)'],
+    ['Deck condition', COND_LABEL[assessment?.result] || 'Not checked yet'],
+    ['Deck record', dk?.found ? (dk.removed ? `Latest deck record ${dk.latestYear} (later replaced or removed)` : `Deck permit ${dk.latestYear}, about ${dk.yearsSince} years ago`) : result ? 'No deck permit on record' : 'Address not matched to our records'],
+    ['Timeframe', TIMEFRAMES.includes(tf) ? tf : 'Not given'], ['Referred', src.ref ? 'Yes' : 'No'], ['Source', source],
+    ['Marketing consent', consent ? 'Yes' : 'No'], ['Report', updated ? 'Updated report' : 'First report'], ['Date', when],
+    ['Private report link (30 days)', link || 'None (address not matched)'],
+  ]
+  const subject = `New Property Report: ${first}, ${tcase(addressLine)}`.replace(/[\r\n]+/g, ' ').slice(0, 180)
+  const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#f4f4f2;font-family:Arial,Helvetica,sans-serif;color:#20252A">
+<div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #e3dfd5;border-radius:10px;padding:22px 24px">
+<p style="margin:0 0 4px;font-size:12px;letter-spacing:1px;color:#3E7A1F;font-weight:bold">PROPERTY INSIGHTS LEAD ALERT</p>
+<p style="margin:0 0 16px;font-size:18px;font-weight:bold">${esc(first)} ${updated ? 'requested an updated report' : 'unlocked a property report'}</p>
+<table style="width:100%;border-collapse:collapse;font-size:14px">${rows.map(([k, v]) => `<tr><td style="padding:7px 10px 7px 0;border-top:1px solid #eee;color:#6b6f6c;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:7px 0;border-top:1px solid #eee">${/^https:\/\//.test(v) ? `<a href="${esc(v)}" style="color:#3E7A1F">Open the report</a>` : k === 'Email' ? `<a href="mailto:${esc(v)}" style="color:#3E7A1F">${esc(v)}</a>` : esc(v)}</td></tr>`).join('')}</table>
+<p style="margin:16px 0 0;font-size:12px;color:#8a8f8b">Reply to this email to answer ${esc(first)} directly. Internal alert, not sent to the homeowner.</p>
+</div></body></html>`
+  const text = rows.map(([k, v]) => `${k}: ${v}`).join('\n') + `\n\nReply to this email to answer ${first} directly.`
+  return { subject, html, text, rows }
+}
+function leadAlert(args) {
+  const to = notifyList(); if (!to.length) return // PI_NOTIFY_EMAIL not set: no alert
+  setImmediate(async () => {
+    try {
+      const { subject, html, text } = alertContent(args)
+      if (MODE === 'outbox') { fs.mkdirSync(OUTBOX, { recursive: true }); const id = 'alert-' + Date.now() + '-' + crypto.randomBytes(3).toString('hex'); fs.writeFileSync(path.join(OUTBOX, id + '.html'), html); fs.writeFileSync(path.join(OUTBOX, id + '.json'), JSON.stringify({ from: { email: FROM_EMAIL, name: FROM_NAME }, to, replyTo: args.email, subject, tags: [ALERT_TAG] }, null, 2)); console.log('property alert (outbox)'); return }
+      if (!KEY) throw new Error('BREVO_API_KEY not set')
+      const r = await fetch(BREVO + '/smtp/email', { method: 'POST', signal: AbortSignal.timeout(10000), headers: { 'api-key': KEY, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ sender: { name: FROM_NAME, email: FROM_EMAIL }, to: to.map((email) => ({ email })), replyTo: { email: args.email, name: args.first }, subject, htmlContent: html, textContent: text, tags: [ALERT_TAG] }) })
+      if (!r.ok) throw new Error(`Brevo /smtp/email ${r.status}`)
+      console.log('property alert sent')
+    } catch (e) { console.error('property alert failed', e.message) }
+  })
+}
+
 async function brevoPost(p, body) {
   const r = await fetch(BREVO + p, { method: 'POST', headers: { 'api-key': KEY, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(body) })
   if (!r.ok && !(p === '/contacts' && r.status === 204)) throw new Error(`Brevo ${p} ${r.status}: ${(await r.text()).slice(0, 200)}`)
@@ -517,6 +567,7 @@ export async function handle(req, res, ip) {
     const c = body.calc && typeof body.calc === 'object' ? body.calc : null
     const calc = c && c.price ? { price: clean(c.price, 60), selections: clean(c.selections, 240) } : null
     if (MODE === 'off') return send(503, { ok: false, error: 'Report emails are not switched on yet. Please call ' + PHONE + '.' }), true
+    leadAlert({ first, email, phone, consent, body, result, assessment, addressLine, link: result ? makeReportLink(found.key) : '', updated: body.updated === true }) // runs in the background, even if the email below fails
     const mode = await deliver({ first, email, phone, consent, body, result, assessment, calc, addressLine, link: result ? makeReportLink(found.key) : '', updated: body.updated === true })
     return send(200, { ok: true, mode }), true
   } catch (e) {
@@ -559,6 +610,7 @@ async function unlock(body, ip) {
   let emailed = 'off'
   try { emailed = await deliver({ first, email, phone, consent, body, result, assessment: null, calc: null, addressLine: result.address, link: makeReportLink(found.key) }) }
   catch (e) { console.error('property unlock email failed', e.message); emailed = 'failed' }
+  leadAlert({ first, email, phone, consent, body, result, assessment: null, addressLine: result.address, link: makeReportLink(found.key), updated: false })
   return [200, { ok: true, ...result, emailed, reportLink: makeReportLink(found.key) }]
 }
 

@@ -128,16 +128,21 @@ await t('existing form routes still answer as before', async () => { const r = a
 // ---------- live Brevo path against a local mock (no real Brevo) ----------
 import http from 'node:http'
 const calls = []
+const ALERT = 'property-insights-lead-alert'
+const isAlert = (c) => c.u === '/smtp/email' && (c.body.tags || []).includes(ALERT)
+const homeMails = () => calls.filter((c) => c.u === '/smtp/email' && !isAlert(c))
+let slowAlerts = false
 const mock = http.createServer((req, res) => { let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => {
   calls.push({ m: req.method, u: req.url, body: b ? JSON.parse(b) : null })
   if (req.url.startsWith('/geocode')) { const u = new URL(req.url, 'http://x'); const line = u.searchParams.get('singleLine'); const num = (line.match(/^\d+/) || [])[0]; res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ candidates: /^999 /.test(line) ? [] : [{ score: 100, location: { x: -75.90, y: 45.31 }, attributes: { Addr_type: 'PointAddress', AddNum: /^7 /.test(line) ? '8' : num, RegionAbbr: 'ON' } }] })) }
+  if (slowAlerts && req.url === '/smtp/email' && b.includes('property-insights-lead-alert')) { setTimeout(() => { res.writeHead(500); res.end('{}') }, 3000); return }
   if (req.url.startsWith('/tiles/')) { res.writeHead(200, { 'content-type': 'image/jpeg' }); return res.end(fs.readFileSync(path.join(ROOT, 'server/report-assets/frame.jpg'))) }
   if (req.method === 'GET' && req.url.startsWith('/contacts/')) { const e = decodeURIComponent(req.url.split('/')[2]); const known = { 'existing@example.com': { listIds: [7], attributes: { PI_ACQ_SOURCE: 'quote_form', PI_CONDITION: 'repairs' } }, 'onlist@example.com': { listIds: [7, 42], attributes: { PI_ACQ_SOURCE: 'website' } }, 'blocked@example.com': { emailBlacklisted: true, listIds: [7], attributes: {} }, 'listunsub@example.com': { listIds: [7], listUnsubscribed: [42], attributes: {} } }
     if (known[e]) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ email: e, ...known[e] })) } res.writeHead(404); return res.end('{}') }
   res.writeHead(req.method === 'PUT' ? 204 : 201, { 'content-type': 'application/json' }); res.end('{}') }) }).listen(3998)
 const LPORT = 3997, LBASE = `http://127.0.0.1:${LPORT}`
 let liveLog = ''
-const live = spawn('node', [path.join(ROOT, 'server/api.mjs')], { env: { ...process.env, API_PORT: String(LPORT), PI_DB: path.join(ROOT, 'tests/property-insights/fixture.json.gz'), PI_REPORT_EMAIL: 'live', PI_BREVO_LIST_ID: '42', BREVO_API_KEY: 'xkeysib-test', BREVO_BASE: 'http://127.0.0.1:3998', PI_ARCGIS_KEY: 'test-key', PI_GOOGLE_MAPS_KEY: 'test-browser-key', PI_ARCGIS_GEOCODE: 'http://127.0.0.1:3998/geocode', PI_ARCGIS_TILES: 'http://127.0.0.1:3998/tiles', JOBBER_CLIENT_ID: '', LEADS_DIR: '' }, stdio: ['ignore', 'pipe', 'pipe'] }); live.stdout.on('data', (d) => (liveLog += d)); live.stderr.on('data', (d) => (liveLog += d))
+const live = spawn('node', [path.join(ROOT, 'server/api.mjs')], { env: { ...process.env, API_PORT: String(LPORT), PI_DB: path.join(ROOT, 'tests/property-insights/fixture.json.gz'), PI_REPORT_EMAIL: 'live', PI_BREVO_LIST_ID: '42', BREVO_API_KEY: 'xkeysib-test', BREVO_BASE: 'http://127.0.0.1:3998', PI_ARCGIS_KEY: 'test-key', PI_GOOGLE_MAPS_KEY: 'test-browser-key', PI_NOTIFY_EMAIL: 'alerts@example.test, Owner@Example.test, not-an-email', PI_ARCGIS_GEOCODE: 'http://127.0.0.1:3998/geocode', PI_ARCGIS_TILES: 'http://127.0.0.1:3998/tiles', JOBBER_CLIENT_ID: '', LEADS_DIR: '' }, stdio: ['ignore', 'pipe', 'pipe'] }); live.stdout.on('data', (d) => (liveLog += d)); live.stderr.on('data', (d) => (liveLog += d))
 for (let i = 0; i < 40; i++) { try { await fetch(LBASE + '/api/health'); break } catch { await sleep(150) } }
 async function liveUnlock(street, extra, ip) {
   const tk = (await (await fetch(LBASE + '/api/property/token', { headers: { 'x-real-ip': ip } })).json()).t; await sleep(1300)
@@ -149,7 +154,7 @@ await t('Brevo: new opted-in contact is created on the list with the Property In
   calls.length = 0
   const r = await liveUnlock('40 Testpool Dr', { email: 'new@example.com', consent: true, timeframe: 'Summer 2027', attribution: { ref: 'abc123' }, region: 'ON' }, '10.20.0.1')
   assert.equal(r.emailed, 'live')
-  const mail = calls.find((c) => c.u === '/smtp/email'); assert.ok(mail); assert.equal(mail.body.subject, 'Your Ottawa Deck Pro Property Report Is Ready'); assert.deepEqual(mail.body.sender, { name: 'Ottawa Deck Pro', email: 'hello@ottawadeckpro.ca' }); assert.equal(mail.body.replyTo.email, 'hello@ottawadeckpro.ca')
+  const mail = homeMails()[0]; assert.ok(mail); assert.equal(mail.body.subject, 'Your Ottawa Deck Pro Property Report Is Ready'); assert.deepEqual(mail.body.sender, { name: 'Ottawa Deck Pro', email: 'hello@ottawadeckpro.ca' }); assert.equal(mail.body.replyTo.email, 'hello@ottawadeckpro.ca')
   const c = calls.find((x) => x.m === 'POST' && x.u === '/contacts'); assert.ok(c, 'contact created')
   assert.deepEqual(c.body.listIds, [42]); const a = c.body.attributes
   assert.equal(a.PI_ACQ_SOURCE, 'property_insights'); assert.equal(a.PI_CONSENT, true); assert.match(a.PI_CONSENT_AT, /^\d{4}-\d{2}-\d{2}$/); assert.equal(a.PI_CONSENT_VERSION, 'pi-consent-2026-12-06'); assert.equal(a.PI_TIMEFRAME, 'Summer 2027'); assert.equal(a.PI_REGION, 'ON'); assert.equal(a.PI_REFERRED, true); assert.equal(a.PI_LAST_SOURCE, 'property_insights'); assert.match(a.PI_LAST_SOURCE_AT, /^\d{4}-\d{2}-\d{2}$/)
@@ -189,9 +194,9 @@ await t('Brevo: the follow-up report email after an unlock uses the updated subj
   const tk = (await (await fetch(LBASE + '/api/property/token', { headers: { 'x-real-ip': ip } })).json()).t; await sleep(1300)
   const send = (updated) => fetch(LBASE + '/api/property/report', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': ip }, body: JSON.stringify({ t: tk, first: 'Alex', email: 'noconsent@example.com', consent: false, street: '10 Testdeck Cres', updated, assessment: { result: 'repairs' } }) })
   assert.equal((await send(true)).status, 200); await sleep(300)
-  assert.equal(calls.filter((x) => x.u === '/smtp/email').pop().body.subject, 'Your Updated Ottawa Deck Pro Property Report')
+  assert.equal(homeMails().pop().body.subject, 'Your Updated Ottawa Deck Pro Property Report')
   assert.equal((await send(false)).status, 200); await sleep(300)
-  assert.equal(calls.filter((x) => x.u === '/smtp/email').pop().body.subject, 'Your Ottawa Deck Pro Property Report Is Ready')
+  assert.equal(homeMails().pop().body.subject, 'Your Ottawa Deck Pro Property Report Is Ready')
 })
 
 await t('PDF cover: aerial view of the address when the key is set; address only is sent; nothing else', async () => {
@@ -232,6 +237,43 @@ process.stdout.write(JSON.stringify(out))`
   assert.match(r['19-260 York Street'], /260 unit 19 YORK ST/); assert.match(r['260 York Street #19'], /260 unit 19 YORK ST/)
   assert.equal(r['102 Chemin de la Crevasse'], '102 CREVASSE CHEMIN DE LANE'); assert.equal(r['1313 Cour du Grand-Chêne'], '1313 GRAND CHENE COUR DU CRT'); assert.equal(r['2801 Promenade des Mésanges'], '2801 DES MESANGES DR')
   assert.equal(r['9999 Chemin de la Crevasse'], null); assert.equal(r['122 Rue Osprey'], null)
+})
+
+const waitAlert = async (n = 1) => { for (let i = 0; i < 40 && calls.filter(isAlert).length < n; i++) await sleep(50); return calls.filter(isAlert) }
+await t('Lead alert: every unlock alerts the team (no consent needed), reply-to the homeowner, exact subject, all fields', async () => {
+  calls.length = 0
+  const r = await liveUnlock('10 Testdeck Cres', { email: 'noconsent@example.com', consent: false, first: 'Alex', timeframe: 'Spring 2027', attribution: { utm_source: 'postcard', utm_medium: 'direct_mail', utm_campaign: 'property_insights_2027' }, postal: 'k2m 2z9' }, '10.40.0.1')
+  const [al] = await waitAlert(); assert.ok(al, 'alert sent')
+  assert.deepEqual(al.body.to, [{ email: 'alerts@example.test' }, { email: 'owner@example.test' }]); assert.deepEqual(al.body.sender, { name: 'Ottawa Deck Pro', email: 'hello@ottawadeckpro.ca' })
+  assert.deepEqual(al.body.replyTo, { email: 'noconsent@example.com', name: 'Alex' }); assert.deepEqual(al.body.tags, ['property-insights-lead-alert'])
+  assert.equal(al.body.subject, 'New Property Report: Alex, 10 Testdeck Cres')
+  const tx = al.body.textContent
+  for (const re of [/First name: Alex/, /Email: noconsent@example\.com/, /Address: 10 Testdeck Cres, .*Ottawa, ON, K2M 2Z9/, /Region: Ottawa \(ON\)/, /Deck condition: Not checked yet/, /Timeframe: Spring 2027/, /Referred: No/, /Source: postcard \/ direct_mail \/ property_insights_2027/, /Marketing consent: No/, /Report: First report/, /Date: .*\(Toronto\)/]) assert.match(tx, re)
+  assert.match(tx, new RegExp('Private report link \\(30 days\\): ' + r.reportLink.replace(/[.?*+^$[\]\\(){}|-]/g, '\\$&')))
+  // the homeowner's own email has none of it
+  const home = homeMails()[0]; assert.ok(home); assert.doesNotMatch(home.body.htmlContent, /LEAD ALERT|Marketing consent|alerts@example/); assert.equal(home.body.to[0].email, 'noconsent@example.com'); assert.ok(!(home.body.tags || []).includes(ALERT))
+})
+await t('Lead alert: blocklisted contact still alerts the team; updated report says so', async () => {
+  calls.length = 0
+  await liveUnlock('10 Testdeck Cres', { email: 'blocked@example.com', consent: true }, '10.40.0.2')
+  const [al] = await waitAlert(); assert.ok(al); assert.match(al.body.textContent, /Marketing consent: Yes/); assert.match(al.body.textContent, /Report: First report/)
+  calls.length = 0; const ip = '10.40.0.3'
+  const tk = (await (await fetch(LBASE + '/api/property/token', { headers: { 'x-real-ip': ip } })).json()).t; await sleep(1300)
+  const rr = await fetch(LBASE + '/api/property/report', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': ip }, body: JSON.stringify({ t: tk, first: 'Alex', email: 'noconsent@example.com', consent: false, street: '10 Testdeck Cres', updated: true, assessment: { result: 'repairs' } }) })
+  assert.equal(rr.status, 200); const [u] = await waitAlert(); assert.ok(u); assert.match(u.body.textContent, /Report: Updated report/); assert.match(u.body.textContent, /Deck condition: Repairs/)
+})
+await t('Lead alert: a slow or failing alert never slows or breaks the homeowner', async () => {
+  slowAlerts = true; calls.length = 0
+  const t0 = Date.now(); const r = await liveUnlock('10 Testdeck Cres', { email: 'noconsent@example.com', consent: false }, '10.40.0.4')
+  assert.ok(Date.now() - t0 < 2500, 'unlock not delayed (' + (Date.now() - t0) + ' ms incl. 1.3 s token wait)'); assert.equal(r.emailed, 'live')
+  await sleep(3300); slowAlerts = false
+  const h = await (await fetch(LBASE + '/api/health')).json(); assert.equal(h.ok, true)
+})
+await t('Lead alert: no PI_NOTIFY_EMAIL means no alert', async () => {
+  const before = fs.existsSync(OUTBOX) ? fs.readdirSync(OUTBOX).filter((f) => f.startsWith('alert-')).length : 0
+  await full({ street: '10 Testdeck Cres' }); await sleep(300)
+  const after = fs.existsSync(OUTBOX) ? fs.readdirSync(OUTBOX).filter((f) => f.startsWith('alert-')).length : 0
+  assert.equal(after, before)
 })
 await t('Brevo: no consent means report email only, no contact calls', async () => {
   calls.length = 0

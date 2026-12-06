@@ -111,6 +111,7 @@ Nothing below is done yet. Each step waits for the owner's go-ahead. Setting Rai
    - `PI_SECRET`: a long random value generated and set only in Railway, never printed or committed
    - `PI_FROM_EMAIL=hello@ottawadeckpro.ca`, `PI_FROM_NAME=Ottawa Deck Pro`, `PI_REPLY_TO=hello@ottawadeckpro.ca` (these are also the code defaults)
    - Optional: `PI_LINK_EPOCH` (change it to revoke every private report link at once)
+   - `PI_NOTIFY_EMAIL=hello@ottawadeckpro.ca`: internal lead alert recipients, comma-separated. Every unlock and every "email my report" request sends an alert (tag `property-insights-lead-alert`, reply-to the homeowner), with or without marketing consent. No alert when unset.
    - `PI_GOOGLE_MAPS_KEY`: Google Maps Platform browser key for address autocomplete (see "Address autocomplete" below). Optional: without it the address field is plain text.
    - `PI_ARCGIS_KEY`: ArcGIS Location Platform API key for the aerial view on the PDF cover (see "PDF cover image" below). Optional: without it the cover shows a branded graphic.
 2. **Ownership assumptions:** approved by the owner on Dec 6, 2026 (`confirmed: true`).

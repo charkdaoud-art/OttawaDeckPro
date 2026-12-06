@@ -157,7 +157,7 @@
     var consent = uf.consent.checked, first = uf.first.value.trim(), email = uf.email.value.trim()
     try { sessionStorage.setItem('pi_contact', JSON.stringify({ first: first, email: email })) } catch (e) {}
     var req = demo ? Promise.resolve({ status: 200, body: Object.assign({ ok: true, emailed: 'demo', reportLink: '' }, demoFull) }) :
-      fetch('/api/property/unlock', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ u: b.unlock, first: first, email: email, consent: consent, consent_text: CFG.consentText, timeframe: uf.timeframe.value, attribution: attribution(), region: b.region, hp: '' }) }).then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j } }) })
+      fetch('/api/property/unlock', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ u: b.unlock, first: first, email: email, postal: form && form.postal ? form.postal.value.trim() : '', consent: consent, consent_text: CFG.consentText, timeframe: uf.timeframe.value, attribution: attribution(), region: b.region, hp: '' }) }).then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j } }) })
     req.then(function (res) {
       btn.disabled = false; btn.classList.remove('busy')
       var r = res.body || {}
