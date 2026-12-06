@@ -293,6 +293,40 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
 }
 
 /** Homepage, service page and blog promo for the tool: one component, used in several places. */
+/** Property Insights box for SEO pages (service, area and blog pages). Secondary to the estimate CTA.
+ *  Light: no Google script until someone taps the field (assets/site.js loads assets/pi-places.js on first focus).
+ *  Submitting confirms the property statement in the fine print, so the lookup starts on arrival. The page slug
+ *  travels as ?pi_src= (no personal info), and site.js fires the GA4 event pi_start with page_name. */
+export const piSrc = (path: string) => path.replace(/^\//, '').replace(/\//g, '-').replace(/[^a-z0-9-]/gi, '').toLowerCase().slice(0, 80) || 'home'
+export function PiBox({ path, inArticle = false }: { path: string; inArticle?: boolean }) {
+  const box = (
+    <aside className="pi-box" aria-label="Free Property Insights report">
+      <div className="pi-box-copy">
+        <p className="pi-box-k">Free tool · Property Insights</p>
+        <p className="pi-box-h">How old is your deck? Get your free property report.</p>
+        <p className="pi-box-sub">See your permit history, your deck’s age and what to plan for.</p>
+      </div>
+      <form className="pi-box-form" action={href(PI_PATH)} data-pi-box data-src={piSrc(path)} data-places={asset('assets/pi-places.js')} noValidate>
+        <div className="pi-box-row">
+          <label className="pi-box-field"><span className="sr-only">Your Ottawa street address</span><span className="pi-input"><Svg k="pin" /><input data-pi-street data-pi-places type="text" required autoComplete="street-address" placeholder="Your Ottawa street address" maxLength={120} enterKeyHint="go" /></span></label>
+          <button type="submit" className="pi-box-btn">Get my report <Arrow /></button>
+        </div>
+        <p className="pi-box-fine" data-pi-box-status aria-live="polite">Free. Tapping the button confirms you own, live at, or are authorized to research this property.</p>
+      </form>
+    </aside>
+  )
+  if (inArticle) return box
+  return <section className="bg-white"><div className="mx-auto max-w-[1180px] px-5 py-8 lg:px-10 lg:py-10">{box}</div></section>
+}
+/** Inserts the box before the subheading nearest the middle of an article (or at the middle if there are none). */
+export function withMidBox(nodes: React.ReactNode[], path: string): React.ReactNode[] {
+  const isH2 = (n: any) => n && (n.type === 'h2')
+  const heads = nodes.map((n, i) => (isH2(n) ? i : -1)).filter((i) => i >= 2)
+  const mid = nodes.length / 2
+  const at = heads.length ? heads.reduce((b, i) => (Math.abs(i - mid) < Math.abs(b - mid) ? i : b), heads[0]) : Math.max(1, Math.round(mid))
+  return [...nodes.slice(0, at), <PiBox key="pi-box" path={path} inArticle />, ...nodes.slice(at)]
+}
+
 export function PropertyInsightsPromo({ variant = 'band', dark = false }: { variant?: 'band' | 'card' | 'inline' | 'lookup'; dark?: boolean }) {
   if (variant === 'lookup') return (
     <section className="pi-home relative isolate overflow-hidden bg-charcoal text-ivory" aria-labelledby="pi-home-h">

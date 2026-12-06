@@ -391,6 +391,19 @@ await t('Estimate: PDF links to the homeowner\'s own pre-filled form (token only
   const pdf2 = Buffer.from(await (await fetch(LBASE + '/api/property/pdf', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': '10.50.0.8' }, body: JSON.stringify({ r: other.reportLink, e: r.estimateToken }) })).arrayBuffer()).toString('latin1')
   assert.ok(!pdf2.includes('?e=' + r.estimateToken), 'token for another property is ignored')
 })
+await t('Page source: a report started from an SEO page box saves PI_LAST_SOURCE=property_insights:<page> and shows it in the alert; junk is cleaned', async () => {
+  calls.length = 0
+  await liveUnlock('20 Testmulti Ave', { email: 'from.box@example.com', consent: false, attribution: { pi_src: 'deck-replacement-ottawa' } }, '10.20.2.1')
+  const c = calls.find((x) => x.m === 'POST' && x.u === '/contacts'); assert.equal(c.body.attributes.PI_LAST_SOURCE, 'property_insights:deck-replacement-ottawa')
+  const [al] = await waitAlert(); assert.match(al.body.textContent, /Started from: Property Insights box on the deck-replacement-ottawa page/)
+  calls.length = 0
+  await liveUnlock('20 Testmulti Ave', { email: 'from.box2@example.com', consent: false, attribution: { pi_src: '<script>Post/Deck Cost!' } }, '10.20.2.2')
+  const c2 = calls.find((x) => x.m === 'POST' && x.u === '/contacts'); assert.equal(c2.body.attributes.PI_LAST_SOURCE, 'property_insights:scriptpostdeckcost')
+  calls.length = 0
+  await liveUnlock('20 Testmulti Ave', { email: 'from.tool@example.com', consent: false }, '10.20.2.3')
+  const c3 = calls.find((x) => x.m === 'POST' && x.u === '/contacts'); assert.equal(c3.body.attributes.PI_LAST_SOURCE, 'property_insights')
+  const [al3] = await waitAlert(); assert.match(al3.body.textContent, /Started from: Property Insights page/)
+})
 await t('Brevo 6-month list: no box ticked means the 6-month list only (PI_IMPLIED_AT + opt-in token), never the express list or consent', async () => {
   calls.length = 0
   await liveUnlock('20 Testmulti Ave', { email: 'noconsent@example.com', consent: false }, '10.20.0.3')

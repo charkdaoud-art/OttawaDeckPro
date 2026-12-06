@@ -536,7 +536,7 @@ export function alertContent({ first, email, phone, consent, body, result, asses
     ['Region', (result?.region || clean(body.region, 4)) === 'QC' ? 'Quebec' : 'Ottawa (ON)'],
     ['Deck condition', COND_LABEL[assessment?.result] || 'Not checked yet'],
     ['Deck record', deckLine(result)],
-    ['Timeframe', TIMEFRAMES.includes(tf) ? tf : 'Not given'], ['Referred', src.ref ? 'Yes' : 'No'], ['Source', source],
+    ['Timeframe', TIMEFRAMES.includes(tf) ? tf : 'Not given'], ['Referred', src.ref ? 'Yes' : 'No'], ['Source', source], ['Started from', piSrcOf(body) ? `Property Insights box on the ${piSrcOf(body)} page` : 'Property Insights page'],
     ['Email consent', consent ? 'Yes, ticked the box' : 'Implied, 6 months (box not ticked)'], ['Report', updated ? 'Updated report' : 'First report'], ['Date', when],
     ['Private report link (30 days)', reportUrl(link) || 'None (address not matched)'],
   ]
@@ -717,6 +717,10 @@ async function unlock(body, ip) {
 
 // Brevo contact attributes for opted-in homeowners. No street address and no permit details are stored in Brevo.
 // Brevo date attributes take a date only: the Toronto calendar date, YYYY-MM-DD.
+/** Page the visitor started from (the Property Insights box on an SEO page sends ?pi_src=<slug>). Slug only, no personal info. */
+export const piSrcOf = (body) => String((body && body.attribution && typeof body.attribution === 'object' ? body.attribution.pi_src : '') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 80)
+/** PI_LAST_SOURCE: property_insights, or property_insights:<page slug> when the report started from a box on that page. */
+export const lastSourceOf = (body) => (piSrcOf(body) ? 'property_insights:' + piSrcOf(body) : 'property_insights')
 export const torontoDate = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)
 const TIMEFRAMES = ['Spring 2027', 'Summer 2027', 'Fall 2027', 'Later', 'Just planning']
 /** Brevo tags for opted-in homeowners. One master homeowner nurture runs in Brevo; this file never builds or sends marketing.
@@ -740,9 +744,9 @@ async function brevoGetContact(email) {
  *  Blocklisted contact: skipped entirely (no attributes, no list); the report email is still sent.
  *  Added to PI_BREVO_LIST_ID only if not already on it and not unsubscribed from that list.
  *  Never removes from any list and never changes unsubscribe or blocklist status. Returns what was (or would be) done. */
-export function tagPlan(existing, attrs, listId = LIST_ID, { consent = true, implied = 0, email = '' } = {}) {
+export function tagPlan(existing, attrs, listId = LIST_ID, { consent = true, implied = 0, email = '', lastSource = 'property_insights' } = {}) {
   const now = torontoDate()
-  const base = { ...attrs, PI_LAST_SOURCE: 'property_insights', PI_LAST_SOURCE_AT: now }
+  const base = { ...attrs, PI_LAST_SOURCE: lastSource, PI_LAST_SOURCE_AT: now }
   if (existing && existing.emailBlacklisted) return { action: 'skip', reason: 'blocklisted' } // no PI attributes on people who cannot be emailed
   const has = (k, id) => ((existing && existing[k]) || []).map(Number).includes(Number(id))
   // implied list: join unless already on it (then PI_IMPLIED_AT is kept) or unsubscribed from it
@@ -760,7 +764,7 @@ async function tagContact({ email, first, consent, body, assessment, region }) {
   if (!consent && !IMPLIED_LIST) return { action: 'none' }
   const attrs = contactAttrs({ body, assessment, region, consent })
   const existing = await brevoGetContact(email)
-  const plan = tagPlan(existing, attrs, LIST_ID, { consent, implied: IMPLIED_LIST, email })
+  const plan = tagPlan(existing, attrs, LIST_ID, { consent, implied: IMPLIED_LIST, email, lastSource: lastSourceOf(body) })
   if (plan.action === 'skip') return plan
   if (plan.action === 'create') {
     if (!plan.listIds.length) return { action: 'skipped', reason: 'no list set' }

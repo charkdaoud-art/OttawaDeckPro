@@ -10,7 +10,7 @@ import { Document, Crumbs, crumbLd, Testimonials, faqLd, EstimateSection, Btn, A
 import { Transformations } from './divisions'
 import { consultPins, pickFaqs, toQA, MoreFaqs } from './faqs'
 import { DeckCalculator } from './calculator'
-import { PropertyInsightsPromo } from './property-insights'
+import { PiBox } from './property-insights'
 import { ConsultOfferCompact } from './consult'
 import { HUB_PAGE } from './seo-content'
 import { CTX } from './lib'
@@ -106,7 +106,6 @@ function Tail({ path, reviewsHeading, reviewsEyebrow, planning, sub, estHeading,
   return <>
     <Testimonials heading={reviewsHeading} eyebrow={reviewsEyebrow} limit={6} allHref="/reviews" video={REVIEW_VIDEO} />
     <MoreFaqs items={pickFaqs(path, [], 6, consultPins(path))} />
-    {['/railings', '/staining', '/fences'].includes(path) ? <PropertyInsightsPromo /> : null}
     {['/decks', '/railings', '/staining', '/fences'].includes(path) ? <ConsultOfferCompact pricing={path === '/decks' ? '#calculator' : undefined} /> : null}
     <EstimateSection eyebrow={plain(planning)} sub={sub} photo={photo} {...(estHeading ? { heading: estHeading } : {})} />
   </>
@@ -131,14 +130,13 @@ export function DecksPage({ metaFor }: { metaFor: (p: string, ld?: object[]) => 
           { title: x(path, 14), text: x(path, 15), photo: PHOTOS.ptLarge },
         ]} />
       </div></section>
+      <PiBox path={path} />
 
       <section id="calculator" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10 lg:py-24">
         <Head light eyebrow="Deck cost calculator" title={x(path, 26)} sub="Set your size, material, railing and stairs to see a preliminary price in seconds. No personal information needed." />
         <DeckCalculator />
-        <PropertyInsightsPromo variant="inline" dark />
       </div></section>
 
-      <PropertyInsightsPromo />
 
       <section className="bg-sand"><div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-16 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:px-10 lg:py-24">
         <div className="reveal">
@@ -209,6 +207,7 @@ export function RailingsPage({ metaFor }: { metaFor: (p: string, ld?: object[]) 
           ))}
         </div>
       </div></section>
+      <PiBox path={path} />
       <section className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10 lg:py-24">
         <Head as="h3" eyebrow="Recent installs" title={x(path, 37)} />
         <Gallery items={[imgSrc(PHOTOS.blackRailCorner.file), src(path, 45), imgSrc(PHOTOS.glassGrey.file), imgSrc(PHOTOS.litStairs.file), imgSrc(PHOTOS.frontPorch.file), src(path, 4), imgSrc(PHOTOS.glassStairs.file)]} />
@@ -242,6 +241,7 @@ export function StainingPage({ metaFor }: { metaFor: (p: string, ld?: object[]) 
           <figcaption className="absolute left-4 top-4 rounded-full bg-charcoal/85 px-4 py-2 text-[12px] font-bold uppercase tracking-[0.16em] text-ivory backdrop-blur">Before &amp; after staining</figcaption>
         </figure>
       </div></section>
+      <PiBox path={path} />
       <section id="work" className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10 lg:py-24">
         <Head eyebrow="Recent projects" title={x(path, 14)} sub="Decks, railings, porticos and pergolas across Ottawa, washed, sanded and finished by our crew." />
         <Gallery items={work} />
@@ -271,6 +271,7 @@ export function FencesPage({ metaFor }: { metaFor: (p: string, ld?: object[]) =>
           { title: x(path, 11), text: x(path, 12), s: typePics[2] },
         ]} />
       </div></section>
+      <PiBox path={path} />
       <section id="work" className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10 lg:py-24">
         <Head as="h3" eyebrow="Recent projects" title={x(path, 23)} />
         <Gallery items={work} />

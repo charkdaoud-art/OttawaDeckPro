@@ -13,7 +13,7 @@ import { Document, PageHero, Sections, Crumbs, crumbLd, StatsBand, Testimonials,
 import { DeckCalculator, CalcIntro, MAT_PHOTO } from './calculator'
 import { Fold, seoSwap, SeoIntro, SeoWork, SeoMore, SEO_COVER, SEO_FAM, SEO_REMOVED } from './seo'
 import { ConsultOffer, ConsultOfferCompact } from './consult'
-import { PropertyInsightsPromo } from './property-insights'
+import { PropertyInsightsPromo, PiBox, withMidBox } from './property-insights'
 import { Divisions, Reels, ShowroomMap, LiveFeed, CommercialSpotlight, Transformations, ProjectWizard, Team, Crew, Media, Panel, WalkReel } from './divisions'
 import { TESTIMONIALS } from './site'
 import { consultPins, pickFaqs, toQA, MoreFaqs, FaqLibrary, FAQS, FAQ_TOTAL, type Faq } from './faqs'
@@ -134,6 +134,7 @@ export function ExistingPage({ path }: { path: string }) {
         <SeoIntro secs={intro} />
         {cards.length ? <Sections sections={cards} fallbackPhotos={side} /> : null}
         <SeoProof built={built} area={areaName} />
+        <PiBox path={path} />
         <Testimonials heading={tHeads[0]} eyebrow={tHeads[1]} limit={6} prefer={TOWNS[path]?.prefer} video={TOWNS[path]?.video === 'kanata' ? KANATA_VIDEO : undefined} />
         <Crew />
         {ss.some((x) => x.kind === 'stats') ? <StatsBand dark /> : null}
@@ -142,7 +143,6 @@ export function ExistingPage({ path }: { path: string }) {
         <MoreFaqs items={more} heading={`${fam.label} questions, answered`} />
         {brands ? <Brands heading={plain(brands.heading?.x || '')} /> : null}
         <RelatedAreas family={famKey!} current={area} />
-        {famKey && /deck/.test(famKey) ? <PropertyInsightsPromo /> : null}
         {consultPage ? <ConsultOfferCompact pricing={calc ? '#deck-pricing' : undefined} /> : null}
         <EstimateSection heading={plain((ss.find((x) => x.kind === 'contact') as any)?.heading?.x || '') || undefined} photo={estPhoto} />
         <CrumbsFooter trail={trail} />
@@ -157,6 +157,7 @@ export function ExistingPage({ path }: { path: string }) {
     <Document meta={metaFor(path, extraLd)}>
       <PageHero h1={hero.heading} eyebrow={hero.eyebrow} blocks={hero.blocks} img={heroImg} photo={heroImg ? undefined : core?.photo || photos[0]} trail={trail} />
       <PhotoBand cats={BAND[famKey || path] || ['composite', 'railings']} heading="Recent work across Ottawa" exclude={[...coreTaken]} />
+      <PiBox path={path} />
       <Sections sections={coreSecs} fallbackPhotos={photos} />
       {calc ? <section id="deck-pricing" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20"><DeckCalculator id={famKey!} material={calc.material} intro={<CalcIntro title={calc.title} text={calc.text} />} /></div></section> : null}
       <MoreFaqs items={more} heading={fam ? `${fam.label} questions, answered` : undefined} />
@@ -599,7 +600,7 @@ export function Post({ path }: { path: string }) {
         </div>
       </section>
       {heroSrc ? <div className="bg-charcoal"><div className="mx-auto max-w-5xl px-5"><img src={heroSrc} alt="" className="aspect-[16/8] w-full translate-y-10 rounded-[28px] object-cover" /></div></div> : null}
-      <article className="article mx-auto max-w-3xl px-5 py-24">{nodes}</article>
+      <article className="article mx-auto max-w-3xl px-5 py-24">{withMidBox(nodes, path)}</article>
       <PhotoBand cats={['composite', 'railings', 'structures']} heading="Built by Ottawa Deck Pro" />
       <MoreFaqs items={pf.items} heading="Related questions" />
       <EstimateSection />

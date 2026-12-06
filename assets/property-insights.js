@@ -30,6 +30,13 @@
   var bump = function () { try { d.dispatchEvent(new Event('pi:update')) } catch (e) {} }
   var demo = null; try { var dj = $('#pi-demo'); if (dj) demo = JSON.parse(dj.textContent) } catch (e) {}
   var params = new URLSearchParams(location.search)
+  // page the visitor started from (Property Insights box on an SEO page): kept for this visit, sent with the report request
+  var PI_SRC = ''
+  try {
+    var ps = (params.get('pi_src') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 80)
+    if (ps) { sessionStorage.setItem('pi_src', ps); params.delete('pi_src'); history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash) }
+    PI_SRC = ps || sessionStorage.getItem('pi_src') || ''
+  } catch (e) {}
   // anonymous referral: ?ref= is a random id made by the sharer's browser (never personal data)
   var REF = ''
   try { REF = (params.get('ref') || sessionStorage.getItem('pi_ref') || '').replace(/[^a-z0-9]/gi, '').slice(0, 12); if (REF) sessionStorage.setItem('pi_ref', REF) } catch (e) {}
@@ -431,6 +438,7 @@
     var o = {}; try { var u = new URLSearchParams(location.search); ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) { if (u.get(k)) o[k] = u.get(k).slice(0, 60) }) } catch (e) {}
     if (!o.utm_source) { try { var a = JSON.parse(localStorage.getItem('odp_attr_v1') || '{}'); var t = a.last || a.first || {}; if (t.utm_source) o.utm_source = String(t.utm_source).slice(0, 60) } catch (e) {} } // read only
     if (REF) o.ref = REF
+    if (PI_SRC) o.pi_src = PI_SRC
     return o
   }
   rForm && rForm.addEventListener('submit', function (e) {
@@ -552,5 +560,5 @@
       track('property_report_view', {})
     }).catch(function () {})
   }
-  try { var pre = sessionStorage.getItem('pi_address'); if (pre && form) { sessionStorage.removeItem('pi_address'); var pa = {}; try { pa = JSON.parse(pre) } catch (x) { pa = { street: pre } } if (typeof pa === 'string') pa = { street: pa }; form.street.value = pa.street || ''; if (pa.unit && form.unit) form.unit.value = pa.unit; if (pa.postal && form.postal) form.postal.value = pa.postal; if ((pa.unit || pa.postal) && form.querySelector('details.pi-more')) form.querySelector('details.pi-more').open = true; setTimeout(function () { form.confirm.focus() }, 300); setStatus('Confirm the box below, then tap Discover My Property.') } } catch (e) {}
+  try { var pre = sessionStorage.getItem('pi_address'); if (pre && form) { sessionStorage.removeItem('pi_address'); var pa = {}; try { pa = JSON.parse(pre) } catch (x) { pa = { street: pre } } if (typeof pa === 'string') pa = { street: pa }; form.street.value = pa.street || ''; if (pa.unit && form.unit) form.unit.value = pa.unit; if (pa.postal && form.postal) form.postal.value = pa.postal; if ((pa.unit || pa.postal) && form.querySelector('details.pi-more')) form.querySelector('details.pi-more').open = true; if (pa.start && form.street.value) { form.confirm.checked = true; setTimeout(function () { form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })) }, 50) } else { setTimeout(function () { form.confirm.focus() }, 300); setStatus('Confirm the box below, then tap Discover My Property.') } } } catch (e) {}
 })()

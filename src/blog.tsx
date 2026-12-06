@@ -8,7 +8,7 @@ import path from 'node:path'
 import { BRAND, ORIGIN, PHOTOS } from './site'
 import { href, imgSrc } from './lib'
 import { Document, Crumbs, crumbLd, EstimateSection, Btn, Arrow, Eyebrow, type Meta } from './ui'
-import { PropertyInsightsPromo } from './property-insights'
+import { withMidBox } from './property-insights'
 
 export type BlogPost = { slug: string; path: string; title: string; description: string; h1: string; date: string; cover: string; coverAlt: string; keyword: string; category: string; status: string; body: string; words: number; faqs: [string, string][] }
 const DIR = path.resolve('content/posts')
@@ -95,7 +95,7 @@ export function NewPost({ post }: { post: BlogPost }) {
       </section>
       <div className="bg-ivory">
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 lg:grid-cols-[1fr_280px] lg:py-20">
-          <article className="article post-body">{render(post.body)}</article>
+          <article className="article post-body">{withMidBox(render(post.body), post.path)}</article>
           <aside className="hidden lg:block">
             <div className="sticky top-28 space-y-5">
               {T.length > 2 ? <nav className="rounded-[22px] bg-white p-6 shadow-[0_20px_50px_-35px_rgba(0,0,0,.4)]" aria-label="In this article"><p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-graphite/45">In this article</p><ol className="mt-3 space-y-2 text-[14px]">{T.map(([t, id]) => <li key={id}><a href={'#' + id} className="text-graphite/75 hover:text-graphite">{t}</a></li>)}</ol></nav> : null}
@@ -110,7 +110,6 @@ export function NewPost({ post }: { post: BlogPost }) {
           <div className="mt-8 divide-y divide-graphite/10 border-y border-graphite/10">{post.faqs.map(([q, a]) => <details key={q} className="group py-5"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[17px] font-semibold">{q}<span className="text-bronze-dark transition group-open:rotate-45">+</span></summary><p className="mt-3 text-[16px] leading-relaxed text-graphite/75">{inline(a)}</p></details>)}</div>
         </div></section>
       ) : null}
-      <PropertyInsightsPromo />
       <EstimateSection photo={PHOTOS.luxuryCovered} />
     </Document>
   )

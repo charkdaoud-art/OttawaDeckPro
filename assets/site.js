@@ -514,4 +514,28 @@
   }
   if (document.readyState === 'complete') setTimeout(go, 60); else addEventListener('load', function () { setTimeout(go, 60) })
   addEventListener('hashchange', go)
+  // ---------- Property Insights box on SEO pages (src/property-insights.tsx PiBox) ----------
+  // Google autocomplete (assets/pi-places.js) loads only on the first tap into the field.
+  ;(function () {
+    var boxes = document.querySelectorAll('[data-pi-box]'); if (!boxes.length) return
+    var loaded = false
+    document.addEventListener('focusin', function (e) {
+      var inp = e.target, f = inp && inp.closest && inp.closest('[data-pi-box]'); if (!f || loaded || !inp.matches('[data-pi-places]')) return
+      loaded = true; var s = document.createElement('script'); s.src = f.getAttribute('data-places'); s.async = true
+      s.onload = function () { if (document.activeElement === inp) inp.dispatchEvent(new Event('focus')) } // pi-places listens for focus
+      document.head.appendChild(s)
+    })
+    Array.prototype.forEach.call(boxes, function (f) {
+      f.addEventListener('submit', function (e) {
+        e.preventDefault()
+        var i = f.querySelector('[data-pi-street]'), v = i.value.trim(), st = f.querySelector('[data-pi-box-status]')
+        if (!/\d/.test(v) || v.replace(/[^a-z]/gi, '').length < 3) { if (st) { st.textContent = 'Enter your street address with the house number, for example 123 Maple Crescent.'; st.classList.add('bad') } i.focus(); return }
+        var src = (f.getAttribute('data-src') || '').replace(/[^a-z0-9-]/g, '').slice(0, 80)
+        try { sessionStorage.setItem('pi_address', JSON.stringify({ street: v, unit: i.getAttribute('data-pi-unit') || '', postal: i.getAttribute('data-pi-postal') || '', start: true })) } catch (x) {}
+        var url = f.getAttribute('action') + (src ? '?pi_src=' + encodeURIComponent(src) : ''), gone = false
+        var go = function () { if (!gone) { gone = true; location.href = url } }
+        if (window.gtag) { window.gtag('event', 'pi_start', { page_name: src, transport_type: 'beacon', event_callback: go }); setTimeout(go, 500) } else go()
+      })
+    })
+  })()
 })()

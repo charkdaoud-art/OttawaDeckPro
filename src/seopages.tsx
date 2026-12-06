@@ -9,7 +9,7 @@ import { BRAND, ORIGIN, PHOTOS, type Photo } from './site'
 import { CTX, href, imgSrc, Inline } from './lib'
 import { Document, CrumbsFooter, crumbLd, faqLd, EstimateSection, Btn, Arrow, Eyebrow, Img, TrustBar, FaqBlock, Stars, GLogo, type Meta } from './ui'
 import { DeckCalculator, CalcIntro } from './calculator'
-import { PropertyInsightsPromo } from './property-insights'
+import { PiBox } from './property-insights'
 import { ConsultOffer } from './consult'
 import { DesignVsBuilt } from './pages'
 import { SEO_PAGES, HUB, HUB_PAGE, type SeoPage, type Section } from './seo-content'
@@ -174,7 +174,6 @@ function Calc({ p }: { p: SeoPage }) {
     <section id="deck-pricing" className="calc-band text-ivory">
       <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
         <DeckCalculator id={p.id.toLowerCase()} material={c.material} length={c.length} width={c.width} rail={c.rail} stairs={c.stairs} intro={<CalcIntro title={c.title} text={c.text} />} />
-        <PropertyInsightsPromo variant="inline" dark />
       </div>
     </section>
   )
@@ -257,6 +256,7 @@ export function SeoTopicPage({ p }: { p: SeoPage }) {
       <Answer p={p} />
       {secs.map((s, i) => <React.Fragment key={s.id}>
         <Body s={s} i={i} />
+        {i === 0 ? <PiBox path={p.path} /> : null}
         {i === 0 && p.beforeAfter?.length ? <BeforeAfter ids={p.beforeAfter} /> : null}
         {i === 1 && p.gallery ? <Gallery g={p.gallery} /> : null}
         {i === calcAfter && p.calc ? <Calc p={p} /> : null}
@@ -264,7 +264,6 @@ export function SeoTopicPage({ p }: { p: SeoPage }) {
       </React.Fragment>)}
       {p.reviews?.length ? <PickedReviews names={p.reviews} /> : null}
       <section className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20"><ConsultOffer to="#estimate" /></div></section>
-      <PropertyInsightsPromo />
       <FaqBlock heading={`${p.h1.replace(/ in Ottawa$/, '')}: questions, answered`} qa={qa} id="faq" />
       <Related p={p} />
       <EstimateSection heading={p.estimateHeading} photo={p.estimatePhoto} />
