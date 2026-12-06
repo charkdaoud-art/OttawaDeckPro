@@ -88,7 +88,7 @@ const saint = (c) => c.replace(/^SAINT /, 'ST ').replace(/^SAINTE /, 'STE ')
 
 /** Mirrors norm_street() in tools/property-insights/ingest.py exactly (English suffix style and French prefix style). */
 export function normStreet(road) {
-  let r = deaccent(road).toUpperCase().replace(/’/g, "'").replace(/[.,]/g, ' ').replace(/-/g, ' ').replace(/[^A-Z0-9' /]/g, ' ').replace(/\s+/g, ' ').trim()
+  let r = deaccent(road).toUpperCase().replace(/’/g, "'").replace(/\b(EST\/EAST|OUEST\/WEST|NORD\/NORTH|SUD\/SOUTH|EAST\/EST|WEST\/OUEST|NORTH\/NORD|SOUTH\/SUD)\b/g, (m) => ({ EST: 'E', EAST: 'E', OUEST: 'W', WEST: 'W', NORD: 'N', NORTH: 'N', SUD: 'S', SOUTH: 'S' })[m.split('/')[1]]).replace(/[.,]/g, ' ').replace(/-/g, ' ').replace(/[^A-Z0-9' /]/g, ' ').replace(/\s+/g, ' ').trim()
   if (!r) return { full: '', core: '', suffix: '', dir: '' }
   const w = r.split(' ')
   if (w.length > 1 && FR_PREFIX[w[0]] && !SUFFIX[w[w.length - 1]]) {
@@ -466,6 +466,7 @@ export async function handle(req, res, ip) {
 
 /** Sends (or, locally, saves) the report email; adds the contact to the Brevo list only with marketing consent. Returns the mode used. */
 async function deliver({ first, email, phone, consent, body, result, assessment, calc, addressLine, link }) {
+  const region = result?.region || clean(body.region, 4)
   const html = reportHtml({ first, result, assessment, calc, consent, email, addressLine, link })
   const subject = 'Your Ottawa Deck Pro Property Report Is Ready'
   if (MODE === 'off') return 'off'
@@ -473,12 +474,12 @@ async function deliver({ first, email, phone, consent, body, result, assessment,
     fs.mkdirSync(OUTBOX, { recursive: true })
     const id = new Date().toISOString().replace(/[:.]/g, '-') + '-' + crypto.randomBytes(3).toString('hex')
     fs.writeFileSync(path.join(OUTBOX, id + '.html'), html)
-    fs.writeFileSync(path.join(OUTBOX, id + '.json'), JSON.stringify({ to: email, subject, consent, brevoContact: consent ? contactAttrs({ first, phone, body, assessment, calc }) : null, listId: consent ? (LIST_ID || 'PI_BREVO_LIST_ID not set') : null }, null, 1))
+    fs.writeFileSync(path.join(OUTBOX, id + '.json'), JSON.stringify({ to: email, subject, consent, brevoContact: consent ? contactAttrs({ body, assessment, region }) : null, listId: consent ? (LIST_ID || 'PI_BREVO_LIST_ID not set') : null, note: 'local test: Brevo not called. Live: new contact = create + list, existing contact = attributes only' }, null, 1))
     console.log('property report (outbox)', consent ? 'with consent' : 'report only')
     return 'outbox'
   }
   await brevoPost('/smtp/email', { sender: { name: 'Ottawa Deck Pro', email: process.env.MAIL_FROM || 'hello@ottawadeckpro.ca' }, to: [{ email, name: first }], replyTo: { email: 'hello@ottawadeckpro.ca', name: 'Ottawa Deck Pro' }, subject, htmlContent: html, tags: ['property-insights-report'], ...(consent ? { headers: { 'List-Unsubscribe': `<${unsubUrl(email)}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } } : {}) })
-  if (consent && LIST_ID) await brevoPost('/contacts', { email, updateEnabled: true, listIds: [LIST_ID], attributes: contactAttrs({ first, phone, body, assessment, calc }) }).catch((e) => console.error('property list add failed', e.message))
+  if (consent) await tagContact({ email, first, consent, body, assessment, region }).then((t) => console.log('property contact', t.action)).catch((e) => console.error('property contact tag failed', e.message))
   console.log('property report sent', consent ? 'with consent' : 'report only')
   return 'live'
 }
@@ -501,14 +502,45 @@ async function unlock(body, ip) {
 }
 
 // Brevo contact attributes for opted-in homeowners. No street address and no permit details are stored in Brevo.
-function contactAttrs({ first, phone, body, assessment, calc }) {
+const TIMEFRAMES = ['Spring 2027', 'Summer 2027', 'Fall 2027', 'Later', 'Just planning']
+/** Brevo tags for opted-in homeowners. One master homeowner nurture runs in Brevo; this file never builds or sends marketing.
+ *  No street address, phone or permit details go to Brevo. */
+function contactAttrs({ body, assessment, region }) {
   const src = body.attribution && typeof body.attribution === 'object' ? body.attribution : {}
+  const tf = clean(body.timeframe, 40)
   return {
-    FIRSTNAME: first, ...(phone ? { PI_PHONE: phone } : {}), PI_REPORT_REQUESTED: new Date().toISOString().slice(0, 10),
-    PI_CONSENT: true, PI_CONSENT_AT: new Date().toISOString(), PI_CONSENT_VERSION: CONSENT_VERSION, PI_CONSENT_SOURCE: 'property-insights report form',
-    PI_ACQ_SOURCE: clean(src.utm_source || src.source || 'website', 60), PI_INTEREST: clean(body.interest, 60), PI_CONDITION: assessment?.result || '',
-    PI_TIMEFRAME: clean(body.timeframe, 40), PI_CALC_DONE: !!calc, PI_REFERRED: !!src.ref, PI_REGION: clean(body.region, 4),
+    PI_ACQ_SOURCE: 'property_insights', PI_CONSENT: true, PI_CONSENT_AT: new Date().toISOString(), PI_CONSENT_VERSION: CONSENT_VERSION,
+    PI_CONDITION: assessment?.result || '', PI_TIMEFRAME: TIMEFRAMES.includes(tf) ? tf : '', PI_REGION: ['ON', 'QC'].includes(region) ? region : '', PI_REFERRED: !!src.ref,
   }
+}
+async function brevoGetContact(email) {
+  const r = await fetch(`${BREVO}/contacts/${encodeURIComponent(email)}`, { headers: { 'api-key': KEY, accept: 'application/json' } })
+  if (r.status === 404) return null
+  if (!r.ok) throw new Error(`Brevo get contact ${r.status}`)
+  return r.json()
+}
+/** New contact: created with the attributes and added to PI_BREVO_LIST_ID (the master nurture's entry list).
+ *  Existing contact: attributes updated only. List, blocklist and any running automation are left alone; an existing
+ *  acquisition source is kept, and empty values never overwrite stored ones. Returns what was (or, locally, would be) done. */
+export function tagPlan(existing, attrs) {
+  if (!existing) return { action: 'create', listIds: LIST_ID ? [LIST_ID] : [], attributes: attrs }
+  const a = Object.fromEntries(Object.entries(attrs).filter(([, v]) => v !== '' && v !== null && v !== undefined))
+  if (existing.attributes && existing.attributes.PI_ACQ_SOURCE) delete a.PI_ACQ_SOURCE
+  return { action: 'update', attributes: a }
+}
+async function tagContact({ email, first, consent, body, assessment, region }) {
+  if (!consent) return { action: 'none' }
+  const attrs = contactAttrs({ body, assessment, region })
+  const existing = await brevoGetContact(email)
+  const plan = tagPlan(existing, attrs)
+  if (plan.action === 'create') {
+    if (!LIST_ID) return { action: 'skipped', reason: 'PI_BREVO_LIST_ID not set' }
+    await brevoPost('/contacts', { email, listIds: plan.listIds, attributes: { FIRSTNAME: first, ...plan.attributes } })
+  } else {
+    const r = await fetch(`${BREVO}/contacts/${encodeURIComponent(email)}`, { method: 'PUT', headers: { 'api-key': KEY, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ attributes: plan.attributes }) })
+    if (!r.ok && r.status !== 204) throw new Error(`Brevo update contact ${r.status}`)
+  }
+  return plan
 }
 
 /** Full public answer for one address (used by the preview demo builder and tests; same output as the lookup route). */

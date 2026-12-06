@@ -109,7 +109,7 @@ await t('report with marketing consent: contact prepared without address', async
   assert.equal(r.status, 200)
   const f = fs.readdirSync(OUTBOX).filter((x) => x.endsWith('.json')).find((x) => JSON.parse(fs.readFileSync(path.join(OUTBOX, x), 'utf8')).to === 'alex@example.com')
   const meta = JSON.parse(fs.readFileSync(path.join(OUTBOX, f), 'utf8'))
-  assert.equal(meta.consent, true); assert.equal(meta.listId, 99); assert.equal(meta.brevoContact.PI_CONSENT, true); assert.equal(meta.brevoContact.PI_ACQ_SOURCE, 'postcard'); assert.equal(meta.brevoContact.PI_CALC_DONE, true)
+  assert.equal(meta.consent, true); assert.equal(meta.listId, 99); assert.equal(meta.brevoContact.PI_CONSENT, true); assert.equal(meta.brevoContact.PI_ACQ_SOURCE, 'property_insights'); assert.equal(meta.brevoContact.PI_CALC_DONE, undefined); assert.equal(meta.brevoContact.PI_PHONE, undefined)
   assert.ok(!JSON.stringify(meta.brevoContact).match(/TESTPOOL|Testpool|40 /), 'no address in Brevo attributes')
   const html = fs.readFileSync(path.join(OUTBOX, f.replace('.json', '.html')), 'utf8')
   assert.match(html, /Unsubscribe/); assert.match(html, /\$20,000 to \$30,000/); assert.match(html, /Poolside living/)
@@ -118,6 +118,46 @@ await t('report requires a valid email and a name', async () => { const ip = '10
 await t('unknown property routes return 404, GET lookup refused', async () => { assert.equal((await fetch(BASE + '/api/property/all')).status, 404); assert.equal((await fetch(BASE + '/api/property/lookup')).status, 404) })
 await t('logs never contain an address or email', async () => { assert.doesNotMatch(logs, /TESTDECK|Testdeck|sam@example|alex@example/i) })
 await t('existing form routes still answer as before', async () => { const r = await fetch(BASE + '/api/lead', { method: 'POST', headers: { 'x-real-ip': '10.7.0.1' }, body: new FormData() }); assert.equal(r.status, 503) /* no Brevo key in tests: same answer as before this change */ })
+
+// ---------- live Brevo path against a local mock (no real Brevo) ----------
+import http from 'node:http'
+const calls = []
+const mock = http.createServer((req, res) => { let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => {
+  calls.push({ m: req.method, u: req.url, body: b ? JSON.parse(b) : null })
+  if (req.method === 'GET' && req.url.startsWith('/contacts/')) { const e = decodeURIComponent(req.url.split('/')[2]); if (e === 'existing@example.com') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ email: e, listIds: [7], attributes: { PI_ACQ_SOURCE: 'quote_form', PI_CONDITION: 'repairs' } })) } res.writeHead(404); return res.end('{}') }
+  res.writeHead(req.method === 'PUT' ? 204 : 201, { 'content-type': 'application/json' }); res.end('{}') }) }).listen(3998)
+const LPORT = 3997, LBASE = `http://127.0.0.1:${LPORT}`
+const live = spawn('node', [path.join(ROOT, 'server/api.mjs')], { env: { ...process.env, API_PORT: String(LPORT), PI_DB: path.join(ROOT, 'tests/property-insights/fixture.json.gz'), PI_REPORT_EMAIL: 'live', PI_BREVO_LIST_ID: '42', BREVO_API_KEY: 'xkeysib-test', BREVO_BASE: 'http://127.0.0.1:3998', JOBBER_CLIENT_ID: '', LEADS_DIR: '' }, stdio: 'ignore' })
+for (let i = 0; i < 40; i++) { try { await fetch(LBASE + '/api/health'); break } catch { await sleep(150) } }
+async function liveUnlock(street, extra, ip) {
+  const tk = (await (await fetch(LBASE + '/api/property/token', { headers: { 'x-real-ip': ip } })).json()).t; await sleep(1300)
+  const lk = await (await fetch(LBASE + '/api/property/lookup', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': ip }, body: JSON.stringify({ confirm: true, t: tk, street }) })).json()
+  const r = await fetch(LBASE + '/api/property/unlock', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': ip }, body: JSON.stringify({ u: lk.unlock, first: 'Alex', ...extra }) })
+  await sleep(400); return r.json()
+}
+await t('Brevo: new opted-in contact is created on the list with the Property Insights tags', async () => {
+  calls.length = 0
+  const r = await liveUnlock('40 Testpool Dr', { email: 'new@example.com', consent: true, timeframe: 'Summer 2027', attribution: { ref: 'abc123' }, region: 'ON' }, '10.20.0.1')
+  assert.equal(r.emailed, 'live')
+  const mail = calls.find((c) => c.u === '/smtp/email'); assert.ok(mail); assert.equal(mail.body.subject, 'Your Ottawa Deck Pro Property Report Is Ready')
+  const c = calls.find((x) => x.m === 'POST' && x.u === '/contacts'); assert.ok(c, 'contact created')
+  assert.deepEqual(c.body.listIds, [42]); const a = c.body.attributes
+  assert.equal(a.PI_ACQ_SOURCE, 'property_insights'); assert.equal(a.PI_CONSENT, true); assert.ok(a.PI_CONSENT_AT); assert.equal(a.PI_CONSENT_VERSION, 'pi-consent-2026-12-06'); assert.equal(a.PI_TIMEFRAME, 'Summer 2027'); assert.equal(a.PI_REGION, 'ON'); assert.equal(a.PI_REFERRED, true)
+  assert.doesNotMatch(JSON.stringify(c.body), /TESTPOOL|Testpool|40 /i)
+})
+await t('Brevo: existing contact gets attributes only (no list change, source kept, no blanks)', async () => {
+  calls.length = 0
+  await liveUnlock('10 Testdeck Cres', { email: 'existing@example.com', consent: true }, '10.20.0.2')
+  assert.ok(!calls.some((x) => x.m === 'POST' && x.u === '/contacts'), 'not re-created')
+  const u = calls.find((x) => x.m === 'PUT'); assert.ok(u, 'updated'); assert.deepEqual(Object.keys(u.body), ['attributes'])
+  assert.equal(u.body.attributes.PI_ACQ_SOURCE, undefined); assert.equal(u.body.attributes.PI_CONDITION, undefined); assert.equal(u.body.attributes.PI_CONSENT, true)
+})
+await t('Brevo: no consent means report email only, no contact calls', async () => {
+  calls.length = 0
+  await liveUnlock('20 Testmulti Ave', { email: 'noconsent@example.com', consent: false }, '10.20.0.3')
+  assert.ok(calls.some((x) => x.u === '/smtp/email')); assert.ok(!calls.some((x) => x.u.startsWith('/contacts')))
+})
+live.kill(); mock.close()
 
 srv.kill()
 const fails = results.filter((r) => r[0] === 'FAIL')

@@ -984,3 +984,4 @@ html.has-occ .site-header { top: var(--occ-h); }
 }
 #pi-results, #assess, #pi-cost, #report, #estimate { scroll-margin-top: 96px; }
 @media (max-width: 899px) { .pi-teaser-grid .pi-unlock { order: -1; } .pi-locked { min-height: 220px; } }
+.pi-tf { margin-top: 12px; display: block; } .pi-tf select.pi-select { width: 100%; height: 50px; border-radius: 16px; border: 1.5px solid transparent; background: #F5F4EF; padding: 0 14px; font-size: 15px; }

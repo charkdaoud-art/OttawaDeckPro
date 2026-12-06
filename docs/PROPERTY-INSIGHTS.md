@@ -21,7 +21,7 @@ Not modified: `assets/site.js` (tracking, generate_lead, attribution, calculator
 
 ## Database
 
-Python ingests every City workbook (any year, any column spelling, header row found automatically), the owner supplements and the Gatineau/Cantley `.numbers` workbook. Output is a gzipped JSON loaded into memory by the API (about 3.5 MB on disk, about 230 MB RAM; check the Railway plan memory). It lives in `/app/data`, outside the folder Caddy serves; tested 404 over HTTP. Add a year: drop the file in `data/property-insights/raw/`, run `python3 -I tools/property-insights/ingest.py` (needs pandas, openpyxl, xlrd, and numbers-parser for .numbers), commit the new `.json.gz`.
+Python ingests every City workbook (any year, any column spelling, header row found automatically, the combined Street Address layout from September 2024), the Gatineau/Cantley `.numbers` workbook and, only for months no City file covers, the owner supplements (currently superseded). Output is a gzipped JSON loaded into memory by the API (about 4.4 MB on disk, about 320 MB RAM; check the Railway plan memory). It lives in `/app/data`, outside the folder Caddy serves; tested 404 over HTTP. Add a year: drop the file in `data/property-insights/raw/`, run `python3 -I tools/property-insights/ingest.py` (needs pandas, openpyxl, xlrd, and numbers-parser for .numbers), commit the new `.json.gz`.
 
 No new npm dependencies. Python tools only run locally.
 
@@ -49,11 +49,15 @@ Referral: each visitor's browser makes a random id; shared links carry `?ref=<id
 
 ## Brevo (prepared, nothing created)
 
-List: **ODP Property Insights** (create, then set `PI_BREVO_LIST_ID`). Only contacts who tick the consent box are added. Attributes to create first: `PI_PHONE`, `PI_REPORT_REQUESTED` (date), `PI_CONSENT` (bool), `PI_CONSENT_AT`, `PI_CONSENT_VERSION` (`pi-consent-2026-12-06`), `PI_CONSENT_SOURCE`, `PI_ACQ_SOURCE`, `PI_INTEREST`, `PI_CONDITION` (maintenance, repairs, resurfacing, replacement, new_build), `PI_TIMEFRAME`, `PI_CALC_DONE`, `PI_REFERRED`, `PI_REGION` (ON, QC). No street address or permit details in Brevo.
+Property Insights does not build or send any marketing sequence. One master homeowner nurture in Brevo (24 emails over 12 months) handles every consenting homeowner from any source. This tool only tags contacts:
 
-Segments: deck owners / no deck (`PI_CONDITION` = new_build), maintenance, repairs, resurfacing, replacement, calculator users, referred, Gatineau/Cantley. Later, from updated reports: composite or PVC interest, poolside, covered decks, 2027 vs later planners, report downloaders, estimate requesters (match on email from the lead export).
+- **Opted in, new to Brevo:** contact created and added to `PI_BREVO_LIST_ID` (the master nurture's entry list) with `FIRSTNAME` and the attributes below.
+- **Opted in, already in Brevo:** attributes updated only. No list change, nothing restarted, blocklist untouched. An existing `PI_ACQ_SOURCE` is kept (first source wins) and empty values never overwrite stored ones.
+- **Not opted in:** no Brevo contact call at all. They get the transactional report email only.
 
-Nurture (opted-in only, about weekly, stop on unsubscribe or estimate request): 1. Report recap + deck care basics. 2. Maintain, resurface or replace (condition-specific version per segment). 3. Composite vs PVC. 4. Real before and after transformations. 5. How design and construction work (2D, 3D, permits, crew). 6. Planning a 2027 build (winter price lock while it runs). 7. Complimentary estimate invitation. Transactional report emails stay separate from all campaigns.
+Attributes to create in Brevo first: `PI_ACQ_SOURCE` (text, `property_insights`), `PI_CONSENT` (boolean), `PI_CONSENT_AT` (date and time), `PI_CONSENT_VERSION` (text, now `pi-consent-2026-12-06`), `PI_CONDITION` (maintenance, repairs, resurfacing, replacement, new_build; filled when an updated report is sent after the condition check), `PI_TIMEFRAME` (Spring 2027, Summer 2027, Fall 2027, Later, Just planning; optional field on the unlock and report forms), `PI_REGION` (ON or QC), `PI_REFERRED` (boolean). No street address, phone or permit details go to Brevo.
+
+The transactional report email (subject "Your Ottawa Deck Pro Property Report Is Ready", report copy plus the private 30-day link) stays separate from marketing and goes to everyone who unlocks, with or without consent.
 
 ## Campaign hooks and entry points
 
@@ -96,4 +100,4 @@ Original research (aggregate only, `data/property-insights/aggregates.json`): de
 - Saved reports (re-open without the link, account-free history): needs a small database.
 - Address autocomplete that never exposes the permit database: needs a paid address service.
 - Gatineau and Cantley permit rules in the checklist: needs confirmed municipal sources.
-- Remaining Ottawa years (Jan to Jun 2011, full 2014, 2015, 2024 to 2026) and missing Gatineau years: drop the files in `data/property-insights/raw/` and re-run the ingest.
+- Missing Gatineau years: drop the files in `data/property-insights/raw/` and re-run the ingest. Ottawa January to June 2011 is not published by the City.

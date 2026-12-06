@@ -102,7 +102,7 @@
   {
    "file": "ODP_Ottawa_direct_mail_address_list.xlsx",
    "sha256": "8a8ef60e19d33db5da4ad63bfad8c2c77179cd0177d37bd3d2efae7670b1f95b",
-   "role": "supplement: City permits Dec 2023 to Oct 2026, pre-filtered (partial coverage)",
+   "role": "supplement: pre-filtered City permits Dec 2023 to Oct 2026, kept only for months no full City file covers (now none: superseded by the full 2024 to 2026 City files)",
    "sheets": [
     {
      "sheet": "Permits (filtered)",
@@ -113,7 +113,7 @@
   {
    "file": "ODP_aging_decks_2597_homes.xlsx",
    "sha256": "b0e5be5317229bd75ea8b35eb7385f77b632d664ffb370cbaaa60484771a387a",
-   "role": "supplement: deck permits 2011 to 2018 (adds 2014 and 2015 deck permits; the rest repeat City rows and are removed as duplicates)",
+   "role": "supplement: deck permits 2011 to 2018, kept only for months no full City file covers (now none: superseded by the full 2014 and 2015 City files)",
    "sheets": [
     {
      "sheet": "All 2597 homes",
@@ -465,6 +465,25 @@
    ]
   },
   {
+   "file": "ottawa_permits_2014_2015_2024_2026_combined.xlsx",
+   "sha256": "48fdff1151d651319d467bb73e31b0888e5a99afead085bec24dd73606c0dc43",
+   "role": "City of Ottawa issued permits",
+   "sheets": [
+    {
+     "sheet": "README",
+     "rows": 165,
+     "used": false,
+     "reason": "summary or empty sheet"
+    },
+    {
+     "sheet": "Permits",
+     "rows": 51160,
+     "used": true,
+     "reason": ""
+    }
+   ]
+  },
+  {
    "file": "permits-2019.xlsx",
    "sha256": "03db5f69942b81462fd09c9f184010f27a4478323e50c357a8ec6b3df4e7bb10",
    "role": "City of Ottawa issued permits",
@@ -727,29 +746,32 @@
   }
  ],
  "stats": {
-  "raw_rows_read": 122799,
-  "raw_permit_records": 122786,
+  "raw_rows_read": 173959,
+  "raw_permit_records": 173946,
   "quebec_rows_read": 53773,
   "quebec_excluded": {
    "tree cutting, wells and signs (not a home improvement)": 805
   },
   "quebec_duplicate_sheet_rows_not_read": 16340,
   "excluded": {
-   "non-residential building type or description": 22871,
-   "plumbing-only permit": 2860,
-   "temporary, sign or cancelled permit": 9,
-   "unusable address": 5
+   "non-residential building type or description": 34330,
+   "plumbing-only permit": 5475,
+   "temporary, sign or cancelled permit": 47,
+   "unusable address": 190,
+   "no description": 1
   },
-  "residential_rows_before_dedup": 151275,
+  "residential_rows_before_dedup": 188137,
+  "supplement_rows_superseded_by_city_files": 5004,
+  "supplement_rows_superseded_without_same_month_city_record": 0,
   "duplicates_removed": {
-   "identical row (same permit, address, date and description)": 2172,
-   "same address, same day, same project (across files)": 178,
-   "same permit number at the same address (repeated row or other sheet)": 33,
-   "revision of a permit already listed for the address": 2
+   "identical row (same permit, address, date and description)": 307,
+   "same address, same day, same project (across files)": 216,
+   "same permit number at the same address (repeated row or other sheet)": 749,
+   "revision of a permit already listed for the address": 28
   },
-  "duplicates_removed_total": 2385,
-  "residential_permit_records": 148890,
-  "unique_properties": 118488,
+  "duplicates_removed_total": 1300,
+  "residential_permit_records": 181833,
+  "unique_properties": 144960,
   "years_available": [
    2006,
    2007,
@@ -773,83 +795,84 @@
    2025,
    2026
   ],
-  "deck_related_permits": 8690,
-  "pool_related_permits": 17832,
-  "addition_related_permits": 5811,
+  "deck_related_permits": 9082,
+  "pool_related_permits": 20093,
+  "addition_related_permits": 6884,
   "category_counts": {
-   "new_home": 63241,
-   "garage": 20505,
-   "interior": 15832,
-   "pool": 15165,
-   "accessory": 10283,
-   "exterior": 9991,
-   "deck": 8690,
-   "basement": 6295,
-   "addition": 5811,
-   "home": 4746,
-   "porch": 3834,
-   "secondary_unit": 3506,
-   "structural": 3333,
-   "balcony": 3199,
-   "hot_tub": 2522,
-   "other": 1465,
-   "sunroom": 1460,
-   "fireplace": 1131,
-   "covered_structure": 823,
-   "fire_repair": 700,
-   "gazebo": 259,
-   "pool_house": 145,
-   "pergola": 76,
-   "cabana": 42,
-   "greenhouse": 14,
-   "outdoor_kitchen": 5
+   "new_home": 81488,
+   "garage": 24239,
+   "interior": 20847,
+   "pool": 17199,
+   "exterior": 11870,
+   "accessory": 10801,
+   "basement": 9360,
+   "deck": 9082,
+   "addition": 6884,
+   "home": 5884,
+   "secondary_unit": 5438,
+   "structural": 4429,
+   "porch": 4240,
+   "balcony": 3489,
+   "hot_tub": 2716,
+   "other": 1698,
+   "sunroom": 1615,
+   "fireplace": 1466,
+   "covered_structure": 1097,
+   "fire_repair": 902,
+   "gazebo": 329,
+   "pool_house": 178,
+   "pergola": 89,
+   "cabana": 46,
+   "greenhouse": 19,
+   "outdoor_kitchen": 6
   },
   "primary_counts": {
-   "new_home": 63084,
-   "pool": 15096,
-   "accessory": 9867,
-   "deck": 8690,
-   "exterior": 7911,
-   "interior": 7550,
-   "basement": 5844,
-   "addition": 4811,
-   "home": 4746,
-   "garage": 3977,
-   "porch": 3610,
-   "secondary_unit": 3139,
-   "structural": 2791,
-   "hot_tub": 2333,
-   "other": 1465,
-   "sunroom": 1316,
-   "fireplace": 875,
-   "covered_structure": 557,
-   "balcony": 553,
-   "fire_repair": 309,
-   "gazebo": 206,
-   "pool_house": 83,
-   "cabana": 39,
-   "pergola": 33,
-   "greenhouse": 5
+   "new_home": 81297,
+   "pool": 17128,
+   "accessory": 10271,
+   "interior": 9446,
+   "deck": 9082,
+   "exterior": 8969,
+   "basement": 7904,
+   "home": 5884,
+   "addition": 5767,
+   "secondary_unit": 4960,
+   "garage": 4557,
+   "porch": 4000,
+   "structural": 3446,
+   "hot_tub": 2498,
+   "other": 1698,
+   "sunroom": 1469,
+   "fireplace": 1107,
+   "balcony": 799,
+   "covered_structure": 736,
+   "fire_repair": 343,
+   "gazebo": 270,
+   "pool_house": 107,
+   "pergola": 46,
+   "cabana": 43,
+   "greenhouse": 5,
+   "outdoor_kitchen": 1
   },
   "action_counts": {
-   "new": 118019,
-   "alteration": 21166,
-   "demolition": 3249,
-   "replacement": 2971,
-   "repair": 2419,
+   "new": 144524,
+   "alteration": 24775,
+   "demolition": 4594,
+   "replacement": 3913,
+   "repair": 2960,
    "extension": 825,
-   "removed": 241
+   "removed": 242
   },
   "confidence_counts": {
-   "high": 146643,
-   "low": 1465,
-   "medium": 782
+   "high": 179075,
+   "low": 1693,
+   "medium": 1065
   },
-  "records_for_review": 285,
+  "records_for_review": 807,
   "earliest_permit": "2006-01",
   "latest_permit": "2026-10-30",
   "missing_issue_date": 0,
-  "supplement_records_kept": 3046,
+  "supplement_records_kept": 0,
   "quebec_records_kept": 54068,
   "quebec_properties": 35677,
   "by_year": {
@@ -894,13 +917,13 @@
     "quebec": 4370
    },
    "2014": {
-    "city": 0,
-    "supplement": 334,
+    "city": 8086,
+    "supplement": 0,
     "quebec": 4385
    },
    "2015": {
-    "city": 0,
-    "supplement": 335,
+    "city": 6508,
+    "supplement": 0,
     "quebec": 4348
    },
    "2016": {
@@ -944,22 +967,22 @@
     "quebec": 0
    },
    "2024": {
-    "city": 0,
-    "supplement": 1034,
+    "city": 7494,
+    "supplement": 0,
     "quebec": 0
    },
    "2025": {
-    "city": 0,
-    "supplement": 679,
+    "city": 6345,
+    "supplement": 0,
     "quebec": 147
    },
    "2026": {
-    "city": 0,
-    "supplement": 664,
+    "city": 7556,
+    "supplement": 0,
     "quebec": 100
    }
   },
-  "lookup_db_bytes_gz": 3583620,
-  "lookup_db_bytes_raw": 31060488
+  "lookup_db_bytes_gz": 4387012,
+  "lookup_db_bytes_raw": 38077132
  }
 }

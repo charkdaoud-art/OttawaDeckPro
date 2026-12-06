@@ -31,8 +31,13 @@ COLMAP = {
     'blg type': 'blg_type', 'building type': 'blg_type', 'municipality': 'muni', 'description': 'desc', 'd.u.': 'du',
     'value': 'value', 'ft2': 'ft2', 'sq ft': 'ft2', 'sq. ft.': 'ft2', 'permit#': 'permit', 'permit number': 'permit',
     'appl. type': 'app_type', 'application type': 'app_type', 'issued date': 'issued', 'permit issued date': 'issued',
+    # City layout from September 2024 (combined address, metric area) and the owner's combined extract
+    'street address': 'st_addr', 'st#': 'st_no', 'street no': 'st_no', 'postal': 'pc', 'bldg type': 'blg_type', 'community': 'muni',
+    'dwelling units': 'du', 'd.u': 'du', 'du': 'du', 'floor area (sq ft)': 'ft2', 'ft²': 'ft2', 'sq.ft.': 'ft2', 'floor area (sq m)': 'ft2m',
+    'square metres': 'ft2m', 'square meters': 'ft2m', 'sq m': 'ft2m', 'sq. m.': 'ft2m', 'permit #': 'permit', 'appl type': 'app_type',
+    'source file': 'inner_file', 'source sheet': 'inner_sheet',
 }
-REQUIRED = {'st_no', 'road', 'desc', 'issued', 'blg_type'}
+REQUIRED = {'desc', 'issued', 'blg_type'}  # plus either st_no + road (to Aug 2024) or st_addr (from Sep 2024)
 
 # ---------- 2. residential building types ----------
 RES_TYPES = {'single': 'Detached home', 'semi - detached': 'Semi-detached home', 'semi-detached': 'Semi-detached home', 'detached': 'Detached home',
@@ -289,6 +294,7 @@ def deaccent(t: str) -> str:
 def norm_street(road: str):
     """'country lane west' -> ('COUNTRY LANE W', 'COUNTRY', 'LANE', 'W'); 'Rue de la Forteresse' -> ('RUE FORTERESSE', 'FORTERESSE', 'RUE', '')"""
     r = deaccent(str(road or '')).upper().replace('\u2019', "'")
+    r = BILINGUAL_DIR.sub(lambda m: _BD[m.group(0).split('/')[1]], r)
     r = re.sub(r'[.,]', ' ', r)
     r = re.sub(r"[^A-Z0-9' /]", ' ', r.replace('-', ' '))
     r = re.sub(r'\s+', ' ', r).strip()
@@ -322,6 +328,49 @@ def norm_street(road: str):
     core = re.sub(r'^SAINTE ', 'STE ', re.sub(r'^SAINT ', 'ST ', re.sub(r'^MOUNT ', 'MT ', core)))
     full = ' '.join(x for x in (core, suffix, direction) if x)
     return full, core, suffix, direction
+
+
+BILINGUAL_DIR = re.compile(r'\b(?:EST/EAST|OUEST/WEST|NORD/NORTH|SUD/SOUTH|EAST/EST|WEST/OUEST|NORTH/NORD|SOUTH/SUD)\b')
+_BD = {'EST': 'E', 'EAST': 'E', 'OUEST': 'W', 'WEST': 'W', 'NORD': 'N', 'NORTH': 'N', 'SUD': 'S', 'SOUTH': 'S'}
+
+
+def split_street_address(line: str):
+    """One line of the City's combined 'Street Address' field (Sep 2024 on) -> (st_no in the older City style, road).
+    'Unit/Lot 52 - Block 3 - 903 GOSLING POND CRES' -> ('903', 'GOSLING POND CRES')   (Unit/Lot and Block are builder lot ids, not civic units)
+    '958 B WOODROFFE AVE #3' -> ('958 B -3', 'WOODROFFE AVE');  '17 / CEDAR RD' -> ('17', 'CEDAR RD')"""
+    t = str(line or '').strip()
+    if not t: return None
+    seg = [x.strip() for x in t.split(' - ')]
+    t = next((x for x in reversed(seg) if re.match(r'^\d', x)), seg[-1])
+    unit = ''
+    m = re.search(r'\s#\s*([A-Za-z0-9]+)\s*$', t)
+    if m: unit, t = m.group(1), t[:m.start()]
+    m = re.match(r'^(\d+)\s*(?:([A-Za-z])(?=\s+\S+\s))?\s*/?\s*(.+)$', t)
+    if not m: return None
+    no = m.group(1) + (' ' + m.group(2).upper() if m.group(2) else '') + (' -' + unit if unit else '')
+    return no, m.group(3)
+
+
+def explode_addresses(df):
+    """Rows with the combined field become one row per listed address; metric floor area is converted for the deck-area rule."""
+    if 'st_addr' not in df.columns:
+        return df
+    for c in ('st_no', 'road'):
+        if c not in df.columns: df[c] = None
+    rows = []
+    for rec in df.to_dict('records'):
+        sa = rec.get('st_addr')
+        if (not isinstance(rec.get('st_no'), str) or not rec.get('st_no').strip()) and isinstance(sa, str) and sa.strip():
+            for line in [x for x in sa.split('\n') if x.strip()]:
+                p = split_street_address(line)
+                if p: rows.append({**rec, 'st_no': p[0], 'road': p[1]})
+        else:
+            rows.append(rec)
+    out = pd.DataFrame(rows)
+    if 'ft2m' in out.columns:
+        m = pd.to_numeric(out['ft2m'], errors='coerce') * 10.7639
+        out['ft2'] = pd.to_numeric(out.get('ft2'), errors='coerce').fillna(m)
+    return out
 
 
 def norm_number(st_no: str):
@@ -360,7 +409,8 @@ def read_city_workbook(path):
         hdr = None
         for i in range(min(20, len(raw))):
             vals = [str(v).strip().lower() for v in raw.iloc[i].tolist()]
-            if len({COLMAP[v] for v in vals if v in COLMAP} & REQUIRED) == len(REQUIRED):
+            got = {COLMAP[v] for v in vals if v in COLMAP}
+            if REQUIRED <= got and ({'st_no', 'road'} <= got or 'st_addr' in got):
                 hdr = i; break
         if hdr is None:
             found.append((s, None, len(raw)))
@@ -370,6 +420,7 @@ def read_city_workbook(path):
         df.columns = cols
         df['src_sheet'] = s
         df['src_row'] = range(hdr + 2, hdr + 2 + len(df))
+        df = explode_addresses(df)
         found.append((s, df, len(df)))
     return found
 
@@ -503,7 +554,7 @@ def main():
             df = read_aging_supplement(p)
             df['src_file'] = f; df['src_kind'] = 'supplement'
             frames.append(df)
-            manifest.append({'file': f, 'sha256': sha, 'role': 'supplement: deck permits 2011 to 2018 (adds 2014 and 2015 deck permits; the rest repeat City rows and are removed as duplicates)', 'sheets': [{'sheet': 'All 2597 homes', 'rows': len(df)}]})
+            manifest.append({'file': f, 'sha256': sha, 'role': 'supplement: deck permits 2011 to 2018, kept only for months no full City file covers (now none: superseded by the full 2014 and 2015 City files)', 'sheets': [{'sheet': 'All 2597 homes', 'rows': len(df)}]})
             continue
         if f.lower().endswith('.numbers'):
             qrows, info = read_quebec(p)
@@ -515,7 +566,7 @@ def main():
             df = read_odp_supplement(p)
             df['src_file'] = f; df['src_kind'] = 'supplement'
             frames.append(df)
-            manifest.append({'file': f, 'sha256': sha, 'role': 'supplement: City permits Dec 2023 to Oct 2026, pre-filtered (partial coverage)', 'sheets': [{'sheet': 'Permits (filtered)', 'rows': len(df)}]})
+            manifest.append({'file': f, 'sha256': sha, 'role': 'supplement: pre-filtered City permits Dec 2023 to Oct 2026, kept only for months no full City file covers (now none: superseded by the full 2024 to 2026 City files)', 'sheets': [{'sheet': 'Permits (filtered)', 'rows': len(df)}]})
             continue
         sheets = read_city_workbook(p)
         m = {'file': f, 'sha256': sha, 'role': 'City of Ottawa issued permits', 'sheets': []}
@@ -620,6 +671,21 @@ def main():
     stats['residential_rows_before_dedup'] = len(rows)
 
     # ---------- 6. duplicates ----------
+    # Supplements (owner lists built from City files) only fill months the full City files do not cover. A month counts as
+    # covered when the City files hold 100+ residential rows for it. Everything else in a supplement repeats City data.
+    city_months = collections.Counter(x['issued'][:7] for x in rows if x['source_kind'] == 'city' and x['issued'])
+    covered = {m for m, n in city_months.items() if n >= 100}
+    city_keys_month = {(x['key'], x['issued'][:7]) for x in rows if x['source_kind'] == 'city' and x['issued']}
+    sup_unmatched, superseded_sup, kept_rows = 0, 0, []
+    for x in rows:
+        if x['source_kind'] == 'supplement' and x['issued'][:7] in covered:
+            superseded_sup += 1
+            if (x['key'], x['issued'][:7]) not in city_keys_month: sup_unmatched += 1
+            continue
+        kept_rows.append(x)
+    rows = kept_rows
+    stats['supplement_rows_superseded_by_city_files'] = superseded_sup
+    stats['supplement_rows_superseded_without_same_month_city_record'] = sup_unmatched
     dup = collections.Counter()
     seen = {}
     out = []
@@ -722,8 +788,8 @@ def main():
         'event_fields': ['issued', 'primary', 'also', 'action', 'summary', 'confidence(2 high,1 medium,0 low)', 'superseded', 'source_year', 'partial_source', 'deck_details{a: recorded sq ft on deck-only permits, lv: ground|upper|multi|roof, cov, yd}'],
         'categories': {c: {'label': CAT_LABEL[c], 'group': CAT_GROUP[c]} for c in CAT_LABEL} | {'other': {'label': 'Residential improvement', 'group': 'home'}},
         'coverage': {
-            'ON': {'note': 'Ottawa records cover building permits issued from July 2011 to October 2026. 2014 and 2015 include deck permits only; 2024 to 2026 include selected permit types only.', 'source': 'City of Ottawa building permit records (Open Data)',
-                   'years': sorted({y for y, v in cov.items() if v['city'] or v['supplement']}), 'partial': {'2011': 'July to December only', '2014': 'deck permits only', '2015': 'deck permits only', '2024': 'selected permit types only', '2025': 'selected permit types only', '2026': 'selected permit types, January to October only'}},
+            'ON': {'note': 'Ottawa records cover building permits issued from July 2011 to October 2026. January to June 2011 is not published by the City.', 'source': 'City of Ottawa building permit records (Open Data)',
+                   'years': sorted({y for y, v in cov.items() if v['city'] or v['supplement']}), 'partial': {'2011': 'July to December only (January to June not published by the City)', '2026': 'January to October (November and December not yet published)'}},
             'QC': {'note': 'Gatineau records cover residential permits issued from 2006 to 2016, plus selected months of 2019 to 2022 and 2025. Cantley records cover selected months of 2026.', 'source': 'Ville de Gatineau and Municipalité de Cantley published permit lists',
                    'years': sorted({y for y, v in cov.items() if v['quebec']})},
             'earliest': stats['earliest_permit'], 'latest': stats['latest_permit'],

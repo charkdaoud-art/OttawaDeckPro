@@ -136,6 +136,7 @@
       '<form class="pi-unlock ef" data-pi-unlock novalidate><p class="pi-unlock-k">Free · Instant · No obligation</p><h3>Unlock your free personalized report</h3><p class="pi-unlock-sub">Enter your first name and email. Your full results open right here, and we email you a copy to keep.</p>' +
       '<div class="grid gap-3 sm:grid-cols-2"><label class="field ef-field"><span>First name<i aria-hidden="true"> *</i></span><span class="ef-input"><input name="first" type="text" autocomplete="given-name" required maxlength="60" placeholder="First name"></span><em class="err"></em></label>' +
       '<label class="field ef-field"><span>Email<i aria-hidden="true"> *</i></span><span class="ef-input"><input name="email" type="email" autocomplete="email" required maxlength="200" placeholder="you@email.com"></span><em class="err"></em></label></div>' +
+      '<label class="field ef-field pi-tf"><span>Project timing</span><span class="ef-input"><select name="timeframe" class="pi-select"><option value="">When might you start? (optional)</option><option>Spring 2027</option><option>Summer 2027</option><option>Fall 2027</option><option>Later</option><option>Just planning</option></select></span></label>' +
       '<label class="pi-consent"><input type="checkbox" name="consent" value="yes"><span>' + esc(CFG.consentText) + '</span></label>' +
       '<input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">' +
       '<button type="submit" class="ef-submit">Unlock my full report <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10m0 0L9 4m4 4l-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
@@ -156,7 +157,7 @@
     var consent = uf.consent.checked, first = uf.first.value.trim(), email = uf.email.value.trim()
     try { sessionStorage.setItem('pi_contact', JSON.stringify({ first: first, email: email })) } catch (e) {}
     var req = demo ? Promise.resolve({ status: 200, body: Object.assign({ ok: true, emailed: 'demo', reportLink: '' }, demoFull) }) :
-      fetch('/api/property/unlock', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ u: b.unlock, first: first, email: email, consent: consent, consent_text: CFG.consentText, attribution: attribution(), region: b.region, hp: '' }) }).then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j } }) })
+      fetch('/api/property/unlock', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ u: b.unlock, first: first, email: email, consent: consent, consent_text: CFG.consentText, timeframe: uf.timeframe.value, attribution: attribution(), region: b.region, hp: '' }) }).then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j } }) })
     req.then(function (res) {
       btn.disabled = false; btn.classList.remove('busy')
       var r = res.body || {}
@@ -165,6 +166,7 @@
       track('property_report_requested', { with_lookup: 'yes', with_assessment: 'no', with_calculator: 'no', referred: REF ? 'yes' : 'no' })
       if (consent) track('property_marketing_opt_in', { referred: REF ? 'yes' : 'no' })
       state.contact = { first: first, email: email }; state.reportLink = r.reportLink || ''
+      if (rForm && rForm.timeframe && uf.timeframe.value) rForm.timeframe.value = uf.timeframe.value
       if (rForm) { rForm.first.value = first; rForm.email.value = email }
       state.result = r
       renderResult(r, { emailed: r.emailed, first: first })
@@ -422,7 +424,7 @@
     var btn = rForm.querySelector('button[type=submit]'); btn.disabled = true; rStatus.textContent = 'Preparing your report…'
     track('property_report_requested', { with_lookup: q.street ? 'yes' : 'no', with_assessment: a ? 'yes' : 'no', with_calculator: c ? 'yes' : 'no' })
     if (consent) track('property_marketing_opt_in')
-    var send = demo ? Promise.resolve({ status: 200, body: { ok: true, demo: true } }) : post('/api/property/report', { first: rForm.first.value.trim(), email: rForm.email.value.trim(), phone: rForm.phone.value.trim(), consent: consent, consent_text: CFG.consentText, street: q.street || '', unit: q.unit || '', postal: q.postal || '', assessment: a, calc: c, attribution: attribution(), interest: a ? a.result : '', hp: '' })
+    var send = demo ? Promise.resolve({ status: 200, body: { ok: true, demo: true } }) : post('/api/property/report', { first: rForm.first.value.trim(), email: rForm.email.value.trim(), phone: rForm.phone.value.trim(), consent: consent, consent_text: CFG.consentText, street: q.street || '', unit: q.unit || '', postal: q.postal || '', assessment: a, calc: c, attribution: attribution(), timeframe: rForm.timeframe ? rForm.timeframe.value : '', region: state.result ? state.result.region : '', hp: '' })
     send.then(function (res) {
       btn.disabled = false
       if (res.body && res.body.ok) { rForm.classList.add('sent'); rStatus.innerHTML = '<b>Your report is on its way.</b> Check your inbox in a few minutes' + (res.body.demo ? ' (preview: nothing was sent)' : '') + '.'; return }
