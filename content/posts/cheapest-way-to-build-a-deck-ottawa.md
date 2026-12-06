@@ -8,7 +8,7 @@ cover: multi-unit-townhouse-pressure-treated-decks-privacy-fence-ottawa.webp
 coverAlt: Row of pressure-treated wood decks with privacy fences at an Ottawa townhouse project
 keyword: cheapest way to build a deck Ottawa
 category: Pricing
-status: draft
+status: published
 ---
 **What is the cheapest way to build a deck in Ottawa?** Keep it low, simple and wood. A ground-level, rectangular, pressure-treated deck is the lowest-cost deck you can build, at about **$30 to $45 per square foot** installed and before tax. Keep it under 600 mm (about 24 inches) off the ground and you usually skip the railing and the full flight of stairs, two of the biggest add-ons on any deck.
 
