@@ -281,9 +281,6 @@ export function Home() {
 
       <TrustBar />
 
-      {/* Property Insights: homepage address lookup (src/property-insights.tsx) */}
-      <PropertyInsightsPromo variant="lookup" />
-
       {/* before/after */}
       <Transformations />
       {/* real client interview, featured */}
@@ -313,6 +310,8 @@ export function Home() {
         </div>
       </section>
 
+      {/* Property Insights: homepage address lookup (src/property-insights.tsx), below Our services (owner, Dec 6 2026) */}
+      <PropertyInsightsPromo variant="lookup" />
 
       {/* quick deck pricing: same calculator and prices as /decks */}
       <section id="deck-pricing" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
