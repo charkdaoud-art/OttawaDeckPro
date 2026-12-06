@@ -569,8 +569,9 @@ export async function handle(req, res, ip) {
     const c = body.calc && typeof body.calc === 'object' ? body.calc : null
     const calc = c && c.price ? { price: clean(c.price, 60), selections: clean(c.selections, 240) } : null
     if (MODE === 'off') return send(503, { ok: false, error: 'Report emails are not switched on yet. Please call ' + PHONE + '.' }), true
-    leadAlert({ first, email, phone, consent, body, result, assessment, addressLine, link: result ? makeReportLink(found.key) : '', updated: body.updated === true }) // runs in the background, even if the email below fails
-    const mode = await deliver({ first, email, phone, consent, body, result, assessment, calc, addressLine, link: result ? makeReportLink(found.key) : '', updated: body.updated === true })
+    const link = result ? makeReportLink(found.key) : ''
+    leadAlert({ first, email, phone, consent, body, result, assessment, addressLine, link, updated: body.updated === true }) // runs in the background, even if the email below fails
+    const mode = await deliver({ first, email, phone, consent, body, result, assessment, calc, addressLine, link, updated: body.updated === true })
     return send(200, { ok: true, mode }), true
   } catch (e) {
     console.error('property error', e.message)
@@ -608,12 +609,12 @@ async function unlock(body, ip) {
   if (!first) return [400, { ok: false, error: 'Please enter your first name.', field: 'first' }]
   if (!isEmail(email)) return [400, { ok: false, error: 'Please enter a valid email address.', field: 'email' }]
   const consent = body.consent === true
-  const result = publicResult(found, {})
+  const result = publicResult(found, {}), link = makeReportLink(found.key) // one link for the homeowner, their email and the alert
   let emailed = 'off'
-  try { emailed = await deliver({ first, email, phone, consent, body, result, assessment: null, calc: null, addressLine: result.address, link: makeReportLink(found.key) }) }
+  try { emailed = await deliver({ first, email, phone, consent, body, result, assessment: null, calc: null, addressLine: result.address, link }) }
   catch (e) { console.error('property unlock email failed', e.message); emailed = 'failed' }
-  leadAlert({ first, email, phone, consent, body, result, assessment: null, addressLine: result.address, link: makeReportLink(found.key), updated: false })
-  return [200, { ok: true, ...result, emailed, reportLink: makeReportLink(found.key) }]
+  leadAlert({ first, email, phone, consent, body, result, assessment: null, addressLine: result.address, link, updated: false })
+  return [200, { ok: true, ...result, emailed, reportLink: link }]
 }
 
 // Brevo contact attributes for opted-in homeowners. No street address and no permit details are stored in Brevo.
