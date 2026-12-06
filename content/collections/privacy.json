@@ -1,7 +1,7 @@
 {
   "note": "Privacy policy page (/privacy-policy). Owner-approved Dec 6, 2026. effective must be the go-live date (YYYY-MM-DD): set it in the merge commit; the production build refuses an empty or invalid date. Not legal advice.",
   "approved": true,
-  "effective": "",
+  "effective": "2026-12-06",
   "intro": "Ottawa Deck Pro respects your privacy. This page explains what information we collect through ottawadeckpro.ca, why we collect it, who helps us process it, and the choices you have.",
   "sections": [
     {
