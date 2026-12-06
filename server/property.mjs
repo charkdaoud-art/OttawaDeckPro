@@ -412,7 +412,7 @@ export function reportHtml({ first, result, assessment, calc, consent, email, ad
     <div style="font-size:28px;line-height:1.15;font-weight:800;margin-top:10px">Your property. Your possibilities.</div>
     <div style="font-size:15px;color:#cfd2cf;margin-top:10px">${first ? esc(first) + ', here' : 'Here'} is your personalized report for <b style="color:#fff">${esc(addressLine)}</b>.</div>
   </td></tr>
-  ${link ? `<tr><td align="center" style="padding:24px 28px 6px"><a href="${SITE}/property-insights?r=${encodeURIComponent(link)}&utm_source=brevo&utm_medium=email&utm_campaign=property_insights_report" style="display:inline-block;background:#7CBC42;color:#121614;font-weight:800;font-size:16px;text-decoration:none;padding:15px 28px;border-radius:999px">View your full report</a><div style="font-size:13px;color:#6b6f6c;margin-top:10px;line-height:1.5">Your private link works for 30 days. From the report page you can download a PDF, print it or share it with family. Anyone with the link can see the report, so share it only with people you choose.</div><div style="margin-top:12px">${bookBtn(false)}</div></td></tr>` : ''}
+  ${link ? `<tr><td align="center" style="padding:24px 28px 6px"><a href="${SITE}/property-insights?r=${encodeURIComponent(link)}${estimate ? '&e=' + encodeURIComponent(estimate) : ''}&utm_source=brevo&utm_medium=email&utm_campaign=property_insights_report" style="display:inline-block;background:#7CBC42;color:#121614;font-weight:800;font-size:16px;text-decoration:none;padding:15px 28px;border-radius:999px">View your full report</a><div style="font-size:13px;color:#6b6f6c;margin-top:10px;line-height:1.5">Your private link works for 30 days. From the report page you can download a PDF, print it or share it with family. Anyone with the link can see the report, so share it only with people you choose.</div><div style="margin-top:12px">${bookBtn(false)}</div></td></tr>` : ''}
   <tr><td style="height:14px"></td></tr>
   ${card(h2('Recorded improvement timeline') + timeline)}
   ${card(h2('Deck insights') + deckBlock)}
@@ -464,6 +464,12 @@ export function estimateContext(t) {
   const d = db(), prop = tk.key && d ? getProp(d, tk.key) : null
   const result = prop ? publicResult({ key: tk.key, prop, match: 'exact' }, {}) : null
   return { first: tk.first, email: tk.email, address: result ? [tcase(result.address), result.municipality].filter(Boolean).join(', ') : '', result, link: result ? makeReportLink(tk.key) : '' }
+}
+/** Report context from a private report link (r=), e.g. a shared report: deck record and link, no personal info. */
+export function reportLinkContext(r) {
+  const f = checkReportLink(r); if (!f) return null
+  const result = publicResult(f, {})
+  return { first: '', email: '', address: [tcase(result.address), result.municipality].filter(Boolean).join(', '), result, link: clean(r, 300) }
 }
 export const WANTS = { new: 'New deck', replace: 'Replace my deck', repair: 'Repair or refresh my deck', railing: 'Railing', other: 'Something else' }
 export function estimateNotes({ result, want, condition, timeframe, note, link }) {

@@ -129,27 +129,12 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
             <label className="field ef-field pi-tf"><span>Project timing</span><span className="ef-input"><select name="timeframe" className="pi-select" defaultValue=""><option value="">When might you start? (optional)</option>{['Spring 2027', 'Summer 2027', 'Fall 2027', 'Later', 'Just planning'].map((t) => <option key={t}>{t}</option>)}</select></span></label>
             <label className="field ef-field mt-4"><span>Anything we should know? (optional)</span><textarea name="note" rows={3} maxLength={1000} placeholder="Size, ideas, access, timing…" /></label>
             <label className="field ef-drop mt-4"><span>Photos (optional)</span><span className="ef-drop-box" data-pi-drop><Svg k="upload" size={24} /><b data-pi-drop-text>Add photos of your yard or deck</b><small>Up to 15 MB in total</small><input type="file" name="photos" accept="image/*" multiple /></span></label>
-            <input type="hidden" name="t" /><input type="hidden" name="condition" />
+            <input type="hidden" name="t" /><input type="hidden" name="r" /><input type="hidden" name="condition" />
             <input type="text" name="company_website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden="true" />
             <button type="submit" className="ef-submit">Book my free estimate <Arrow /></button>
             <p className="pi-small">We use these details only to prepare your estimate. See our <a href={href('/privacy-policy')} className="underline underline-offset-4">privacy policy</a>.</p>
             <p className="form-status" role="status" aria-live="polite" data-pi-book-status />
           </form>
-        </div>
-      </section>
-
-      {/* HOW IT WORKS (always visible; doubles as the explainer before a search) */}
-      <section className="bg-white" id="how-it-works">
-        <div className="mx-auto max-w-[1180px] px-5 py-14 lg:px-10 lg:py-20">
-          <div className="max-w-2xl"><Eyebrow>How it works</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-bold leading-tight tracking-tight">From your address to a plan, in four steps.</h2></div>
-          <ol className="pi-steps mt-10">
-            {[
-              ['Discover', 'See the building permits recorded for your property, including any deck permits.'],
-              ['Assess', 'Answer ten quick questions about your deck for a preliminary recommendation.'],
-              ['Price', 'Explore what a new or replacement deck could cost today, with our deck cost calculator.'],
-              ['Plan', 'Get your free report by email, or talk to our team about your project.'],
-            ].map(([t, d], i) => <li key={t} className="reveal"><span>{String(i + 1).padStart(2, '0')}</span><b>{t}</b><p>{d}</p></li>)}
-          </ol>
         </div>
       </section>
 

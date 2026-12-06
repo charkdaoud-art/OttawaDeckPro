@@ -288,7 +288,8 @@ async function estimateRoute(req, res, send) {
     const fd = await readForm(req)
     if (clean(fd.get('company_website'))) return send(200, { ok: true }) // honeypot
     if (!KEY) return send(503, { ok: false, error: 'Form temporarily unavailable. Please call ' + PHONE + '.' })
-    const ctx = property.estimateContext(clean(fd.get('t'), 1200)) // null when there is no (valid) token: the homeowner typed everything
+    // pre-fill token first; else a private report link (shared report: deck record and link only); else the homeowner typed everything
+    const ctx = property.estimateContext(clean(fd.get('t'), 1200)) || property.reportLinkContext(clean(fd.get('r'), 300))
     const first = clean(fd.get('first'), 60).replace(/[<>]/g, '') || ctx?.first || ''
     const email = clean(fd.get('email'), 200).toLowerCase() || ctx?.email || ''
     const address = clean(fd.get('address'), 160).replace(/[<>]/g, '') || ctx?.address || ''

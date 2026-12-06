@@ -327,6 +327,19 @@ await t('Estimate: one team email (the ESTIMATE REQUEST alert, with photos), no 
   assert.ok(rq, 'jobber request'); assert.ok(jcalls.some((c) => c.query.includes('clientCreate'))); assert.equal(rq.variables.i.clientId, 'C-new'); assert.equal(rq.variables.i.title, 'Property Insights: Replace my deck')
   for (const re of [/Deck record: /, /Condition: Resurfacing/, /Timeframe: Spring 2027/, /Private report \(30 days\): https:\/\/www\.ottawadeckpro\.ca\/property-insights\?r=/, /Note from the homeowner: Old boards are soft\./]) assert.match(rq.variables.i.instructions, re)
 })
+await t('Estimate: the email\'s View-report link also carries the pre-fill code; a request from a shared report link (no code) still gets the deck record and report link', async () => {
+  const r = await liveUnlock('10 Testdeck Cres', { email: 'view.link@example.com', consent: false }, '10.50.0.9')
+  const home = homeMails().find((m) => m.body.to[0].email === 'view.link@example.com')
+  assert.match(home.body.htmlContent, /property-insights\?r=[^"&]+&e=[A-Za-z0-9_-]{40,}&utm_source=brevo[^"]*"[^>]*>View your full report/)
+  calls.length = 0; jcalls.length = 0
+  assert.equal((await est({ r: r.reportLink, first: 'Jo', email: 'jo.family@example.com', address: '10 Testdeck Cres, Ottawa', phone: '613-555-4545', want: 'repair' }, '10.50.0.10')).status, 200)
+  const al = await waitFor(() => calls.find((c) => c.u === '/smtp/email' && (c.body.tags || []).includes('property-insights-estimate-alert')))
+  assert.match(al.body.textContent, /Deck record: (?!None|No)/); assert.ok(al.body.textContent.includes('property-insights?r=' + encodeURIComponent(r.reportLink)))
+  const rq = await waitFor(() => jcalls.find((c) => c.query.includes('requestCreate('))); assert.match(rq.variables.i.instructions, /Private report \(30 days\): https:/)
+  jcalls.length = 0
+  assert.equal((await est({ r: 'bogus.1.2', first: 'Jo', email: 'jo2@example.com', address: '1 Test St', phone: '613-555-4546', want: 'repair' }, '10.50.0.11')).status, 200, 'bad report link is ignored, request still goes through')
+  assert.ok(await waitFor(() => jcalls.find((c) => c.query.includes('requestCreate('))), 'settled before the next test')
+})
 await t('Estimate: no duplicate Jobber clients (existing email, then existing phone)', async () => {
   jcalls.length = 0
   assert.equal((await est({ first: 'Pat', email: 'existing-jobber@example.com', address: '1 Test St, Ottawa', phone: '613-555-3434', want: 'new' }, '10.50.0.3')).status, 200)

@@ -486,6 +486,7 @@
     var c = state.contact || {}; try { if (!c.first) c = JSON.parse(sessionStorage.getItem('pi_contact') || '{}') || {} } catch (e) {}
     pre = pre || {}
     if (pre.t || state.estimateToken) bf.t.value = pre.t || state.estimateToken
+    if (state.reportLink && bf.r) bf.r.value = state.reportLink
     if (pre.first || c.first) bf.first.value = pre.first || c.first
     if (pre.email || c.email) bf.email.value = pre.email || c.email
     var addr = pre.address || (state.result && state.result.address ? titleCase(state.result.address) + (state.result.municipality ? ', ' + state.result.municipality : '') : (form && form.street && form.street.value ? form.street.value.trim() + (form.unit && form.unit.value ? ' unit ' + form.unit.value.trim() : '') : ''))
@@ -505,7 +506,7 @@
       var st = $('[data-pi-book-status]', bf), ok = true
       ;[['first', function (v) { return !!v }], ['email', function (v) { return /^\S+@\S+\.\S+$/.test(v) }], ['address', function (v) { return !!v }], ['phone', function (v) { return v.replace(/\D/g, '').length >= 10 }]].forEach(function (x) { var inp = bf[x[0]], bad = !x[1](inp.value.trim()); inp.closest('.field').classList.toggle('invalid', bad); if (bad) ok = false })
       var want = bf.querySelector('input[name=want]:checked'); bf.querySelector('.pi-want').classList.toggle('invalid', !want); if (!want) ok = false
-      if (!ok) { st.textContent = 'Please fill in the highlighted fields.'; var bad = bf.querySelector('.invalid'); if (bad) bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); return }
+      if (!ok) { st.textContent = 'Please fill in the highlighted fields.'; var bad = bf.querySelector('.invalid'); if (bad) { bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); var bi = bad.querySelector('input,select,textarea'); if (bi) setTimeout(function () { try { bi.focus({ preventScroll: true }) } catch (x) {} }, 400) } return }
       if (bf.company_website.value) return
       var btn = bf.querySelector('button[type=submit]'); btn.disabled = true; btn.classList.add('busy'); st.textContent = 'Sending…'
       var data = new FormData(bf); try { data.append('attribution', JSON.stringify(attribution())) } catch (x) {}
@@ -524,7 +525,13 @@
     })
   }
   var et = params.get('e')
-  if (et && bf) {
+  if (et && bf && params.get('r')) {
+    // "View your full report" from the email: keep the pre-fill ready for the Book button, without opening the form
+    try { params.delete('e'); history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash) } catch (e) {}
+    if (!demo && !CFG.preview) fetch('/api/property/estimate-start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ t: et }) }).then(function (res) { return res.json() }).then(function (j) {
+      if (j && j.ok) { state.estimateToken = et; state.contact = { first: j.first, email: j.email } }
+    }).catch(function () {})
+  } else if (et && bf) {
     try { params.delete('e'); history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash) } catch (e) {} // keep the token out of history and screenshots
     if (demo || CFG.preview) openBook('link', { first: 'Sam', email: 'sam@example.com', address: '122 Osprey Cres, Kanata' })
     else fetch('/api/property/estimate-start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ t: et }) }).then(function (res) { return res.json() }).then(function (j) {
