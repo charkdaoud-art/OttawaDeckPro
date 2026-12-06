@@ -124,7 +124,8 @@ import http from 'node:http'
 const calls = []
 const mock = http.createServer((req, res) => { let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => {
   calls.push({ m: req.method, u: req.url, body: b ? JSON.parse(b) : null })
-  if (req.method === 'GET' && req.url.startsWith('/contacts/')) { const e = decodeURIComponent(req.url.split('/')[2]); if (e === 'existing@example.com') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ email: e, listIds: [7], attributes: { PI_ACQ_SOURCE: 'quote_form', PI_CONDITION: 'repairs' } })) } res.writeHead(404); return res.end('{}') }
+  if (req.method === 'GET' && req.url.startsWith('/contacts/')) { const e = decodeURIComponent(req.url.split('/')[2]); const known = { 'existing@example.com': { listIds: [7], attributes: { PI_ACQ_SOURCE: 'quote_form', PI_CONDITION: 'repairs' } }, 'onlist@example.com': { listIds: [7, 42], attributes: { PI_ACQ_SOURCE: 'website' } }, 'blocked@example.com': { emailBlacklisted: true, listIds: [7], attributes: {} }, 'listunsub@example.com': { listIds: [7], listUnsubscribed: [42], attributes: {} } }
+    if (known[e]) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ email: e, ...known[e] })) } res.writeHead(404); return res.end('{}') }
   res.writeHead(req.method === 'PUT' ? 204 : 201, { 'content-type': 'application/json' }); res.end('{}') }) }).listen(3998)
 const LPORT = 3997, LBASE = `http://127.0.0.1:${LPORT}`
 const live = spawn('node', [path.join(ROOT, 'server/api.mjs')], { env: { ...process.env, API_PORT: String(LPORT), PI_DB: path.join(ROOT, 'tests/property-insights/fixture.json.gz'), PI_REPORT_EMAIL: 'live', PI_BREVO_LIST_ID: '42', BREVO_API_KEY: 'xkeysib-test', BREVO_BASE: 'http://127.0.0.1:3998', JOBBER_CLIENT_ID: '', LEADS_DIR: '' }, stdio: 'ignore' })
@@ -142,15 +143,29 @@ await t('Brevo: new opted-in contact is created on the list with the Property In
   const mail = calls.find((c) => c.u === '/smtp/email'); assert.ok(mail); assert.equal(mail.body.subject, 'Your Ottawa Deck Pro Property Report Is Ready')
   const c = calls.find((x) => x.m === 'POST' && x.u === '/contacts'); assert.ok(c, 'contact created')
   assert.deepEqual(c.body.listIds, [42]); const a = c.body.attributes
-  assert.equal(a.PI_ACQ_SOURCE, 'property_insights'); assert.equal(a.PI_CONSENT, true); assert.ok(a.PI_CONSENT_AT); assert.equal(a.PI_CONSENT_VERSION, 'pi-consent-2026-12-06'); assert.equal(a.PI_TIMEFRAME, 'Summer 2027'); assert.equal(a.PI_REGION, 'ON'); assert.equal(a.PI_REFERRED, true)
+  assert.equal(a.PI_ACQ_SOURCE, 'property_insights'); assert.equal(a.PI_CONSENT, true); assert.ok(a.PI_CONSENT_AT); assert.equal(a.PI_CONSENT_VERSION, 'pi-consent-2026-12-06'); assert.equal(a.PI_TIMEFRAME, 'Summer 2027'); assert.equal(a.PI_REGION, 'ON'); assert.equal(a.PI_REFERRED, true); assert.equal(a.PI_LAST_SOURCE, 'property_insights'); assert.ok(a.PI_LAST_SOURCE_AT)
   assert.doesNotMatch(JSON.stringify(c.body), /TESTPOOL|Testpool|40 /i)
 })
-await t('Brevo: existing contact gets attributes only (no list change, source kept, no blanks)', async () => {
+await t('Brevo: existing contact not on the list is added to it, source kept, last source set', async () => {
   calls.length = 0
   await liveUnlock('10 Testdeck Cres', { email: 'existing@example.com', consent: true }, '10.20.0.2')
   assert.ok(!calls.some((x) => x.m === 'POST' && x.u === '/contacts'), 'not re-created')
-  const u = calls.find((x) => x.m === 'PUT'); assert.ok(u, 'updated'); assert.deepEqual(Object.keys(u.body), ['attributes'])
+  const u = calls.find((x) => x.m === 'PUT'); assert.ok(u, 'updated')
+  assert.deepEqual(u.body.listIds, [42]); assert.equal(u.body.unlinkListIds, undefined); assert.equal(u.body.emailBlacklisted, undefined)
   assert.equal(u.body.attributes.PI_ACQ_SOURCE, undefined); assert.equal(u.body.attributes.PI_CONDITION, undefined); assert.equal(u.body.attributes.PI_CONSENT, true)
+  assert.equal(u.body.attributes.PI_LAST_SOURCE, 'property_insights'); assert.ok(u.body.attributes.PI_LAST_SOURCE_AT)
+})
+await t('Brevo: contact already on the list gets attributes only (no list call)', async () => {
+  calls.length = 0
+  await liveUnlock('10 Testdeck Cres', { email: 'onlist@example.com', consent: true }, '10.20.0.4')
+  const u = calls.find((x) => x.m === 'PUT'); assert.ok(u); assert.equal(u.body.listIds, undefined); assert.equal(u.body.attributes.PI_LAST_SOURCE, 'property_insights')
+})
+await t('Brevo: unsubscribed or blocklisted contact is never added to the list and status untouched', async () => {
+  for (const [email, ip] of [['blocked@example.com', '10.20.0.5'], ['listunsub@example.com', '10.20.0.6']]) {
+    calls.length = 0
+    await liveUnlock('10 Testdeck Cres', { email, consent: true }, ip)
+    const u = calls.find((x) => x.m === 'PUT'); assert.ok(u, email); assert.equal(u.body.listIds, undefined, email); assert.equal(u.body.emailBlacklisted, undefined); assert.equal(u.body.unlinkListIds, undefined)
+  }
 })
 await t('Brevo: no consent means report email only, no contact calls', async () => {
   calls.length = 0

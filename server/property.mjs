@@ -474,7 +474,7 @@ async function deliver({ first, email, phone, consent, body, result, assessment,
     fs.mkdirSync(OUTBOX, { recursive: true })
     const id = new Date().toISOString().replace(/[:.]/g, '-') + '-' + crypto.randomBytes(3).toString('hex')
     fs.writeFileSync(path.join(OUTBOX, id + '.html'), html)
-    fs.writeFileSync(path.join(OUTBOX, id + '.json'), JSON.stringify({ to: email, subject, consent, brevoContact: consent ? contactAttrs({ body, assessment, region }) : null, listId: consent ? (LIST_ID || 'PI_BREVO_LIST_ID not set') : null, note: 'local test: Brevo not called. Live: new contact = create + list, existing contact = attributes only' }, null, 1))
+    fs.writeFileSync(path.join(OUTBOX, id + '.json'), JSON.stringify({ to: email, subject, consent, brevoContact: consent ? contactAttrs({ body, assessment, region }) : null, listId: consent ? (LIST_ID || 'PI_BREVO_LIST_ID not set') : null, note: 'local test: Brevo not called. Live: new contact = create + list; existing = attributes + PI_LAST_SOURCE, list added only if not on it and not unsubscribed' }, null, 1))
     console.log('property report (outbox)', consent ? 'with consent' : 'report only')
     return 'outbox'
   }
@@ -519,14 +519,20 @@ async function brevoGetContact(email) {
   if (!r.ok) throw new Error(`Brevo get contact ${r.status}`)
   return r.json()
 }
-/** New contact: created with the attributes and added to PI_BREVO_LIST_ID (the master nurture's entry list).
- *  Existing contact: attributes updated only. List, blocklist and any running automation are left alone; an existing
- *  acquisition source is kept, and empty values never overwrite stored ones. Returns what was (or, locally, would be) done. */
-export function tagPlan(existing, attrs) {
-  if (!existing) return { action: 'create', listIds: LIST_ID ? [LIST_ID] : [], attributes: attrs }
-  const a = Object.fromEntries(Object.entries(attrs).filter(([, v]) => v !== '' && v !== null && v !== undefined))
+/** New contact: created on PI_BREVO_LIST_ID (the master nurture's entry list) with the attributes.
+ *  Existing contact: attributes updated, PI_LAST_SOURCE(_AT) set, original PI_ACQ_SOURCE kept, empty values never overwrite.
+ *  Added to PI_BREVO_LIST_ID only if not already on it and not unsubscribed (blocklisted, or unsubscribed from that list).
+ *  Never removes from any list and never changes unsubscribe or blocklist status. Returns what was (or would be) done. */
+export function tagPlan(existing, attrs, listId = LIST_ID) {
+  const now = new Date().toISOString()
+  const base = { ...attrs, PI_LAST_SOURCE: 'property_insights', PI_LAST_SOURCE_AT: now }
+  if (!existing) return { action: 'create', listIds: listId ? [listId] : [], attributes: base }
+  const a = Object.fromEntries(Object.entries(base).filter(([, v]) => v !== '' && v !== null && v !== undefined))
   if (existing.attributes && existing.attributes.PI_ACQ_SOURCE) delete a.PI_ACQ_SOURCE
-  return { action: 'update', attributes: a }
+  const onList = (existing.listIds || []).map(Number).includes(Number(listId))
+  const unsubscribed = !!existing.emailBlacklisted || (existing.listUnsubscribed || []).map(Number).includes(Number(listId))
+  const addToList = !!listId && !onList && !unsubscribed
+  return { action: 'update', attributes: a, ...(addToList ? { listIds: [listId] } : {}), listSkipped: !listId ? 'no list set' : onList ? 'already on list' : unsubscribed ? 'unsubscribed' : '' }
 }
 async function tagContact({ email, first, consent, body, assessment, region }) {
   if (!consent) return { action: 'none' }
@@ -537,7 +543,8 @@ async function tagContact({ email, first, consent, body, assessment, region }) {
     if (!LIST_ID) return { action: 'skipped', reason: 'PI_BREVO_LIST_ID not set' }
     await brevoPost('/contacts', { email, listIds: plan.listIds, attributes: { FIRSTNAME: first, ...plan.attributes } })
   } else {
-    const r = await fetch(`${BREVO}/contacts/${encodeURIComponent(email)}`, { method: 'PUT', headers: { 'api-key': KEY, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ attributes: plan.attributes }) })
+    // PUT with listIds only adds; unlinkListIds and emailBlacklisted are never sent
+    const r = await fetch(`${BREVO}/contacts/${encodeURIComponent(email)}`, { method: 'PUT', headers: { 'api-key': KEY, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ attributes: plan.attributes, ...(plan.listIds ? { listIds: plan.listIds } : {}) }) })
     if (!r.ok && r.status !== 204) throw new Error(`Brevo update contact ${r.status}`)
   }
   return plan
