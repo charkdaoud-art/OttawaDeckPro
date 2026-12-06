@@ -73,3 +73,27 @@ Original research (aggregate only, `data/property-insights/aggregates.json`): de
 2. Brevo list + attributes, `PI_SECRET`, then `PI_REPORT_EMAIL=live`.
 3. Sump reviews the events and the calculator note above.
 4. Merge, deploy, resubmit the sitemap.
+
+## Planning toolkit (Dec 6, 2026)
+
+`assets/property-insights-plan.js`, all in the browser, no external services:
+- **Deck details from permits:** recorded square footage shown only on deck-only permits (40 to 1,500 sq ft, no other work on the permit), plus level (ground, upper, multi, rooftop), covered and yard, only from explicit words. 5,595 deck permits have at least one detail; 3,281 have a recorded area. No dimensions are written in any description, so none are shown.
+- **Sun and orientation:** solar positions for Ottawa or Gatineau on the equinoxes and solstices (sunrise, sunset, direction, daylight, noon sun height). Optional backyard direction (8 points, saved in the browser) gives the hours of sun on the yard side of the house, morning vs afternoon, a compass with summer and winter sun paths, and shade, seating and material advice. Geometry only, clearly labelled: no trees, buildings or rooflines.
+- **Lifespan and maintenance:** typical ranges per material, care, seasonal calendar, warning signs, repair vs resurface vs replace. Never a remaining-life prediction or safety certification.
+- **10 and 20 year cost of ownership:** build cost from pricing.json midpoints; staining, cleaning, repairs and an optional re-deck from `content/collections/ownership.json`. Every assumption is editable on the page and the result is labelled illustrative.
+- **Neighbourhood insights:** per former municipality or Gatineau sector, only for areas with 1,000+ properties and 30+ deck permits; years with fewer than 5 permits are hidden. Totals only.
+- **Recommendations:** composite or PVC, resurfacing, multi-level, railings, lighting, privacy screens, covered living, poolside, outdoor kitchen, sauna and cold plunge, ranked by transparent rules from the report, condition check and sun answers, with real project photos.
+- **Checklist:** 9 steps with links (City of Ottawa deck permits page, Ontario One Call, our permit guide), ticks saved in the browser.
+- Everything is also in the printable PDF report.
+
+**Owner to confirm before production:** `content/collections/ownership.json` (lifespan ranges for wood are drafts with no warranty basis; sealing cost, frequency, cleaning and repair allowances are drafts). The production build refuses to run until `confirmed: true`.
+
+## Future enhancements (need data, paid services or bigger changes)
+
+- Property-specific sun and shade (lot orientation, trees, neighbouring buildings): needs geocoding plus lot/building footprints or LiDAR.
+- Automatic backyard direction from the address: needs geocoding and parcel data.
+- True one-click PDF file and a PDF attached to the email: needs a PDF library on the server.
+- Saved reports (re-open without the link, account-free history): needs a small database.
+- Address autocomplete that never exposes the permit database: needs a paid address service.
+- Gatineau and Cantley permit rules in the checklist: needs confirmed municipal sources.
+- Remaining Ottawa years (Jan to Jun 2011, full 2014, 2015, 2024 to 2026) and missing Gatineau years: drop the files in `data/property-insights/raw/` and re-run the ingest.
