@@ -80,6 +80,9 @@ routes.push(['/quote', () => <QuotePage />]) // Google Ads landing page: noindex
   const pr = JSON.parse(fs.readFileSync('content/collections/pricing.json', 'utf8'))
   const unconfirmed = ['materials', 'railings', 'stairs'].flatMap((k) => pr[k].filter((o: any) => !o.confirmed).map((o: any) => `${k}: ${o.label}`))
   if (!preview && unconfirmed.length && !process.env.ALLOW_UNCONFIRMED_PRICES) throw new Error('Unconfirmed calculator prices (content/collections/pricing.json): ' + unconfirmed.join(', '))
+  // Property Insights lifespan and cost-of-ownership assumptions: owner confirms before production (same rule)
+  const own = JSON.parse(fs.readFileSync('content/collections/ownership.json', 'utf8'))
+  if (!preview && !own.confirmed && !process.env.ALLOW_UNCONFIRMED_PRICES) throw new Error('Unconfirmed Property Insights assumptions (content/collections/ownership.json): set confirmed:true after the owner checks them')
 }
 fs.rmSync(OUT, { recursive: true, force: true })
 fs.mkdirSync(OUT, { recursive: true })
@@ -110,10 +113,12 @@ fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true })
 execSync(`npx tailwindcss -c tailwind.config.cjs -i styles/input.css -o ${OUT}/assets/site.css --minify`, { stdio: 'pipe' })
 fs.copyFileSync('assets/site.js', path.join(OUT, 'assets/site.js'))
 fs.copyFileSync('assets/property-insights.js', path.join(OUT, 'assets/property-insights.js'))
+fs.copyFileSync('assets/property-insights-plan.js', path.join(OUT, 'assets/property-insights-plan.js'))
 // cache-bust: every build gives site.css / site.js a new ?v= so browsers never mix old styles with new pages
 {
-  const v = crypto.createHash('md5').update(fs.readFileSync(path.join(OUT, 'assets/site.css'))).update(fs.readFileSync(path.join(OUT, 'assets/site.js'))).update(fs.readFileSync(path.join(OUT, 'assets/property-insights.js'))).digest('hex').slice(0, 10)
-  const walk = (d: string) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (f.endsWith('.html')) fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/(assets\/(?:site\.(?:css|js)|property-insights\.js))(?=["'])/g, `$1?v=${v}`)) } }
+  const v = crypto.createHash('md5').update(fs.readFileSync(path.join(OUT, 'assets/site.css'))).update(fs.readFileSync(path.join(OUT, 'assets/site.js')))
+.update(fs.readFileSync(path.join(OUT, 'assets/property-insights.js'))).update(fs.readFileSync(path.join(OUT, 'assets/property-insights-plan.js'))).digest('hex').slice(0, 10)
+  const walk = (d: string) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (f.endsWith('.html')) fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/(assets\/(?:site\.(?:css|js)|property-insights(?:-plan)?\.js))(?=["'])/g, `$1?v=${v}`)) } }
   walk(OUT)
 }
 fs.cpSync('public/img', path.join(OUT, 'img'), { recursive: true })

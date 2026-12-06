@@ -14,6 +14,11 @@ export const PI_PATH = '/property-insights'
 import pricingJson from '../content/collections/pricing.json'
 const MAT_NOTE: Record<string, string> = { pt: 'Lowest upfront cost. Needs regular staining or sealing.', cedar: 'Natural wood look. Needs regular finishing.', composite: 'No staining or sealing. Capped boards resist fading and stains.', pvc: 'All-synthetic boards. Lightest and most moisture resistant.' }
 const MATS = (pricingJson as any).materials.map((m: any) => ({ label: m.label, low: m.low, high: m.high, plus: m.plus, note: MAT_NOTE[m.id] || '' }))
+import ownershipJson from '../content/collections/ownership.json'
+const PLAN_CFG = { ownership: ownershipJson, prices: Object.fromEntries((pricingJson as any).materials.map((m: any) => [m.id, { low: m.low, high: m.high }])) }
+// recommendation photos: real Ottawa Deck Pro projects
+const SAUNA = { file: 'outdoor-sauna-cold-plunge-deck-ottawa.webp', alt: 'Cedar glass-front sauna and cold plunge on a composite deck under a louvred aluminum pergola' }
+const REC_PHOTOS = () => Object.fromEntries(Object.entries({ composite: PHOTOS.glassGrey, resurface: PHOTOS.after1, multilevel: PHOTOS.multiLevel, railings: PHOTOS.whiteRailRaised, lighting: PHOTOS.riserLights, privacy: PHOTOS.privacyDeck, covered: PHOTOS.litScreenPorch, pool: PHOTOS.pool, kitchen: PHOTOS.screenBbq, wellness: SAUNA }).map(([k, p]) => [k, { src: imgSrc(p.file), alt: p.alt }]))
 const RATING = (settingsJson as any).googleRating as { value: string; count: string }
 const CONSENT_TEXT = 'Yes, send me occasional deck planning tips, project ideas and offers from Ottawa Deck Pro by email. I can unsubscribe at any time.' // same wording as server/property.mjs (CONSENT_VERSION pi-consent-2026-12-06)
 export const PI_LICENCE = 'Contains information licensed under the Open Government Licence – City of Ottawa.' // City of Ottawa Open Data licence 2.0 attribution statement, as published
@@ -156,6 +161,19 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
         </div>
       </section>
 
+      {/* PLANNING TOOLKIT (assets/property-insights-plan.js): works with or without a permit record */}
+      <section id="pi-plan" className="bg-white">
+        <div className="mx-auto max-w-[1180px] px-5 py-14 lg:px-10 lg:py-20">
+          <div className="max-w-2xl"><Eyebrow>Plan your backyard</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-bold leading-tight tracking-tight">Sun, upkeep and the real cost of ownership.</h2><p className="mt-4 text-[16.5px] leading-relaxed text-graphite/70">Calculated for Ottawa and Gatineau, personalized with your answers. Open any section.</p></div>
+          <div className="pi-xs mt-8">
+            <details className="pi-x" open><summary><span>Sun and orientation</span><small>Sunrise, sunset and how much sun reaches your yard side in each season</small></summary><div data-pi-plan="sun" /></details>
+            <details className="pi-x" id="pi-plan-care"><summary><span>Lifespan and maintenance</span><small>Typical ranges, a seasonal calendar and warning signs</small></summary><div data-pi-plan="care" /></details>
+            <details className="pi-x" id="pi-plan-cost"><summary><span>10 and 20 year cost of ownership</span><small>Pressure-treated, cedar, composite and PVC compared, with editable assumptions</small></summary><div data-pi-plan="cost" /></details>
+            <details className="pi-x" id="pi-plan-check"><summary><span>Your project checklist</span><small>From assessing your deck to your complimentary estimate</small></summary><div data-pi-plan="check" /></details>
+          </div>
+        </div>
+      </section>
+
       {/* COST: the site's existing calculator, unchanged */}
       <section id="pi-cost" className="calc-band text-ivory">
         <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
@@ -244,7 +262,8 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
       </section>
 
       {CTX.preview && demo ? <script type="application/json" id="pi-demo" dangerouslySetInnerHTML={{ __html: JSON.stringify(demo).replace(/</g, '\\u003c') }} /> : null}
-      <script dangerouslySetInnerHTML={{ __html: `window.ODP_PI=${JSON.stringify({ rating: `${RATING.value} from ${RATING.count} Google reviews`, phone: BRAND.phone, phoneHref: BRAND.phoneHref, consentText: CONSENT_TEXT, preview: CTX.preview, links: { decks: href('/decks') }, photos: PI_PHOTOS(), toolUrl: ORIGIN + PI_PATH, logo: imgSrc('ottawa-deck-pro-logo.png'), coverPhoto: imgSrc(PHOTOS.luxuryCovered.file), qr: imgSrc('property-insights-qr-ottawa-deck-pro.png'), reportPhotos: [PHOTOS.frameStairs, PHOTOS.storeyEnclosure, PHOTOS.screenBbq].map((p) => imgSrc(p.file)), materials: MATS, prelim: PRELIM_NOTE, licence: PI_LICENCE })};` }} />
+      <script dangerouslySetInnerHTML={{ __html: `window.ODP_PI=${JSON.stringify({ rating: `${RATING.value} from ${RATING.count} Google reviews`, phone: BRAND.phone, phoneHref: BRAND.phoneHref, consentText: CONSENT_TEXT, preview: CTX.preview, links: { decks: href('/decks') }, photos: PI_PHOTOS(), toolUrl: ORIGIN + PI_PATH, logo: imgSrc('ottawa-deck-pro-logo.png'), coverPhoto: imgSrc(PHOTOS.luxuryCovered.file), qr: imgSrc('property-insights-qr-ottawa-deck-pro.png'), reportPhotos: [PHOTOS.frameStairs, PHOTOS.storeyEnclosure, PHOTOS.screenBbq].map((p) => imgSrc(p.file)), materials: MATS, prelim: PRELIM_NOTE, licence: PI_LICENCE, plan: PLAN_CFG, geo: { ON: { lat: 45.4215, lon: -75.6972, name: 'Ottawa' }, QC: { lat: 45.4765, lon: -75.7013, name: 'Gatineau' } }, recPhotos: REC_PHOTOS(), links: { decks: href('/decks'), '/decks': href('/decks'), '/railings': href('/railings'), '/backyard-makeover': href('/backyard-makeover'), '/wellness': href('/wellness'), '/gallery': href('/gallery'), '/post/deck-permit-ottawa': href('/post/deck-permit-ottawa') } })};` }} />
+      <script src={asset('assets/property-insights-plan.js')} defer />
       <script src={asset('assets/property-insights.js')} defer />
     </Document>
   )

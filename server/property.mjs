@@ -40,11 +40,40 @@ function db() {
   if (DB || DB_ERR) return DB
   const cands = [process.env.PI_DB, path.join(HERE, 'data/property-insights.json.gz'), path.join(HERE, 'property-insights.json.gz')].filter(Boolean)
   for (const f of cands) {
-    try { DB = JSON.parse(zlib.gunzipSync(fs.readFileSync(f)).toString('utf8')); DB.file = path.basename(f); console.log('property insights db', Object.keys(DB.props).length, 'properties'); return DB } catch (e) { DB_ERR = e.message }
+    try { DB = JSON.parse(zlib.gunzipSync(fs.readFileSync(f)).toString('utf8')); DB.file = path.basename(f); DB.areas = areaStats(DB); console.log('property insights db', Object.keys(DB.props).length, 'properties'); return DB } catch (e) { DB_ERR = e.message }
   }
   console.error('property insights db not loaded:', DB_ERR)
   return null
 }
+// ---------- neighbourhood insights: broad-area aggregates only ----------
+// Areas are former municipalities (Ottawa) or Gatineau sectors / Cantley. An area is shown only with at least
+// AREA_MIN_PROPS properties and AREA_MIN_DECKS deck permits; a year is shown only with at least YEAR_MIN permits.
+const AREA_MIN_PROPS = 1000, AREA_MIN_DECKS = 30, YEAR_MIN = 5
+const areaOf = (p) => p.m || (p.r === 'QC' ? 'Gatineau' : 'Ottawa')
+function areaStats(d) {
+  const A = {}
+  const GROUP = { deck: 'Decks', pool: 'Pools and hot tubs', hot_tub: 'Pools and hot tubs', pool_house: 'Pools and hot tubs', addition: 'Additions', secondary_unit: 'Secondary units', basement: 'Basement renovations', garage: 'Garages', accessory: 'Sheds and accessory buildings', porch: 'Porches', balcony: 'Balconies', sunroom: 'Sunrooms', interior: 'Interior renovations', exterior: 'Exterior renovations', new_home: 'New homes' }
+  for (const p of Object.values(d.props)) {
+    const k = areaOf(p), a = A[k] || (A[k] = { name: k, properties: 0, deck: 0, pool: 0, addition: 0, deckByYear: {}, poolByYear: {}, cats: {} })
+    a.properties++
+    for (const e of p.e) {
+      const y = (e[0] || '').slice(0, 4), cats = [e[1], ...e[2]]
+      if (cats.includes('deck')) { a.deck++; if (y) a.deckByYear[y] = (a.deckByYear[y] || 0) + 1 }
+      if (cats.some((c) => c === 'pool' || c === 'hot_tub')) { a.pool++; if (y) a.poolByYear[y] = (a.poolByYear[y] || 0) + 1 }
+      if (cats.includes('addition')) a.addition++
+      const g = GROUP[e[1]]; if (g) a.cats[g] = (a.cats[g] || 0) + 1
+    }
+  }
+  const out = {}
+  for (const [k, a] of Object.entries(A)) {
+    if (a.properties < AREA_MIN_PROPS || a.deck < AREA_MIN_DECKS) continue
+    const trim = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v >= YEAR_MIN).sort())
+    out[k] = { name: k, properties: a.properties, deckPermits: a.deck, poolPermits: a.pool, additionPermits: a.addition, deckByYear: trim(a.deckByYear), poolByYear: trim(a.poolByYear),
+      top: Object.entries(a.cats).filter(([g]) => g !== 'New homes').sort((x, y) => y[1] - x[1]).slice(0, 5).map(([label, count]) => ({ label, count })) }
+  }
+  return out
+}
+
 export const status = () => { const d = db(); return d ? { loaded: true, properties: Object.keys(d.props).length, generated: d.generated, coverage: d.coverage, reportEmail: MODE, list: !!LIST_ID } : { loaded: false, error: DB_ERR, reportEmail: MODE } }
 
 // ---------- address normalisation (mirrors tools/property-insights/ingest.py) ----------
@@ -150,10 +179,11 @@ const ACTION_LABEL = { new: 'New construction', replacement: 'Replacement', alte
 
 export function shapeEvents(prop) {
   const d = db()
-  return prop.e.map(([date, primary, also, action, summary, conf, superseded, srcYear, partial]) => ({
+  return prop.e.map(([date, primary, also, action, summary, conf, superseded, srcYear, partial, det]) => ({
     date, year: date ? Number(date.slice(0, 4)) : null, category: primary, label: d.categories[primary]?.label || 'Residential improvement', group: d.categories[primary]?.group || 'home',
     also: also.map((c) => d.categories[c]?.label || c), alsoIds: also, action, actionLabel: ACTION_LABEL[action] || 'Permit', summary,
     confidence: conf === 2 ? 'high' : conf === 1 ? 'medium' : 'low', superseded: !!superseded, partialSource: !!partial,
+    details: det && Object.keys(det).length ? { areaSqFt: det.a || null, level: det.lv || null, covered: !!det.cov, yard: det.yd || null } : null,
   })).sort((a, b) => (a.date || '0000').localeCompare(b.date || '0000'))
 }
 
@@ -171,7 +201,7 @@ export function deckInsight(events, now = new Date()) {
   const band = years >= 20 ? 'older' : years >= 12 ? 'mature' : years >= 6 ? 'established' : 'recent'
   return {
     found: true, removed, count: decks.length, latestYear: last.year, latestDate: last.date, yearsSince: years, band, latestAction: last.action,
-    latestActionLabel: last.actionLabel, firstYear: decks[0].year, multiple: decks.length > 1,
+    latestActionLabel: last.actionLabel, firstYear: decks[0].year, multiple: decks.length > 1, details: last.details || null,
     kinds: decks.map((e) => ({ year: e.year, action: e.actionLabel, summary: e.summary })),
   }
 }
@@ -199,7 +229,7 @@ function publicResult(found, parsed) {
   return {
     match: found.match, address: found.prop.a + (found.match === 'building' && parsed.unit ? ` (building address; unit ${parsed.unit} not listed separately)` : ''),
     municipality: found.prop.m, buildingType: found.prop.t,
-    region: found.prop.r || 'ON', events: events.map(({ alsoIds, ...e }) => e), deck, ideas: ideasFor(events, deck), coverage: d.coverage[found.prop.r || 'ON'],
+    region: found.prop.r || 'ON', events: events.map(({ alsoIds, ...e }) => e), deck, ideas: ideasFor(events, deck), coverage: d.coverage[found.prop.r || 'ON'], area: d.areas?.[areaOf(found.prop)] || null,
   }
 }
 

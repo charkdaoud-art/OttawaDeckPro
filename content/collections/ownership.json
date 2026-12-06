@@ -1,0 +1,10 @@
+{
+  "note": "Property Insights: lifespan ranges and the 10/20-year ownership cost assumptions. DRAFT values for the owner to confirm (Dec 6 2026). Visitors can edit every assumption on the page; results are labelled illustrative. Set confirmed:true once checked: the production build refuses unconfirmed values (like pricing.json). Initial cost per sq ft always comes from pricing.json.",
+  "confirmed": false,
+  "materials": {
+    "pt": { "lifespan": [10, 15], "lifespanNote": "Draft range for a maintained pressure-treated deck surface in Ottawa. No manufacturer warranty basis.", "sealEveryYears": 2, "sealPerSqFt": 2.5, "cleanPerSqFtYear": 0.25, "repairsPctYear": 1.5 },
+    "cedar": { "lifespan": [15, 20], "lifespanNote": "Draft range for a maintained cedar deck surface in Ottawa. No manufacturer warranty basis.", "sealEveryYears": 2, "sealPerSqFt": 2.75, "cleanPerSqFtYear": 0.25, "repairsPctYear": 1.5 },
+    "composite": { "lifespan": [25, 50], "lifespanNote": "Major brands warrant residential composite boards for 25 to 50 years depending on the line (see our composite lifespan guide). A warranty is not a lifespan, and framing matters as much as boards.", "sealEveryYears": 0, "sealPerSqFt": 0, "cleanPerSqFtYear": 0.2, "repairsPctYear": 0.3 },
+    "pvc": { "lifespan": [25, 50], "lifespanNote": "Select PVC lines carry lifetime residential warranties; others 25 to 50 years. A warranty is not a lifespan, and framing matters as much as boards.", "sealEveryYears": 0, "sealPerSqFt": 0, "cleanPerSqFtYear": 0.2, "repairsPctYear": 0.2 }
+  }
+}

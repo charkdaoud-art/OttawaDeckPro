@@ -198,6 +198,31 @@ def classify(desc: str, app_type: str, blg: str):
     return cats, primary, action, yard, conf, flags, details
 
 
+GROUND = re.compile(r'ground[ -]level|at grade|on grade|low[ -]level', re.I)
+SECOND = re.compile(r'second[ -](?:storey|story|level|floor)|2nd[ -](?:storey|story|level|floor)|\b2[ -]storey deck|\btwo[ -]storey deck|upper[ -]level|elevated|raised', re.I)
+
+
+def deck_details(desc, cats, primary, action, yard, ft2):
+    """Extra facts about a deck permit, kept only when they clearly belong to the deck:
+    - area: the permit's recorded square footage, ONLY on deck-only permits (no addition, porch or other work on the
+      same permit) and only in a plausible range. Never the area of a larger project.
+    - level, covered, yard: from explicit words in the description."""
+    if primary != 'deck' or action in ('demolition', 'removed'):
+        return {}
+    out = {}
+    if yard: out['yd'] = yard
+    if MULTI.search(desc): out['lv'] = 'multi'
+    elif SECOND.search(desc): out['lv'] = 'upper'
+    elif GROUND.search(desc): out['lv'] = 'ground'
+    if COVERED.search(desc): out['cov'] = 1
+    if ROOFTOP.search(desc): out['lv'] = 'roof'
+    try: a = float(str(ft2).replace(',', ''))
+    except Exception: a = 0
+    if set(cats) == {'deck'} and 40 <= a <= 1500 and not re.search(r'\b(?:decks|blocks?|units)\b|\d+ decks', desc, re.I):
+        out['a'] = int(round(a))
+    return out
+
+
 def summary_for(primary, cats, action, yard, details, revision):
     """Homeowner-friendly text built from the categories, never from the raw description."""
     label = CAT_LABEL.get(primary, 'Residential improvement')
@@ -557,6 +582,7 @@ def main():
             'deck_covered': details.get('covered', False), 'deck_elevated': details.get('elevated', False), 'deck_multi_level': details.get('multi_level', False),
             'revision': revision, 'source_file': r.src_file, 'source_kind': r.src_kind, 'source_year': int(date[:4]) if date else None,
             'permit_id': permit, '_desc': desc, '_flags': flags, 'region': 'ON',
+            'details': deck_details(desc, cats, primary, action, yard, getattr(r, 'ft2', None)),
         }
         rows.append(rec)
         if conf == 'low' or flags:
@@ -586,7 +612,7 @@ def main():
             rows.append({'key': addr_key(num, '', street) + '|' + area_key, 'number': num, 'unit': '', 'street': street, 'street_core': core, 'street_suffix': suffix, 'street_dir': direction,
                          'postal_code': '', 'municipality': q['municipality'], 'building_type': 'Home', 'issued': date, 'year': q['year'], 'categories': cats, 'primary': cat,
                          'action': action, 'summary': summary, 'confidence': conf, 'deck_covered': False, 'deck_elevated': False, 'deck_multi_level': False, 'revision': False,
-                         'source_file': q['src_file'], 'source_kind': 'quebec', 'source_year': q['year'], 'permit_id': '', '_desc': q['fr'] + ' | ' + q['wt'], '_flags': [], 'region': 'QC'})
+                         'source_file': q['src_file'], 'source_kind': 'quebec', 'source_year': q['year'], 'permit_id': '', '_desc': q['fr'] + ' | ' + q['wt'], '_flags': [], 'region': 'QC', 'details': {}})
     stats['quebec_rows_read'] = len(quebec)
     stats['quebec_excluded'] = dict(qc_skip)
     stats['quebec_duplicate_sheet_rows_not_read'] = qc_dup_sheet
@@ -686,14 +712,14 @@ def main():
         for x in lst:
             ev.append([x['issued'], x['primary'], [c for c in x['categories'] if c != x['primary']], x['action'], x['summary'],
                        {'high': 2, 'medium': 1, 'low': 0}[x['confidence']], 1 if x['superseded'] else 0, x['source_year'] or 0,
-                       1 if x['source_kind'] == 'supplement' else 0])
+                       1 if x['source_kind'] == 'supplement' else 0, x.get('details') or {}])
         pcs = sorted({x['postal_code'] for x in lst if x['postal_code']})
         props[k] = {'a': f"{head['number']}{(' unit ' + head['unit']) if head['unit'] else ''} {head['street']}", 'p': pcs, 'm': head['municipality'], 'r': head.get('region', 'ON'),
                     't': collections.Counter(x['building_type'] for x in lst).most_common(1)[0][0], 'e': ev}
         alt[f"{head['number']}|{head['street_core']}"].append(k)
     db = {
         'schema': SCHEMA, 'generated': dt.date.today().isoformat(),
-        'event_fields': ['issued', 'primary', 'also', 'action', 'summary', 'confidence(2 high,1 medium,0 low)', 'superseded', 'source_year', 'partial_source'],
+        'event_fields': ['issued', 'primary', 'also', 'action', 'summary', 'confidence(2 high,1 medium,0 low)', 'superseded', 'source_year', 'partial_source', 'deck_details{a: recorded sq ft on deck-only permits, lv: ground|upper|multi|roof, cov, yd}'],
         'categories': {c: {'label': CAT_LABEL[c], 'group': CAT_GROUP[c]} for c in CAT_LABEL} | {'other': {'label': 'Residential improvement', 'group': 'home'}},
         'coverage': {
             'ON': {'note': 'Ottawa records cover building permits issued from July 2011 to October 2026. 2014 and 2015 include deck permits only; 2024 to 2026 include selected permit types only.', 'source': 'City of Ottawa building permit records (Open Data)',

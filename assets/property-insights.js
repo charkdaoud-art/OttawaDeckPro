@@ -25,6 +25,9 @@
     if (window.ODP_PI_ANALYTICS === true && !CFG.preview && typeof window.gtag === 'function') window.gtag('event', name, p)
   }
   var state = { query: null, result: null, assessment: null }
+  window.PI_STATE = state // read by the planning toolkit (property-insights-plan.js)
+  var PLAN = function () { return window.PIPlan }
+  var bump = function () { try { d.dispatchEvent(new Event('pi:update')) } catch (e) {} }
   var demo = null; try { var dj = $('#pi-demo'); if (dj) demo = JSON.parse(dj.textContent) } catch (e) {}
   var params = new URLSearchParams(location.search)
   // anonymous referral: ?ref= is a random id made by the sharer's browser (never personal data)
@@ -203,6 +206,7 @@
       html += '<article class="pi-deck reveal in"><div class="pi-deck-num"><span>about</span><b>' + dk.yearsSince + '</b><span>year' + (dk.yearsSince === 1 ? '' : 's') + '</span></div><div class="pi-deck-body">' +
         '<p class="eyebrow text-bronze-light">Deck intelligence</p><h3>Your deck permit was issued approximately ' + dk.yearsSince + ' year' + (dk.yearsSince === 1 ? '' : 's') + ' ago.</h3>' +
         '<p class="pi-deck-sub">The actual age of your deck depends on when construction was completed and whether the original deck is still there.</p>' +
+        (PLAN() ? PLAN().deckDetailsHtml(dk.details) : '') +
         '<dl class="pi-facts"><div><dt>Recorded permit year</dt><dd>' + dk.latestYear + '</dd></div><div><dt>Years since issued</dt><dd>' + dk.yearsSince + '</dd></div><div><dt>Permit type</dt><dd>' + esc(dk.latestActionLabel) + '</dd></div></dl>' +
         (dk.multiple ? '<div class="pi-multi"><p><b>' + dk.count + ' deck-related permits are on record.</b> Each is listed below. We do not assume which one describes the deck you have today.</p><ul>' + dk.kinds.map(function (k) { return '<li><b>' + k.year + '</b> ' + esc(k.summary) + '</li>' }).join('') + '</ul></div>' : '') +
         '<p class="pi-deck-care"><b>What to consider:</b> ' + esc(BAND_TEXT[dk.band]) + '</p>' +
@@ -223,10 +227,16 @@
     if (b.ideas && b.ideas.length) {
       html += '<div class="pi-ideas-wrap"><h3 class="pi-h3">Your backyard potential</h3><div class="pi-ideas">' + b.ideas.map(function (i) { return '<article class="pi-idea">' + photoTag(i.id) + '<div><b>' + esc(i.title) + '</b><p>' + esc(i.text) + '</p></div></article>' }).join('') + '</div></div>'
     }
+    if (PLAN()) {
+      html += '<details class="pi-x" open><summary><span>Recommended for your backyard</span></summary><div data-pi-recs>' + PLAN().recsHtml(b) + '</div><p class="pi-small">Updates when you choose your yard direction or finish the condition check.</p></details>'
+      if (b.area) html += '<details class="pi-x"><summary><span>Neighbourhood insights: ' + esc(b.area.name) + '</span></summary>' + PLAN().areaHtml(b.area) + '</details>'
+      html += '<p class="pi-plan-link">More for your plan: <a href="#pi-plan">sun and orientation</a> · <a href="#pi-plan-care">lifespan and maintenance</a> · <a href="#pi-plan-cost">10 and 20 year costs</a> · <a href="#pi-plan-check">your checklist</a></p>'
+    }
     html += ctas(dk.found && dk.yearsSince >= 10 ? 'replace' : 'new')
     html += shareBlock()
     resultsBox.innerHTML = html
     buildPrint()
+    bump()
     showResults()
     bindResultButtons()
     showPrefill()
@@ -299,6 +309,7 @@
         '<p class="pr-muted">Preliminary recommendation based on homeowner answers. Not a structural inspection or certification.</p>') +
       page('<h2>What a new deck could cost today</h2>' + (c && c.price ? '<p class="pr-big">Your preliminary price: <b>' + esc(c.price) + '</b></p><p class="pr-muted">' + esc(c.selections) + '</p>' : '<p>Use the deck cost calculator on the Property Insights page for a preliminary price.</p>') + '<table class="pr-mat">' + mats + '</table><p class="pr-muted">' + esc(CFG.prelim) + '</p>' +
         '<h2>Your outdoor living opportunities</h2><div class="pr-ideas">' + (b.ideas || []).map(function (i) { var p = PHOTO[i.id] || PHOTO.lighting; return '<div>' + (p ? '<img src="' + esc(p.src) + '" alt="">' : '') + '<b>' + esc(i.title) + '</b><p>' + esc(i.text) + '</p></div>' }).join('') + '</div>') +
+      (PLAN() ? PLAN().printPages(page) : '') +
       page('<h2>Recommended next steps</h2><ol class="pr-steps"><li><b>Plan your investment.</b> Instant online pricing, or a quick call with our team.</li><li><b>Meet your deck experts.</b> A complimentary visit to measure and talk through ideas.</li><li><b>Visualize your project.</b> A detailed estimate, a 2D layout and realistic 3D renderings.</li><li><b>Bring it to life.</b> Approve your proposal and our crew builds it.</li></ol>' +
         '<div class="pr-cta"><div><p class="pr-big"><b>Your complimentary estimate</b></p><p>Call or text ' + esc(CFG.phone) + ', email hello@ottawadeckpro.ca or scan the code to start planning at ottawadeckpro.ca/property-insights.</p><p>Ottawa Deck Pro, 6930 Fallowfield Road, Ottawa, ON</p></div><img src="' + esc(CFG.qr) + '" alt="QR code to ottawadeckpro.ca/property-insights"></div>' +
         '<div class="pr-photos">' + (CFG.reportPhotos || []).map(function (p) { return '<img src="' + esc(p) + '" alt="">' }).join('') + '</div>' +
@@ -335,6 +346,7 @@
     if (layout === 'maybe' && r.result !== 'replacement') r.reasons.push('You might change the layout: ask about replacement options too')
     if (has === 'unsure') r.reasons.push('Not sure there is a deck: an on-site visit will confirm what is there')
     r.age = AGE_LABEL[age] || ''
+    r.material = mat
     return r
   }
   var REC = {
@@ -367,6 +379,7 @@
       aOut.scrollIntoView({ behavior: 'smooth', block: 'center' })
       track('deck_condition_assessment_completed', { recommendation: r.result, safety_note: r.hazard ? 'yes' : 'no' })
       showPrefill()
+      bump()
     })
   }
 
@@ -383,7 +396,7 @@
     var onCalc = function () {
       if (!cStarted) { cStarted = true; track('property_calculator_started') }
       state.calcTouched = true
-      clearTimeout(cTimer); cTimer = setTimeout(function () { if (!cDone) { cDone = true; var s = calcSnap(); track('property_calculator_completed', { material: s && s.material }) } showPrefill() }, 1500)
+      clearTimeout(cTimer); cTimer = setTimeout(function () { if (!cDone) { cDone = true; var s = calcSnap(); track('property_calculator_completed', { material: s && s.material }) } showPrefill(); bump() }, 1500)
     }
     calcRoot.addEventListener('input', onCalc); calcRoot.addEventListener('change', onCalc)
   }
