@@ -20,14 +20,15 @@
     {
       "h": "Email offers and newsletters",
       "p": [
-        "If you sign up for an offer or tick a box to receive our emails, we collect your first name and email and record your consent. We send these emails through Brevo. Every marketing email includes a one-click unsubscribe link, and you can also ask us to remove you at any time."
+        "If you sign up for an offer or tick a box to receive our emails, we collect your first name and email and record your consent. We send these emails through Brevo. Every marketing email includes a one-click unsubscribe link, and you can also ask us to remove you at any time.",
+        "If you request a Property Insights report, we may email you about decks and outdoor projects for up to 6 months after your request. After 6 months we stop, unless you ticked the consent box or later told us you want to keep hearing from us. You can unsubscribe at any time."
       ]
     },
     {
       "id": "insights",
       "h": "Property Insights",
       "p": [
-        "To show your property report, we use the address you enter. To unlock the full report and email you a copy, we ask for your first name and email. We only add you to our email list if you tick the separate consent box.",
+        "To show your property report, we use the address you enter. To unlock the full report and email you a copy, we ask for your first name and email. Requesting a report means we may email you about decks and outdoor projects for up to 6 months; you can unsubscribe at any time. If you tick the separate consent box, we keep emailing you after that until you unsubscribe.",
         "Our Property Insights tool uses Google Maps Platform to suggest addresses as you type and Esri ArcGIS to show an aerial view of your property. The address you enter is sent to these services only to provide those features. Google's features are subject to Google's Terms of Service (https://policies.google.com/terms) and Privacy Policy (https://policies.google.com/privacy).",
         "The private link to your report expires after 30 days."
       ]
@@ -47,7 +48,7 @@
     {
       "h": "How long we keep it",
       "p": [
-        "We keep client, job and invoice records for 7 years, for tax and warranty purposes. Estimate requests that do not become a job are kept for up to 2 years. Email list contacts are kept until you unsubscribe or ask us to remove you."
+        "We keep client, job and invoice records for 7 years, for tax and warranty purposes. Estimate requests that do not become a job are kept for up to 2 years. Email list contacts are kept until you unsubscribe or ask us to remove you. Contacts who only requested a Property Insights report are removed from our email list after 6 months."
       ]
     },
     {

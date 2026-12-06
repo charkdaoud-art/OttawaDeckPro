@@ -62,13 +62,13 @@ let lastError = null
 const SECRET = crypto.createHash('sha256').update('odp-unsub:' + KEY).digest()
 const unsubToken = (email) => crypto.createHmac('sha256', SECRET).update(email.toLowerCase()).digest('hex').slice(0, 32)
 const unsubUrl = (base, email) => `${base}/api/unsubscribe?e=${encodeURIComponent(email)}&t=${unsubToken(email)}`
-function page(title, msg) {
+function page(title, msg, back = true) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} | Ottawa Deck Pro</title></head>
 <body style="margin:0;background:#EFEBE2;font-family:Inter,Helvetica,Arial,sans-serif;color:#20252A;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px">
 <div style="max-width:460px;background:#fff;border-radius:22px;padding:36px 30px;text-align:center">
 <img src="/img/email/ottawa-deck-pro-logo-email.png" width="64" height="64" alt="Ottawa Deck Pro">
 <h1 style="font-size:26px;margin:18px 0 10px">${esc(title)}</h1><p style="font-size:15px;line-height:1.6;color:#5a5f5c;margin:0 0 22px">${msg}</p>
-<a href="/" style="display:inline-block;background:#7CBC42;color:#121614;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:999px">Back to ottawadeckpro.ca</a></div></body></html>`
+${back ? `<a href="/" style="display:inline-block;background:#7CBC42;color:#121614;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:999px">Back to ottawadeckpro.ca</a>` : ''}</div></body></html>`
 }
 async function unsubscribe(email) {
   const r = await fetch(`${BREVO}/contacts/${encodeURIComponent(email)}`, { method: 'PUT', headers: { 'api-key': KEY, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ emailBlacklisted: true, ...(LIST_ID ? { unlinkListIds: [LIST_ID] } : {}) }) })
@@ -218,7 +218,9 @@ async function lead(fd, ip, base, opts = {}) {
   const keep = Object.fromEntries(['units', 'size', 'material', 'timeline', 'budget', 'capacity', 'contact_method', 'page'].map((k) => [k, f(k, k === 'page' ? 200 : 120)]))
   saveLead({ type: 'lead', id, received_at: new Date().toISOString(), name, email, phone, area, company, service, propertyType, ...keep, lead_source: leadSource + (leadSourceOther ? ': ' + leadSourceOther : ''), message: f('message', 4000) + (opts.notes ? (f('message', 4000) ? '\n\n' : '') + opts.notes : ''), selections, files: attachment.length + skipped, category, ip, attribution: attr })
   try {
-  await brevo('/smtp/email', {
+  // opts.notify replaces the normal lead email with one team email (Property Insights: the ESTIMATE REQUEST alert); same failure handling
+  if (opts.notify) await opts.notify({ attachment, skipped })
+  else await brevo('/smtp/email', {
     sender: FROM, to: LEAD_TO.map((email) => ({ email })), replyTo: { email, name },
     subject: `New estimate request: ${name}, ${service}, ${area}`,
     htmlContent: shell('New estimate request', `<p style="margin:0 0 16px;font-size:15px;color:#4a4f4c">Reply to this email to answer ${esc(name)} directly.</p>${rows(pairs)}${btn(`tel:${phone.replace(/[^\d+]/g, '')}`, `Call ${esc(name.split(' ')[0])}`)}${attributionHtml(attr, category, consult)}`),
@@ -302,9 +304,9 @@ async function estimateRoute(req, res, send) {
     for (const file of fd.getAll('photos')) if (file && typeof file !== 'string' && file.size) { out.append('photos', file); photos++ }
     const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim()
     const base = /^(www\.)?ottawadeckpro\.ca$|\.up\.railway\.app$/.test(host) ? 'https://' + host : SITE
-    const r = await lead(out, ip, base, { source: 'Property Insights', consult: want !== 'other', notes, estimate: { title: `Property Insights: ${property.WANTS[want]}`, notes } })
+    const notify = ({ attachment, skipped }) => property.estimateAlert({ name: first, email, phone, address, want, condition, timeframe, note, attachment, skipped, result: ctx?.result, link: ctx?.link, attribution: attr, fallback: LEAD_TO })
+    const r = await lead(out, ip, base, { source: 'Property Insights', consult: want !== 'other', notes, notify, estimate: { title: `Property Insights: ${property.WANTS[want]}`, notes } })
     if (r.status !== 200) return send(r.status, { ok: false, error: r.error })
-    property.estimateAlert({ name: first, email, phone, address, want, condition, timeframe, note, photos, result: ctx?.result, link: ctx?.link, attribution: attr })
     property.estimateBrevo(email)
     console.log('property estimate request', want, ctx ? 'from report' : 'typed')
     return send(200, { ok: true })
@@ -314,11 +316,30 @@ async function estimateRoute(req, res, send) {
   }
 }
 
+// "Keep getting deck tips": link in marketing emails. GET shows one button; the POST records consent. A button, not a
+// one-click GET, so email security scanners that open links can't sign people up (same reason as /api/unsubscribe).
+async function keepTips(req, res) {
+  const html = (code, title, msg, back = true) => { res.writeHead(code, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }); res.end(page(title, msg, back)) }
+  const ip = String(req.headers['x-real-ip'] || req.socket.remoteAddress || '').split(',')[0].trim().slice(0, 64)
+  const t = clean(new URL(req.url, 'http://x').searchParams.get('t'), 400)
+  const help = `Email <a href="mailto:hello@ottawadeckpro.ca">hello@ottawadeckpro.ca</a> and we'll add you.`
+  if (!property.readOptinToken(t)) return html(400, 'Link not valid', `This link looks incomplete or has expired. ${help}`)
+  if (req.method === 'POST') {
+    if (limited(ip)) return html(429, 'Please try again later', help)
+    let r; try { r = await property.optin(t) } catch (e) { console.error('keep tips failed', e.message); return html(500, 'Something went wrong', help) }
+    if (r.state === 'blocklisted') return html(200, 'You are unsubscribed', `This address is unsubscribed from all our emails, so we can't add it back from here. ${help}`)
+    if (r.state !== 'done') return html(500, 'Something went wrong', help)
+    return html(200, "Thanks, you're in", `We'll keep sending you deck planning tips, project ideas and offers. You can unsubscribe at any time from any of our emails.`)
+  }
+  return html(200, 'Keep getting deck tips?', `Deck planning tips, project ideas and offers from Ottawa Deck Pro, a few times a season. Unsubscribe at any time.</p><form method="post" style="margin:0 0 14px"><button type="submit" style="background:#7CBC42;color:#121614;border:0;font-weight:700;font-size:15px;padding:13px 24px;border-radius:999px;cursor:pointer">Yes, keep me on the list</button></form><p style="margin:0;font-size:13px;color:#8a8f8b">Sent by Ottawa Deck Pro, 6930 Fallowfield Road, Ottawa, ON, 613-639-1744.`, false)
+}
+
 http.createServer(async (req, res) => {
   const send = (status, obj) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)) }
   try {
     const route = req.url.split('?')[0]
     if (route === '/api/property/estimate' && req.method === 'POST') return estimateRoute(req, res, send)
+    if (route === '/api/property/keep-tips') return keepTips(req, res)
     if (route.startsWith('/api/property/') && await property.handle(req, res, String(req.headers['x-real-ip'] || req.socket.remoteAddress || '').split(',')[0].trim().slice(0, 64))) return
     if (req.method === 'GET' && route === '/api/health') {
       const out = { ok: true, brevo: !!KEY, list: !!LIST_ID, lastError, keyFormat: KEY.startsWith('xkeysib-') ? 'api' : KEY ? 'other' : 'none', leads: { backup: !!LEADS_FILE, export: !!LEADS_FILE && LEADS_KEY.length >= 24, writable: LEADS_FILE ? (() => { try { fs.mkdirSync(LEADS_DIR, { recursive: true }); fs.accessSync(LEADS_DIR, fs.constants.W_OK); return true } catch { return false } })() : null }, jobber: { configured: jobber.configured(), connected: jobber.connected(), rotated: jobber.state.rotated, lastSaved: jobber.state.lastSaved, lastError: jobber.state.lastError }, property: property.status() }
@@ -374,4 +395,4 @@ http.createServer(async (req, res) => {
     console.error('form error', e.message); lastError = { at: new Date().toISOString(), msg: String(e.message).replace(/xkeysib-[\w-]+/g, '[key]').slice(0, 300) }
     send(e.status || 500, { ok: false, error: 'Something went wrong. Please call ' + PHONE + '.' })
   }
-}).listen(PORT, '127.0.0.1', () => console.log('form api on', PORT))
+}).listen(PORT, '127.0.0.1', () => { console.log('form api on', PORT); property.startCleanup() })

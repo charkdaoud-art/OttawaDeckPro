@@ -30,7 +30,8 @@ No new npm dependencies. Python tools only run locally.
 | Variable | Default | Purpose |
 |---|---|---|
 | `PI_REPORT_EMAIL` | `off` | `live` sends report emails through Brevo. `off` still unlocks on screen but sends nothing. `outbox` is for local testing. |
-| `PI_BREVO_LIST_ID` | none | List for opted-in contacts only. Create "ODP Property Insights" first. |
+| `PI_BREVO_LIST_ID` | none | Express consent list (ticked the box or used the opt-in link). Create "ODP Property Insights" first. |
+| `PI_IMPLIED_LIST_ID` | none | CASL 6-month implied consent list. Every report request joins it unless blocklisted; cleaned daily. Must differ from `PI_BREVO_LIST_ID`. |
 | `PI_SECRET` | derived from BREVO_API_KEY | Signs lookup, unlock and private-link tokens. Set a long random value. |
 | `PI_LINK_EPOCH` | `1` | Change it to revoke every private report link at once. |
 | `PI_DB` | `/app/data/...` | Database path override. |
@@ -55,7 +56,7 @@ Property Insights does not build or send any marketing sequence. One master home
 - **Opted in, already in Brevo:** attributes updated, `PI_LAST_SOURCE = property_insights` and `PI_LAST_SOURCE_AT` set, original `PI_ACQ_SOURCE` kept, empty values never overwrite stored ones. Added to `PI_BREVO_LIST_ID` only if not already on it; adding to a list they are on does nothing. Never removed from any list. Unsubscribe and blocklist status are never changed: a blocklisted contact, or one unsubscribed from that list, gets attributes only and no list add. The Brevo automation allows entry once per contact, so nothing restarts.
 - **Not opted in:** no Brevo contact call at all. They get the transactional report email only.
 
-Attributes to create in Brevo first: `PI_ACQ_SOURCE` (text, `property_insights`), `PI_CONSENT` (boolean), `PI_CONSENT_AT` (date, Toronto calendar day), `PI_CONSENT_VERSION` (text, now `pi-consent-2026-12-06`), `PI_CONDITION` (maintenance, repairs, resurfacing, replacement, new_build; filled when an updated report is sent after the condition check), `PI_TIMEFRAME` (Spring 2027, Summer 2027, Fall 2027, Later, Just planning; optional field on the unlock and report forms), `PI_REGION` (ON or QC), `PI_REFERRED` (boolean), `PI_LAST_SOURCE` (text), `PI_LAST_SOURCE_AT` (date and time). New contacts also get `PI_LAST_SOURCE` and `PI_LAST_SOURCE_AT`. No street address, phone or permit details go to Brevo.
+Attributes to create in Brevo first: `PI_ACQ_SOURCE` (text, `property_insights`), `PI_CONSENT` (boolean), `PI_CONSENT_AT` (date, Toronto calendar day), `PI_CONSENT_VERSION` (text, now `pi-consent-2026-12-06-v2`; `pi-optin-link-2026-12-06` for the opt-in link), `PI_CONDITION` (maintenance, repairs, resurfacing, replacement, new_build; filled when an updated report is sent after the condition check), `PI_TIMEFRAME` (Spring 2027, Summer 2027, Fall 2027, Later, Just planning; optional field on the unlock and report forms), `PI_REGION` (ON or QC), `PI_REFERRED` (boolean), `PI_LAST_SOURCE` (text), `PI_LAST_SOURCE_AT` (date and time). New contacts also get `PI_LAST_SOURCE` and `PI_LAST_SOURCE_AT`. `PI_IMPLIED_AT` (date) and `PI_OPTIN_TOKEN` (text) for the 6-month list: **create both before the first deploy with `PI_IMPLIED_LIST_ID` set.** No street address, phone or permit details go to Brevo.
 
 The transactional report email (subject "Your Ottawa Deck Pro Property Report Is Ready", report copy plus the private 30-day link) stays separate from marketing and goes to everyone who unlocks, with or without consent.
 
@@ -107,6 +108,7 @@ Nothing below is done yet. Each step waits for the owner's go-ahead. Setting Rai
 
 1. **Railway variables** (set only after the deploy is approved):
    - `PI_BREVO_LIST_ID=17` (Brevo list "ODP Property Insights")
+   - `PI_IMPLIED_LIST_ID=18` (Brevo list "ODP Property Insights - 6 month implied"). Needs the Brevo attributes `PI_IMPLIED_AT` (date) and `PI_OPTIN_TOKEN` (text) first.
    - `PI_REPORT_EMAIL=live`
    - `PI_SECRET`: a long random value generated and set only in Railway, never printed or committed
    - `PI_FROM_EMAIL=hello@ottawadeckpro.ca`, `PI_FROM_NAME=Ottawa Deck Pro`, `PI_REPLY_TO=hello@ottawadeckpro.ca` (these are also the code defaults)
@@ -149,9 +151,16 @@ Google Places API (New) suggestions on the tool's address field and the homepage
 - Buttons: report page (under the results and in place of the bottom CTA), PDF (cover line plus last-page panel with a personal QR code), homeowner report email. All open the form at `/property-insights#book`.
 - Pre-fill: the unlock creates an encrypted estimate token (AES-256-GCM, 30 days, `?e=`). It holds no readable personal info, and the page removes it from the address bar on open. `/api/property/estimate-start` returns first name, email and address. In the PDF the token is used only for the same property.
 - Form asks only for phone (required), what they want (new, replace, repair or refresh, railing, other), timeframe, and an optional note or photos.
-- Submit (`/api/property/estimate`) runs the same `lead()` pipeline as the site estimate form: lead backup, lead email to hello@, customer confirmation. Lead source "Property Insights".
+- Submit (`/api/property/estimate`) runs the same `lead()` pipeline as the site estimate form: lead backup and customer confirmation. The normal lead email is replaced by the single ESTIMATE REQUEST alert (it carries the photos). If the alert can't be sent, the request fails like the site form does, and the backup records it. Lead source "Property Insights".
 - Jobber: finds an existing client by email, then by phone; otherwise creates one. Then creates a Jobber request titled "Property Insights: {choice}" with notes (deck record, condition, timeframe, note, private report link). Report downloads never touch Jobber. Failure sends the usual "Not saved in Jobber" email.
-- Alert: "ESTIMATE REQUEST: {name}, {address}" to `PI_NOTIFY_EMAIL`, reply-to the homeowner, tag `property-insights-estimate-alert`.
+- Alert: "ESTIMATE REQUEST: {name}, {address}" to `PI_NOTIFY_EMAIL` (falls back to `LEAD_TO` if unset), reply-to the homeowner, tag `property-insights-estimate-alert`.
 - Brevo: `PI_LAST_SOURCE=property_insights_estimate` and `PI_LAST_SOURCE_AT` only when the contact exists, has `PI_CONSENT=true` and is not blocklisted. No list or status changes.
 - Analytics: `generate_lead` with `form_name: property_insights` plus Meta `Lead`, same as the estimate form. No GA4 or Ads settings changed.
 - **Jobber setup (one time, after deploy):** in the Jobber Developer Center add the requests write scope to the app, open `/api/jobber/connect`, then save the new `JOBBER_REFRESH_TOKEN` in Railway. Until then the client is still saved and the owner gets a "Not saved in Jobber" note for the request.
+
+## 6-month email list (CASL implied consent)
+
+- Every report request (unlock or "email my report") adds the contact to `PI_IMPLIED_LIST_ID` with `PI_IMPLIED_AT` (Toronto date) and `PI_OPTIN_TOKEN`. Not for blocklisted contacts or anyone unsubscribed from that list. Already on it: the original `PI_IMPLIED_AT` is kept.
+- Ticking the consent box still adds them to `PI_BREVO_LIST_ID` with `PI_CONSENT_AT` (express consent).
+- Daily cleanup after 3 a.m. Toronto: removes from `PI_IMPLIED_LIST_ID` everyone whose `PI_IMPLIED_AT` is more than 6 calendar months old and who is not on `PI_BREVO_LIST_ID`. Never touches `PI_BREVO_LIST_ID`, never unsubscribes or blocklists. Contacts without a date are left alone. Logs counts and Brevo ids (no emails). Last run shows in `/api/health` under `property.impliedCleanup`.
+- "Keep getting deck tips" link for Brevo emails: `https://www.ottawadeckpro.ca/api/property/keep-tips?t={{ contact.PI_OPTIN_TOKEN }}`. Opening it shows one button; the tap adds the contact to `PI_BREVO_LIST_ID` (PI_CONSENT, PI_CONSENT_AT, version `pi-optin-link-2026-12-06`), removes them from the 6-month list and shows a thank-you page. A button rather than a one-click link so email security scanners that open links can't sign people up. Tokens are encrypted (no readable email) and valid about 13 months. Blocklisted contacts are not changed.

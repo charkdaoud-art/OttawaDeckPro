@@ -6,7 +6,8 @@
 //   PI_DB                 path to the database (default: next to this file, data/property-insights.json.gz)
 //   PI_REPORT_EMAIL       off (default) | outbox (write report emails to PI_OUTBOX, for local review) | live (send through Brevo)
 //   PI_OUTBOX             folder for outbox mode (default ./.pi-outbox)
-//   PI_BREVO_LIST_ID      Brevo list for homeowners who opt in to marketing (only used in live mode)
+//   PI_BREVO_LIST_ID      Brevo list for homeowners who opt in to marketing (express consent; only used in live mode)
+//   PI_IMPLIED_LIST_ID    Brevo list for every report request (CASL 6-month implied consent); cleaned daily
 //   PI_FROM_EMAIL, PI_FROM_NAME, PI_REPLY_TO   report sender (default hello@ottawadeckpro.ca, Ottawa Deck Pro)
 //   PI_NOTIFY_EMAIL       internal lead alert recipients, comma-separated (no alert when unset)
 //   PI_GOOGLE_MAPS_KEY    Google Maps browser key for address autocomplete (Places API New; optional, see assets/pi-places.js)
@@ -24,13 +25,17 @@ const PHONE = '613-639-1744'
 const MODE = ['off', 'outbox', 'live'].includes(process.env.PI_REPORT_EMAIL) ? process.env.PI_REPORT_EMAIL : 'off'
 const OUTBOX = process.env.PI_OUTBOX || path.resolve('.pi-outbox')
 const LIST_ID = Number(process.env.PI_BREVO_LIST_ID || 0)
+// CASL implied consent (an inquiry: 6 months). Every report request joins this list unless blocklisted; the daily cleanup removes
+// people after 6 months unless they gave express consent (on LIST_ID). Never removes anyone from LIST_ID.
+const IMPLIED_LIST = Number(process.env.PI_IMPLIED_LIST_ID || 0)
 const BREVO = process.env.BREVO_BASE || 'https://api.brevo.com/v3'
 // report email sender (Railway: PI_FROM_EMAIL, PI_FROM_NAME, PI_REPLY_TO). The address must be a verified Brevo sender.
 export const FROM_EMAIL = process.env.PI_FROM_EMAIL || 'hello@ottawadeckpro.ca'
 export const FROM_NAME = process.env.PI_FROM_NAME || 'Ottawa Deck Pro'
 export const REPLY_TO = process.env.PI_REPLY_TO || 'hello@ottawadeckpro.ca'
-const CONSENT_VERSION = 'pi-consent-2026-12-06'
-export const CONSENT_TEXT = 'Yes, send me occasional deck planning tips, project ideas and offers from Ottawa Deck Pro by email. I can unsubscribe at any time.'
+const CONSENT_VERSION = 'pi-consent-2026-12-06-v2'
+const OPTIN_VERSION = 'pi-optin-link-2026-12-06'
+export const CONSENT_TEXT = 'Yes, keep sending me deck planning tips, project ideas and offers after the first 6 months too. I can unsubscribe at any time.'
 
 function readKey(raw) {
   raw = String(raw || '').trim()
@@ -95,7 +100,7 @@ function areaStats(d) {
 
 // health: whether the signing secret is real (never the value). 'unresolved' = a ${{...}} template stored as text.
 const secretState = () => { const v = process.env.PI_SECRET || ''; return !v ? (KEY ? 'fallback (derived from BREVO_API_KEY)' : 'random per restart') : /\$\{\{/.test(v) ? 'unresolved template' : v.length < 32 ? 'too short' : 'set' }
-export const status = () => { const d = db(); return d ? { loaded: true, properties: d.count, generated: d.generated, coverage: d.coverage, reportEmail: MODE, list: !!LIST_ID, secret: secretState(), notify: notifyList().length, sender: FROM_EMAIL } : { loaded: false, error: DB_ERR, reportEmail: MODE } }
+export const status = () => { const d = db(); return d ? { loaded: true, properties: d.count, generated: d.generated, coverage: d.coverage, reportEmail: MODE, list: !!LIST_ID, impliedList: !!IMPLIED_LIST, impliedCleanup: cleanupState, secret: secretState(), notify: notifyList().length, sender: FROM_EMAIL } : { loaded: false, error: DB_ERR, reportEmail: MODE } }
 
 // ---------- address normalisation (mirrors tools/property-insights/ingest.py) ----------
 const SUFFIX = { STREET: 'ST', ST: 'ST', AVENUE: 'AVE', AVE: 'AVE', AV: 'AVE', DRIVE: 'DR', DR: 'DR', ROAD: 'RD', RD: 'RD', CRESCENT: 'CRES', CRES: 'CRES', CR: 'CRES', CRESC: 'CRES', WAY: 'WAY', PRIVATE: 'PRIV', PRIV: 'PRIV', PVT: 'PRIV', CIRCLE: 'CIR', CIR: 'CIR', CIRC: 'CIR', CIRCUIT: 'CIR', COURT: 'CRT', CRT: 'CRT', CT: 'CRT', PLACE: 'PL', PL: 'PL', LANE: 'LANE', LN: 'LANE', LA: 'LANE', TERRACE: 'TERR', TERR: 'TERR', TER: 'TERR', RIDGE: 'RIDGE', RDG: 'RIDGE', WALK: 'WALK', BOULEVARD: 'BLVD', BLVD: 'BLVD', BOUL: 'BLVD', HEIGHTS: 'HTS', HTS: 'HTS', HGTS: 'HTS', GROVE: 'GROVE', GR: 'GROVE', GRV: 'GROVE', ROW: 'ROW', MEWS: 'MEWS', DRIVEWAY: 'DRWY', DRWY: 'DRWY', PROMENADE: 'PROM', PROM: 'PROM', TRAIL: 'TRAIL', TRL: 'TRAIL', TR: 'TRAIL', GATE: 'GATE', GT: 'GATE', BAY: 'BAY', PARKWAY: 'PKY', PKY: 'PKY', PKWY: 'PKY', GARDENS: 'GDNS', GARDEN: 'GDNS', GDN: 'GDNS', GDNS: 'GDNS', SQUARE: 'SQ', SQ: 'SQ', PARK: 'PK', PK: 'PK', LOOP: 'LOOP', CANYON: 'CANYON', KEY: 'KEY', LINE: 'LINE', SIDEROAD: 'SDRD', SDRD: 'SDRD', HIGHWAY: 'HWY', HWY: 'HWY', CONCESSION: 'CONC', CONC: 'CONC', COMMON: 'CMN', CMN: 'CMN', CLOSE: 'CLOSE', GREEN: 'GRN', GRN: 'GRN', GLEN: 'GLEN', VIEW: 'VIEW', VISTA: 'VISTA', HOLLOW: 'HOLLOW', LANDING: 'LANDNG', LANDNG: 'LANDNG', POINT: 'PT', PT: 'PT', HILL: 'HILL', HEATH: 'HEATH', CROSSING: 'CROSS', CROSS: 'CROSS', RUN: 'RUN', PATH: 'PATH', END: 'END', MANOR: 'MANOR', WOOD: 'WOOD' }
@@ -395,7 +400,7 @@ export function reportHtml({ first, result, assessment, calc, consent, email, ad
   const mats = (P.materials || []).map((m) => `<tr><td style="padding:8px 10px 8px 0;border-bottom:1px solid #ebe7de;font-weight:700;font-size:14px">${esc(m.label)}</td><td style="padding:8px 0;border-bottom:1px solid #ebe7de;font-size:14px;color:#3f4542">$${m.low} to $${m.high}${m.plus ? '+' : ''} per sq ft installed</td><td style="padding:8px 0 8px 10px;border-bottom:1px solid #ebe7de;font-size:13px;color:#6b6f6c">${esc(matNote(m.id))}</td></tr>`).join('')
   const calcBlock = calc?.price ? p(`Your preliminary price: <b style="font-size:18px">${esc(calc.price)}</b>`) + (calc.selections ? p(esc(calc.selections), 'font-size:13.5px;color:#6b6f6c') : '') + p('Preliminary pricing for a typical Ottawa install, before tax. Final pricing depends on professional measurements, site conditions, structural requirements, material selections and the final scope.', 'font-size:12.5px;color:#6b6f6c') : p('Try the deck cost calculator on the Property Insights page for a preliminary price.')
   const ideas = (result?.ideas || []).map((i) => `<tr><td style="padding:6px 0;font-size:14.5px;line-height:1.55;color:#3f4542"><b style="color:#20252A">${esc(i.title)}.</b> ${esc(i.text)}</td></tr>`).join('')
-  const footerMarketing = consent ? `You agreed to receive occasional emails from Ottawa Deck Pro. <a href="${unsubUrl(email)}" style="color:#9ccf6c">Unsubscribe</a> at any time.` : 'This is a one-time email with the report you asked for. You have not been added to any mailing list.'
+  const footerMarketing = consent ? `You agreed to receive occasional emails from Ottawa Deck Pro. <a href="${unsubUrl(email)}" style="color:#9ccf6c">Unsubscribe</a> at any time.` : `Because you asked for this report, we may email you about decks and outdoor projects for up to 6 months. <a href="${unsubUrl(email)}" style="color:#9ccf6c">Unsubscribe</a> at any time.`
   return `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>
 <body style="margin:0;padding:0;background:#EFEBE2;${font};color:#20252A">
 <div style="display:none;max-height:0;overflow:hidden">Your recorded permit history, deck insights and next steps.</div>
@@ -465,29 +470,29 @@ export function estimateNotes({ result, want, condition, timeframe, note, link }
   return [`Property Insights estimate request`, `Wants: ${WANTS[want] || 'Not given'}`, `Deck record: ${deckLine(result)}`, `Condition: ${COND_LABEL[condition] || 'Not checked'}`,
     `Timeframe: ${TIMEFRAMES.includes(timeframe) ? timeframe : 'Not given'}`, `Private report (30 days): ${reportUrl(link) || 'None'}`, ...(note ? [`Note from the homeowner: ${note}`] : [])].join('\n')
 }
-/** Separate internal alert for estimate requests, so they stand out from report alerts. Background only. */
-export function estimateAlert({ name, email, phone, address, want, condition, timeframe, note, photos, result, link, attribution = {} }) {
-  const to = notifyList(); if (!to.length) return
-  setImmediate(async () => {
-    try {
-      const src = attribution && typeof attribution === 'object' ? attribution : {}
-      const source = [clean(src.utm_source, 60), clean(src.utm_medium, 60), clean(src.utm_campaign, 60)].filter(Boolean).join(' / ') || (src.ref ? 'Shared link' : 'Direct or organic')
-      const when = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', dateStyle: 'long', timeStyle: 'short' }).format(new Date()) + ' (Toronto)'
-      const rows = [['Name', name], ['Email', email], ['Phone', phone], ['Address', address], ['Wants', WANTS[want] || 'Not given'], ['Deck record', deckLine(result)], ['Condition', COND_LABEL[condition] || 'Not checked'], ['Timeframe', TIMEFRAMES.includes(timeframe) ? timeframe : 'Not given'], ['Note', note || 'None'], ['Photos', photos ? `${photos} attached to the lead email` : 'None'], ['Source', source], ['Date', when], ['Private report link (30 days)', reportUrl(link) || 'None (address not matched)']]
-      const subject = `ESTIMATE REQUEST: ${name}, ${address}`.replace(/[\r\n]+/g, ' ').slice(0, 180)
-      const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#f4f4f2;font-family:Arial,Helvetica,sans-serif;color:#20252A"><div style="max-width:560px;margin:0 auto;background:#fff;border:2px solid #7CBC42;border-radius:10px;padding:22px 24px">
+/** The one team email for a Property Insights estimate request (replaces the normal lead email).
+ *  Awaited by the lead pipeline: if it fails, the request fails like the site estimate form does. Photos are attached here.
+ *  Goes to PI_NOTIFY_EMAIL, or to the fallback (LEAD_TO) when that is not set. */
+export async function estimateAlert({ name, email, phone, address, want, condition, timeframe, note, attachment = [], skipped = 0, result, link, attribution = {}, fallback = [] }) {
+  const to = notifyList().length ? notifyList() : fallback.filter(isEmail)
+  if (!to.length) throw new Error('no alert recipients')
+  const photos = attachment.length
+  const src = attribution && typeof attribution === 'object' ? attribution : {}
+  const source = [clean(src.utm_source, 60), clean(src.utm_medium, 60), clean(src.utm_campaign, 60)].filter(Boolean).join(' / ') || (src.ref ? 'Shared link' : 'Direct or organic')
+  const when = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', dateStyle: 'long', timeStyle: 'short' }).format(new Date()) + ' (Toronto)'
+  const rows = [['Name', name], ['Email', email], ['Phone', phone], ['Address', address], ['Wants', WANTS[want] || 'Not given'], ['Deck record', deckLine(result)], ['Condition', COND_LABEL[condition] || 'Not checked'], ['Timeframe', TIMEFRAMES.includes(timeframe) ? timeframe : 'Not given'], ['Note', note || 'None'], ['Photos', photos ? `${photos} attached` + (skipped ? `, ${skipped} too large to attach` : '') : skipped ? `${skipped} too large to attach` : 'None'], ['Source', source], ['Date', when], ['Private report link (30 days)', reportUrl(link) || 'None (address not matched)']]
+  const subject = `ESTIMATE REQUEST: ${name}, ${address}`.replace(/[\r\n]+/g, ' ').slice(0, 180)
+  const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#f4f4f2;font-family:Arial,Helvetica,sans-serif;color:#20252A"><div style="max-width:560px;margin:0 auto;background:#fff;border:2px solid #7CBC42;border-radius:10px;padding:22px 24px">
 <p style="margin:0 0 4px;font-size:12px;letter-spacing:1px;color:#fff;background:#3E7A1F;display:inline-block;padding:4px 8px;border-radius:4px;font-weight:bold">ESTIMATE REQUEST</p>
 <p style="margin:10px 0 16px;font-size:18px;font-weight:bold">${esc(name)} wants a free estimate</p>
 <table style="width:100%;border-collapse:collapse;font-size:14px">${rows.map(([k, v]) => `<tr><td style="padding:7px 10px 7px 0;border-top:1px solid #eee;color:#6b6f6c;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:7px 0;border-top:1px solid #eee">${/^https:\/\//.test(v) ? `<a href="${esc(v)}" style="color:#3E7A1F">Open the report</a>` : k === 'Email' ? `<a href="mailto:${esc(v)}" style="color:#3E7A1F">${esc(v)}</a>` : k === 'Phone' ? `<a href="tel:${esc(String(v).replace(/[^\d+]/g, ''))}" style="color:#3E7A1F">${esc(v)}</a>` : esc(v)}</td></tr>`).join('')}</table>
 <p style="margin:16px 0 0;font-size:12px;color:#8a8f8b">Also saved in Jobber and in the lead backup. Reply to this email to answer ${esc(name)} directly.</p></div></body></html>`
-      const text = rows.map(([k, v]) => `${k}: ${v}`).join('\n')
-      if (MODE === 'outbox') { fs.mkdirSync(OUTBOX, { recursive: true }); const id = 'estimate-alert-' + Date.now() + '-' + crypto.randomBytes(3).toString('hex'); fs.writeFileSync(path.join(OUTBOX, id + '.html'), html); fs.writeFileSync(path.join(OUTBOX, id + '.json'), JSON.stringify({ to, replyTo: email, subject, tags: ['property-insights-estimate-alert'] }, null, 2)); return }
-      if (!KEY) throw new Error('BREVO_API_KEY not set')
-      const r = await fetch(BREVO + '/smtp/email', { method: 'POST', signal: AbortSignal.timeout(10000), headers: { 'api-key': KEY, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ sender: { name: FROM_NAME, email: FROM_EMAIL }, to: to.map((e) => ({ email: e })), replyTo: { email, name }, subject, htmlContent: html, textContent: text, tags: ['property-insights-estimate-alert'] }) })
-      if (!r.ok) throw new Error(`Brevo /smtp/email ${r.status}`)
-      console.log('property estimate alert sent')
-    } catch (e) { console.error('property estimate alert failed', e.message) }
-  })
+  const text = rows.map(([k, v]) => `${k}: ${v}`).join('\n')
+  if (MODE === 'outbox') { fs.mkdirSync(OUTBOX, { recursive: true }); const id = 'estimate-alert-' + Date.now() + '-' + crypto.randomBytes(3).toString('hex'); fs.writeFileSync(path.join(OUTBOX, id + '.html'), html); fs.writeFileSync(path.join(OUTBOX, id + '.json'), JSON.stringify({ to, replyTo: email, subject, photos, tags: ['property-insights-estimate-alert'] }, null, 2)); return }
+  if (!KEY) throw new Error('BREVO_API_KEY not set')
+  const r = await fetch(BREVO + '/smtp/email', { method: 'POST', signal: AbortSignal.timeout(30000), headers: { 'api-key': KEY, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ sender: { name: FROM_NAME, email: FROM_EMAIL }, to: to.map((e) => ({ email: e })), replyTo: { email, name }, subject, htmlContent: html, textContent: text, ...(attachment.length ? { attachment } : {}), tags: ['property-insights-estimate-alert'] }) })
+  if (!r.ok) throw new Error(`Brevo /smtp/email ${r.status}`)
+  console.log('property estimate alert sent')
 }
 /** Brevo: PI_LAST_SOURCE=property_insights_estimate, only for an existing contact who consented and is not blocklisted. Never lists or status. */
 export function estimateBrevo(email) {
@@ -526,7 +531,7 @@ export function alertContent({ first, email, phone, consent, body, result, asses
     ['Deck condition', COND_LABEL[assessment?.result] || 'Not checked yet'],
     ['Deck record', deckLine(result)],
     ['Timeframe', TIMEFRAMES.includes(tf) ? tf : 'Not given'], ['Referred', src.ref ? 'Yes' : 'No'], ['Source', source],
-    ['Marketing consent', consent ? 'Yes' : 'No'], ['Report', updated ? 'Updated report' : 'First report'], ['Date', when],
+    ['Email consent', consent ? 'Yes, ticked the box' : 'Implied, 6 months (box not ticked)'], ['Report', updated ? 'Updated report' : 'First report'], ['Date', when],
     ['Private report link (30 days)', reportUrl(link) || 'None (address not matched)'],
   ]
   const subject = `New Property Report: ${first}, ${tcase(addressLine)}`.replace(/[\r\n]+/g, ' ').slice(0, 180)
@@ -676,12 +681,12 @@ async function deliver({ first, email, phone, consent, body, result, assessment,
     fs.mkdirSync(OUTBOX, { recursive: true })
     const id = new Date().toISOString().replace(/[:.]/g, '-') + '-' + crypto.randomBytes(3).toString('hex')
     fs.writeFileSync(path.join(OUTBOX, id + '.html'), html)
-    fs.writeFileSync(path.join(OUTBOX, id + '.json'), JSON.stringify({ from: { email: FROM_EMAIL, name: FROM_NAME }, replyTo: REPLY_TO, to: email, subject, consent, brevoContact: consent ? contactAttrs({ body, assessment, region }) : null, listId: consent ? (LIST_ID || 'PI_BREVO_LIST_ID not set') : null, note: 'local test: Brevo not called. Live: new contact = create + list; existing = attributes + PI_LAST_SOURCE, list added only if not on it and not unsubscribed' }, null, 1))
+    fs.writeFileSync(path.join(OUTBOX, id + '.json'), JSON.stringify({ from: { email: FROM_EMAIL, name: FROM_NAME }, replyTo: REPLY_TO, to: email, subject, consent, brevoContact: consent ? contactAttrs({ body, assessment, region }) : null, listId: consent ? (LIST_ID || 'PI_BREVO_LIST_ID not set') : null, impliedListId: IMPLIED_LIST || 'PI_IMPLIED_LIST_ID not set', note: 'local test: Brevo not called. Live: new contact = create + list; existing = attributes + PI_LAST_SOURCE, list added only if not on it and not unsubscribed' }, null, 1))
     console.log('property report (outbox)', consent ? 'with consent' : 'report only')
     return 'outbox'
   }
-  await brevoPost('/smtp/email', { sender: { name: FROM_NAME, email: FROM_EMAIL }, to: [{ email, name: first }], replyTo: { email: REPLY_TO, name: FROM_NAME }, subject, htmlContent: html, tags: ['property-insights-report'], ...(consent ? { headers: { 'List-Unsubscribe': `<${unsubUrl(email)}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } } : {}) })
-  if (consent) await tagContact({ email, first, consent, body, assessment, region }).then((t) => console.log('property contact', t.action)).catch((e) => console.error('property contact tag failed', e.message))
+  await brevoPost('/smtp/email', { sender: { name: FROM_NAME, email: FROM_EMAIL }, to: [{ email, name: first }], replyTo: { email: REPLY_TO, name: FROM_NAME }, subject, htmlContent: html, tags: ['property-insights-report'], headers: { 'List-Unsubscribe': `<${unsubUrl(email)}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } })
+  await tagContact({ email, first, consent, body, assessment, region }).then((t) => console.log('property contact', t.action)).catch((e) => console.error('property contact tag failed', e.message))
   console.log('property report sent', consent ? 'with consent' : 'report only')
   return 'live'
 }
@@ -710,11 +715,11 @@ export const torontoDate = (d = new Date()) => new Intl.DateTimeFormat('en-CA', 
 const TIMEFRAMES = ['Spring 2027', 'Summer 2027', 'Fall 2027', 'Later', 'Just planning']
 /** Brevo tags for opted-in homeowners. One master homeowner nurture runs in Brevo; this file never builds or sends marketing.
  *  No street address, phone or permit details go to Brevo. */
-function contactAttrs({ body, assessment, region }) {
+function contactAttrs({ body, assessment, region, consent = true }) {
   const src = body.attribution && typeof body.attribution === 'object' ? body.attribution : {}
   const tf = clean(body.timeframe, 40)
   return {
-    PI_ACQ_SOURCE: 'property_insights', PI_CONSENT: true, PI_CONSENT_AT: torontoDate(), PI_CONSENT_VERSION: CONSENT_VERSION,
+    PI_ACQ_SOURCE: 'property_insights', ...(consent ? { PI_CONSENT: true, PI_CONSENT_AT: torontoDate(), PI_CONSENT_VERSION: CONSENT_VERSION } : {}),
     PI_CONDITION: assessment?.result || '', PI_TIMEFRAME: TIMEFRAMES.includes(tf) ? tf : '', PI_REGION: ['ON', 'QC'].includes(region) ? region : '', PI_REFERRED: !!src.ref,
   }
 }
@@ -729,26 +734,30 @@ async function brevoGetContact(email) {
  *  Blocklisted contact: skipped entirely (no attributes, no list); the report email is still sent.
  *  Added to PI_BREVO_LIST_ID only if not already on it and not unsubscribed from that list.
  *  Never removes from any list and never changes unsubscribe or blocklist status. Returns what was (or would be) done. */
-export function tagPlan(existing, attrs, listId = LIST_ID) {
+export function tagPlan(existing, attrs, listId = LIST_ID, { consent = true, implied = 0, email = '' } = {}) {
   const now = torontoDate()
   const base = { ...attrs, PI_LAST_SOURCE: 'property_insights', PI_LAST_SOURCE_AT: now }
   if (existing && existing.emailBlacklisted) return { action: 'skip', reason: 'blocklisted' } // no PI attributes on people who cannot be emailed
-  if (!existing) return { action: 'create', listIds: listId ? [listId] : [], attributes: base }
+  const has = (k, id) => ((existing && existing[k]) || []).map(Number).includes(Number(id))
+  // implied list: join unless already on it (then PI_IMPLIED_AT is kept) or unsubscribed from it
+  const joinImplied = !!implied && !has('listIds', implied) && !has('listUnsubscribed', implied)
+  if (joinImplied) Object.assign(base, { PI_IMPLIED_AT: now, ...(email ? { PI_OPTIN_TOKEN: makeOptinToken(email) } : {}) })
+  const joinExpress = consent && !!listId && !has('listIds', listId) && !has('listUnsubscribed', listId)
+  const lists = [...(joinExpress ? [listId] : []), ...(joinImplied ? [implied] : [])]
+  if (!existing) return { action: 'create', listIds: lists, attributes: base }
   const a = Object.fromEntries(Object.entries(base).filter(([, v]) => v !== '' && v !== null && v !== undefined))
   if (existing.attributes && existing.attributes.PI_ACQ_SOURCE) delete a.PI_ACQ_SOURCE
-  const onList = (existing.listIds || []).map(Number).includes(Number(listId))
-  const unsubscribed = (existing.listUnsubscribed || []).map(Number).includes(Number(listId))
-  const addToList = !!listId && !onList && !unsubscribed
-  return { action: 'update', attributes: a, ...(addToList ? { listIds: [listId] } : {}), listSkipped: !listId ? 'no list set' : onList ? 'already on list' : unsubscribed ? 'unsubscribed from this list' : '' }
+  const why = (id) => !id ? 'no list set' : has('listIds', id) ? 'already on list' : has('listUnsubscribed', id) ? 'unsubscribed from this list' : ''
+  return { action: 'update', attributes: a, ...(lists.length ? { listIds: lists } : {}), listSkipped: consent ? why(listId) : 'no consent', impliedSkipped: why(implied) }
 }
 async function tagContact({ email, first, consent, body, assessment, region }) {
-  if (!consent) return { action: 'none' }
-  const attrs = contactAttrs({ body, assessment, region })
+  if (!consent && !IMPLIED_LIST) return { action: 'none' }
+  const attrs = contactAttrs({ body, assessment, region, consent })
   const existing = await brevoGetContact(email)
-  const plan = tagPlan(existing, attrs)
+  const plan = tagPlan(existing, attrs, LIST_ID, { consent, implied: IMPLIED_LIST, email })
   if (plan.action === 'skip') return plan
   if (plan.action === 'create') {
-    if (!LIST_ID) return { action: 'skipped', reason: 'PI_BREVO_LIST_ID not set' }
+    if (!plan.listIds.length) return { action: 'skipped', reason: 'no list set' }
     await brevoPost('/contacts', { email, listIds: plan.listIds, attributes: { FIRSTNAME: first, ...plan.attributes } })
   } else {
     // PUT with listIds only adds; unlinkListIds and emailBlacklisted are never sent
@@ -756,6 +765,91 @@ async function tagContact({ email, first, consent, body, assessment, region }) {
     if (!r.ok && r.status !== 204) throw new Error(`Brevo update contact ${r.status}`)
   }
   return plan
+}
+
+// ---------- "Keep getting deck tips" opt-in (express consent from a marketing email) ----------
+// The token is stored on the contact as PI_OPTIN_TOKEN, so a Brevo email can link to
+// https://www.ottawadeckpro.ca/api/property/keep-tips?t={{ contact.PI_OPTIN_TOKEN }}. Encrypted: no readable email in the link.
+const OKEY = crypto.createHash('sha256').update('pi-optin-token:' + SECRET.toString('hex')).digest()
+export function makeOptinToken(email, now = Date.now()) {
+  const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', OKEY, iv)
+  const ct = Buffer.concat([c.update(JSON.stringify({ e: String(email).toLowerCase(), t: Math.floor(now / 1000) }), 'utf8'), c.final()])
+  return Buffer.concat([iv, c.getAuthTag(), ct]).toString('base64url')
+}
+export function readOptinToken(t, now = Date.now()) {
+  try {
+    const b = Buffer.from(String(t || ''), 'base64url'); if (b.length < 40 || b.length > 400) return null
+    const d = crypto.createDecipheriv('aes-256-gcm', OKEY, b.subarray(0, 12)); d.setAuthTag(b.subarray(12, 28))
+    const o = JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8'))
+    if (!isEmail(o.e) || now / 1000 - o.t > 400 * 86400) return null // valid about 13 months: longer than the 6-month window
+    return o.e
+  } catch { return null }
+}
+/** Moves the contact to the express list (LIST_ID) with PI_CONSENT_AT, and off the implied list. Never touches blocklist status. */
+export async function optin(t) {
+  const email = readOptinToken(t); if (!email) return { state: 'invalid' }
+  if (MODE !== 'live' || !KEY || !LIST_ID) return { state: 'error', reason: 'not live' }
+  const existing = await brevoGetContact(email)
+  if (existing && existing.emailBlacklisted) return { state: 'blocklisted' }
+  const attributes = { PI_CONSENT: true, PI_CONSENT_AT: torontoDate(), PI_CONSENT_VERSION: OPTIN_VERSION, PI_LAST_SOURCE: 'property_insights_optin', PI_LAST_SOURCE_AT: torontoDate() }
+  if (!existing) await brevoPost('/contacts', { email, listIds: [LIST_ID], attributes })
+  else {
+    const r = await fetch(`${BREVO}/contacts/${encodeURIComponent(email)}`, { method: 'PUT', signal: AbortSignal.timeout(10000), headers: { 'api-key': KEY, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ attributes, listIds: [LIST_ID], ...(IMPLIED_LIST && (existing.listIds || []).map(Number).includes(IMPLIED_LIST) ? { unlinkListIds: [IMPLIED_LIST] } : {}) }) })
+    if (!r.ok && r.status !== 204) throw new Error(`Brevo opt-in ${r.status}`)
+  }
+  console.log('property opt-in', existing ? 'moved' : 'created')
+  return { state: 'done' }
+}
+
+// ---------- daily cleanup of the implied-consent list ----------
+/** Toronto date six calendar months before `today` (YYYY-MM-DD). Contacts with PI_IMPLIED_AT before it are past 6 months. */
+export function sixMonthsBefore(today = torontoDate()) {
+  const [y, m, d] = today.split('-').map(Number)
+  let yy = y, mm = m - 6; if (mm < 1) { mm += 12; yy -= 1 }
+  const last = new Date(Date.UTC(yy, mm, 0)).getUTCDate()
+  return `${yy}-${String(mm).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`
+}
+/** Which contacts on the implied list to remove: PI_IMPLIED_AT older than 6 months and not on the express list. */
+export function expiredImplied(contacts, today = torontoDate(), express = LIST_ID) {
+  const cutoff = sixMonthsBefore(today)
+  return contacts.filter((c) => {
+    const at = String(c.attributes?.PI_IMPLIED_AT || '').slice(0, 10)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(at)) return false // no date: never removed automatically
+    if (express && (c.listIds || []).map(Number).includes(Number(express))) return false // express consent: keep
+    return at < cutoff
+  })
+}
+export const cleanupState = { lastRun: null, lastDate: null, checked: 0, removed: 0, noDate: 0, lastError: null }
+export async function cleanupImplied(today = torontoDate()) {
+  if (!IMPLIED_LIST || !KEY || MODE !== 'live') return { skipped: true }
+  if (IMPLIED_LIST === LIST_ID) throw new Error('PI_IMPLIED_LIST_ID must differ from PI_BREVO_LIST_ID')
+  const all = []
+  for (let offset = 0; offset < 100000; offset += 500) {
+    const r = await fetch(`${BREVO}/contacts/lists/${IMPLIED_LIST}/contacts?limit=500&offset=${offset}`, { signal: AbortSignal.timeout(20000), headers: { 'api-key': KEY, accept: 'application/json' } })
+    if (!r.ok) throw new Error(`Brevo list contacts ${r.status}`)
+    const j = await r.json(); const page = j.contacts || []; all.push(...page)
+    if (page.length < 500) break
+  }
+  const gone = expiredImplied(all, today)
+  for (let i = 0; i < gone.length; i += 150) { // removes from the implied list only; never from LIST_ID, never unsubscribes or blocklists
+    await brevoPost(`/contacts/lists/${IMPLIED_LIST}/contacts/remove`, { ids: gone.slice(i, i + 150).map((c) => c.id) })
+  }
+  const noDate = all.filter((c) => !/^\d{4}-\d{2}-\d{2}/.test(String(c.attributes?.PI_IMPLIED_AT || ''))).length
+  Object.assign(cleanupState, { lastRun: new Date().toISOString(), lastDate: today, checked: all.length, removed: gone.length, noDate, lastError: null })
+  // ids only: logs never contain email addresses
+  console.log(`property implied cleanup ${today}: checked ${all.length}, removed ${gone.length} (older than ${sixMonthsBefore(today)}, no express consent)${gone.length ? ', Brevo ids ' + gone.map((c) => c.id).join(',') : ''}${noDate ? `, ${noDate} without PI_IMPLIED_AT left alone` : ''}`)
+  return { checked: all.length, removed: gone.map((c) => c.id) }
+}
+/** Once a day, after 3 a.m. Toronto. */
+export function startCleanup() {
+  if (!IMPLIED_LIST || !KEY || MODE !== 'live') return
+  const tick = () => {
+    const now = new Date(), day = torontoDate(now), hour = Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour: '2-digit', hourCycle: 'h23' }).format(now))
+    if (cleanupState.lastDate === day || hour < 3) return
+    cleanupState.lastDate = day
+    cleanupImplied(day).catch((e) => { cleanupState.lastError = String(e.message).slice(0, 200); console.error('property implied cleanup failed', e.message) })
+  }
+  setTimeout(tick, 60000).unref(); setInterval(tick, 15 * 60000).unref()
 }
 
 /** Full public answer for one address (used by the preview demo builder and tests; same output as the lookup route). */

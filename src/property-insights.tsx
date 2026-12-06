@@ -22,7 +22,7 @@ const PLAN_CFG = { ownership: ownershipJson, prices: Object.fromEntries((pricing
 const SAUNA = { file: 'outdoor-sauna-cold-plunge-deck-ottawa.webp', alt: 'Cedar glass-front sauna and cold plunge on a composite deck under a louvred aluminum pergola' }
 const REC_PHOTOS = () => Object.fromEntries(Object.entries({ composite: PHOTOS.glassGrey, resurface: PHOTOS.after1, multilevel: PHOTOS.multiLevel, railings: PHOTOS.whiteRailRaised, lighting: PHOTOS.riserLights, privacy: PHOTOS.privacyDeck, covered: PHOTOS.litScreenPorch, pool: PHOTOS.pool, kitchen: PHOTOS.screenBbq, wellness: SAUNA }).map(([k, p]) => [k, { src: imgSrc(p.file), alt: p.alt }]))
 const RATING = (settingsJson as any).googleRating as { value: string; count: string }
-const CONSENT_TEXT = 'Yes, send me occasional deck planning tips, project ideas and offers from Ottawa Deck Pro by email. I can unsubscribe at any time.' // same wording as server/property.mjs (CONSENT_VERSION pi-consent-2026-12-06)
+const CONSENT_TEXT = 'Yes, keep sending me deck planning tips, project ideas and offers after the first 6 months too. I can unsubscribe at any time.' // same wording as server/property.mjs (CONSENT_VERSION pi-consent-2026-12-06-v2)
 export const PI_LICENCE = 'Contains information licensed under the Open Government Licence – City of Ottawa.'
 export const PI_LICENCE_URL = 'https://www.ottawa.ca/opendata' // City page with the Open Data Licence version 2.0 text // City of Ottawa Open Data licence 2.0 attribution statement, as published
 
@@ -237,7 +237,7 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
             <label className="pi-consent"><input type="checkbox" name="consent" value="yes" /><span>{CONSENT_TEXT}</span></label>
             <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden="true" />
             <button type="submit" className="ef-submit">Email my free report <Arrow /></button>
-            <p className="pi-small">You will get your report whether or not you tick the box. Sent by Ottawa Deck Pro, {BRAND.street}, Ottawa, ON, {BRAND.phone}, {BRAND.email}. Marketing emails include an unsubscribe link. The report includes the address you searched.</p>
+            <p className="pi-small">By requesting your report, you agree Ottawa Deck Pro may email you about decks and outdoor projects for up to 6 months. Unsubscribe anytime. Sent by Ottawa Deck Pro, {BRAND.street}, Ottawa, ON, {BRAND.phone}, {BRAND.email}. The report includes the address you searched. See our <a href={href('/privacy-policy')} className="underline underline-offset-4">privacy policy</a>.</p>
             <p className="form-status" role="status" aria-live="polite" data-pi-report-status />
           </form>
         </div>

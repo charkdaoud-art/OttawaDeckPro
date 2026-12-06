@@ -3,6 +3,7 @@
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..')
@@ -99,7 +100,7 @@ await t('rate limit: 15 lookups per 10 minutes per visitor', async () => {
   for (let i = 0; i < 17; i++) last = (await fetch(BASE + '/api/property/lookup', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': ip }, body: JSON.stringify({ confirm: true, t: tks[Math.floor(i / 6)], street: `${200 + i} Testenum St` }) })).status
   assert.equal(last, 429)
 })
-await t('report without marketing consent: email only, no list', async () => {
+await t('report without the box ticked: 6-month notice and unsubscribe link, no express-list wording', async () => {
   const ip = '10.8.0.1'; const tk = await token(ip); await sleep(1300)
   const r = await fetch(BASE + '/api/property/report', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': ip }, body: JSON.stringify({ t: tk, first: 'Sam', email: 'sam@example.com', consent: false, street: '20 Testmulti Ave', assessment: { result: 'resurfacing', age: '10 to 15 years', reasons: ['Boards worn'], hazard: false } }) })
   assert.equal(r.status, 200)
@@ -107,7 +108,7 @@ await t('report without marketing consent: email only, no list', async () => {
   const meta = JSON.parse(fs.readFileSync(path.join(OUTBOX, mf), 'utf8'))
   assert.equal(meta.consent, false); assert.equal(meta.brevoContact, null)
   const html = fs.readFileSync(path.join(OUTBOX, mf.replace('.json', '.html')), 'utf8')
-  assert.match(html, /one-time email/); assert.doesNotMatch(html, /Unsubscribe/); assert.match(html, /approximately 4 years ago/); assert.match(html, /Resurfacing/)
+  assert.match(html, /up to 6 months/); assert.match(html, /Unsubscribe/); assert.doesNotMatch(html, /You agreed to receive/); assert.match(html, /approximately 4 years ago/); assert.match(html, /Resurfacing/)
 })
 await t('report with marketing consent: contact prepared without address', async () => {
   const ip = '10.8.0.2'; const tk = await token(ip); await sleep(1300)
@@ -137,7 +138,11 @@ const mock = http.createServer((req, res) => { let b = ''; req.on('data', (c) =>
   if (req.url.startsWith('/geocode')) { const u = new URL(req.url, 'http://x'); const line = u.searchParams.get('singleLine'); const num = (line.match(/^\d+/) || [])[0]; res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ candidates: /^999 /.test(line) ? [] : [{ score: 100, location: { x: -75.90, y: 45.31 }, attributes: { Addr_type: 'PointAddress', AddNum: /^7 /.test(line) ? '8' : num, RegionAbbr: 'ON' } }] })) }
   if (slowAlerts && req.url === '/smtp/email' && b.includes('property-insights-lead-alert')) { setTimeout(() => { res.writeHead(500); res.end('{}') }, 3000); return }
   if (req.url.startsWith('/tiles/')) { res.writeHead(200, { 'content-type': 'image/jpeg' }); return res.end(fs.readFileSync(path.join(ROOT, 'server/report-assets/frame.jpg'))) }
-  if (req.method === 'GET' && req.url.startsWith('/contacts/')) { const e = decodeURIComponent(req.url.split('/')[2]); const known = { 'existing@example.com': { listIds: [7], attributes: { PI_ACQ_SOURCE: 'quote_form', PI_CONDITION: 'repairs' } }, 'onlist@example.com': { listIds: [7, 42], attributes: { PI_ACQ_SOURCE: 'website' } }, 'blocked@example.com': { emailBlacklisted: true, listIds: [7], attributes: {} }, 'listunsub@example.com': { listIds: [7], listUnsubscribed: [42], attributes: {} }, 'consented@example.com': { listIds: [42], attributes: { PI_CONSENT: true } }, 'blockedc@example.com': { emailBlacklisted: true, listIds: [42], attributes: { PI_CONSENT: true } } }
+  if (req.method === 'GET' && req.url.startsWith('/contacts/lists/43/contacts')) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ contacts: [
+    { id: 1, email: 'old1@example.com', listIds: [43], attributes: { PI_IMPLIED_AT: '2026-06-05' } }, { id: 2, email: 'edge@example.com', listIds: [43], attributes: { PI_IMPLIED_AT: '2026-06-06' } },
+    { id: 3, email: 'express@example.com', listIds: [42, 43], attributes: { PI_IMPLIED_AT: '2026-01-01' } }, { id: 4, email: 'nodate@example.com', listIds: [43], attributes: {} },
+    { id: 5, email: 'old2@example.com', listIds: [7, 43], attributes: { PI_IMPLIED_AT: '2025-12-01' } }, { id: 6, email: 'recent@example.com', listIds: [43], attributes: { PI_IMPLIED_AT: '2026-11-30' } }], count: 6 })) }
+  if (req.method === 'GET' && req.url.startsWith('/contacts/')) { const e = decodeURIComponent(req.url.split('/')[2]); const known = { 'existing@example.com': { listIds: [7], attributes: { PI_ACQ_SOURCE: 'quote_form', PI_CONDITION: 'repairs' } }, 'onlist@example.com': { listIds: [7, 42], attributes: { PI_ACQ_SOURCE: 'website' } }, 'blocked@example.com': { emailBlacklisted: true, listIds: [7], attributes: {} }, 'listunsub@example.com': { listIds: [7], listUnsubscribed: [42], attributes: {} }, 'consented@example.com': { listIds: [42], attributes: { PI_CONSENT: true } }, 'blockedc@example.com': { emailBlacklisted: true, listIds: [42], attributes: { PI_CONSENT: true } }, 'implied@example.com': { listIds: [43], attributes: { PI_IMPLIED_AT: '2026-10-01', PI_ACQ_SOURCE: 'property_insights' } }, 'unsub43@example.com': { listIds: [7], listUnsubscribed: [43], attributes: {} }, 'implied.optin@example.com': { listIds: [43], attributes: { PI_IMPLIED_AT: '2026-11-01' } } }
     if (known[e]) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ email: e, ...known[e] })) } res.writeHead(404); return res.end('{}') }
   res.writeHead(req.method === 'PUT' ? 204 : 201, { 'content-type': 'application/json' }); res.end('{}') }) }).listen(3998)
 // mock Jobber: OAuth token + GraphQL (introspection, client search, clientCreate, requestCreate)
@@ -158,7 +163,7 @@ const jmock = http.createServer((req, res) => { let b = ''; req.on('data', (c) =
 }) }).listen(3996)
 const LPORT = 3997, LBASE = `http://127.0.0.1:${LPORT}`
 let liveLog = ''
-const live = spawn('node', [path.join(ROOT, 'server/api.mjs')], { env: { ...process.env, API_PORT: String(LPORT), PI_DB: path.join(ROOT, 'tests/property-insights/fixture.json.gz'), PI_REPORT_EMAIL: 'live', PI_BREVO_LIST_ID: '42', BREVO_API_KEY: 'xkeysib-test', BREVO_BASE: 'http://127.0.0.1:3998', PI_ARCGIS_KEY: 'test-key', PI_GOOGLE_MAPS_KEY: 'test-browser-key', PI_NOTIFY_EMAIL: 'alerts@example.test, Owner@Example.test, not-an-email', PI_ARCGIS_GEOCODE: 'http://127.0.0.1:3998/geocode', PI_ARCGIS_TILES: 'http://127.0.0.1:3998/tiles', JOBBER_CLIENT_ID: 'jid', JOBBER_CLIENT_SECRET: 'jsecret', JOBBER_REFRESH_TOKEN: 'jrefresh', JOBBER_BASE: 'http://127.0.0.1:3996', LEADS_DIR: '' }, stdio: ['ignore', 'pipe', 'pipe'] }); live.stdout.on('data', (d) => (liveLog += d)); live.stderr.on('data', (d) => (liveLog += d))
+const live = spawn('node', [path.join(ROOT, 'server/api.mjs')], { env: { ...process.env, API_PORT: String(LPORT), PI_DB: path.join(ROOT, 'tests/property-insights/fixture.json.gz'), PI_REPORT_EMAIL: 'live', PI_BREVO_LIST_ID: '42', PI_IMPLIED_LIST_ID: '43', BREVO_API_KEY: 'xkeysib-test', BREVO_BASE: 'http://127.0.0.1:3998', PI_ARCGIS_KEY: 'test-key', PI_GOOGLE_MAPS_KEY: 'test-browser-key', PI_NOTIFY_EMAIL: 'alerts@example.test, Owner@Example.test, not-an-email', PI_ARCGIS_GEOCODE: 'http://127.0.0.1:3998/geocode', PI_ARCGIS_TILES: 'http://127.0.0.1:3998/tiles', JOBBER_CLIENT_ID: 'jid', JOBBER_CLIENT_SECRET: 'jsecret', JOBBER_REFRESH_TOKEN: 'jrefresh', JOBBER_BASE: 'http://127.0.0.1:3996', LEADS_DIR: '' }, stdio: ['ignore', 'pipe', 'pipe'] }); live.stdout.on('data', (d) => (liveLog += d)); live.stderr.on('data', (d) => (liveLog += d))
 for (let i = 0; i < 40; i++) { try { await fetch(LBASE + '/api/health'); break } catch { await sleep(150) } }
 async function liveUnlock(street, extra, ip) {
   const tk = (await (await fetch(LBASE + '/api/property/token', { headers: { 'x-real-ip': ip } })).json()).t; await sleep(1300)
@@ -172,8 +177,8 @@ await t('Brevo: new opted-in contact is created on the list with the Property In
   assert.equal(r.emailed, 'live')
   const mail = homeMails()[0]; assert.ok(mail); assert.equal(mail.body.subject, 'Your Ottawa Deck Pro Property Report Is Ready'); assert.deepEqual(mail.body.sender, { name: 'Ottawa Deck Pro', email: 'hello@ottawadeckpro.ca' }); assert.equal(mail.body.replyTo.email, 'hello@ottawadeckpro.ca')
   const c = calls.find((x) => x.m === 'POST' && x.u === '/contacts'); assert.ok(c, 'contact created')
-  assert.deepEqual(c.body.listIds, [42]); const a = c.body.attributes
-  assert.equal(a.PI_ACQ_SOURCE, 'property_insights'); assert.equal(a.PI_CONSENT, true); assert.match(a.PI_CONSENT_AT, /^\d{4}-\d{2}-\d{2}$/); assert.equal(a.PI_CONSENT_VERSION, 'pi-consent-2026-12-06'); assert.equal(a.PI_TIMEFRAME, 'Summer 2027'); assert.equal(a.PI_REGION, 'ON'); assert.equal(a.PI_REFERRED, true); assert.equal(a.PI_LAST_SOURCE, 'property_insights'); assert.match(a.PI_LAST_SOURCE_AT, /^\d{4}-\d{2}-\d{2}$/)
+  assert.deepEqual(c.body.listIds, [42, 43]); const a = c.body.attributes
+  assert.equal(a.PI_ACQ_SOURCE, 'property_insights'); assert.equal(a.PI_CONSENT, true); assert.match(a.PI_CONSENT_AT, /^\d{4}-\d{2}-\d{2}$/); assert.equal(a.PI_CONSENT_VERSION, 'pi-consent-2026-12-06-v2'); assert.match(a.PI_IMPLIED_AT, /^\d{4}-\d{2}-\d{2}$/); assert.ok(a.PI_OPTIN_TOKEN); assert.equal(a.PI_TIMEFRAME, 'Summer 2027'); assert.equal(a.PI_REGION, 'ON'); assert.equal(a.PI_REFERRED, true); assert.equal(a.PI_LAST_SOURCE, 'property_insights'); assert.match(a.PI_LAST_SOURCE_AT, /^\d{4}-\d{2}-\d{2}$/)
   assert.doesNotMatch(JSON.stringify(c.body), /TESTPOOL|Testpool|40 /i)
 })
 await t('Brevo: existing contact not on the list is added to it, source kept, last source set', async () => {
@@ -181,14 +186,14 @@ await t('Brevo: existing contact not on the list is added to it, source kept, la
   await liveUnlock('10 Testdeck Cres', { email: 'existing@example.com', consent: true }, '10.20.0.2')
   assert.ok(!calls.some((x) => x.m === 'POST' && x.u === '/contacts'), 'not re-created')
   const u = calls.find((x) => x.m === 'PUT'); assert.ok(u, 'updated')
-  assert.deepEqual(u.body.listIds, [42]); assert.equal(u.body.unlinkListIds, undefined); assert.equal(u.body.emailBlacklisted, undefined)
+  assert.deepEqual(u.body.listIds, [42, 43]); assert.equal(u.body.unlinkListIds, undefined); assert.equal(u.body.emailBlacklisted, undefined)
   assert.equal(u.body.attributes.PI_ACQ_SOURCE, undefined); assert.equal(u.body.attributes.PI_CONDITION, undefined); assert.equal(u.body.attributes.PI_CONSENT, true)
   assert.equal(u.body.attributes.PI_LAST_SOURCE, 'property_insights'); assert.ok(u.body.attributes.PI_LAST_SOURCE_AT)
 })
-await t('Brevo: contact already on the list gets attributes only (no list call)', async () => {
+await t('Brevo: contact already on the express list is not re-added to it (joins the 6-month list only)', async () => {
   calls.length = 0
   await liveUnlock('10 Testdeck Cres', { email: 'onlist@example.com', consent: true }, '10.20.0.4')
-  const u = calls.find((x) => x.m === 'PUT'); assert.ok(u); assert.equal(u.body.listIds, undefined); assert.equal(u.body.attributes.PI_LAST_SOURCE, 'property_insights')
+  const u = calls.find((x) => x.m === 'PUT'); assert.ok(u); assert.deepEqual(u.body.listIds, [43]); assert.equal(u.body.attributes.PI_LAST_SOURCE, 'property_insights')
 })
 await t('Brevo: blocklisted contact gets no attributes and no list; report email still sent', async () => {
   calls.length = 0
@@ -199,7 +204,7 @@ await t('Brevo: blocklisted contact gets no attributes and no list; report email
 await t('Brevo: contact unsubscribed from the list is not re-added; attributes only, status untouched', async () => {
   calls.length = 0
   await liveUnlock('10 Testdeck Cres', { email: 'listunsub@example.com', consent: true }, '10.20.0.6')
-  const u = calls.find((x) => x.m === 'PUT'); assert.ok(u); assert.equal(u.body.listIds, undefined); assert.equal(u.body.emailBlacklisted, undefined); assert.equal(u.body.unlinkListIds, undefined)
+  const u = calls.find((x) => x.m === 'PUT'); assert.ok(u); assert.deepEqual(u.body.listIds, [43]); assert.equal(u.body.emailBlacklisted, undefined); assert.equal(u.body.unlinkListIds, undefined)
 })
 await t('Brevo: dates are the Toronto calendar date (7:30 PM Toronto is still that day)', async () => {
   const { torontoDate } = await import(path.join(ROOT, 'server/property.mjs'))
@@ -264,7 +269,7 @@ await t('Lead alert: every unlock alerts the team (no consent needed), reply-to 
   assert.deepEqual(al.body.replyTo, { email: 'noconsent@example.com', name: 'Alex' }); assert.deepEqual(al.body.tags, ['property-insights-lead-alert'])
   assert.equal(al.body.subject, 'New Property Report: Alex, 10 Testdeck Cres')
   const tx = al.body.textContent
-  for (const re of [/First name: Alex/, /Email: noconsent@example\.com/, /Address: 10 Testdeck Cres, .*Ottawa, ON, K2M 2Z9/, /Region: Ottawa \(ON\)/, /Deck condition: Not checked yet/, /Timeframe: Spring 2027/, /Referred: No/, /Source: postcard \/ direct_mail \/ property_insights_2027/, /Marketing consent: No/, /Report: First report/, /Date: .*\(Toronto\)/]) assert.match(tx, re)
+  for (const re of [/First name: Alex/, /Email: noconsent@example\.com/, /Address: 10 Testdeck Cres, .*Ottawa, ON, K2M 2Z9/, /Region: Ottawa \(ON\)/, /Deck condition: Not checked yet/, /Timeframe: Spring 2027/, /Referred: No/, /Source: postcard \/ direct_mail \/ property_insights_2027/, /Email consent: Implied, 6 months/, /Report: First report/, /Date: .*\(Toronto\)/]) assert.match(tx, re)
   assert.ok(tx.includes('Private report link (30 days): https://www.ottawadeckpro.ca/property-insights?r=' + encodeURIComponent(r.reportLink)), 'clickable report link')
   // the homeowner's own email has none of it
   const home = homeMails()[0]; assert.ok(home); assert.doesNotMatch(home.body.htmlContent, /LEAD ALERT|Marketing consent|alerts@example/); assert.equal(home.body.to[0].email, 'noconsent@example.com'); assert.ok(!(home.body.tags || []).includes(ALERT))
@@ -272,7 +277,7 @@ await t('Lead alert: every unlock alerts the team (no consent needed), reply-to 
 await t('Lead alert: blocklisted contact still alerts the team; updated report says so', async () => {
   calls.length = 0
   await liveUnlock('10 Testdeck Cres', { email: 'blocked@example.com', consent: true }, '10.40.0.2')
-  const [al] = await waitAlert(); assert.ok(al); assert.match(al.body.textContent, /Marketing consent: Yes/); assert.match(al.body.textContent, /Report: First report/)
+  const [al] = await waitAlert(); assert.ok(al); assert.match(al.body.textContent, /Email consent: Yes, ticked the box/); assert.match(al.body.textContent, /Report: First report/)
   calls.length = 0; const ip = '10.40.0.3'
   const tk = (await (await fetch(LBASE + '/api/property/token', { headers: { 'x-real-ip': ip } })).json()).t; await sleep(1300)
   const rr = await fetch(LBASE + '/api/property/report', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': ip }, body: JSON.stringify({ t: tk, first: 'Alex', email: 'noconsent@example.com', consent: false, street: '10 Testdeck Cres', updated: true, assessment: { result: 'repairs' } }) })
@@ -305,13 +310,15 @@ await t('Estimate: unlock returns an opaque token (no readable personal info); i
   // the homeowner's report email carries the Book button with the token, not their details
   const home = homeMails().find((m) => m.body.to[0].email === 'alex.token@example.com'); assert.ok(home); assert.match(home.body.htmlContent, /Book my free estimate/); assert.match(home.body.htmlContent, /property-insights\?e=[A-Za-z0-9_-]{40,}/)
 })
-await t('Estimate: same pipeline as the estimate form (lead email, confirmation), tagged Property Insights; separate ESTIMATE REQUEST alert; Jobber client + request with notes', async () => {
+await t('Estimate: one team email (the ESTIMATE REQUEST alert, with photos), no normal lead email; customer confirmation kept; Jobber client + request with notes', async () => {
   const r = await liveUnlock('10 Testdeck Cres', { email: 'alex.new@example.com', consent: false }, '10.50.0.2')
   calls.length = 0; jcalls.length = 0
   const o = await est({ t: r.estimateToken, phone: '613-555-1212', want: 'replace', timeframe: 'Spring 2027', condition: 'resurfacing', note: 'Old boards are soft.' }, '10.50.0.2', true)
   assert.equal(o.status, 200, JSON.stringify(o.body))
-  const leadMail = await waitFor(() => calls.find((c) => c.u === '/smtp/email' && (c.body.tags || []).includes('website-lead')))
-  assert.ok(leadMail, 'lead email'); assert.match(leadMail.body.subject, /^New estimate request: Alex, Deck: replace, 10 Testdeck Cres/); assert.match(leadMail.body.htmlContent, /Property Insights/); assert.match(leadMail.body.htmlContent, /Deck record/); assert.equal(leadMail.body.attachment.length, 1)
+  assert.ok(await waitFor(() => calls.find((c) => c.u === '/smtp/email' && (c.body.tags || []).includes('property-insights-estimate-alert'))))
+  await sleep(300); assert.ok(!calls.some((c) => c.u === '/smtp/email' && (c.body.tags || []).includes('website-lead')), 'no normal lead email')
+  const leadMail = calls.find((c) => c.u === '/smtp/email' && (c.body.tags || []).includes('property-insights-estimate-alert'))
+  assert.equal(leadMail.body.to.length, 2); assert.equal(leadMail.body.attachment.length, 1); assert.match(leadMail.body.textContent, /Photos: 1 attached/)
   assert.ok(await waitFor(() => calls.find((c) => c.u === '/smtp/email' && (c.body.tags || []).includes('lead-confirmation'))), 'customer confirmation')
   const al = await waitFor(() => calls.find((c) => c.u === '/smtp/email' && (c.body.tags || []).includes('property-insights-estimate-alert')))
   assert.ok(al, 'estimate alert'); assert.match(al.body.subject, /^ESTIMATE REQUEST: Alex, 10 Testdeck Cres/); assert.deepEqual(al.body.replyTo, { email: 'alex.new@example.com', name: 'Alex' }); assert.deepEqual(al.body.to, [{ email: 'alerts@example.test' }, { email: 'owner@example.test' }])
@@ -359,10 +366,71 @@ await t('Estimate: PDF links to the homeowner\'s own pre-filled form (token only
   const pdf2 = Buffer.from(await (await fetch(LBASE + '/api/property/pdf', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': '10.50.0.8' }, body: JSON.stringify({ r: other.reportLink, e: r.estimateToken }) })).arrayBuffer()).toString('latin1')
   assert.ok(!pdf2.includes('?e=' + r.estimateToken), 'token for another property is ignored')
 })
-await t('Brevo: no consent means report email only, no contact calls', async () => {
+await t('Brevo 6-month list: no box ticked means the 6-month list only (PI_IMPLIED_AT + opt-in token), never the express list or consent', async () => {
   calls.length = 0
   await liveUnlock('20 Testmulti Ave', { email: 'noconsent@example.com', consent: false }, '10.20.0.3')
-  assert.ok(calls.some((x) => x.u === '/smtp/email')); assert.ok(!calls.some((x) => x.u.startsWith('/contacts')))
+  const mail = homeMails().find((m) => m.body.to[0].email === 'noconsent@example.com'); assert.ok(mail); assert.match(mail.body.htmlContent, /up to 6 months/); assert.ok(mail.body.headers['List-Unsubscribe'])
+  const c = calls.find((x) => x.m === 'POST' && x.u === '/contacts'); assert.ok(c, 'contact created')
+  assert.deepEqual(c.body.listIds, [43]); const a = c.body.attributes
+  assert.match(a.PI_IMPLIED_AT, /^\d{4}-\d{2}-\d{2}$/); assert.ok(a.PI_OPTIN_TOKEN); assert.equal(a.PI_CONSENT, undefined); assert.equal(a.PI_CONSENT_AT, undefined)
+  assert.doesNotMatch(Buffer.from(a.PI_OPTIN_TOKEN, 'base64url').toString('latin1'), /noconsent|example\.com/)
+})
+await t('Brevo 6-month list: already on it keeps the original PI_IMPLIED_AT; unsubscribed from it is not re-added; blocklisted is skipped', async () => {
+  calls.length = 0
+  await liveUnlock('20 Testmulti Ave', { email: 'implied@example.com', consent: false }, '10.20.1.1')
+  let u = calls.find((x) => x.m === 'PUT'); assert.ok(u); assert.equal(u.body.listIds, undefined); assert.equal(u.body.attributes.PI_IMPLIED_AT, undefined); assert.equal(u.body.attributes.PI_OPTIN_TOKEN, undefined)
+  calls.length = 0
+  await liveUnlock('20 Testmulti Ave', { email: 'unsub43@example.com', consent: false }, '10.20.1.2')
+  u = calls.find((x) => x.m === 'PUT'); assert.ok(u); assert.equal(u.body.listIds, undefined); assert.equal(u.body.attributes.PI_IMPLIED_AT, undefined); assert.equal(u.body.emailBlacklisted, undefined)
+  calls.length = 0
+  await liveUnlock('20 Testmulti Ave', { email: 'blocked@example.com', consent: false }, '10.20.1.3')
+  assert.ok(!calls.some((x) => x.m === 'PUT' || (x.m === 'POST' && x.u === '/contacts')), 'no contact write')
+})
+// tokens signed with the live server's secret (it derives it from BREVO_API_KEY when PI_SECRET is unset)
+const liveProperty = async () => { const save = { k: process.env.BREVO_API_KEY, s: process.env.PI_SECRET }; process.env.BREVO_API_KEY = 'xkeysib-test'; delete process.env.PI_SECRET
+  try { return await import(pathToFileURL(path.join(ROOT, 'server/property.mjs')).href + '?live-secret') } finally { if (save.k === undefined) delete process.env.BREVO_API_KEY; else process.env.BREVO_API_KEY = save.k; if (save.s !== undefined) process.env.PI_SECRET = save.s } }
+const keepTips = (t, method = 'GET') => fetch(LBASE + '/api/property/keep-tips?t=' + encodeURIComponent(t), { method, headers: { 'x-real-ip': '10.20.1.' + Math.floor(Math.random() * 200) } })
+await t('Keep getting deck tips: opening the link shows one button and changes nothing', async () => {
+  calls.length = 0
+  await liveUnlock('20 Testmulti Ave', { email: 'implied.new@example.com', consent: false }, '10.20.1.4')
+  const tok = calls.find((x) => x.m === 'POST' && x.u === '/contacts').body.attributes.PI_OPTIN_TOKEN
+  calls.length = 0
+  const g = await keepTips(tok); const gh = await g.text()
+  assert.equal(g.status, 200); assert.match(gh, /Yes, keep me on the list/); assert.match(gh, /method="post"/); assert.match(gh, /noindex/); assert.doesNotMatch(gh, /implied\.new/)
+  await sleep(200); assert.equal(calls.length, 0, 'no Brevo call on open')
+})
+await t('Keep getting deck tips: the tap moves a 6-month contact to the express list (PI_CONSENT_AT), off the 6-month list; never unsubscribes', async () => {
+  const { makeOptinToken } = await liveProperty()
+  calls.length = 0
+  const r = await keepTips(makeOptinToken('implied.optin@example.com'), 'POST'); const h = await r.text()
+  assert.equal(r.status, 200); assert.match(h, /Thanks, you(&#39;|')re in/)
+  const u = calls.find((x) => x.m === 'PUT'); assert.ok(u)
+  assert.deepEqual(u.body.listIds, [42]); assert.deepEqual(u.body.unlinkListIds, [43]); assert.equal(u.body.emailBlacklisted, undefined)
+  assert.equal(u.body.attributes.PI_CONSENT, true); assert.match(u.body.attributes.PI_CONSENT_AT, /^\d{4}-\d{2}-\d{2}$/); assert.equal(u.body.attributes.PI_CONSENT_VERSION, 'pi-optin-link-2026-12-06')
+  // not on the 6-month list: added to the express list, no unlink
+  calls.length = 0; await keepTips(makeOptinToken('existing@example.com'), 'POST')
+  const u2 = calls.find((x) => x.m === 'PUT'); assert.deepEqual(u2.body.listIds, [42]); assert.equal(u2.body.unlinkListIds, undefined)
+})
+await t('Keep getting deck tips: blocklisted contacts are not changed; tampered or foreign tokens are refused', async () => {
+  const { makeOptinToken } = await liveProperty()
+  calls.length = 0
+  const b = await keepTips(makeOptinToken('blocked@example.com'), 'POST'); assert.match(await b.text(), /unsubscribed from all our emails/)
+  assert.ok(!calls.some((x) => x.m === 'PUT' || x.m === 'POST'), 'no write for blocklisted')
+  const good = makeOptinToken('existing@example.com'); const bad = good.slice(0, -3) + (good.endsWith('AAA') ? 'BBB' : 'AAA')
+  calls.length = 0
+  assert.equal((await keepTips(bad, 'POST')).status, 400); assert.equal((await keepTips('existing@example.com', 'POST')).status, 400)
+  const other = (await import(pathToFileURL(path.join(ROOT, 'server/property.mjs')).href + '?other-secret')).makeOptinToken('existing@example.com')
+  assert.equal((await keepTips(other, 'POST')).status, 400); assert.equal(calls.length, 0)
+})
+await t('6-month cleanup: removes only contacts past 6 months without express consent, from the 6-month list only; logs ids, not emails', async () => {
+  const { sixMonthsBefore } = await liveProperty()
+  assert.equal(sixMonthsBefore('2026-12-06'), '2026-06-06'); assert.equal(sixMonthsBefore('2026-08-31'), '2026-02-28'); assert.equal(sixMonthsBefore('2027-03-15'), '2026-09-15')
+  calls.length = 0
+  const out = await new Promise((res) => { let o = ''; const c = spawn('node', ['--input-type=module', '-e', `import(${JSON.stringify(pathToFileURL(path.join(ROOT, 'server/property.mjs')).href)}).then((m) => m.cleanupImplied('2026-12-06')).then((r) => console.log('RESULT', JSON.stringify(r)))`], { env: { ...process.env, PI_DB: path.join(ROOT, 'tests/property-insights/fixture.json.gz'), PI_REPORT_EMAIL: 'live', PI_BREVO_LIST_ID: '42', PI_IMPLIED_LIST_ID: '43', BREVO_API_KEY: 'xkeysib-test', BREVO_BASE: 'http://127.0.0.1:3998' } }); c.stdout.on('data', (d) => (o += d)); c.stderr.on('data', (d) => (o += d)); c.on('close', () => res(o)) })
+  const res = JSON.parse(out.split('RESULT ')[1]); assert.deepEqual(res.removed, [1, 5]); assert.equal(res.checked, 6)
+  const rm = calls.filter((x) => x.u.includes('/remove')); assert.equal(rm.length, 1); assert.equal(rm[0].u, '/contacts/lists/43/contacts/remove'); assert.deepEqual(rm[0].body, { ids: [1, 5] })
+  assert.ok(!calls.some((x) => x.u.includes('/lists/42') || x.m === 'PUT' || x.m === 'DELETE'), 'never touches the express list or contact status')
+  assert.match(out, /removed 2/); assert.doesNotMatch(out, /@example\.com/)
 })
 live.kill(); mock.close()
 

@@ -145,7 +145,7 @@
       '<label class="pi-consent"><input type="checkbox" name="consent" value="yes"><span>' + esc(CFG.consentText) + '</span></label>' +
       '<input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">' +
       '<button type="submit" class="ef-submit">Unlock my full report <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10m0 0L9 4m4 4l-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
-      '<p class="pi-small">You get your report whether or not you tick the box. Ticking it is optional and adds you to our occasional planning emails; unsubscribe anytime. Sent by Ottawa Deck Pro, 6930 Fallowfield Road, Ottawa, ON, ' + esc(CFG.phone) + '.</p>' +
+      '<p class="pi-small">By requesting your report, you agree Ottawa Deck Pro may email you about decks and outdoor projects for up to 6 months. Unsubscribe anytime. Sent by Ottawa Deck Pro, 6930 Fallowfield Road, Ottawa, ON, ' + esc(CFG.phone) + '. See our <a href="/privacy-policy" class="underline underline-offset-4">privacy policy</a>.</p>' +
       '<p class="form-status" role="status" aria-live="polite" data-pi-unlock-status></p></form></div></div>'
     resultsBox.innerHTML = html
     showResults()
