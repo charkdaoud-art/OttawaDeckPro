@@ -110,7 +110,7 @@ export function NewPost({ post }: { post: BlogPost }) {
           <div className="mt-8 divide-y divide-graphite/10 border-y border-graphite/10">{post.faqs.map(([q, a]) => <details key={q} className="group py-5"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[17px] font-semibold">{q}<span className="text-bronze-dark transition group-open:rotate-45">+</span></summary><p className="mt-3 text-[16px] leading-relaxed text-graphite/75">{inline(a)}</p></details>)}</div>
         </div></section>
       ) : null}
-      {/deck|railing|pool|backyard/i.test(post.keyword + ' ' + post.title) ? <PropertyInsightsPromo /> : null}
+      <PropertyInsightsPromo />
       <EstimateSection photo={PHOTOS.luxuryCovered} />
     </Document>
   )

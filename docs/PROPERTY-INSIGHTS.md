@@ -21,7 +21,7 @@ Not modified: `assets/site.js` (tracking, generate_lead, attribution, calculator
 
 ## Database
 
-Python ingests every City workbook (any year, any column spelling, header row found automatically, the combined Street Address layout from September 2024), the Gatineau/Cantley `.numbers` workbook and, only for months no City file covers, the owner supplements (currently superseded). Output is a gzipped JSON loaded into memory by the API (about 4.4 MB on disk, about 320 MB RAM; check the Railway plan memory). It lives in `/app/data`, outside the folder Caddy serves; tested 404 over HTTP. Add a year: drop the file in `data/property-insights/raw/`, run `python3 -I tools/property-insights/ingest.py` (needs pandas, openpyxl, xlrd, and numbers-parser for .numbers), commit the new `.json.gz`.
+Python ingests every City workbook (any year, any column spelling, header row found automatically, the combined Street Address layout from September 2024), the Gatineau/Cantley `.numbers` workbook only with `--include-quebec` (off for the Ottawa-only launch) and, only for months no City file covers, the owner supplements (currently superseded). Output is a gzipped JSON loaded into memory by the API (about 4.4 MB on disk, about 320 MB RAM; check the Railway plan memory). It lives in `/app/data`, outside the folder Caddy serves; tested 404 over HTTP. Add a year: drop the file in `data/property-insights/raw/`, run `python3 -I tools/property-insights/ingest.py` (needs pandas, openpyxl, xlrd, and numbers-parser for .numbers), commit the new `.json.gz`.
 
 No new npm dependencies. Python tools only run locally.
 
@@ -69,7 +69,7 @@ Channel links (all land on the same page): postcards `/d`; door hangers `/proper
 
 How to find out how old your deck is · How to check Ottawa building permit history · How long decks last in Ottawa · When to replace a pressure-treated deck · Signs your deck needs repairs · Signs your deck may need replacing · Deck resurfacing vs replacement · What to know about a deck when buying a home · How Ottawa winters affect decks · How much replacing an older deck costs · How to discover your property’s renovation history · Modernizing an existing backyard · Upgrading a poolside deck · Planning a backyard renovation · Composite vs PVC decking · Ottawa residential building permits explained. Every one links to Property Insights through `PropertyInsightsPromo`. Deck-related blog posts already get the promo automatically.
 
-Original research (aggregate only, `data/property-insights/aggregates.json`): deck permits by year and by former municipality, pool and addition trends, Ottawa vs Gatineau. Publish counts by broad area only, never addresses.
+Original research (aggregate only, `data/property-insights/aggregates.json`): deck permits by year and by former municipality, pool and addition trends, Ottawa only. Publish counts by broad area only, never addresses.
 
 ## Before production
 
@@ -82,10 +82,10 @@ Original research (aggregate only, `data/property-insights/aggregates.json`): de
 
 `assets/property-insights-plan.js`, all in the browser, no external services:
 - **Deck details from permits:** recorded square footage shown only on deck-only permits (40 to 1,500 sq ft, no other work on the permit), plus level (ground, upper, multi, rooftop), covered and yard, only from explicit words. 5,595 deck permits have at least one detail; 3,281 have a recorded area. No dimensions are written in any description, so none are shown.
-- **Sun and orientation:** solar positions for Ottawa or Gatineau on the equinoxes and solstices (sunrise, sunset, direction, daylight, noon sun height). Optional backyard direction (8 points, saved in the browser) gives the hours of sun on the yard side of the house, morning vs afternoon, a compass with summer and winter sun paths, and shade, seating and material advice. Geometry only, clearly labelled: no trees, buildings or rooflines.
+- **Sun and orientation:** solar positions for Ottawa on the equinoxes and solstices (sunrise, sunset, direction, daylight, noon sun height). Optional backyard direction (8 points, saved in the browser) gives the hours of sun on the yard side of the house, morning vs afternoon, a compass with summer and winter sun paths, and shade, seating and material advice. Geometry only, clearly labelled: no trees, buildings or rooflines.
 - **Lifespan and maintenance:** typical ranges per material, care, seasonal calendar, warning signs, repair vs resurface vs replace. Never a remaining-life prediction or safety certification.
 - **10 and 20 year cost of ownership:** build cost from pricing.json midpoints; staining, cleaning, repairs and an optional re-deck from `content/collections/ownership.json`. Every assumption is editable on the page and the result is labelled illustrative.
-- **Neighbourhood insights:** per former municipality or Gatineau sector, only for areas with 1,000+ properties and 30+ deck permits; years with fewer than 5 permits are hidden. Totals only.
+- **Neighbourhood insights:** per former municipality, only for areas with 1,000+ properties and 30+ deck permits; years with fewer than 5 permits are hidden. Totals only.
 - **Recommendations:** composite or PVC, resurfacing, multi-level, railings, lighting, privacy screens, covered living, poolside, outdoor kitchen, sauna and cold plunge, ranked by transparent rules from the report, condition check and sun answers, with real project photos.
 - **Checklist:** 9 steps with links (City of Ottawa deck permits page, Ontario One Call, our permit guide), ticks saved in the browser.
 - Everything is also in the printable PDF report.
@@ -99,5 +99,21 @@ Original research (aggregate only, `data/property-insights/aggregates.json`): de
 - True one-click PDF file and a PDF attached to the email: needs a PDF library on the server.
 - Saved reports (re-open without the link, account-free history): needs a small database.
 - Address autocomplete that never exposes the permit database: needs a paid address service.
-- Gatineau and Cantley permit rules in the checklist: needs confirmed municipal sources.
-- Missing Gatineau years: drop the files in `data/property-insights/raw/` and re-run the ingest. Ottawa January to June 2011 is not published by the City.
+- Launch is Ottawa only (July 2011 to October 2026; January to June 2011 is not published by the City). Gatineau and Cantley: re-run the ingest with `--include-quebec` once the missing years are available and the Quebec permit rules for the checklist are confirmed from municipal sources.
+
+## Production readiness checklist (Dec 6, 2026)
+
+Nothing below is done yet. Each step waits for the owner's go-ahead. Setting Railway variables redeploys production.
+
+1. **Railway variables** (set only after the deploy is approved):
+   - `PI_BREVO_LIST_ID=17` (Brevo list "ODP Property Insights")
+   - `PI_REPORT_EMAIL=live`
+   - `PI_SECRET`: a long random value generated and set only in Railway, never printed or committed
+   - `PI_FROM_EMAIL=hello@ottawadeckpro.ca`, `PI_FROM_NAME=Ottawa Deck Pro`, `PI_REPLY_TO=hello@ottawadeckpro.ca` (these are also the code defaults)
+   - Optional: `PI_LINK_EPOCH` (change it to revoke every private report link at once)
+2. **Owner approves `content/collections/ownership.json`** and sets `confirmed: true`. The production build refuses unconfirmed values by design.
+3. **Owner confirms no photo in `server/report-assets/` or the recommendation cards is from the 95 Bradford Street project.**
+4. **Brevo** (no changes needed): sender hello@ottawadeckpro.ca is active; domain ottawadeckpro.ca is authenticated (DKIM + DMARC via Cloudflare). Optional: rename the sender display name from "Ottawa deck pro" to "Ottawa Deck Pro" (the API already sends the correct name). PI attributes, including PI_LAST_SOURCE and PI_LAST_SOURCE_AT, exist on list 17.
+5. **Sump** reviews: Property Insights fires no generate_lead or Google Ads conversion (verified in QA); `window.ODP_PI_ANALYTICS` stays off.
+6. **Merge** `feature/property-insights` into `main` (Railway auto-deploys), then check `/api/health?check=1` shows the property database loaded, run one real lookup, unlock and PDF download, and resubmit the sitemap in Search Console.
+7. **Memory**: the API runs with `--max-old-space-size=320`. Expect about 170 MB at rest and about 310 MB under heavy PDF use (measured). No plan change needed.

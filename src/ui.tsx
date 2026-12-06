@@ -89,12 +89,12 @@ function Header() {
     <header className="site-header" data-header>
       <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-6 px-5 lg:h-[84px] lg:px-10">
         <a href={href('/')} aria-label="Ottawa Deck Pro home" className="shrink-0"><Logo /></a>
-        <nav aria-label="Main" className="hidden xl:block">
-          <ul className="flex items-center gap-0 text-[13.5px] font-semibold 2xl:gap-1 2xl:text-[14px]">
+        <nav aria-label="Main" className="hidden min-[1440px]:block">
+          <ul className="flex items-center gap-0 text-[13.5px] font-semibold">
             {NAV.map((n) => (
               <li key={n.label} className="nav-item">
                 <a href={href(n.href)} className="nav-link" aria-haspopup={n.items ? 'true' : undefined}>
-                  {n.label}{n.items ? <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" className="ml-1.5 opacity-60"><path d="M2 3.5l3 3 3-3" stroke="currentColor" strokeWidth="1.4" fill="none" /></svg> : null}
+                  {n.label}{(n as any).badge ? <span className="nav-new">{(n as any).badge}</span> : null}{n.items ? <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" className="ml-1.5 opacity-60"><path d="M2 3.5l3 3 3-3" stroke="currentColor" strokeWidth="1.4" fill="none" /></svg> : null}
                 </a>
                 {n.items ? (
                   <div className="mega">
@@ -113,9 +113,9 @@ function Header() {
           </ul>
         </nav>
         <div className="flex items-center gap-3">
-          <a href={BRAND.phoneHref} className="hidden whitespace-nowrap text-[14px] font-semibold lg:inline xl:hidden 2xl:inline" data-track="phone">{BRAND.phone}</a>
+          <a href={BRAND.phoneHref} className="hidden whitespace-nowrap text-[14px] font-semibold lg:inline min-[1440px]:hidden" data-track="phone">{BRAND.phone}</a>
           <Btn to="/contacts#estimate" className="hidden whitespace-nowrap sm:inline-flex">Get a free estimate</Btn>
-          <button className="menu-btn xl:hidden" aria-label="Open menu" aria-expanded="false" data-menu-open>
+          <button className="menu-btn min-[1440px]:hidden" aria-label="Open menu" aria-expanded="false" data-menu-open>
             <span /><span />
           </button>
         </div>
@@ -137,7 +137,7 @@ function Header() {
               {n.items.map((it) => <a key={it.label} href={href(it.href)} className="block py-2.5 text-[17px] text-ivory/75">{it.label}</a>)}
             </div>
           </details>
-        ) : <a key={n.label} href={href(n.href)} className="m-link">{n.label}</a>)}
+        ) : <a key={n.label} href={href(n.href)} className="m-link">{n.label}{(n as any).badge ? <span className="nav-new">{(n as any).badge}</span> : null}</a>)}
         <div className="mt-10 space-y-3">
           <Btn to="/contacts#estimate" className="w-full justify-center">Get a free estimate</Btn>
           <a href={BRAND.phoneHref} className="btn btn-ghost-light w-full justify-center" data-track="phone">Call {BRAND.phone}</a>

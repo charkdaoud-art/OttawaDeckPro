@@ -4,7 +4,7 @@
    assets/property-insights.js after a single-address lookup. The calculator and the estimate form are the site's
    existing components, unchanged. Property Insights analytics events are prepared but switched off (see the script). */
 import React from 'react'
-import { Document, Eyebrow, Btn, Arrow, Img, EstimateSection, FaqBlock, faqLd, Crumbs, crumbLd, Svg } from './ui'
+import { Document, Eyebrow, Btn, Arrow, Img, EstimateSection, FaqBlock, faqLd, CrumbsFooter, crumbLd, Svg } from './ui'
 import { PHOTOS, ORIGIN, BRAND } from './site'
 import { DeckCalculator, CalcIntro, PRELIM_NOTE } from './calculator'
 import { CTX, asset, imgSrc, href } from './lib'
@@ -15,25 +15,27 @@ import pricingJson from '../content/collections/pricing.json'
 const MAT_NOTE: Record<string, string> = { pt: 'Lowest upfront cost. Needs regular staining or sealing.', cedar: 'Natural wood look. Needs regular finishing.', composite: 'No staining or sealing. Capped boards resist fading and stains.', pvc: 'All-synthetic boards. Lightest and most moisture resistant.' }
 const MATS = (pricingJson as any).materials.map((m: any) => ({ label: m.label, low: m.low, high: m.high, plus: m.plus, note: MAT_NOTE[m.id] || '' }))
 import ownershipJson from '../content/collections/ownership.json'
+import guidanceJson from '../content/collections/pi-guidance.json'
 const PLAN_CFG = { ownership: ownershipJson, prices: Object.fromEntries((pricingJson as any).materials.map((m: any) => [m.id, { low: m.low, high: m.high }])) }
 // recommendation photos: real Ottawa Deck Pro projects
 const SAUNA = { file: 'outdoor-sauna-cold-plunge-deck-ottawa.webp', alt: 'Cedar glass-front sauna and cold plunge on a composite deck under a louvred aluminum pergola' }
 const REC_PHOTOS = () => Object.fromEntries(Object.entries({ composite: PHOTOS.glassGrey, resurface: PHOTOS.after1, multilevel: PHOTOS.multiLevel, railings: PHOTOS.whiteRailRaised, lighting: PHOTOS.riserLights, privacy: PHOTOS.privacyDeck, covered: PHOTOS.litScreenPorch, pool: PHOTOS.pool, kitchen: PHOTOS.screenBbq, wellness: SAUNA }).map(([k, p]) => [k, { src: imgSrc(p.file), alt: p.alt }]))
 const RATING = (settingsJson as any).googleRating as { value: string; count: string }
 const CONSENT_TEXT = 'Yes, send me occasional deck planning tips, project ideas and offers from Ottawa Deck Pro by email. I can unsubscribe at any time.' // same wording as server/property.mjs (CONSENT_VERSION pi-consent-2026-12-06)
-export const PI_LICENCE = 'Contains information licensed under the Open Government Licence – City of Ottawa.' // City of Ottawa Open Data licence 2.0 attribution statement, as published
+export const PI_LICENCE = 'Contains information licensed under the Open Government Licence – City of Ottawa.'
+export const PI_LICENCE_URL = 'https://www.ottawa.ca/opendata' // City page with the Open Data Licence version 2.0 text // City of Ottawa Open Data licence 2.0 attribution statement, as published
 
 export const PI_FAQ: [string, string][] = [
   ['How do I find out how old my deck is?', 'A deck permit is one of the best clues. Enter your address above to see when a deck permit was issued for your property, if one is on record. The permit year is when the City approved the work, so the deck itself was usually built in the same season or soon after. If the deck has been rebuilt since, or was built without a permit, the record will not tell the whole story. Previous owners, home inspection reports and the materials themselves can fill the gaps.'],
   ['Does a permit record mean the work was completed?', 'No. A permit is issued before construction starts. The records show that the City issued a permit for a project at that address, not that the work was finished, inspected or built exactly as described. That is why we call them recorded permit events.'],
   ['Why can’t I find any records for my address?', 'Records may be missing for many reasons: the work happened before 2011 or in a year we do not have yet, it was filed under a different address format or unit number, or it did not need a permit. In Ottawa, a low ground-level deck often does not need a building permit at all. No record does not mean no improvements were ever made. You can still use the condition check, the cost calculator and the free report.'],
-  ['Which years and areas do the records cover?', 'Ottawa: City of Ottawa building permit data from July 2011 to October 2026 (the City does not publish January to June 2011). Gatineau: residential permits from 2006 to 2016, plus selected months of 2019 to 2022 and 2025. Cantley: selected months of 2026. We add new years as they are published.'],
+  ['Which years and areas do the records cover?', 'Ottawa only for now: City of Ottawa building permit records from July 2011 to October 2026. The City does not publish January to June 2011, so that period is missing. Gatineau and the Outaouais may be added later. We add new months as the City publishes them.'],
   ['Why do you ask for my email?', 'You can see how many records we found for your address right away. To unlock the full personalized report, we ask for your first name and email: your results open on the page and we email you a copy to keep, with a private link that works for 30 days. Marketing emails are a separate choice, off by default, and you can unsubscribe at any time. The lookup itself does not save your address.'],
   ['When should I replace my deck instead of repairing it?', 'It depends on the structure, not just the boards. Soft or rotting framing, loose railings, unstable stairs, sagging or movement are signs to have the deck professionally assessed. If the frame and footings are sound, new boards and railings (resurfacing) can be an option. If they are not, or you want a different size or layout, replacement usually makes more sense. Our condition check gives you a preliminary recommendation in about a minute.'],
   ['Do I need a permit to replace my deck in Ottawa?', 'It depends mainly on how high the deck is above the ground and whether it is attached to the house. Our guide to [deck permits in Ottawa](/post/deck-permit-ottawa) explains the rules in plain English. We handle permits for the projects we build.'],
 ]
 
-const TRUST = ['Free property insights', 'No obligation', 'Based on publicly available City of Ottawa building permit records', 'Personalized outdoor living recommendations', 'Locally owned and family operated', 'Now including Gatineau and Cantley']
+const TRUST = ['Free property insights', 'No obligation', 'Based on publicly available City of Ottawa building permit records', 'Personalized outdoor living recommendations', 'Locally owned and family operated']
 
 const Q = ({ name, label, opts, hint }: { name: string; label: string; opts: [string, string][]; hint?: string }) => (
   <fieldset className="pi-q" data-q={name}>
@@ -66,8 +68,7 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
         <div className="absolute inset-0 -z-10"><Img photo={PHOTOS.aerialDeck} eager className="h-full w-full object-cover opacity-45" /></div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-charcoal/80 via-charcoal/70 to-charcoal" />
         <div className="mx-auto max-w-[1440px] px-5 pb-14 pt-32 lg:px-10 lg:pb-20 lg:pt-40">
-          <Crumbs trail={trail} />
-          <div className="mt-6 grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-end">
+          <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-end">
             <div className="reveal">
               <p className="eyebrow text-bronze-light">Property Insights</p>
               <h1 className="mt-4 font-display text-[clamp(2.4rem,6vw,5rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">What does your property’s history reveal?</h1>
@@ -127,7 +128,7 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
             <h2 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-bold leading-tight tracking-tight">How is your deck holding up?</h2>
             <p className="mt-5 text-[16.5px] leading-relaxed text-graphite/75">Works with or without a permit record. Ten quick questions, and you get a preliminary recommendation based on clear rules: maintenance, repairs, resurfacing, replacement or a new deck.</p>
             <div className="mt-7 overflow-hidden rounded-[22px]"><Img photo={PHOTOS.beforeStorey} className="aspect-[4/3] w-full object-cover" sizes="(min-width:1024px) 34vw, 100vw" /></div>
-            <p className="mt-3 text-[13px] text-graphite/55">A weathered second-storey deck before our crew rebuilt it.</p>
+            <p className="mt-3 text-[13px] text-graphite/70">A weathered second-storey deck before our crew rebuilt it.</p>
           </div>
           <form className="pi-assess" data-pi-assess noValidate>
             <div className="pi-assess-bar" aria-hidden="true"><span data-pi-assess-bar /></div>
@@ -164,7 +165,7 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
       {/* PLANNING TOOLKIT (assets/property-insights-plan.js): works with or without a permit record */}
       <section id="pi-plan" className="bg-white">
         <div className="mx-auto max-w-[1180px] px-5 py-14 lg:px-10 lg:py-20">
-          <div className="max-w-2xl"><Eyebrow>Plan your backyard</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-bold leading-tight tracking-tight">Sun, upkeep and the real cost of ownership.</h2><p className="mt-4 text-[16.5px] leading-relaxed text-graphite/70">Calculated for Ottawa and Gatineau, personalized with your answers. Open any section.</p></div>
+          <div className="max-w-2xl"><Eyebrow>Plan your backyard</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-bold leading-tight tracking-tight">Sun, upkeep and the real cost of ownership.</h2><p className="mt-4 text-[16.5px] leading-relaxed text-graphite/70">Calculated for Ottawa, personalized with your answers. Open any section.</p></div>
           <div className="pi-xs mt-8">
             <details className="pi-x" open><summary><span>Sun and orientation</span><small>Sunrise, sunset and how much sun reaches your yard side in each season</small></summary><div data-pi-plan="sun" /></details>
             <details className="pi-x" id="pi-plan-care"><summary><span>Lifespan and maintenance</span><small>Typical ranges, a seasonal calendar and warning signs</small></summary><div data-pi-plan="care" /></details>
@@ -239,7 +240,7 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
           <div className="mt-14 grid gap-4 sm:grid-cols-3">
             {[PHOTOS.after1, PHOTOS.storeyEnclosure, PHOTOS.afterCovered].map((p) => <div key={p.file} className="overflow-hidden rounded-[20px]"><Img photo={p} className="aspect-[4/3] w-full object-cover" sizes="(min-width:640px) 33vw, 100vw" /></div>)}
           </div>
-          <p className="mt-3 text-center text-[13px] text-graphite/55">Recent Ottawa Deck Pro projects. <a href={href('/gallery')} className="underline underline-offset-4">See more of our work</a></p>
+          <p className="mt-3 text-center text-[13px] text-graphite/70">Recent Ottawa Deck Pro projects. <a href={href('/gallery')} className="underline underline-offset-4">See more of our work</a></p>
         </div>
       </section>
 
@@ -258,12 +259,13 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
 
       <section className="bg-charcoal text-ivory/55">
         <div className="mx-auto max-w-[1180px] px-5 pb-10 pt-2 text-[12.5px] leading-relaxed lg:px-10">
-          <p>{PI_LICENCE} Source: <a href="https://www.ottawa.ca/opendata" className="underline underline-offset-4" rel="noopener">City of Ottawa Open Data</a>, building permits issued July 2011 to October 2026. Gatineau and Cantley: permit lists published by the Ville de Gatineau and the Municipalité de Cantley. Records may be incomplete and are shown for information only. They are not a property inspection, title search or legal record. Ottawa Deck Pro is not affiliated with the City of Ottawa or any municipality. This is not an official municipal document. {PRELIM_NOTE}</p>
+          <p>{PI_LICENCE} <a href={PI_LICENCE_URL} className="underline underline-offset-4" rel="noopener">City of Ottawa Open Data Licence (version 2.0)</a>. Source: City of Ottawa building permits issued July 2011 to October 2026 (January to June 2011 is not published by the City). Ottawa only for now; Gatineau and the Outaouais may be added later. Records may be incomplete and are shown for information only. A permit record is not proof the work was built. This is not an official City of Ottawa document, a property inspection, a title search or a legal record. Ottawa Deck Pro is not affiliated with the City of Ottawa. {PRELIM_NOTE}</p>
         </div>
       </section>
 
+      <CrumbsFooter trail={trail} />
       {CTX.preview && demo ? <script type="application/json" id="pi-demo" dangerouslySetInnerHTML={{ __html: JSON.stringify(demo).replace(/</g, '\\u003c') }} /> : null}
-      <script dangerouslySetInnerHTML={{ __html: `window.ODP_PI=${JSON.stringify({ rating: `${RATING.value} from ${RATING.count} Google reviews`, phone: BRAND.phone, phoneHref: BRAND.phoneHref, consentText: CONSENT_TEXT, preview: CTX.preview, links: { decks: href('/decks') }, photos: PI_PHOTOS(), toolUrl: ORIGIN + PI_PATH, logo: imgSrc('ottawa-deck-pro-logo.png'), coverPhoto: imgSrc(PHOTOS.luxuryCovered.file), qr: imgSrc('property-insights-qr-ottawa-deck-pro.png'), reportPhotos: [PHOTOS.frameStairs, PHOTOS.storeyEnclosure, PHOTOS.screenBbq].map((p) => imgSrc(p.file)), materials: MATS, prelim: PRELIM_NOTE, licence: PI_LICENCE, plan: PLAN_CFG, geo: { ON: { lat: 45.4215, lon: -75.6972, name: 'Ottawa' }, QC: { lat: 45.4765, lon: -75.7013, name: 'Gatineau' } }, recPhotos: REC_PHOTOS(), links: { decks: href('/decks'), '/decks': href('/decks'), '/railings': href('/railings'), '/backyard-makeover': href('/backyard-makeover'), '/wellness': href('/wellness'), '/gallery': href('/gallery'), '/post/deck-permit-ottawa': href('/post/deck-permit-ottawa') } })};` }} />
+      <script dangerouslySetInnerHTML={{ __html: `window.ODP_PI=${JSON.stringify({ rating: `${RATING.value} from ${RATING.count} Google reviews`, phone: BRAND.phone, phoneHref: BRAND.phoneHref, consentText: CONSENT_TEXT, preview: CTX.preview, links: { decks: href('/decks') }, photos: PI_PHOTOS(), toolUrl: ORIGIN + PI_PATH, logo: imgSrc('ottawa-deck-pro-logo.png'), coverPhoto: imgSrc(PHOTOS.luxuryCovered.file), qr: imgSrc('property-insights-qr-ottawa-deck-pro.png'), reportPhotos: [PHOTOS.frameStairs, PHOTOS.storeyEnclosure, PHOTOS.screenBbq].map((p) => imgSrc(p.file)), materials: MATS, prelim: PRELIM_NOTE, licence: PI_LICENCE, licenceUrl: PI_LICENCE_URL, guidance: guidanceJson, plan: PLAN_CFG, geo: { ON: { lat: 45.4215, lon: -75.6972, name: 'Ottawa' } }, recPhotos: REC_PHOTOS(), links: { decks: href('/decks'), '/decks': href('/decks'), '/railings': href('/railings'), '/backyard-makeover': href('/backyard-makeover'), '/wellness': href('/wellness'), '/gallery': href('/gallery'), '/post/deck-permit-ottawa': href('/post/deck-permit-ottawa') } })};` }} />
       <script src={asset('assets/property-insights-plan.js')} defer />
       <script src={asset('assets/property-insights.js')} defer />
     </Document>
@@ -273,26 +275,32 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
 /** Homepage, service page and blog promo for the tool: one component, used in several places. */
 export function PropertyInsightsPromo({ variant = 'band', dark = false }: { variant?: 'band' | 'card' | 'inline' | 'lookup'; dark?: boolean }) {
   if (variant === 'lookup') return (
-    <section className="pi-home relative isolate overflow-hidden bg-charcoal text-ivory">
-      <div className="absolute inset-0 -z-10"><Img photo={PHOTOS.aerialDeck} className="h-full w-full object-cover opacity-35" /></div>
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-charcoal via-charcoal/85 to-charcoal/40" />
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-14 lg:grid-cols-[1fr_0.9fr] lg:items-center lg:px-10 lg:py-20">
+    <section className="pi-home relative isolate overflow-hidden bg-charcoal text-ivory" aria-labelledby="pi-home-h">
+      <div className="absolute inset-0 -z-10"><Img photo={PHOTOS.aerialDeck} className="h-full w-full object-cover opacity-30" /></div>
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-charcoal via-charcoal/90 to-charcoal/50" />
+      <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:px-10 lg:py-24">
         <div className="reveal">
-          <p className="eyebrow text-bronze-light">Free tool · Property Insights</p>
-          <h2 className="mt-4 font-display text-[clamp(2.2rem,5vw,4rem)] font-extrabold leading-[1] tracking-[-0.03em]">How old is your deck?</h2>
-          <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-ivory/75">Discover your property’s recorded improvement history, assess your deck and explore what replacing it could cost today.</p>
+          <p className="eyebrow text-bronze-light">Free tool · Property Insights <span className="nav-new">New</span></p>
+          <h2 id="pi-home-h" className="mt-4 font-display text-[clamp(2.4rem,5.4vw,4.6rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">How Old Is Your Deck?</h2>
+          <p className="mt-5 max-w-xl text-[17.5px] leading-relaxed text-ivory/75">Discover your property’s recorded improvement history, assess your deck and explore what replacing it could cost today. Free for Ottawa homeowners.</p>
+          <ul className="pi-home-pts mt-6">{['When your deck permit was issued', 'Your home’s recorded improvement timeline', 'Condition check, costs and a branded PDF report'].map((t) => <li key={t}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>{t}</li>)}</ul>
+          <form className="pi-home-form mt-8" action={href(PI_PATH)} data-pi-home>
+            <label className="pi-field"><span>Your Ottawa street address</span><span className="pi-input"><Svg k="pin" /><input data-pi-street type="text" required autoComplete="street-address" placeholder="e.g. 123 Maple Crescent" maxLength={120} aria-label="Your Ottawa street address" /></span></label>
+            <button type="submit" className="ef-submit">Get My Free Property Report <Arrow /></button>
+            <p className="mt-3 text-center text-[12.5px] text-graphite/70">Free. You see what’s on record first; your name and email unlock the full report.</p>
+          </form>
         </div>
-        <form className="pi-home-form reveal" action={href(PI_PATH)} data-pi-home>
-          <label className="pi-field"><span>Your street address</span><span className="pi-input"><Svg k="pin" /><input data-pi-street type="text" required autoComplete="street-address" placeholder="e.g. 123 Maple Crescent" maxLength={120} aria-label="Your street address" /></span></label>
-          <button type="submit" className="ef-submit">Discover my property <Arrow /></button>
-          <p className="mt-3 text-center text-[12.5px] text-graphite/55">Free. Your full report is unlocked with your name and email.</p>
-        </form>
+        <div className="pi-home-viz reveal" aria-hidden="true">
+          <p className="pi-promo-ex pi-promo-ex-d">Example report</p>
+          <div className="pi-hv-deck"><b>14</b><span>years since<br />the deck permit</span></div>
+          <div className="pi-hv-tl">
+            {[['2026', 'Your report'], ['2019', 'Swimming pool enclosure permit'], ['2016', 'Basement renovation permit'], ['2012', 'Deck construction permit (rear yard)']].map(([y, t], i) => <div key={y} className={i === 0 ? 'on' : ''}><span>{y}</span><i>{t}</i></div>)}
+          </div>
+          <div className="pi-hv-chips"><span>Condition check</span><span>10 and 20 year costs</span><span>PDF report</span></div>
+        </div>
       </div>
       <script dangerouslySetInnerHTML={{ __html: `(function(){var f=document.querySelector('[data-pi-home]');if(!f)return;f.addEventListener('submit',function(e){e.preventDefault();var v=f.querySelector('[data-pi-street]').value.trim();try{sessionStorage.setItem('pi_address',v)}catch(x){}location.href=f.getAttribute('action')})})();` }} />
     </section>
-  )
-  if (variant === 'inline') return (
-    <p className={`pi-inline ${dark ? 'text-ivory/75' : 'text-graphite/75'}`}><b className={dark ? 'text-ivory' : 'text-graphite'}>How old is your deck?</b> Look up your home’s recorded permit history with our free <a href={href(PI_PATH)} className="underline decoration-bronze underline-offset-4">Property Insights</a> tool.</p>
   )
   const inner = (
     <div className={`pi-promo reveal ${dark ? 'pi-promo-dark' : ''}`}>

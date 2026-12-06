@@ -1,0 +1,39 @@
+{
+  "note": "Property Insights guidance text shared by the web page (assets/property-insights-plan.js) and the PDF (server/pdf.mjs). General guidance only: never a structural certification or a remaining-life prediction.",
+  "care": {
+    "pt": ["Clean and re-seal or stain on schedule, usually every couple of years in our climate.", "Replace split or cupped boards and reset raised nails or screws.", "Watch for soft wood around posts, stairs and the ledger board."],
+    "cedar": ["Clean and refinish regularly to keep the colour and protect the wood.", "Check for soft spots, splits and loose fasteners each spring.", "Keep planters and rugs off the boards so they can dry."],
+    "composite": ["Wash with soap and water or a cleaner your board maker approves. No staining or sealing.", "Keep gaps clear of leaves so water drains.", "The frame underneath is usually wood: inspect posts, joists and connections like any deck."],
+    "pvc": ["Wash with soap and water. No staining or sealing.", "Keep gaps clear so water drains.", "Inspect the frame, posts and connections underneath every year."]
+  },
+  "calendar": [
+    ["Spring", "Walk the deck: boards, railings, stairs, posts and the connection to the house. Clean the surface. Re-seal wood if it is due."],
+    ["Summer", "Sweep often, rinse spills from food and planters, move rugs and pots now and then so the boards dry evenly."],
+    ["Fall", "Clear leaves from boards and gaps, check downspouts and drip edges that drain onto the deck, store or cover furniture."],
+    ["Winter", "Use a plastic shovel, push along the boards, and use only the ice melt your decking maker allows. Keep stairs clear and lit."]
+  ],
+  "warn": ["Soft or spongy boards, especially near posts, stairs and the house", "Railings or stairs that move when pushed", "Sagging, bouncing or a deck that slopes more than it used to", "Rust on hangers, bolts or connectors", "Cracks or rot at the ledger board where the deck meets the house", "Posts that lean or have heaved with frost"],
+  "recs": {
+    "composite": ["Composite or PVC decking", "No staining or sealing, and capped boards resist fading and stains. A popular upgrade when wood boards are worn out.", "/decks"],
+    "resurface": ["Deck resurfacing", "New boards, stairs and railings on a sound frame. The structure must pass a professional check first.", "/decks"],
+    "multilevel": ["Multi-level deck", "Separate levels for dining and lounging, and a gentler step down to the yard from a higher door.", "/decks"],
+    "railings": ["Aluminum or glass railings", "Low-maintenance aluminum pickets or glass panels that keep the view open.", "/railings"],
+    "lighting": ["Integrated lighting", "Low-voltage plug-in step and post lights make stairs safer and add evening hours.", "/decks"],
+    "privacy": ["Privacy screens", "Aluminum or composite screens for privacy from neighbours and shelter from low sun.", "/decks"],
+    "covered": ["Covered outdoor living", "A roof, pergola or screened porch for shade, rain cover and a longer season.", "/backyard-makeover"],
+    "pool": ["Poolside decking", "Slip-conscious composite around the pool, with privacy screens and a lounge area.", "/decks"],
+    "kitchen": ["Outdoor kitchen and BBQ area", "A dedicated cooking and dining zone, ideally near the door and out of the main walkway.", "/backyard-makeover"],
+    "wellness": ["Sauna and cold plunge", "A custom outdoor wellness corner built into the deck.", "/wellness"]
+  },
+  "checklist": [
+    ["assess", "Assess your existing deck", "Check boards, railings, stairs, posts and the connection to the house."],
+    ["budget", "Set a budget range", "Use our calculator for a preliminary range, then add room for lighting, privacy screens or a cover."],
+    ["materials", "Choose a material", "Compare upfront cost against upkeep over 10 to 20 years."],
+    ["design", "Explore design options", "Size, levels, stairs, railings, lighting and how you will use the space."],
+    ["permits", "Confirm permit requirements", "In Ottawa, height above ground and whether the deck is attached decide if you need a permit.", "https://ottawa.ca/en/planning-development-and-construction/building-and-renovating/do-i-need-building-permit/decks", "City of Ottawa: decks"],
+    ["locates", "Call before you dig", "Footings need underground utility locates before digging. Your contractor usually arranges this.", "https://www.ontarioonecall.ca/", "Ontario One Call"],
+    ["pro", "Get a professional assessment", "An on-site look at the frame, footings and connections tells you whether to repair, resurface or replace."],
+    ["timeline", "Plan your timeline", "Design and permits take time before a spring or summer build. Planning over the winter keeps your preferred start date open."],
+    ["estimate", "Request your complimentary estimate", "Measurements, a detailed estimate, a 2D layout and 3D renderings.", "https://www.ottawadeckpro.ca/property-insights#estimate", "ottawadeckpro.ca"]
+  ]
+}

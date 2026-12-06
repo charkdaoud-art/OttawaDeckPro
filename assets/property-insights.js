@@ -87,7 +87,7 @@
       if (b.match === 'needs_unit') { setStatus('This address has several units. Add your unit number under “Add a unit number or postal code” and search again.', true); var m = $('.pi-more', form); if (m) m.open = true; form.unit.focus(); return }
       if (b.match === 'ambiguous') { setStatus(b.needsCity ? 'That street name exists in more than one area. Add the area after a comma, for example “12 Rue Principale, Aylmer”, and search again.' : 'More than one street matches. Add the street type (Street, Avenue, Crescent…) or your postal code and search again.', true); var m2 = $('.pi-more', form); if (m2) m2.open = true; return }
       state.query = q
-      if (b.match === 'none') { state.result = null; setStatus(''); renderNone(b, q); track('property_lookup_no_match'); return }
+      if (b.match === 'none' || b.match === 'outside') { state.result = null; setStatus(''); renderNone(b, q); track('property_lookup_no_match', { outside: b.match === 'outside' ? 'yes' : 'no' }); return }
       setStatus('')
       state.teaser = b
       renderTeaser(b)
@@ -193,7 +193,7 @@
       (link ? '<details class="pi-private"><summary class="btn btn-outline">Share my report privately</summary><div class="pi-private-box"><p>Send your private report link to someone you choose. It works for 30 days and anyone with the link can see this report.</p><div class="pi-private-row">' +
         who.map(function (w) { return '<a data-pi-private="' + w[0] + '" href="mailto:?subject=' + encodeURIComponent('My Ottawa Deck Pro property report') + '&body=' + encodeURIComponent('Here is the property and deck report I got from Ottawa Deck Pro (private link, expires in 30 days):\n\n' + link) + '">' + esc(w[1]) + '</a>' }).join('') +
         '<button type="button" data-pi-private="copy" data-pi-copy="' + esc(link) + '">Copy private link</button>' + (navigator.share ? '<button type="button" data-pi-private="native" data-pi-native-link="' + esc(link) + '">More…</button>' : '') + '</div></div></details>' : '') +
-      '</div><p class="pi-small">Download PDF opens your browser’s print window: choose “Save as PDF”.</p></div>'
+      '</div><p class="pi-small">Download PDF creates your branded report as a file. Print report uses your browser.</p></div>'
   }
 
   function renderResult(b, opts) {
@@ -244,8 +244,9 @@
     showPrefill()
   }
   function renderNone(b, q) {
-    var html = '<div class="pi-none reveal in"><p class="eyebrow text-bronze-dark">Your property</p><h2 class="pi-addr">No matching permit records were found for this address.</h2>' +
-      '<p>This does not mean the property has never had improvements. Records may be incomplete or unavailable, filed under a different address format, or outside the years we cover. In Ottawa, many low ground-level decks do not need a permit at all.</p>' +
+    var outside = b.match === 'outside'
+    var html = '<div class="pi-none reveal in"><p class="eyebrow text-bronze-dark">Your property</p><h2 class="pi-addr">' + (outside ? 'Property Insights covers Ottawa only for now.' : 'No matching permit records were found for this address.') + '</h2>' +
+      (outside ? '<p>Our records come from City of Ottawa building permits. Gatineau and the Outaouais may be added later. You can still check your deck’s condition, price a new deck and get the free planning guide below.</p>' : '<p>This does not mean the property has never had improvements. Records may be incomplete or unavailable, filed under a different address format, or outside the years we cover (July 2011 to October 2026). In Ottawa, many low ground-level decks do not need a permit at all.</p>') +
       '<p class="pi-cov">' + esc(coverageNote(b.coverage)) + '</p>' +
       '<div class="pi-none-age"><label for="pi-manual-age"><b>Know roughly how old your deck is?</b></label><select id="pi-manual-age" class="pi-select"><option value="">Choose an age</option><option value="0-5">Under 5 years</option><option value="5-10">5 to 10 years</option><option value="10-15">10 to 15 years</option><option value="15-20">15 to 20 years</option><option value="20+">Over 20 years</option><option value="none">I don’t have a deck</option></select></div>' +
       '<div class="pi-none-grid">' +
@@ -254,6 +255,7 @@
       '<a href="#pi-cost" class="pi-none-card"><b>Use the deck cost calculator</b><span>Preliminary pricing in seconds.</span></a>' +
       '<a href="#report" class="pi-none-card"><b>Get the free planning report</b><span>Your answers and pricing, by email.</span></a>' +
       '<a href="#estimate" class="pi-none-card on" data-pi-est><b>Request a free estimate</b><span>We reply within 24 hours.</span></a></div>' +
+      '<p class="pi-guide-dl"><button type="button" class="btn btn-dark" data-pi-pdf>Download the free planning guide (PDF)</button></p>' +
       '<p class="pi-tryagain">Typo? <button type="button" data-pi-new>Search again</button> with the street type or your postal code.</p></div>'
     resultsBox.innerHTML = html
     showResults()
@@ -270,11 +272,28 @@
     resultsSec.focus({ preventScroll: true })
     resultsSec.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
-  function doPrint(kind) { d.documentElement.classList.add('pi-printing'); buildPrint(); track(kind === 'pdf' ? 'property_pdf_download' : 'property_report_print'); setTimeout(function () { window.print(); setTimeout(function () { d.documentElement.classList.remove('pi-printing') }, 800) }, 60) }
+  function doPrint(kind) { d.documentElement.classList.add('pi-printing'); buildPrint(); track('property_report_print'); setTimeout(function () { window.print(); setTimeout(function () { d.documentElement.classList.remove('pi-printing') }, 800) }, 60) }
+  // real one-click PDF, generated on the server (server/pdf.mjs). The preview demo has no server, so it falls back to printing.
+  function downloadPdf(btn) {
+    track('property_pdf_download', { with_report: state.reportLink ? 'yes' : 'no' })
+    if (demo) { doPrint('print'); return }
+    var label = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing your PDF…'
+    var a = state.assessment, c = state.calcTouched ? calcSnap() : null, extra = window.PIPlan ? window.PIPlan.pdfInputs() : {}
+    var body = Object.assign({ r: state.reportLink || '', first: state.contact ? state.contact.first : '', assessment: a ? { result: a.result, hazard: a.hazard, material: a.material, reasons: a.reasons } : null, calc: c && c.price ? { price: c.price, selections: c.selections } : null }, extra)
+    fetch('/api/property/pdf', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (res) {
+      if (!res.ok) return res.json().then(function (j) { throw new Error(j.error || 'failed') })
+      return res.blob()
+    }).then(function (blob) {
+      var url = URL.createObjectURL(blob), link = d.createElement('a')
+      link.href = url; link.download = 'Ottawa-Deck-Pro-Property-Report.pdf'; d.body.appendChild(link); link.click(); link.remove()
+      setTimeout(function () { URL.revokeObjectURL(url) }, 4000)
+      btn.disabled = false; btn.textContent = label
+    }).catch(function (e) { btn.disabled = false; btn.textContent = label; var m = e.message && e.message !== 'failed' ? e.message : 'We could not create your PDF just now. Please try Print report instead.'; var sp = btn.parentNode.querySelector('.pi-pdf-err'); if (!sp) { sp = d.createElement('span'); sp.className = 'pi-pdf-err'; sp.setAttribute('role', 'alert'); btn.insertAdjacentElement('afterend', sp) } sp.textContent = m })
+  }
   function copy(text, el) { var done = function () { var o = el.textContent; el.textContent = 'Copied'; setTimeout(function () { el.textContent = o }, 1600) }; if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { prompt('Copy this link', text) }); else prompt('Copy this link', text) }
   function bindResultButtons() {
     $$('[data-pi-print]', resultsBox).forEach(function (b) { b.addEventListener('click', function () { doPrint('print') }) })
-    $$('[data-pi-pdf]', resultsBox).forEach(function (b) { b.addEventListener('click', function () { doPrint('pdf') }) })
+    $$('[data-pi-pdf]', resultsBox).forEach(function (b) { b.addEventListener('click', function () { downloadPdf(b) }) })
     $$('[data-pi-new]', resultsBox).forEach(function (b) { b.addEventListener('click', function () { form.scrollIntoView({ behavior: 'smooth' }); setTimeout(function () { form.street.focus(); form.street.select() }, 400) }) })
     $$('[data-pi-copy]', resultsBox).forEach(function (b) { b.addEventListener('click', function () { copy(b.getAttribute('data-pi-copy'), b) }) })
     $$('[data-pi-share]', resultsBox).forEach(function (b) { b.addEventListener('click', function () { track('property_tool_share', { channel: b.getAttribute('data-pi-share') }) }) })
@@ -315,7 +334,7 @@
       page('<h2>Recommended next steps</h2><ol class="pr-steps"><li><b>Plan your investment.</b> Instant online pricing, or a quick call with our team.</li><li><b>Meet your deck experts.</b> A complimentary visit to measure and talk through ideas.</li><li><b>Visualize your project.</b> A detailed estimate, a 2D layout and realistic 3D renderings.</li><li><b>Bring it to life.</b> Approve your proposal and our crew builds it.</li></ol>' +
         '<div class="pr-cta"><div><p class="pr-big"><b>Your complimentary estimate</b></p><p>Call or text ' + esc(CFG.phone) + ', email hello@ottawadeckpro.ca or scan the code to start planning at ottawadeckpro.ca/property-insights.</p><p>Ottawa Deck Pro, 6930 Fallowfield Road, Ottawa, ON</p></div><img src="' + esc(CFG.qr) + '" alt="QR code to ottawadeckpro.ca/property-insights"></div>' +
         '<div class="pr-photos">' + (CFG.reportPhotos || []).map(function (p) { return '<img src="' + esc(p) + '" alt="">' }).join('') + '</div>' +
-        '<p class="pr-legal">' + esc(CFG.licence) + ' Gatineau and Cantley information comes from published municipal permit lists. Permit records may be incomplete and are shown for information only. This report is not an official City of Ottawa or municipal document, a property inspection, a structural assessment, a certification or a title search. Pricing is preliminary and subject to site conditions, design, structural requirements and final scope.</p>')
+        '<p class="pr-legal">' + esc(CFG.licence) + ' Ottawa only; Gatineau and the Outaouais may be added later. Permit records may be incomplete and are shown for information only. This report is not an official City of Ottawa or municipal document, a property inspection, a structural assessment, a certification or a title search. Pricing is preliminary and subject to site conditions, design, structural requirements and final scope.</p>')
   }
 
   function titleCase(s) { return String(s || '').toLowerCase().replace(/\b([a-z])/g, function (m) { return m.toUpperCase() }).replace(/\bUnit\b/, 'unit').replace(/\b(St|Ave|Dr|Rd|Cres|Crt|Cir|Pl|Terr|Blvd|Priv|Hts|Pky|Sq|Pk) ?(N|S|E|W)?$/i, function (m) { return m }).replace(/\b([NSEW])$/, function (m) { return m.toUpperCase() }) }

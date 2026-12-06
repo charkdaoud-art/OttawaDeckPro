@@ -1,6 +1,6 @@
 /* Property Insights planning toolkit (loaded before property-insights.js on /property-insights only).
    Everything here runs in the browser from data already on the page: no external APIs, no paid services, no tracking.
-   - Sun and orientation: solar positions calculated for Ottawa or Gatineau. Geometry only: trees, buildings and fences are not known.
+   - Sun and orientation: solar positions calculated for Ottawa. Geometry only: trees, buildings and fences are not known.
    - Lifespan and maintenance, 10/20-year cost comparison: assumptions from content/collections/ownership.json
      (draft until the owner confirms) and prices from pricing.json, all editable on the page, labelled illustrative.
    - Neighbourhood insights: broad-area aggregates returned with the unlocked report (server enforces minimum counts).
@@ -95,19 +95,8 @@
   // ---------- lifespan, maintenance, cost ----------
   var MAT_ORDER = ['pt', 'cedar', 'composite', 'pvc']
   var MAT_LABEL = { pt: 'Pressure-treated', cedar: 'Cedar', composite: 'Composite', pvc: 'PVC' }
-  var CARE = {
-    pt: ['Clean and re-seal or stain on schedule, usually every couple of years in our climate.', 'Replace split or cupped boards and reset raised nails or screws.', 'Watch for soft wood around posts, stairs and the ledger board.'],
-    cedar: ['Clean and refinish regularly to keep the colour and protect the wood.', 'Check for soft spots, splits and loose fasteners each spring.', 'Keep planters and rugs off the boards so they can dry.'],
-    composite: ['Wash with soap and water or a cleaner your board maker approves. No staining or sealing.', 'Keep gaps clear of leaves so water drains.', 'The frame underneath is usually wood: inspect posts, joists and connections like any deck.'],
-    pvc: ['Wash with soap and water. No staining or sealing.', 'Keep gaps clear so water drains.', 'Inspect the frame, posts and connections underneath every year.'],
-  }
-  var CALENDAR = [
-    ['Spring', 'Walk the deck: boards, railings, stairs, posts and the connection to the house. Clean the surface. Re-seal wood if it is due.'],
-    ['Summer', 'Sweep often, rinse spills from food and planters, move rugs and pots now and then so the boards dry evenly.'],
-    ['Fall', 'Clear leaves from boards and gaps, check downspouts and drip edges that drain onto the deck, store or cover furniture.'],
-    ['Winter', 'Use a plastic shovel, push along the boards, and use only the ice melt your decking maker allows. Keep stairs clear and lit.'],
-  ]
-  var WARN = ['Soft or spongy boards, especially near posts, stairs and the house', 'Railings or stairs that move when pushed', 'Sagging, bouncing or a deck that slopes more than it used to', 'Rust on hangers, bolts or connectors', 'Cracks or rot at the ledger board where the deck meets the house', 'Posts that lean or have heaved with frost']
+  var G = CFG.guidance || {} // content/collections/pi-guidance.json (shared with the PDF)
+  var CARE = G.care || {}, CALENDAR = G.calendar || [], WARN = G.warn || []
   var A = function () { return JSON.parse(JSON.stringify((P.ownership || {}).materials || {})) }
   var assume = store.get('pi_cost_assume') || A()
   function costRow(id, area, years, withReplace) {
@@ -120,18 +109,7 @@
   }
 
   // ---------- recommendations ----------
-  var REC = {
-    composite: ['Composite or PVC decking', 'No staining or sealing, and capped boards resist fading and stains. A popular upgrade when wood boards are worn out.', '/decks'],
-    resurface: ['Deck resurfacing', 'New boards, stairs and railings on a sound frame. The structure must pass a professional check first.', '/decks'],
-    multilevel: ['Multi-level deck', 'Separate levels for dining and lounging, and a gentler step down to the yard from a higher door.', '/decks'],
-    railings: ['Aluminum or glass railings', 'Low-maintenance aluminum pickets or glass panels that keep the view open.', '/railings'],
-    lighting: ['Integrated lighting', 'Low-voltage plug-in step and post lights make stairs safer and add evening hours.', '/decks'],
-    privacy: ['Privacy screens', 'Aluminum or composite screens for privacy from neighbours and shelter from low sun.', '/decks'],
-    covered: ['Covered outdoor living', 'A roof, pergola or screened porch for shade, rain cover and a longer season.', '/backyard-makeover'],
-    pool: ['Poolside decking', 'Slip-conscious composite around the pool, with privacy screens and a lounge area.', '/decks'],
-    kitchen: ['Outdoor kitchen and BBQ area', 'A dedicated cooking and dining zone, ideally near the door and out of the main walkway.', '/backyard-makeover'],
-    wellness: ['Sauna and cold plunge', 'A custom outdoor wellness corner built into the deck.', '/wellness'],
-  }
+  var REC = G.recs || {}
   function recs(result, st) {
     var sc = {}, add = function (k, v) { sc[k] = (sc[k] || 0) + v }
     var dk = result && result.deck, a = st.assessment, facing = st.facing, sun = st.sun
@@ -274,6 +252,7 @@
       '<h2>Your project checklist</h2><ol class="pr-steps">' + checklist().map(function (c) { return '<li><b>' + esc(c[1]) + '.</b> ' + esc(c[2]) + '</li>' }).join('') + '</ol><p class="pr-muted">City of Ottawa deck permit information: ottawa.ca (search “decks building permit”). Call before you dig: ontarioonecall.ca.</p>')
   }
 
-  window.PIPlan = { init: init, recsHtml: function (r) { return recsHtml(r, planState()) }, areaHtml: areaHtml, deckDetailsHtml: deckDetailsHtml, printPages: printPages, refresh: refresh }
+  function pdfInputs() { return { facing: S.facing, area: S.area || (window.PI_STATE && window.PI_STATE.calcTouched ? calcArea() : (window.PI_STATE && window.PI_STATE.result && window.PI_STATE.result.deck && window.PI_STATE.result.deck.details && window.PI_STATE.result.deck.details.areaSqFt) || null), assume: store.get('pi_cost_assume') || null, years: S.years, withReplace: S.replace } }
+  window.PIPlan = { pdfInputs: pdfInputs, init: init, recsHtml: function (r) { return recsHtml(r, planState()) }, areaHtml: areaHtml, deckDetailsHtml: deckDetailsHtml, printPages: printPages, refresh: refresh }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else init()
 })()

@@ -1,0 +1,9 @@
+{
+  "name": "odp-server",
+  "private": true,
+  "description": "Runtime dependencies for server/api.mjs (Property Insights PDF). Installed in the Docker runtime stage with npm ci --omit=dev.",
+  "type": "module",
+  "dependencies": {
+    "pdfkit": "0.17.2"
+  }
+}

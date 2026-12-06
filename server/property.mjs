@@ -7,6 +7,7 @@
 //   PI_REPORT_EMAIL       off (default) | outbox (write report emails to PI_OUTBOX, for local review) | live (send through Brevo)
 //   PI_OUTBOX             folder for outbox mode (default ./.pi-outbox)
 //   PI_BREVO_LIST_ID      Brevo list for homeowners who opt in to marketing (only used in live mode)
+//   PI_FROM_EMAIL, PI_FROM_NAME, PI_REPLY_TO   report sender (default hello@ottawadeckpro.ca, Ottawa Deck Pro)
 //   PI_SECRET             signing secret for lookup tokens (default: derived from BREVO_API_KEY or random per process)
 // Nothing here touches the estimate form, Jobber, GA4, Google Ads or attribution.
 import fs from 'node:fs'
@@ -21,6 +22,10 @@ const MODE = ['off', 'outbox', 'live'].includes(process.env.PI_REPORT_EMAIL) ? p
 const OUTBOX = process.env.PI_OUTBOX || path.resolve('.pi-outbox')
 const LIST_ID = Number(process.env.PI_BREVO_LIST_ID || 0)
 const BREVO = process.env.BREVO_BASE || 'https://api.brevo.com/v3'
+// report email sender (Railway: PI_FROM_EMAIL, PI_FROM_NAME, PI_REPLY_TO). The address must be a verified Brevo sender.
+export const FROM_EMAIL = process.env.PI_FROM_EMAIL || 'hello@ottawadeckpro.ca'
+export const FROM_NAME = process.env.PI_FROM_NAME || 'Ottawa Deck Pro'
+export const REPLY_TO = process.env.PI_REPLY_TO || 'hello@ottawadeckpro.ca'
 const CONSENT_VERSION = 'pi-consent-2026-12-06'
 export const CONSENT_TEXT = 'Yes, send me occasional deck planning tips, project ideas and offers from Ottawa Deck Pro by email. I can unsubscribe at any time.'
 
@@ -40,11 +45,14 @@ function db() {
   if (DB || DB_ERR) return DB
   const cands = [process.env.PI_DB, path.join(HERE, 'data/property-insights.json.gz'), path.join(HERE, 'property-insights.json.gz')].filter(Boolean)
   for (const f of cands) {
-    try { DB = JSON.parse(zlib.gunzipSync(fs.readFileSync(f)).toString('utf8')); DB.file = path.basename(f); DB.areas = areaStats(DB); console.log('property insights db', Object.keys(DB.props).length, 'properties'); return DB } catch (e) { DB_ERR = e.message }
+    try { DB = JSON.parse(zlib.gunzipSync(fs.readFileSync(f)).toString('utf8')); DB.file = path.basename(f); DB.areas = areaStats(DB); compact(DB); console.log('property insights db', DB.count, 'properties'); return DB } catch (e) { DB_ERR = e.message }
   }
   console.error('property insights db not loaded:', DB_ERR)
   return null
 }
+// Memory: keep each property as a compact JSON string and parse it only when looked up.
+function compact(d) { const m = new Map(); for (const k in d.props) m.set(k, JSON.stringify(d.props[k])); d.count = m.size; d.props = null; d.store = m }
+const getProp = (d, k) => { const s = d.store.get(k); return s ? JSON.parse(s) : null }
 // ---------- neighbourhood insights: broad-area aggregates only ----------
 // Areas are former municipalities (Ottawa) or Gatineau sectors / Cantley. An area is shown only with at least
 // AREA_MIN_PROPS properties and AREA_MIN_DECKS deck permits; a year is shown only with at least YEAR_MIN permits.
@@ -74,7 +82,7 @@ function areaStats(d) {
   return out
 }
 
-export const status = () => { const d = db(); return d ? { loaded: true, properties: Object.keys(d.props).length, generated: d.generated, coverage: d.coverage, reportEmail: MODE, list: !!LIST_ID } : { loaded: false, error: DB_ERR, reportEmail: MODE } }
+export const status = () => { const d = db(); return d ? { loaded: true, properties: d.count, generated: d.generated, coverage: d.coverage, reportEmail: MODE, list: !!LIST_ID } : { loaded: false, error: DB_ERR, reportEmail: MODE } }
 
 // ---------- address normalisation (mirrors tools/property-insights/ingest.py) ----------
 const SUFFIX = { STREET: 'ST', ST: 'ST', AVENUE: 'AVE', AVE: 'AVE', AV: 'AVE', DRIVE: 'DR', DR: 'DR', ROAD: 'RD', RD: 'RD', CRESCENT: 'CRES', CRES: 'CRES', CR: 'CRES', CRESC: 'CRES', WAY: 'WAY', PRIVATE: 'PRIV', PRIV: 'PRIV', PVT: 'PRIV', CIRCLE: 'CIR', CIR: 'CIR', CIRC: 'CIR', CIRCUIT: 'CIR', COURT: 'CRT', CRT: 'CRT', CT: 'CRT', PLACE: 'PL', PL: 'PL', LANE: 'LANE', LN: 'LANE', LA: 'LANE', TERRACE: 'TERR', TERR: 'TERR', TER: 'TERR', RIDGE: 'RIDGE', RDG: 'RIDGE', WALK: 'WALK', BOULEVARD: 'BLVD', BLVD: 'BLVD', BOUL: 'BLVD', HEIGHTS: 'HTS', HTS: 'HTS', HGTS: 'HTS', GROVE: 'GROVE', GR: 'GROVE', GRV: 'GROVE', ROW: 'ROW', MEWS: 'MEWS', DRIVEWAY: 'DRWY', DRWY: 'DRWY', PROMENADE: 'PROM', PROM: 'PROM', TRAIL: 'TRAIL', TRL: 'TRAIL', TR: 'TRAIL', GATE: 'GATE', GT: 'GATE', BAY: 'BAY', PARKWAY: 'PKY', PKY: 'PKY', PKWY: 'PKY', GARDENS: 'GDNS', GARDEN: 'GDNS', GDN: 'GDNS', GDNS: 'GDNS', SQUARE: 'SQ', SQ: 'SQ', PARK: 'PK', PK: 'PK', LOOP: 'LOOP', CANYON: 'CANYON', KEY: 'KEY', LINE: 'LINE', SIDEROAD: 'SDRD', SDRD: 'SDRD', HIGHWAY: 'HWY', HWY: 'HWY', CONCESSION: 'CONC', CONC: 'CONC', COMMON: 'CMN', CMN: 'CMN', CLOSE: 'CLOSE', GREEN: 'GRN', GRN: 'GRN', GLEN: 'GLEN', VIEW: 'VIEW', VISTA: 'VISTA', HOLLOW: 'HOLLOW', LANDING: 'LANDNG', LANDNG: 'LANDNG', POINT: 'PT', PT: 'PT', HILL: 'HILL', HEATH: 'HEATH', CROSSING: 'CROSS', CROSS: 'CROSS', RUN: 'RUN', PATH: 'PATH', END: 'END', MANOR: 'MANOR', WOOD: 'WOOD' }
@@ -150,23 +158,25 @@ export function findProperty(parsed) {
   const d = db()
   if (!d || !parsed) return { match: 'none' }
   const { num, unit, street, postal, city } = parsed
+  // Ottawa-only launch: a Quebec city or J postal code is outside the area we cover (the Quebec data is not loaded)
+  if (QC_AREA.has(city) || /^J/.test(postal || '')) return { match: 'outside' }
   const fsaOk = (p) => !postal || !p.p.length || p.p.some((x) => x.slice(0, 3) === postal.slice(0, 3))
   const parts = (k) => k.split('|')
   const cityOk = (k) => { const area = parts(k)[3]; if (!city) return true; if (QC_AREA.has(city)) return area ? (city === 'GATINEAU' || area === city) : false; return !area }
   const exactKey = `${num}|${unit}|${street.full}`
-  if (d.props[exactKey] && fsaOk(d.props[exactKey]) && cityOk(exactKey)) return { match: 'exact', key: exactKey, prop: d.props[exactKey] }
-  let keys = (d.alt[`${num}|${street.core}`] || []).filter((k) => fsaOk(d.props[k]) && cityOk(k))
+  { const ep = getProp(d, exactKey); if (ep && fsaOk(ep) && cityOk(exactKey)) return { match: 'exact', key: exactKey, prop: ep } }
+  let keys = (d.alt[`${num}|${street.core}`] || []).filter((k) => { const q = getProp(d, k); return q && fsaOk(q) && cityOk(k) })
   if (street.suffix) keys = keys.filter((k) => normStreet(parts(k)[2]).suffix === street.suffix)
   if (street.dir) keys = keys.filter((k) => normStreet(parts(k)[2]).dir === street.dir)
   const sameUnit = keys.filter((k) => parts(k)[1] === unit)
   const places = [...new Set(sameUnit.map((k) => parts(k)[2] + '|' + (parts(k)[3] || '')))]
-  if (places.length === 1) return { match: street.suffix ? 'exact' : 'close', key: sameUnit[0], prop: d.props[sameUnit[0]] }
+  if (places.length === 1) return { match: street.suffix ? 'exact' : 'close', key: sameUnit[0], prop: getProp(d, sameUnit[0]) }
   if (places.length > 1) return { match: 'ambiguous', needsCity: new Set(sameUnit.map((k) => parts(k)[2])).size === 1 }
   if (!unit && keys.some((k) => parts(k)[1])) return { match: 'needs_unit' }
   if (unit) { // records filed under the building address, not the unit
     const base = keys.filter((k) => parts(k)[1] === '')
     const bs = [...new Set(base.map((k) => parts(k)[2] + '|' + (parts(k)[3] || '')))]
-    if (bs.length === 1) return { match: 'building', key: base[0], prop: d.props[base[0]] }
+    if (bs.length === 1) return { match: 'building', key: base[0], prop: getProp(d, base[0]) }
   }
   return { match: 'none' }
 }
@@ -246,6 +256,18 @@ function teaserResult(found, ip) {
   return { match: found.match, count: evs.length, categories: cats, region: found.prop.r || 'ON', deckRecord: cats.some((c) => c.id === 'deck'), unlock: makeUnlock(found.key, ip) }
 }
 
+// ---------- PDF inputs: homeowner answers only, bounded and cleaned ----------
+const PDF_MAX = 3; let pdfBusy = 0
+function pdfInputs(b) {
+  const num = (v, lo, hi) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : undefined }
+  const a = b.assessment && typeof b.assessment === 'object' ? b.assessment : null
+  const assessment = a && ['maintenance', 'repairs', 'resurfacing', 'replacement', 'new_build'].includes(a.result) ? { result: a.result, hazard: a.hazard === true, material: ['pt', 'cedar', 'composite', 'pvc'].includes(a.material) ? a.material : null, reasons: Array.isArray(a.reasons) ? a.reasons.slice(0, 8).map((x) => clean(x, 140)) : [] } : null
+  const c = b.calc && typeof b.calc === 'object' && b.calc.price ? { price: clean(b.calc.price, 40), selections: clean(b.calc.selections, 200) } : null
+  const assume = {}
+  if (b.assume && typeof b.assume === 'object') for (const m of ['pt', 'cedar', 'composite', 'pvc']) { const x = b.assume[m]; if (!x || typeof x !== 'object') continue; assume[m] = Object.fromEntries(Object.entries({ sealEveryYears: num(x.sealEveryYears, 0, 20), sealPerSqFt: num(x.sealPerSqFt, 0, 50), cleanPerSqFtYear: num(x.cleanPerSqFtYear, 0, 20), repairsPctYear: num(x.repairsPctYear, 0, 20), lifespan: Array.isArray(x.lifespan) ? [num(x.lifespan[0], 1, 100), num(x.lifespan[1], 1, 100)] : undefined }).filter(([, v]) => v !== undefined)) }
+  return { first: clean(b.first, 40).replace(/[^\p{L}\p{M} .'-]/gu, ''), assessment, calc: c, facing: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].includes(b.facing) ? b.facing : null, area: num(b.area, 40, 2000) ?? null, assume, years: b.years === 10 ? 10 : 20, withReplace: b.withReplace !== false }
+}
+
 // ---------- abuse protection ----------
 const ipHash = (ip) => crypto.createHmac('sha256', SECRET).update(String(ip)).digest('hex').slice(0, 16)
 function sign(payload) { return crypto.createHmac('sha256', SECRET).update(payload).digest('base64url').slice(0, 32) }
@@ -257,7 +279,7 @@ export function checkUnlock(u, ip, now = Date.now()) {
   const want = sign(`u.${k}.${ts}.${ipHash(ip)}`)
   if (sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return null
   const key = Buffer.from(k, 'base64url').toString('utf8'); const d = db()
-  return d && d.props[key] ? { key, prop: d.props[key], match: 'exact' } : null
+  const pr = d && getProp(d, key); return pr ? { key, prop: pr, match: 'exact' } : null
 }
 const LINK_EPOCH = process.env.PI_LINK_EPOCH || '1' // change this value to revoke every private report link at once
 export function makeReportLink(key, days = 30, now = Date.now()) { const k = Buffer.from(key).toString('base64url'), exp = now + days * 86400000; return `${k}.${exp}.${sign(`r.${LINK_EPOCH}.${k}.${exp}`)}` }
@@ -267,7 +289,7 @@ export function checkReportLink(r, now = Date.now()) {
   const want = sign(`r.${LINK_EPOCH}.${k}.${exp}`)
   if (sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return null
   const key = Buffer.from(k, 'base64url').toString('utf8'), d = db()
-  return d && d.props[key] ? { key, prop: d.props[key], match: 'exact', exp: Number(exp) } : null
+  const pr = d && getProp(d, key); return pr ? { key, prop: pr, match: 'exact', exp: Number(exp) } : null
 }
 const usedNonces = new Map()
 export function checkToken(tok, ip, now = Date.now()) {
@@ -382,7 +404,7 @@ export function reportHtml({ first, result, assessment, calc, consent, email, ad
   <tr><td style="padding:22px 28px;background:#121614;color:#cfd2cf;font-size:12px;line-height:1.7" align="center">
     <div style="color:#fff;font-weight:700;font-size:13px">Ottawa Deck Pro</div>
     <div>6930 Fallowfield Road, Ottawa, ON · ${PHONE} · <a href="mailto:hello@ottawadeckpro.ca" style="color:#9ccf6c">hello@ottawadeckpro.ca</a> · <a href="${SITE}" style="color:#9ccf6c">ottawadeckpro.ca</a></div>
-    <div style="margin-top:10px;color:#8a8f8b">Permit information comes from City of Ottawa building permit records (Open Data) and, for Gatineau and Cantley, from published municipal permit lists. It may be incomplete. This is not an official municipal document. It is shown for information only and is not a property inspection, title search or legal record.</div>
+    <div style="margin-top:10px;color:#8a8f8b">Contains information licensed under the Open Government Licence – City of Ottawa (<a href="https://www.ottawa.ca/opendata" style="color:#9ccf6c">Open Data Licence 2.0</a>). Permit records may be incomplete, and a permit is not proof the work was built. Ottawa only for now. This is not an official City of Ottawa document. It is shown for information only and is not a property inspection, title search or legal record.</div>
     <div style="margin-top:10px;color:#8a8f8b">You requested this report on ottawadeckpro.ca. ${footerMarketing}</div>
   </td></tr>
 </table></td></tr></table></body></html>`
@@ -416,11 +438,27 @@ export async function handle(req, res, ip) {
       if (over('tok', ip, 40, 600000)) return send(429, { ok: false, error: 'Too many requests. Please try again in a few minutes.' }), true
       return send(200, { ok: true, t: makeToken(ip) }), true
     }
-    if (req.method !== 'POST' || !['/api/property/lookup', '/api/property/report', '/api/property/unlock', '/api/property/view'].includes(route)) return send(404, { ok: false }), true
+    if (req.method !== 'POST' || !['/api/property/lookup', '/api/property/report', '/api/property/unlock', '/api/property/view', '/api/property/pdf'].includes(route)) return send(404, { ok: false }), true
     if (!db()) return send(503, { ok: false, error: 'Property Insights is temporarily unavailable. Please call ' + PHONE + '.' }), true
     const body = await readJson(req)
     if (clean(body.hp)) return send(200, { ok: true, match: 'none' }), true // honeypot
     if (route === '/api/property/unlock') return send(...(await unlock(body, ip))), true
+    if (route === '/api/property/pdf') {
+      // one-click PDF: property data only with a valid private report link (issued after the email step); otherwise the planning guide
+      if (over('pdf', ip, 12, 600000)) return send(429, { ok: false, error: 'Too many downloads. Please try again in a few minutes.' }), true
+      for (let w = 0; pdfBusy >= PDF_MAX; w++) { if (w >= 100) return send(503, { ok: false, error: 'Busy, please try again in a moment.' }), true; await new Promise((r) => setTimeout(r, 200)) } // wait in line up to 20 s
+      const f = body.r ? checkReportLink(body.r) : null
+      if (body.r && !f) return send(410, { ok: false, error: 'This report link has expired. Search your address again for a fresh report.' }), true
+      pdfBusy++
+      try {
+        const { buildReportPdf } = await import('./pdf.mjs')
+        const t0 = Date.now()
+        const buf = await buildReportPdf({ result: f ? publicResult(f, {}) : null, ...pdfInputs(body) })
+        console.log('property pdf', f ? 'report' : 'guide', buf.length, 'bytes', Date.now() - t0, 'ms')
+        res.writeHead(200, { 'content-type': 'application/pdf', 'content-length': buf.length, 'content-disposition': 'attachment; filename="Ottawa-Deck-Pro-Property-Report.pdf"', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' })
+        res.end(buf); return true
+      } finally { pdfBusy-- }
+    }
     if (route === '/api/property/view') { // private report link (from the email or shared by the homeowner)
       if (over('vw', ip, 30, 600000)) return send(429, { ok: false, error: 'Too many requests. Please try again later.' }), true
       const f = checkReportLink(body.r)
@@ -439,7 +477,7 @@ export async function handle(req, res, ip) {
       if (found.key && tooManyAddresses(ip, found.key)) return send(429, { ok: false, error: 'You have looked up several properties today. Please call ' + PHONE + ' and we will help.' }), true
       console.log('property lookup', found.match) // no address in logs
       if (['exact', 'close', 'building'].includes(found.match)) return send(200, { ok: true, teaser: true, address: found.prop.a, ...teaserResult(found, ip) }), true
-      return send(200, { ok: true, match: found.match, needsCity: !!found.needsCity, coverage: db().coverage }), true
+      return send(200, { ok: true, match: found.match, needsCity: !!found.needsCity, coverage: db().coverage }), true // none, ambiguous, needs_unit, outside
     }
 
     // report request: delivered by email; marketing consent is separate and optional
@@ -474,11 +512,11 @@ async function deliver({ first, email, phone, consent, body, result, assessment,
     fs.mkdirSync(OUTBOX, { recursive: true })
     const id = new Date().toISOString().replace(/[:.]/g, '-') + '-' + crypto.randomBytes(3).toString('hex')
     fs.writeFileSync(path.join(OUTBOX, id + '.html'), html)
-    fs.writeFileSync(path.join(OUTBOX, id + '.json'), JSON.stringify({ to: email, subject, consent, brevoContact: consent ? contactAttrs({ body, assessment, region }) : null, listId: consent ? (LIST_ID || 'PI_BREVO_LIST_ID not set') : null, note: 'local test: Brevo not called. Live: new contact = create + list; existing = attributes + PI_LAST_SOURCE, list added only if not on it and not unsubscribed' }, null, 1))
+    fs.writeFileSync(path.join(OUTBOX, id + '.json'), JSON.stringify({ from: { email: FROM_EMAIL, name: FROM_NAME }, replyTo: REPLY_TO, to: email, subject, consent, brevoContact: consent ? contactAttrs({ body, assessment, region }) : null, listId: consent ? (LIST_ID || 'PI_BREVO_LIST_ID not set') : null, note: 'local test: Brevo not called. Live: new contact = create + list; existing = attributes + PI_LAST_SOURCE, list added only if not on it and not unsubscribed' }, null, 1))
     console.log('property report (outbox)', consent ? 'with consent' : 'report only')
     return 'outbox'
   }
-  await brevoPost('/smtp/email', { sender: { name: 'Ottawa Deck Pro', email: process.env.MAIL_FROM || 'hello@ottawadeckpro.ca' }, to: [{ email, name: first }], replyTo: { email: 'hello@ottawadeckpro.ca', name: 'Ottawa Deck Pro' }, subject, htmlContent: html, tags: ['property-insights-report'], ...(consent ? { headers: { 'List-Unsubscribe': `<${unsubUrl(email)}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } } : {}) })
+  await brevoPost('/smtp/email', { sender: { name: FROM_NAME, email: FROM_EMAIL }, to: [{ email, name: first }], replyTo: { email: REPLY_TO, name: FROM_NAME }, subject, htmlContent: html, tags: ['property-insights-report'], ...(consent ? { headers: { 'List-Unsubscribe': `<${unsubUrl(email)}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } } : {}) })
   if (consent) await tagContact({ email, first, consent, body, assessment, region }).then((t) => console.log('property contact', t.action)).catch((e) => console.error('property contact tag failed', e.message))
   console.log('property report sent', consent ? 'with consent' : 'report only')
   return 'live'

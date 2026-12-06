@@ -4,3 +4,8 @@ dist
 *.zip
 *.whl
 .git
+**/node_modules
+data/property-insights/raw
+data/property-insights/processed
+tests/property-insights/raw
+.pi-outbox

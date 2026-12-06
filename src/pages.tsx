@@ -268,9 +268,11 @@ export function Home() {
             <div className="reveal">
               <p className="max-w-xl text-[18px] leading-relaxed text-ivory/80">Premium decks, outdoor structures, and backyard living spaces designed and built in Ottawa.</p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Btn to="/contacts#estimate">Get your free estimate <Arrow /></Btn>
-                <Btn to="/gallery" variant="ghost-light">Explore our projects</Btn>
+                <Btn to="/contacts#estimate">Get Your Free Estimate <Arrow /></Btn>
+                <Btn to="#deck-pricing" variant="ghost-light">Calculate My Deck Price</Btn>
+                <Btn to="/property-insights" variant="ghost-light" className="hero-pi">Get My Free Property Report <span className="nav-new">New</span></Btn>
               </div>
+              <p className="mt-4 text-[14px] text-ivory/60"><a href={href('/gallery')} className="underline underline-offset-4 hover:text-ivory">Explore our projects</a></p>
             </div>
             <a href="#trust" className="scroll-cue reveal hidden lg:flex" aria-label="Scroll to content"><span /></a>
           </div>
@@ -315,6 +317,7 @@ export function Home() {
       {/* quick deck pricing: same calculator and prices as /decks */}
       <section id="deck-pricing" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
         <DeckCalculator id="home-calc" target="#estimate-team" intro={<CalcIntro title="What would your dream deck cost?" text="Get an instant preliminary price for your new deck. Explore your options, understand your investment and start planning your outdoor space, without an appointment or commitment." />} />
+        <PropertyInsightsPromo variant="inline" dark />
       </div></section>
 
       {/* estimate form after the team */}
@@ -473,6 +476,7 @@ export function Gallery() {
         <figure><img alt="" data-lb-img /><figcaption data-lb-cap /></figure>
         <button className="lb-nav lb-next" data-lb-next aria-label="Next photo">›</button>
       </div>
+      <PropertyInsightsPromo />
       <StatsBand />
       <section className="bg-white">
         <div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10">

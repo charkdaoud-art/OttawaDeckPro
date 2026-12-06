@@ -27,7 +27,7 @@ async function full(body, extra = {}) { const ip = `10.1.${ipN++ % 250}.${ipN % 
 
 for (let i = 0; i < 40; i++) { try { await fetch(BASE + '/api/health'); break } catch { await sleep(150) } }
 
-await t('health reports the property database', async () => { const h = await (await fetch(BASE + '/api/health')).json(); assert.equal(h.property.loaded, true); assert.equal(h.property.properties, 19) })
+await t('health reports the property database', async () => { const h = await (await fetch(BASE + '/api/health')).json(); assert.equal(h.property.loaded, true); assert.equal(h.property.properties, 14) })
 await t('lookup shows a teaser only: counts and kinds, no years, no deck age, no history', async () => {
   const { body } = await lookup({ street: '20 Testmulti Ave' })
   assert.equal(body.teaser, true); assert.equal(body.count, 3); assert.deepEqual(body.categories.map((c) => c.label), ['Deck permits'])
@@ -51,12 +51,18 @@ await t('private report link opens the full report; tampered link refused', asyn
   const bad = u.body.reportLink.slice(0, -2) + (u.body.reportLink.endsWith('a') ? 'bb' : 'aa')
   assert.equal((await fetch(BASE + '/api/property/view', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': '10.3.0.1' }, body: JSON.stringify({ r: bad }) })).status, 410)
 })
-await t('Quebec: French street names match with or without articles and accents', async () => {
-  for (const a of ['12 Rue de la Testerie, Aylmer', '12 rue Testerie, Aylmer QC', '12 RUE DE LA TESTÉRIE, Aylmer']) { const { body } = await full({ street: a }); assert.equal(body.match, 'exact', a); assert.equal(body.region, 'QC'); assert.equal(body.deck.latestYear, 2008); assert.equal(body.events.length, 2) }
+await t('Ottawa-only launch: a Gatineau or Cantley address is answered as outside the area, no data', async () => {
+  for (const a of ['12 Rue de la Testerie, Aylmer', '5 Montee Test-Amour, Cantley', '12 Rue Testerie J9H 1A1']) { const { body } = await lookup({ street: a }); assert.equal(body.match, 'outside', a); assert.ok(!('events' in body) && !('unlock' in body)) }
 })
-await t('Quebec: same street in two Gatineau sectors asks for the sector', async () => { const { body } = await lookup({ street: '12 Rue de la Testerie' }); assert.equal(body.match, 'ambiguous'); assert.equal(body.needsCity, true); assert.equal((await lookup({ street: '12 Rue de la Testerie, Hull' })).body.count, 1) })
-await t('Quebec: duplex range 29..31 found at both numbers; porch is not counted as a deck', async () => { const a = await full({ street: '31 Rue Testduplex' }); assert.equal(a.body.events[0].category, 'porch'); assert.equal(a.body.deck.found, false); assert.equal((await lookup({ street: '29 Rue Testduplex' })).body.count, 1) })
-await t('Quebec: tree-cutting permits are excluded; Cantley deck with month-only date', async () => { assert.equal((await lookup({ street: '8 Boulevard Teste' })).body.match, 'none'); const c = await full({ street: '5 Montee Test-Amour, Cantley' }); assert.equal(c.body.deck.latestYear, 2026); assert.equal(c.body.events[0].confidence, 'medium') })
+await t('PDF: private report link gives a branded PDF; bad link refused; planning guide without a link', async () => {
+  const u = await full({ street: '20 Testmulti Ave' })
+  const r = await fetch(BASE + '/api/property/pdf', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': '10.30.0.1' }, body: JSON.stringify({ r: u.body.reportLink, first: 'Sam', assessment: { result: 'resurfacing', material: 'pt', reasons: ['Worn stairs'] }, calc: { price: '$20,400 to $32,000+', selections: '20 x 12 ft' }, facing: 'SW', area: 240 }) })
+  assert.equal(r.status, 200); assert.equal(r.headers.get('content-type'), 'application/pdf'); assert.match(r.headers.get('content-disposition'), /attachment/)
+  const b = Buffer.from(await r.arrayBuffer()); assert.equal(b.slice(0, 4).toString(), '%PDF'); assert.ok(b.length > 200000)
+  assert.equal((await fetch(BASE + '/api/property/pdf', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': '10.30.0.2' }, body: JSON.stringify({ r: u.body.reportLink.slice(0, -3) + 'xyz' }) })).status, 410)
+  const g = await fetch(BASE + '/api/property/pdf', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': '10.30.0.3' }, body: JSON.stringify({}) }); assert.equal(g.status, 200)
+})
+await t('PDF: rate limited per visitor', async () => { let last; for (let i = 0; i < 14; i++) last = (await fetch(BASE + '/api/property/pdf', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': '10.30.0.9' }, body: '{}' })).status; assert.equal(last, 429) })
 await t('one deck permit', async () => { const { body } = await full({ street: '10 Testdeck Crescent' }); assert.equal(body.match, 'exact'); assert.equal(body.deck.found, true); assert.equal(body.deck.latestYear, 2012); assert.equal(body.deck.count, 1) })
 await t('deck details: recorded area only on deck-only permits, plus yard', async () => { const a = await full({ street: '10 Testdeck Cres' }); assert.equal(a.body.deck.details.areaSqFt, 100); assert.equal(a.body.deck.details.yard, 'rear'); const b = await full({ street: '30 Testaddition St' }); assert.equal(b.body.events[0].details?.areaSqFt ?? null, null) })
 await t('neighbourhood insights hidden below the privacy threshold', async () => { const a = await full({ street: '10 Testdeck Cres' }); assert.equal(a.body.area, null) })
@@ -140,7 +146,7 @@ await t('Brevo: new opted-in contact is created on the list with the Property In
   calls.length = 0
   const r = await liveUnlock('40 Testpool Dr', { email: 'new@example.com', consent: true, timeframe: 'Summer 2027', attribution: { ref: 'abc123' }, region: 'ON' }, '10.20.0.1')
   assert.equal(r.emailed, 'live')
-  const mail = calls.find((c) => c.u === '/smtp/email'); assert.ok(mail); assert.equal(mail.body.subject, 'Your Ottawa Deck Pro Property Report Is Ready')
+  const mail = calls.find((c) => c.u === '/smtp/email'); assert.ok(mail); assert.equal(mail.body.subject, 'Your Ottawa Deck Pro Property Report Is Ready'); assert.deepEqual(mail.body.sender, { name: 'Ottawa Deck Pro', email: 'hello@ottawadeckpro.ca' }); assert.equal(mail.body.replyTo.email, 'hello@ottawadeckpro.ca')
   const c = calls.find((x) => x.m === 'POST' && x.u === '/contacts'); assert.ok(c, 'contact created')
   assert.deepEqual(c.body.listIds, [42]); const a = c.body.attributes
   assert.equal(a.PI_ACQ_SOURCE, 'property_insights'); assert.equal(a.PI_CONSENT, true); assert.ok(a.PI_CONSENT_AT); assert.equal(a.PI_CONSENT_VERSION, 'pi-consent-2026-12-06'); assert.equal(a.PI_TIMEFRAME, 'Summer 2027'); assert.equal(a.PI_REGION, 'ON'); assert.equal(a.PI_REFERRED, true); assert.equal(a.PI_LAST_SOURCE, 'property_insights'); assert.ok(a.PI_LAST_SOURCE_AT)

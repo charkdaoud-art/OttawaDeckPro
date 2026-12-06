@@ -106,6 +106,7 @@ function Tail({ path, reviewsHeading, reviewsEyebrow, planning, sub, estHeading,
   return <>
     <Testimonials heading={reviewsHeading} eyebrow={reviewsEyebrow} limit={6} allHref="/reviews" video={REVIEW_VIDEO} />
     <MoreFaqs items={pickFaqs(path, [], 6, consultPins(path))} />
+    {['/railings', '/staining', '/fences'].includes(path) ? <PropertyInsightsPromo /> : null}
     {['/decks', '/railings', '/staining', '/fences'].includes(path) ? <ConsultOfferCompact pricing={path === '/decks' ? '#calculator' : undefined} /> : null}
     <EstimateSection eyebrow={plain(planning)} sub={sub} photo={photo} {...(estHeading ? { heading: estHeading } : {})} />
   </>

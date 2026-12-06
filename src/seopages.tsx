@@ -264,6 +264,7 @@ export function SeoTopicPage({ p }: { p: SeoPage }) {
       </React.Fragment>)}
       {p.reviews?.length ? <PickedReviews names={p.reviews} /> : null}
       <section className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20"><ConsultOffer to="#estimate" /></div></section>
+      <PropertyInsightsPromo />
       <FaqBlock heading={`${p.h1.replace(/ in Ottawa$/, '')}: questions, answered`} qa={qa} id="faq" />
       <Related p={p} />
       <EstimateSection heading={p.estimateHeading} photo={p.estimatePhoto} />

@@ -164,7 +164,6 @@ export const AREAS = [
 
 export const NAV = [
   { label: 'Residential', href: '/decks', items: [
-    { label: 'Property Insights', href: '/property-insights', desc: 'Free tool: how old is your deck?' },
     { label: 'Custom Deck Construction', href: '/decks', desc: 'Composite, PVC, cedar and pressure-treated' },
     { label: 'Aluminum & Glass Railings', href: '/railings', desc: 'Picket, panoramic glass and hybrid' },
     { label: 'Backyard Makeovers', href: '/backyard-makeover', desc: 'Deck, railing and layout together' },
@@ -180,6 +179,7 @@ export const NAV = [
     { label: 'ODP Wellness', href: '/wellness', desc: 'Saunas, cold plunges, wellness spaces' },
     { label: 'Design your retreat', href: '/wellness/retreat-configurator', desc: 'Live 3D configurator with estimate' },
   ] },
+  { label: 'Property Insights', href: '/property-insights', badge: 'New' },
   { label: 'Our Projects', href: '/gallery' },
   { label: 'Reviews', href: '/reviews' },
   { label: 'Service Areas', href: '/service-areas' },

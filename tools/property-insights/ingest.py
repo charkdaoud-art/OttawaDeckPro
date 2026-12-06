@@ -542,6 +542,7 @@ def main():
     ap.add_argument('--out', default=os.path.join(ROOT, 'server/data/property-insights.json.gz'))
     ap.add_argument('--processed', default=os.path.join(ROOT, 'data/property-insights/processed'))
     ap.add_argument('--manifest', default=os.path.join(ROOT, 'data/property-insights/manifest.json'))
+    ap.add_argument('--include-quebec', action='store_true', help='also ingest the Gatineau/Cantley workbook (off for the Ottawa-only launch)')
     args = ap.parse_args()
     os.makedirs(args.processed, exist_ok=True)
     files = sorted(f for f in os.listdir(args.raw) if re.search(r'\.(xlsx?|xlsm|numbers)$', f, re.I) and not f.startswith('~$'))
@@ -555,6 +556,9 @@ def main():
             df['src_file'] = f; df['src_kind'] = 'supplement'
             frames.append(df)
             manifest.append({'file': f, 'sha256': sha, 'role': 'supplement: deck permits 2011 to 2018, kept only for months no full City file covers (now none: superseded by the full 2014 and 2015 City files)', 'sheets': [{'sheet': 'All 2597 homes', 'rows': len(df)}]})
+            continue
+        if f.lower().endswith('.numbers') and not args.include_quebec:
+            manifest.append({'file': f, 'sha256': sha, 'role': 'kept locally, not ingested: Ottawa-only launch (use --include-quebec to add Gatineau and Cantley later)', 'sheets': []})
             continue
         if f.lower().endswith('.numbers'):
             qrows, info = read_quebec(p)
