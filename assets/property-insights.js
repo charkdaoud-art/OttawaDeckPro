@@ -168,7 +168,7 @@
       state.contact = { first: first, email: email }; state.reportLink = r.reportLink || ''
       if (rForm && rForm.timeframe && uf.timeframe.value) rForm.timeframe.value = uf.timeframe.value
       if (rForm) { rForm.first.value = first; rForm.email.value = email }
-      state.result = r
+      state.result = r; state.unlocked = true
       renderResult(r, { emailed: r.emailed, first: first })
     }).catch(function () { btn.disabled = false; btn.classList.remove('busy'); st.textContent = 'We could not unlock your report just now. Please try again or call ' + CFG.phone + '.' })
   }
@@ -443,7 +443,7 @@
     var btn = rForm.querySelector('button[type=submit]'); btn.disabled = true; rStatus.textContent = 'Preparing your report…'
     track('property_report_requested', { with_lookup: q.street ? 'yes' : 'no', with_assessment: a ? 'yes' : 'no', with_calculator: c ? 'yes' : 'no' })
     if (consent) track('property_marketing_opt_in')
-    var send = demo ? Promise.resolve({ status: 200, body: { ok: true, demo: true } }) : post('/api/property/report', { first: rForm.first.value.trim(), email: rForm.email.value.trim(), phone: rForm.phone.value.trim(), consent: consent, consent_text: CFG.consentText, street: q.street || '', unit: q.unit || '', postal: q.postal || '', assessment: a, calc: c, attribution: attribution(), timeframe: rForm.timeframe ? rForm.timeframe.value : '', region: state.result ? state.result.region : '', hp: '' })
+    var send = demo ? Promise.resolve({ status: 200, body: { ok: true, demo: true } }) : post('/api/property/report', { first: rForm.first.value.trim(), email: rForm.email.value.trim(), phone: rForm.phone.value.trim(), consent: consent, consent_text: CFG.consentText, street: q.street || '', unit: q.unit || '', postal: q.postal || '', assessment: a, calc: c, attribution: attribution(), timeframe: rForm.timeframe ? rForm.timeframe.value : '', region: state.result ? state.result.region : '', updated: !!state.unlocked, hp: '' })
     send.then(function (res) {
       btn.disabled = false
       if (res.body && res.body.ok) { rForm.classList.add('sent'); rStatus.innerHTML = '<b>Your report is on its way.</b> Check your inbox in a few minutes' + (res.body.demo ? ' (preview: nothing was sent)' : '') + '.'; return }
@@ -481,7 +481,7 @@
     try { params.delete('r'); history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash) } catch (e) {} // keep the private link out of history and screenshots
     fetch('/api/property/view', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ r: r }) }).then(function (res) { return res.json() }).then(function (b) {
       if (!b.ok) { setStatus(b.error || 'This report link is no longer valid.', true); return }
-      state.result = b; state.reportLink = r
+      state.result = b; state.reportLink = r; state.unlocked = true // opened from the emailed link: the first report was already sent
       renderResult(b, null)
       resultsBox.insertAdjacentHTML('afterbegin', '<p class="pi-note">You are viewing a private Property Insights report. The link works until ' + esc(b.linkExpires) + '.</p>')
       track('property_report_view', {})

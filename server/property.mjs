@@ -494,7 +494,7 @@ export async function handle(req, res, ip) {
     const c = body.calc && typeof body.calc === 'object' ? body.calc : null
     const calc = c && c.price ? { price: clean(c.price, 60), selections: clean(c.selections, 240) } : null
     if (MODE === 'off') return send(503, { ok: false, error: 'Report emails are not switched on yet. Please call ' + PHONE + '.' }), true
-    const mode = await deliver({ first, email, phone, consent, body, result, assessment, calc, addressLine, link: result ? makeReportLink(found.key) : '' })
+    const mode = await deliver({ first, email, phone, consent, body, result, assessment, calc, addressLine, link: result ? makeReportLink(found.key) : '', updated: body.updated === true })
     return send(200, { ok: true, mode }), true
   } catch (e) {
     console.error('property error', e.message)
@@ -503,10 +503,10 @@ export async function handle(req, res, ip) {
 }
 
 /** Sends (or, locally, saves) the report email; adds the contact to the Brevo list only with marketing consent. Returns the mode used. */
-async function deliver({ first, email, phone, consent, body, result, assessment, calc, addressLine, link }) {
+async function deliver({ first, email, phone, consent, body, result, assessment, calc, addressLine, link, updated = false }) {
   const region = result?.region || clean(body.region, 4)
   const html = reportHtml({ first, result, assessment, calc, consent, email, addressLine, link })
-  const subject = 'Your Ottawa Deck Pro Property Report Is Ready'
+  const subject = updated ? 'Your Updated Ottawa Deck Pro Property Report' : 'Your Ottawa Deck Pro Property Report Is Ready'
   if (MODE === 'off') return 'off'
   if (MODE === 'outbox') {
     fs.mkdirSync(OUTBOX, { recursive: true })
@@ -540,6 +540,8 @@ async function unlock(body, ip) {
 }
 
 // Brevo contact attributes for opted-in homeowners. No street address and no permit details are stored in Brevo.
+// Brevo date attributes take a date only: the Toronto calendar date, YYYY-MM-DD.
+export const torontoDate = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)
 const TIMEFRAMES = ['Spring 2027', 'Summer 2027', 'Fall 2027', 'Later', 'Just planning']
 /** Brevo tags for opted-in homeowners. One master homeowner nurture runs in Brevo; this file never builds or sends marketing.
  *  No street address, phone or permit details go to Brevo. */
@@ -547,7 +549,7 @@ function contactAttrs({ body, assessment, region }) {
   const src = body.attribution && typeof body.attribution === 'object' ? body.attribution : {}
   const tf = clean(body.timeframe, 40)
   return {
-    PI_ACQ_SOURCE: 'property_insights', PI_CONSENT: true, PI_CONSENT_AT: new Date().toISOString(), PI_CONSENT_VERSION: CONSENT_VERSION,
+    PI_ACQ_SOURCE: 'property_insights', PI_CONSENT: true, PI_CONSENT_AT: torontoDate(), PI_CONSENT_VERSION: CONSENT_VERSION,
     PI_CONDITION: assessment?.result || '', PI_TIMEFRAME: TIMEFRAMES.includes(tf) ? tf : '', PI_REGION: ['ON', 'QC'].includes(region) ? region : '', PI_REFERRED: !!src.ref,
   }
 }
@@ -559,24 +561,27 @@ async function brevoGetContact(email) {
 }
 /** New contact: created on PI_BREVO_LIST_ID (the master nurture's entry list) with the attributes.
  *  Existing contact: attributes updated, PI_LAST_SOURCE(_AT) set, original PI_ACQ_SOURCE kept, empty values never overwrite.
- *  Added to PI_BREVO_LIST_ID only if not already on it and not unsubscribed (blocklisted, or unsubscribed from that list).
+ *  Blocklisted contact: skipped entirely (no attributes, no list); the report email is still sent.
+ *  Added to PI_BREVO_LIST_ID only if not already on it and not unsubscribed from that list.
  *  Never removes from any list and never changes unsubscribe or blocklist status. Returns what was (or would be) done. */
 export function tagPlan(existing, attrs, listId = LIST_ID) {
-  const now = new Date().toISOString()
+  const now = torontoDate()
   const base = { ...attrs, PI_LAST_SOURCE: 'property_insights', PI_LAST_SOURCE_AT: now }
+  if (existing && existing.emailBlacklisted) return { action: 'skip', reason: 'blocklisted' } // no PI attributes on people who cannot be emailed
   if (!existing) return { action: 'create', listIds: listId ? [listId] : [], attributes: base }
   const a = Object.fromEntries(Object.entries(base).filter(([, v]) => v !== '' && v !== null && v !== undefined))
   if (existing.attributes && existing.attributes.PI_ACQ_SOURCE) delete a.PI_ACQ_SOURCE
   const onList = (existing.listIds || []).map(Number).includes(Number(listId))
-  const unsubscribed = !!existing.emailBlacklisted || (existing.listUnsubscribed || []).map(Number).includes(Number(listId))
+  const unsubscribed = (existing.listUnsubscribed || []).map(Number).includes(Number(listId))
   const addToList = !!listId && !onList && !unsubscribed
-  return { action: 'update', attributes: a, ...(addToList ? { listIds: [listId] } : {}), listSkipped: !listId ? 'no list set' : onList ? 'already on list' : unsubscribed ? 'unsubscribed' : '' }
+  return { action: 'update', attributes: a, ...(addToList ? { listIds: [listId] } : {}), listSkipped: !listId ? 'no list set' : onList ? 'already on list' : unsubscribed ? 'unsubscribed from this list' : '' }
 }
 async function tagContact({ email, first, consent, body, assessment, region }) {
   if (!consent) return { action: 'none' }
   const attrs = contactAttrs({ body, assessment, region })
   const existing = await brevoGetContact(email)
   const plan = tagPlan(existing, attrs)
+  if (plan.action === 'skip') return plan
   if (plan.action === 'create') {
     if (!LIST_ID) return { action: 'skipped', reason: 'PI_BREVO_LIST_ID not set' }
     await brevoPost('/contacts', { email, listIds: plan.listIds, attributes: { FIRSTNAME: first, ...plan.attributes } })

@@ -149,7 +149,7 @@ await t('Brevo: new opted-in contact is created on the list with the Property In
   const mail = calls.find((c) => c.u === '/smtp/email'); assert.ok(mail); assert.equal(mail.body.subject, 'Your Ottawa Deck Pro Property Report Is Ready'); assert.deepEqual(mail.body.sender, { name: 'Ottawa Deck Pro', email: 'hello@ottawadeckpro.ca' }); assert.equal(mail.body.replyTo.email, 'hello@ottawadeckpro.ca')
   const c = calls.find((x) => x.m === 'POST' && x.u === '/contacts'); assert.ok(c, 'contact created')
   assert.deepEqual(c.body.listIds, [42]); const a = c.body.attributes
-  assert.equal(a.PI_ACQ_SOURCE, 'property_insights'); assert.equal(a.PI_CONSENT, true); assert.ok(a.PI_CONSENT_AT); assert.equal(a.PI_CONSENT_VERSION, 'pi-consent-2026-12-06'); assert.equal(a.PI_TIMEFRAME, 'Summer 2027'); assert.equal(a.PI_REGION, 'ON'); assert.equal(a.PI_REFERRED, true); assert.equal(a.PI_LAST_SOURCE, 'property_insights'); assert.ok(a.PI_LAST_SOURCE_AT)
+  assert.equal(a.PI_ACQ_SOURCE, 'property_insights'); assert.equal(a.PI_CONSENT, true); assert.match(a.PI_CONSENT_AT, /^\d{4}-\d{2}-\d{2}$/); assert.equal(a.PI_CONSENT_VERSION, 'pi-consent-2026-12-06'); assert.equal(a.PI_TIMEFRAME, 'Summer 2027'); assert.equal(a.PI_REGION, 'ON'); assert.equal(a.PI_REFERRED, true); assert.equal(a.PI_LAST_SOURCE, 'property_insights'); assert.match(a.PI_LAST_SOURCE_AT, /^\d{4}-\d{2}-\d{2}$/)
   assert.doesNotMatch(JSON.stringify(c.body), /TESTPOOL|Testpool|40 /i)
 })
 await t('Brevo: existing contact not on the list is added to it, source kept, last source set', async () => {
@@ -166,12 +166,29 @@ await t('Brevo: contact already on the list gets attributes only (no list call)'
   await liveUnlock('10 Testdeck Cres', { email: 'onlist@example.com', consent: true }, '10.20.0.4')
   const u = calls.find((x) => x.m === 'PUT'); assert.ok(u); assert.equal(u.body.listIds, undefined); assert.equal(u.body.attributes.PI_LAST_SOURCE, 'property_insights')
 })
-await t('Brevo: unsubscribed or blocklisted contact is never added to the list and status untouched', async () => {
-  for (const [email, ip] of [['blocked@example.com', '10.20.0.5'], ['listunsub@example.com', '10.20.0.6']]) {
-    calls.length = 0
-    await liveUnlock('10 Testdeck Cres', { email, consent: true }, ip)
-    const u = calls.find((x) => x.m === 'PUT'); assert.ok(u, email); assert.equal(u.body.listIds, undefined, email); assert.equal(u.body.emailBlacklisted, undefined); assert.equal(u.body.unlinkListIds, undefined)
-  }
+await t('Brevo: blocklisted contact gets no attributes and no list; report email still sent', async () => {
+  calls.length = 0
+  const r = await liveUnlock('10 Testdeck Cres', { email: 'blocked@example.com', consent: true }, '10.20.0.5')
+  assert.equal(r.emailed, 'live'); assert.ok(calls.some((x) => x.u === '/smtp/email'))
+  assert.ok(!calls.some((x) => x.m === 'PUT' || (x.m === 'POST' && x.u === '/contacts')), 'no contact write')
+})
+await t('Brevo: contact unsubscribed from the list is not re-added; attributes only, status untouched', async () => {
+  calls.length = 0
+  await liveUnlock('10 Testdeck Cres', { email: 'listunsub@example.com', consent: true }, '10.20.0.6')
+  const u = calls.find((x) => x.m === 'PUT'); assert.ok(u); assert.equal(u.body.listIds, undefined); assert.equal(u.body.emailBlacklisted, undefined); assert.equal(u.body.unlinkListIds, undefined)
+})
+await t('Brevo: dates are the Toronto calendar date (7:30 PM Toronto is still that day)', async () => {
+  const { torontoDate } = await import(path.join(ROOT, 'server/property.mjs'))
+  assert.equal(torontoDate(new Date('2026-12-07T00:30:00Z')), '2026-12-06'); assert.equal(torontoDate(new Date('2026-07-01T03:59:00Z')), '2026-06-30')
+})
+await t('Brevo: the follow-up report email after an unlock uses the updated subject', async () => {
+  calls.length = 0; const ip = '10.20.0.7'
+  const tk = (await (await fetch(LBASE + '/api/property/token', { headers: { 'x-real-ip': ip } })).json()).t; await sleep(1300)
+  const send = (updated) => fetch(LBASE + '/api/property/report', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': ip }, body: JSON.stringify({ t: tk, first: 'Alex', email: 'noconsent@example.com', consent: false, street: '10 Testdeck Cres', updated, assessment: { result: 'repairs' } }) })
+  assert.equal((await send(true)).status, 200); await sleep(300)
+  assert.equal(calls.filter((x) => x.u === '/smtp/email').pop().body.subject, 'Your Updated Ottawa Deck Pro Property Report')
+  assert.equal((await send(false)).status, 200); await sleep(300)
+  assert.equal(calls.filter((x) => x.u === '/smtp/email').pop().body.subject, 'Your Ottawa Deck Pro Property Report Is Ready')
 })
 await t('Brevo: no consent means report email only, no contact calls', async () => {
   calls.length = 0
