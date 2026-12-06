@@ -1,4 +1,5 @@
-// Jobber: save every website lead as a Jobber client (not a request).
+// Jobber: save every website lead as a Jobber client. Property Insights estimate requests also create a Jobber request
+// (needs the app's requests write scope; see saveEstimate).
 // Env: JOBBER_CLIENT_ID, JOBBER_CLIENT_SECRET, JOBBER_REFRESH_TOKEN (from /api/jobber/connect),
 //      JOBBER_TOKEN_FILE (optional, only needed if refresh token rotation is ON), JOBBER_BASE (tests)
 import crypto from 'node:crypto'
@@ -130,6 +131,53 @@ export async function saveClient({ name, email, phone, address, company }) {
   if (address) await addProperty(id, address).catch((e) => console.error('jobber property failed', e.message))
   state.lastSaved = { at: new Date().toISOString(), existing: false }
   return { id, existing: false }
+}
+
+// ---------- Property Insights estimate requests: client (no duplicates by email or phone) + a Jobber request with notes ----------
+async function findClient(email, phone) {
+  const byEmail = await existing(email); if (byEmail) return byEmail
+  const digits = String(phone || '').replace(/\D/g, '').slice(-10); if (digits.length < 10) return null
+  try {
+    const d = await gql(`query($q: String!) { clients(first: 10, searchTerm: $q) { nodes { id phones { number } } } }`, { q: digits })
+    return (d.clients?.nodes || []).find((c) => (c.phones || []).some((p) => String(p.number).replace(/\D/g, '').slice(-10) === digits)) || null
+  } catch (e) { console.error('jobber phone search skipped', e.message); return null }
+}
+let reqSchema = null
+async function requestFields() {
+  if (reqSchema) return reqSchema
+  const m = await gql(`{ m: __type(name: "Mutation") { fields { name args { name ${T} } } } }`)
+  const rc = (m.m?.fields || []).find((f) => f.name === 'requestCreate')
+  const args = Object.fromEntries((rc?.args || []).map((a) => [a.name, unwrap(a.type)]))
+  const input = args.input ? await describe(args.input.name) : {}
+  reqSchema = { exists: !!rc, args, input }
+  console.log('jobber request schema', JSON.stringify({ args: Object.keys(args), input: Object.keys(input) }))
+  return reqSchema
+}
+// creates a request on the client; the notes go in the first free-text field this API version offers
+export async function createRequest(clientId, { title, notes }) {
+  const { exists, args, input } = await requestFields()
+  if (!exists || !args.input) throw new Error('requestCreate is not available (check the Jobber app has the requests write scope, then reconnect)')
+  const i = {}, vars = { i }
+  if (input.clientId) i.clientId = clientId
+  if (input.title) i.title = String(title).slice(0, 120)
+  const nk = ['instructions', 'description', 'details', 'notes', 'note'].find((k) => input[k] && input[k].name === 'String' && !input[k].list)
+  if (nk) i[nk] = notes
+  let sig = `$i: ${args.input.name}!`, call = 'input: $i'
+  if (args.clientId && !input.clientId) { sig += ', $c: EncodedId!'; call += ', clientId: $c'; vars.c = clientId }
+  const d = await gql(`mutation(${sig}) { requestCreate(${call}) { request { id } userErrors { message path } } }`, vars)
+  const errs = d.requestCreate?.userErrors || []
+  if (errs.length || !d.requestCreate?.request?.id) throw new Error('Jobber rejected request: ' + errs.map((e) => e.message).join('; ').slice(0, 200))
+  return { id: d.requestCreate.request.id, notesField: nk || null }
+}
+/** Property Insights estimate: existing client (email, then phone) or a new one, then a request with the notes. */
+export async function saveEstimate({ name, email, phone, address, title, notes }) {
+  const found = await findClient(email, phone)
+  const client = found ? { id: found.id, existing: true } : await saveClient({ name, email, phone, address })
+  try {
+    const r = await createRequest(client.id, { title, notes })
+    if (!r.notesField) console.log('jobber request created without notes: this API version has no free-text field on requests')
+    return { ...client, request: r.id, notesInJobber: !!r.notesField }
+  } catch (e) { e.message = (client.existing ? 'client already existed' : 'client created') + ', but the request was not: ' + e.message; throw e }
 }
 
 // one-time owner setup: /api/jobber/connect -> Jobber login -> /api/jobber/callback

@@ -766,7 +766,7 @@ html.has-occ .site-header { top: var(--occ-h); }
 .pi-results .pi-ctas { margin-top: 36px; }
 .pi-none p { margin-top: 14px; max-width: 46rem; font-size: 16px; line-height: 1.65; color: rgba(32,37,42,.78); }
 .pi-none-age { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 22px; padding: 16px 18px; border-radius: 18px; background: #F2F7EC; }
-.pi-select { padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(32,37,42,.2); background: #fff; font-size: 15px; }
+.pi-select { padding: 10px 44px 10px 14px; border-radius: 12px; border: 1px solid rgba(32,37,42,.2); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2320252A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center; font-size: 15px; appearance: none; -webkit-appearance: none; cursor: pointer; }
 .pi-none-grid { display: grid; gap: 12px; margin-top: 22px; }
 @media (min-width: 720px) { .pi-none-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (min-width: 1024px) { .pi-none-grid { grid-template-columns: repeat(5, 1fr); } }
@@ -984,7 +984,7 @@ html.has-occ .site-header { top: var(--occ-h); }
 }
 #pi-results, #assess, #pi-cost, #report, #estimate { scroll-margin-top: 96px; }
 @media (max-width: 899px) { .pi-teaser-grid .pi-unlock { order: -1; } .pi-locked { min-height: 220px; } }
-.pi-tf { margin-top: 12px; display: block; } .pi-tf select.pi-select { width: 100%; height: 50px; border-radius: 16px; border: 1.5px solid transparent; background: #F5F4EF; padding: 0 14px; font-size: 15px; }
+.pi-tf { margin-top: 12px; display: block; } .pi-tf select.pi-select { width: 100%; height: 50px; border-radius: 16px; border: 1.5px solid transparent; background-color: #F5F4EF; padding: 0 44px 0 16px; font-size: 15px; }
 .pi-pdf-err { display: block; width: 100%; margin-top: 6px; font-size: 13px; font-weight: 600; color: #B42318; } .pi-guide-dl { margin-top: 18px !important; }
 .nav-new { display: inline-flex; align-items: center; margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: #7CBC42; color: #121614; font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; line-height: 1.3; vertical-align: 2px; }
 .m-link .nav-new { font-size: 10px; vertical-align: 4px; }
@@ -1013,3 +1013,30 @@ html.has-occ .site-header { top: var(--occ-h); }
 .pi-ac-g img { height: 15px; width: auto; }
 /* unlock form fields have no icons: normal padding (the estimate form's 46px/44px is for its icons) */
 .pi-unlock .ef-input input { padding: 0 16px; }
+
+/* no-match: the free estimate stands out; calculator and guide right beside it */
+.pi-none-cta { display: grid; gap: 18px; margin-top: 22px; padding: 26px; border-radius: 24px; background: #121614; color: #F7F5F0; }
+@media (min-width: 900px) { .pi-none-cta { grid-template-columns: 1.2fr 1fr; align-items: center; padding: 32px 34px; } }
+.pi-none-cta-k { margin: 0 !important; font-size: 12px !important; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #9DD45F !important; }
+.pi-none-cta h3 { margin-top: 6px; font-family: Manrope, system-ui, sans-serif; font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.pi-none-cta p { color: rgba(247,245,240,.75) !important; font-size: 15.5px !important; margin-top: 8px !important; }
+.pi-none-cta-b { display: flex; flex-direction: column; gap: 10px; }
+.pi-none-cta-b .btn { width: 100%; justify-content: center; }
+.btn-light { background: #F7F5F0; color: #121614; } .btn-light:hover { background: #fff; }
+.btn-ghost-light { background: transparent; color: #F7F5F0; border: 1.5px solid rgba(247,245,240,.35); } .btn-ghost-light:hover { border-color: #F7F5F0; }
+.pi-none .pi-none-grid { grid-template-columns: 1fr; } @media (min-width: 720px) { .pi-none .pi-none-grid { grid-template-columns: repeat(3, 1fr); } }
+/* Book my free estimate (short form) */
+.pi-book-wrap[hidden] { display: none; }
+.pi-book .pi-book-pre { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; background: #F2F7EC; color: #3E7A1F; font-size: 14px; font-weight: 600; }
+.pi-want { border: 0; padding: 0; margin: 16px 0 0; }
+.pi-want legend { margin-bottom: 8px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(32,37,42,.6); }
+.pi-want legend i { color: #5C8F31; font-style: normal; }
+.pi-want-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.pi-want-row label { position: relative; cursor: pointer; }
+.pi-want-row input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.pi-want-row span { display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 999px; background: #F5F4EF; border: 1.5px solid transparent; font-size: 14.5px; font-weight: 600; color: #20252A; transition: background .15s, border-color .15s; }
+.pi-want-row input:checked + span { background: #121614; color: #F7F5F0; }
+.pi-want-row input:focus-visible + span { border-color: #7CBC42; box-shadow: 0 0 0 4px rgba(124,188,66,.18); }
+.pi-want.invalid .pi-want-row span { border-color: #E5484D; }
+.pi-book .ef-drop-box input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.pi-book-cta { margin-top: 28px; }

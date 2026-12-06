@@ -4,6 +4,7 @@
   "description": "Runtime dependencies for server/api.mjs (Property Insights PDF). Installed in the Docker runtime stage with npm ci --omit=dev.",
   "type": "module",
   "dependencies": {
-    "pdfkit": "0.17.2"
+    "pdfkit": "0.17.2",
+    "qrcode": "1.5.4"
   }
 }

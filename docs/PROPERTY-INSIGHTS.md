@@ -143,3 +143,15 @@ Google Places API (New) suggestions on the tool's address field and the homepage
 - **Setup (Google Cloud):** create a project with billing, enable "Maps JavaScript API" and "Places API (New)", create an API key restricted to HTTP referrers `https://www.ottawadeckpro.ca/*` and `https://ottawadeckpro-production.up.railway.app/*` and to those two APIs. Set quota caps (for example 1,000 autocomplete requests and 300 Place Details a day) and a budget alert. Then set `PI_GOOGLE_MAPS_KEY` in Railway.
 - **Required by Google:** the "powered by Google" logo is shown under the suggestions. Google's Places policies also require a public privacy policy and terms that reference Google's: add one line to the privacy policy that address suggestions are provided by Google Maps and subject to Google's Privacy Policy and Terms (owner to approve the wording; the privacy page is Wix text).
 - **Privacy:** what the homeowner types in the address field is sent to Google for suggestions; no name or email.
+
+## Book my free estimate
+
+- Buttons: report page (under the results and in place of the bottom CTA), PDF (cover line plus last-page panel with a personal QR code), homeowner report email. All open the form at `/property-insights#book`.
+- Pre-fill: the unlock creates an encrypted estimate token (AES-256-GCM, 30 days, `?e=`). It holds no readable personal info, and the page removes it from the address bar on open. `/api/property/estimate-start` returns first name, email and address. In the PDF the token is used only for the same property.
+- Form asks only for phone (required), what they want (new, replace, repair or refresh, railing, other), timeframe, and an optional note or photos.
+- Submit (`/api/property/estimate`) runs the same `lead()` pipeline as the site estimate form: lead backup, lead email to hello@, customer confirmation. Lead source "Property Insights".
+- Jobber: finds an existing client by email, then by phone; otherwise creates one. Then creates a Jobber request titled "Property Insights: {choice}" with notes (deck record, condition, timeframe, note, private report link). Report downloads never touch Jobber. Failure sends the usual "Not saved in Jobber" email.
+- Alert: "ESTIMATE REQUEST: {name}, {address}" to `PI_NOTIFY_EMAIL`, reply-to the homeowner, tag `property-insights-estimate-alert`.
+- Brevo: `PI_LAST_SOURCE=property_insights_estimate` and `PI_LAST_SOURCE_AT` only when the contact exists, has `PI_CONSENT=true` and is not blocklisted. No list or status changes.
+- Analytics: `generate_lead` with `form_name: property_insights` plus Meta `Lead`, same as the estimate form. No GA4 or Ads settings changed.
+- **Jobber setup (one time, after deploy):** in the Jobber Developer Center add the requests write scope to the app, open `/api/jobber/connect`, then save the new `JOBBER_REFRESH_TOKEN` in Railway. Until then the client is still saved and the owner gets a "Not saved in Jobber" note for the request.

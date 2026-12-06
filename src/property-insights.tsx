@@ -106,6 +106,38 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
         <div className="mx-auto max-w-[1180px] px-5 py-12 lg:px-10 lg:py-16" data-pi-results />
       </section>
 
+      {/* BOOK MY FREE ESTIMATE: short form, opened from the results, the no-match page, the report email or the PDF (?e= token).
+          Goes through the same pipeline as the site's estimate form (server/api.mjs estimateRoute). */}
+      <section id="book" className="pi-book-wrap bg-charcoal text-ivory" hidden data-pi-book-wrap>
+        <div className="mx-auto grid max-w-[1180px] gap-8 px-5 py-12 lg:grid-cols-[0.85fr_1.15fr] lg:px-10 lg:py-16">
+          <div>
+            <p className="eyebrow text-bronze-light">Free · No obligation</p>
+            <h2 className="mt-3 font-display text-[clamp(2rem,4vw,2.9rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">Book your free estimate</h2>
+            <p className="mt-4 max-w-md text-[16px] leading-relaxed text-ivory/75">Tell us what you have in mind. We measure, design and price your project with you: a detailed estimate, a 2D layout and 3D renderings, all complimentary.</p>
+            <ul className="mt-6 grid gap-2 text-[15px] text-ivory/85">{['Reply within 24 hours', 'Your report details are included', 'No obligation'].map((t) => <li key={t} className="flex items-center gap-2"><Svg k="check" size={18} />{t}</li>)}</ul>
+            <p className="mt-6 text-[14px] text-ivory/60">Prefer to talk? Call or text <a href="tel:6136391744" className="font-semibold text-ivory underline underline-offset-4">{BRAND.phone}</a>.</p>
+          </div>
+          <form className="pi-book ef" data-pi-book-form noValidate encType="multipart/form-data">
+            <p className="pi-book-pre" data-pi-book-pre hidden>Your details from the report are filled in. Check them and add your phone number.</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="field ef-field"><span>First name<i aria-hidden="true"> *</i></span><span className="ef-input"><Svg k="user" /><input name="first" type="text" autoComplete="given-name" required maxLength={60} placeholder="First name" /></span></label>
+              <label className="field ef-field"><span>Phone<i aria-hidden="true"> *</i></span><span className="ef-input"><Svg k="phone" /><input name="phone" type="tel" autoComplete="tel" inputMode="tel" required maxLength={30} placeholder="613-555-0123" /></span></label>
+              <label className="field ef-field sm:col-span-2"><span>Email<i aria-hidden="true"> *</i></span><span className="ef-input"><Svg k="mail" /><input name="email" type="email" autoComplete="email" required maxLength={200} placeholder="you@email.com" /></span></label>
+              <label className="field ef-field sm:col-span-2"><span>Project address<i aria-hidden="true"> *</i></span><span className="ef-input"><Svg k="pin" /><input name="address" type="text" autoComplete="street-address" required maxLength={160} placeholder="123 Maple Crescent, Ottawa" /></span></label>
+            </div>
+            <fieldset className="field pi-want mt-4"><legend>What would you like?<i aria-hidden="true"> *</i></legend><div className="pi-want-row">{[['new', 'New deck'], ['replace', 'Replace my deck'], ['repair', 'Repair or refresh'], ['railing', 'Railing'], ['other', 'Something else']].map(([v, t]) => <label key={v}><input type="radio" name="want" value={v} required /><span>{t}</span></label>)}</div></fieldset>
+            <label className="field ef-field pi-tf"><span>Project timing</span><span className="ef-input"><select name="timeframe" className="pi-select" defaultValue=""><option value="">When might you start? (optional)</option>{['Spring 2027', 'Summer 2027', 'Fall 2027', 'Later', 'Just planning'].map((t) => <option key={t}>{t}</option>)}</select></span></label>
+            <label className="field ef-field mt-4"><span>Anything we should know? (optional)</span><textarea name="note" rows={3} maxLength={1000} placeholder="Size, ideas, access, timing…" /></label>
+            <label className="field ef-drop mt-4"><span>Photos (optional)</span><span className="ef-drop-box" data-pi-drop><Svg k="upload" size={24} /><b data-pi-drop-text>Add photos of your yard or deck</b><small>Up to 15 MB in total</small><input type="file" name="photos" accept="image/*" multiple /></span></label>
+            <input type="hidden" name="t" /><input type="hidden" name="condition" />
+            <input type="text" name="company_website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden="true" />
+            <button type="submit" className="ef-submit">Book my free estimate <Arrow /></button>
+            <p className="pi-small">We use these details only to prepare your estimate. See our <a href={href('/privacy-policy')} className="underline underline-offset-4">privacy policy</a>.</p>
+            <p className="form-status" role="status" aria-live="polite" data-pi-book-status />
+          </form>
+        </div>
+      </section>
+
       {/* HOW IT WORKS (always visible; doubles as the explainer before a search) */}
       <section className="bg-white" id="how-it-works">
         <div className="mx-auto max-w-[1180px] px-5 py-14 lg:px-10 lg:py-20">

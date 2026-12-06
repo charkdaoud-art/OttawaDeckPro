@@ -187,18 +187,20 @@ function attributionHtml(a, category, consult) {
     block('Deck calculator', a.calculator_price ? [['Used', a.calculator_used || 'yes'], ['On page', a.calculator_page || ''], ['Selections', a.calculator_selections || ''], ['Preliminary price shown', a.calculator_price]].filter(([, v]) => v) : [], 'Not used before this inquiry')
 }
 
-async function lead(fd, ip, base) {
+// opts (Property Insights estimate only): source = lead source set by the server, consult = residential consultation copy,
+// notes = extra lines for the lead email and backup, estimate = { title, notes } creates a Jobber request on the client.
+async function lead(fd, ip, base, opts = {}) {
   const f = (k, n) => clean(fd.get(k), n)
   const name = f('name', 120), email = f('email', 200), phone = f('phone', 40), area = f('area', 120), company = f('company', 160), propertyType = f('propertyType', 80)
   // commercial form has no service field: the property type stands in for it
   const service = f('service', 80) || (propertyType ? `Commercial: ${propertyType}` : '')
   if (!name || !isEmail(email) || phone.replace(/\D/g, '').length < 10 || !area || !service) return { status: 400, error: 'Please fill in the required fields.' }
   // "How did you hear about us?" is required; kept separate from the automatic campaign attribution below
-  const leadSource = f('lead_source', 60)
-  if (!leadSource || (CONSULT.leadSources?.length && !CONSULT.leadSources.includes(leadSource))) return { status: 400, error: 'Please tell us how you heard about us.' }
+  const leadSource = opts.source || f('lead_source', 60)
+  if (!opts.source && (!leadSource || (CONSULT.leadSources?.length && !CONSULT.leadSources.includes(leadSource)))) return { status: 400, error: 'Please tell us how you heard about us.' }
   const leadSourceOther = leadSource === 'Other' ? f('lead_source_other', 120) : ''
   const category = ['residential', 'commercial', 'wellness'].includes(f('form', 20)) ? f('form', 20) : ''
-  const consult = category === 'residential' && CONSULT.appliesTo.includes(service)
+  const consult = opts.consult ?? (category === 'residential' && CONSULT.appliesTo.includes(service))
   const attr = {}
   try { const a = JSON.parse(f('attribution', 6000) || '{}'); for (const [k, v] of Object.entries(a)) if (ATTR_KEY.test(k) && v != null && v !== '') attr[k] = clean(v, 220) } catch {}
   let selections = ''
@@ -211,9 +213,10 @@ async function lead(fd, ip, base) {
     attachment.push({ name: clean(file.name, 120).replace(/[^\w.\- ]/g, '_') || 'file', content: Buffer.from(await file.arrayBuffer()).toString('base64') })
   }
   const pairs = [['Name', name], ['Email', email], ['Phone', phone], ['Best way to reach', f('contact_method', 20)], ['How they heard about us', leadSource + (leadSourceOther ? `: ${leadSourceOther}` : '')], ['Company', company], ['Location', area], ['Service', service], ['Property type', propertyType], ['Units', f('units', 80)], ['Size', f('size', 120)], ['Material', f('material', 120)], ['Timeline', f('timeline', 120)], ['Budget', f('budget', 120)], ['Capacity', f('capacity', 80)], ['Selections', selections], ['Message', f('message', 4000)], ['Files', attachment.length ? `${attachment.length} attached` + (skipped ? `, ${skipped} too large to attach` : '') : skipped ? `${skipped} too large to attach` : ''], ['Page', f('page', 200)]]
+  if (opts.notes) pairs.push(['Property Insights', opts.notes])
   const id = Date.now().toString(36) + '-' + crypto.randomBytes(4).toString('hex')
   const keep = Object.fromEntries(['units', 'size', 'material', 'timeline', 'budget', 'capacity', 'contact_method', 'page'].map((k) => [k, f(k, k === 'page' ? 200 : 120)]))
-  saveLead({ type: 'lead', id, received_at: new Date().toISOString(), name, email, phone, area, company, service, propertyType, ...keep, lead_source: leadSource + (leadSourceOther ? ': ' + leadSourceOther : ''), message: f('message', 4000), selections, files: attachment.length + skipped, category, ip, attribution: attr })
+  saveLead({ type: 'lead', id, received_at: new Date().toISOString(), name, email, phone, area, company, service, propertyType, ...keep, lead_source: leadSource + (leadSourceOther ? ': ' + leadSourceOther : ''), message: f('message', 4000) + (opts.notes ? (f('message', 4000) ? '\n\n' : '') + opts.notes : ''), selections, files: attachment.length + skipped, category, ip, attribution: attr })
   try {
   await brevo('/smtp/email', {
     sender: FROM, to: LEAD_TO.map((email) => ({ email })), replyTo: { email, name },
@@ -233,7 +236,10 @@ async function lead(fd, ip, base) {
   }).catch((e) => console.error('confirmation failed', e.message))
   console.log('lead sent', ip, service, area, '| source:', leadSource, '| first landing:', attr.first_landing || '-', '| utm:', attr.last_utm_source || attr.first_utm_source || '-')
   // save the contact as a Jobber client; runs after the lead is safe, and a failure only sends the owner a heads-up
-  if (jobber.connected()) jobber.saveClient({ name, email, phone, address: area, company }).then((r) => console.log('jobber client', r.existing ? 'already existed' : 'created')).catch((e) => {
+  const toJobber = () => opts.estimate
+    ? jobber.saveEstimate({ name, email, phone, address: area, ...opts.estimate }).then((r) => console.log('jobber estimate request', r.existing ? 'on existing client' : 'on new client', r.notesInJobber ? 'with notes' : 'without notes'))
+    : jobber.saveClient({ name, email, phone, address: area, company }).then((r) => console.log('jobber client', r.existing ? 'already existed' : 'created'))
+  if (jobber.connected()) toJobber().catch((e) => {
     jobber.state.lastError = { at: new Date().toISOString(), msg: String(e.message).slice(0, 300) }
     console.error('jobber failed', e.message)
     brevo('/smtp/email', { sender: FROM, to: LEAD_TO.map((email) => ({ email })), subject: `Not saved in Jobber: ${name}`, htmlContent: shell('Add this client to Jobber by hand', `<p style="margin:0 0 16px;font-size:15px;color:#4a4f4c">The estimate request came through, but Jobber didn't accept the new client. Reason: ${esc(e.message)}</p>${rows([['Name', name], ['Email', email], ['Phone', phone], ['Address', area], ['Company', company]])}`), tags: ['jobber-failed'] }).catch(() => {})
@@ -269,10 +275,50 @@ async function subscribe(fd, ip, base = SITE) {
   return { status: 200 }
 }
 
+// Property Insights "Book my free estimate": the short form goes through the SAME lead() pipeline as the site's estimate form
+// (lead email, customer confirmation, lead backup, Jobber), tagged "Property Insights", plus a Jobber request with notes.
+// Name, email and address are pre-filled from an opaque token; the homeowner can correct them before sending.
+const ESTIMATE_SERVICE = { new: 'Deck: new', replace: 'Deck: replace', repair: 'Deck: repair or refresh', railing: 'Railing', other: 'Other' }
+async function estimateRoute(req, res, send) {
+  const ip = String(req.headers['x-real-ip'] || req.socket.remoteAddress || '').split(',')[0].trim().slice(0, 64)
+  try {
+    if (limited(ip)) return send(429, { ok: false, error: 'Too many submissions. Please call ' + PHONE + '.' })
+    const fd = await readForm(req)
+    if (clean(fd.get('company_website'))) return send(200, { ok: true }) // honeypot
+    if (!KEY) return send(503, { ok: false, error: 'Form temporarily unavailable. Please call ' + PHONE + '.' })
+    const ctx = property.estimateContext(clean(fd.get('t'), 1200)) // null when there is no (valid) token: the homeowner typed everything
+    const first = clean(fd.get('first'), 60).replace(/[<>]/g, '') || ctx?.first || ''
+    const email = clean(fd.get('email'), 200).toLowerCase() || ctx?.email || ''
+    const address = clean(fd.get('address'), 160).replace(/[<>]/g, '') || ctx?.address || ''
+    const phone = clean(fd.get('phone'), 40), want = clean(fd.get('want'), 20), timeframe = clean(fd.get('timeframe'), 40)
+    const condition = clean(fd.get('condition'), 20), note = clean(fd.get('note'), 1000)
+    if (!first || !isEmail(email) || !address || phone.replace(/\D/g, '').length < 10 || !ESTIMATE_SERVICE[want]) return send(400, { ok: false, error: 'Please fill in the required fields.' })
+    const attr = (() => { try { return JSON.parse(clean(fd.get('attribution'), 6000) || '{}') } catch { return {} } })()
+    const notes = property.estimateNotes({ result: ctx?.result, want, condition, timeframe, note, link: ctx?.link })
+    const out = new FormData()
+    for (const [k, v] of [['name', first], ['email', email], ['phone', phone], ['area', address], ['service', ESTIMATE_SERVICE[want]], ['form', 'residential'], ['timeline', timeframe], ['message', note], ['page', '/property-insights'], ['contact_method', 'Phone']]) out.set(k, v)
+    out.set('attribution', JSON.stringify(Object.fromEntries(Object.entries(attr).filter(([k]) => /^(utm_source|utm_medium|utm_campaign)$/.test(k)).map(([k, v]) => ['last_' + k, v]))))
+    let photos = 0
+    for (const file of fd.getAll('photos')) if (file && typeof file !== 'string' && file.size) { out.append('photos', file); photos++ }
+    const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim()
+    const base = /^(www\.)?ottawadeckpro\.ca$|\.up\.railway\.app$/.test(host) ? 'https://' + host : SITE
+    const r = await lead(out, ip, base, { source: 'Property Insights', consult: want !== 'other', notes, estimate: { title: `Property Insights: ${property.WANTS[want]}`, notes } })
+    if (r.status !== 200) return send(r.status, { ok: false, error: r.error })
+    property.estimateAlert({ name: first, email, phone, address, want, condition, timeframe, note, photos, result: ctx?.result, link: ctx?.link, attribution: attr })
+    property.estimateBrevo(email)
+    console.log('property estimate request', want, ctx ? 'from report' : 'typed')
+    return send(200, { ok: true })
+  } catch (e) {
+    console.error('property estimate error', e.message); lastError = { at: new Date().toISOString(), msg: String(e.message).replace(/xkeysib-[\w-]+/g, '[key]').slice(0, 300) }
+    return send(e.status || 500, { ok: false, error: 'Something went wrong. Please call ' + PHONE + '.' })
+  }
+}
+
 http.createServer(async (req, res) => {
   const send = (status, obj) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)) }
   try {
     const route = req.url.split('?')[0]
+    if (route === '/api/property/estimate' && req.method === 'POST') return estimateRoute(req, res, send)
     if (route.startsWith('/api/property/') && await property.handle(req, res, String(req.headers['x-real-ip'] || req.socket.remoteAddress || '').split(',')[0].trim().slice(0, 64))) return
     if (req.method === 'GET' && route === '/api/health') {
       const out = { ok: true, brevo: !!KEY, list: !!LIST_ID, lastError, keyFormat: KEY.startsWith('xkeysib-') ? 'api' : KEY ? 'other' : 'none', leads: { backup: !!LEADS_FILE, export: !!LEADS_FILE && LEADS_KEY.length >= 24, writable: LEADS_FILE ? (() => { try { fs.mkdirSync(LEADS_DIR, { recursive: true }); fs.accessSync(LEADS_DIR, fs.constants.W_OK); return true } catch { return false } })() : null }, jobber: { configured: jobber.configured(), connected: jobber.connected(), rotated: jobber.state.rotated, lastSaved: jobber.state.lastSaved, lastError: jobber.state.lastError }, property: property.status() }

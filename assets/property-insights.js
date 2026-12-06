@@ -115,6 +115,11 @@
     if (c.note) return c.note
     return [c.ON && c.ON.note, c.QC && c.QC.note].filter(Boolean).join(' ')
   }
+  // "Book my free estimate" panel: stands out, with the deck calculator and the PDF right beside it
+  function bookPanel(pdfLabel) {
+    return '<div class="pi-none-cta pi-book-cta reveal in"><div><p class="pi-none-cta-k">Free · No obligation</p><h3>Book your free estimate</h3><p>' + (state.contact && state.contact.first ? 'Your details are already filled in. Just add your phone number.' : 'Tell us what you have in mind. We reply within 24 hours.') + ' Measurements, a detailed estimate, a 2D layout and 3D renderings, all complimentary.</p></div>' +
+      '<div class="pi-none-cta-b"><button type="button" class="btn btn-primary" data-pi-book>Book my free estimate</button><a href="#pi-cost" class="btn btn-light">Use the deck cost calculator</a><button type="button" class="btn btn-ghost-light" data-pi-pdf>' + (pdfLabel || 'Download my report (PDF)') + '</button></div></div>'
+  }
   function ctas(primary) {
     return '<div class="pi-ctas">' +
       '<a href="#estimate" class="btn btn-primary" data-pi-est>Get Your Free Estimate</a>' +
@@ -165,7 +170,7 @@
       track('property_report_unlocked', { region: b.region, referred: REF ? 'yes' : 'no' })
       track('property_report_requested', { with_lookup: 'yes', with_assessment: 'no', with_calculator: 'no', referred: REF ? 'yes' : 'no' })
       if (consent) track('property_marketing_opt_in', { referred: REF ? 'yes' : 'no' })
-      state.contact = { first: first, email: email }; state.reportLink = r.reportLink || ''
+      state.contact = { first: first, email: email }; state.reportLink = r.reportLink || ''; state.estimateToken = r.estimateToken || ''
       if (rForm && rForm.timeframe && uf.timeframe.value) rForm.timeframe.value = uf.timeframe.value
       if (rForm) { rForm.first.value = first; rForm.email.value = email }
       state.result = r; state.unlocked = true
@@ -225,6 +230,7 @@
         '<p class="pi-tl-tags"><span>' + esc(e.label) + '</span><span>' + esc(e.actionLabel) + '</span>' + (e.superseded ? '<span class="warn">Later replaced or demolished</span>' : '') + (e.confidence === 'medium' ? '<span class="soft">Description may be ambiguous</span>' : '') + (e.partialSource ? '<span class="soft">From a partial year of records</span>' : '') + '</p></div></li>'
     })
     html += '</ol><p class="pi-cov">A permit is not proof the work was built.</p></div>'
+    html += bookPanel()
     // ideas
     if (b.ideas && b.ideas.length) {
       html += '<div class="pi-ideas-wrap"><h3 class="pi-h3">Your backyard potential</h3><div class="pi-ideas">' + b.ideas.map(function (i) { return '<article class="pi-idea">' + photoTag(i.id) + '<div><b>' + esc(i.title) + '</b><p>' + esc(i.text) + '</p></div></article>' }).join('') + '</div></div>'
@@ -234,7 +240,6 @@
       if (b.area) html += '<details class="pi-x"><summary><span>Neighbourhood insights: ' + esc(b.area.name) + '</span></summary>' + PLAN().areaHtml(b.area) + '</details>'
       html += '<p class="pi-plan-link">More for your plan: <a href="#pi-plan">sun and orientation</a> · <a href="#pi-plan-care">lifespan and maintenance</a> · <a href="#pi-plan-cost">10 and 20 year costs</a> · <a href="#pi-plan-check">your checklist</a></p>'
     }
-    html += ctas(dk.found && dk.yearsSince >= 10 ? 'replace' : 'new')
     html += shareBlock()
     resultsBox.innerHTML = html
     buildPrint()
@@ -246,16 +251,14 @@
   function renderNone(b, q) {
     var outside = b.match === 'outside'
     var html = '<div class="pi-none reveal in"><p class="eyebrow text-bronze-dark">Your property</p><h2 class="pi-addr">' + (outside ? 'Property Insights covers Ottawa only for now.' : 'No matching permit records were found for this address.') + '</h2>' +
-      (outside ? '<p>Gatineau and the Outaouais may be added later. You can still check your deck’s condition, price a new deck and get the free planning guide below.</p>' : '<p>This does not mean the property has never had improvements. Records may be incomplete or unavailable, filed under a different address format, or outside the years we cover (July 2011 to October 2026). In Ottawa, many low ground-level decks do not need a permit at all.</p>') +
+      (outside ? '<p>Gatineau and the Outaouais may be added later. You can still check your deck’s condition, price a new deck and get the free planning guide below.</p>' : '<p>This does not mean the property has never had improvements. Records may be incomplete or unavailable, filed under a different address format, or from before our records begin. In Ottawa, many low ground-level decks do not need a permit at all.</p>') +
       '' +
       '<div class="pi-none-age"><label for="pi-manual-age"><b>Know roughly how old your deck is?</b></label><select id="pi-manual-age" class="pi-select"><option value="">Choose an age</option><option value="0-5">Under 5 years</option><option value="5-10">5 to 10 years</option><option value="10-15">10 to 15 years</option><option value="15-20">15 to 20 years</option><option value="20+">Over 20 years</option><option value="none">I don’t have a deck</option></select></div>' +
+      bookPanel('Download the free planning guide (PDF)') +
       '<div class="pi-none-grid">' +
       '<a href="#assess" class="pi-none-card"><b>Check your deck’s condition</b><span>Ten quick questions, instant recommendation.</span></a>' +
       '<a href="' + esc(CFG.links.decks) + '" class="pi-none-card"><b>Explore deck replacement options</b><span>Materials, railings and design ideas.</span></a>' +
-      '<a href="#pi-cost" class="pi-none-card"><b>Use the deck cost calculator</b><span>Preliminary pricing in seconds.</span></a>' +
-      '<a href="#report" class="pi-none-card"><b>Get the free planning report</b><span>Your answers and pricing, by email.</span></a>' +
-      '<a href="#estimate" class="pi-none-card on" data-pi-est><b>Request a free estimate</b><span>We reply within 24 hours.</span></a></div>' +
-      '<p class="pi-guide-dl"><button type="button" class="btn btn-dark" data-pi-pdf>Download the free planning guide (PDF)</button></p>' +
+      '<a href="#report" class="pi-none-card"><b>Get the free planning report</b><span>Your answers and pricing, by email.</span></a></div>' +
       '<p class="pi-tryagain">Typo? <button type="button" data-pi-new>Search again</button> with the street type or your postal code.</p></div>'
     resultsBox.innerHTML = html
     showResults()
@@ -279,7 +282,7 @@
     if (demo) { doPrint('print'); return }
     var label = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing your PDF…'
     var a = state.assessment, c = state.calcTouched ? calcSnap() : null, extra = window.PIPlan ? window.PIPlan.pdfInputs() : {}
-    var body = Object.assign({ r: state.reportLink || '', first: state.contact ? state.contact.first : '', assessment: a ? { result: a.result, hazard: a.hazard, material: a.material, reasons: a.reasons } : null, calc: c && c.price ? { price: c.price, selections: c.selections } : null }, extra)
+    var body = Object.assign({ r: state.reportLink || '', e: state.estimateToken || '', first: state.contact ? state.contact.first : '', assessment: a ? { result: a.result, hazard: a.hazard, material: a.material, reasons: a.reasons } : null, calc: c && c.price ? { price: c.price, selections: c.selections } : null }, extra)
     fetch('/api/property/pdf', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (res) {
       if (!res.ok) return res.json().then(function (j) { throw new Error(j.error || 'failed') })
       return res.blob()
@@ -446,7 +449,7 @@
     var send = demo ? Promise.resolve({ status: 200, body: { ok: true, demo: true } }) : post('/api/property/report', { first: rForm.first.value.trim(), email: rForm.email.value.trim(), phone: rForm.phone.value.trim(), consent: consent, consent_text: CFG.consentText, street: q.street || '', unit: q.unit || '', postal: q.postal || '', assessment: a, calc: c, attribution: attribution(), timeframe: rForm.timeframe ? rForm.timeframe.value : '', region: state.result ? state.result.region : '', updated: !!state.unlocked, hp: '' })
     send.then(function (res) {
       btn.disabled = false
-      if (res.body && res.body.ok) { rForm.classList.add('sent'); rStatus.innerHTML = '<b>Your report is on its way.</b> Check your inbox in a few minutes' + (res.body.demo ? ' (preview: nothing was sent)' : '') + '.'; return }
+      if (res.body && res.body.ok) { if (res.body.estimateToken) state.estimateToken = res.body.estimateToken; state.contact = state.contact || { first: rForm.first.value.trim(), email: rForm.email.value.trim() }; rForm.classList.add('sent'); rStatus.innerHTML = '<b>Your report is on its way.</b> Check your inbox in a few minutes' + (res.body.demo ? ' (preview: nothing was sent)' : '') + '.'; return }
       rStatus.textContent = (res.body && res.body.error) || 'Something went wrong. Please call ' + CFG.phone + '.'
     }).catch(function () { btn.disabled = false; rStatus.textContent = 'We could not send your report just now. Please try again or call ' + CFG.phone + '.' })
   })
@@ -474,6 +477,61 @@
     track('property_estimate_clicked', { source: 'prefill' })
   })
   d.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-pi-est]'); if (a) track('property_estimate_clicked', { source: 'cta' }) })
+
+  // ---------- Book my free estimate: short form, same pipeline as the site's estimate form ----------
+  var bookWrap = $('[data-pi-book-wrap]'), bf = $('[data-pi-book-form]')
+  function openBook(src, pre) {
+    if (!bookWrap || !bf) return
+    bookWrap.hidden = false
+    var c = state.contact || {}; try { if (!c.first) c = JSON.parse(sessionStorage.getItem('pi_contact') || '{}') || {} } catch (e) {}
+    pre = pre || {}
+    if (pre.t || state.estimateToken) bf.t.value = pre.t || state.estimateToken
+    if (pre.first || c.first) bf.first.value = pre.first || c.first
+    if (pre.email || c.email) bf.email.value = pre.email || c.email
+    var addr = pre.address || (state.result && state.result.address ? titleCase(state.result.address) + (state.result.municipality ? ', ' + state.result.municipality : '') : (form && form.street && form.street.value ? form.street.value.trim() + (form.unit && form.unit.value ? ' unit ' + form.unit.value.trim() : '') : ''))
+    if (addr && !bf.address.value) bf.address.value = addr
+    if (state.assessment && state.assessment.result) bf.condition.value = state.assessment.result
+    var preNote = $('[data-pi-book-pre]', bf); if (preNote) preNote.hidden = !(bf.first.value && bf.email.value && bf.address.value)
+    bookWrap.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    setTimeout(function () { var target = !bf.first.value ? bf.first : bf.phone; try { target.focus({ preventScroll: true }) } catch (e) {} }, 600)
+    track('property_estimate_clicked', { source: src || 'button' })
+  }
+  d.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-pi-book]'); if (b) { e.preventDefault(); openBook('panel') } })
+  if (bf) {
+    var drop = $('[data-pi-drop]', bf), dropText = $('[data-pi-drop-text]', bf)
+    if (drop) drop.querySelector('input[type=file]').addEventListener('change', function () { var n = this.files.length; dropText.textContent = n ? n + ' photo' + (n === 1 ? '' : 's') + ' added' : 'Add photos of your yard or deck' })
+    bf.addEventListener('submit', function (e) {
+      e.preventDefault()
+      var st = $('[data-pi-book-status]', bf), ok = true
+      ;[['first', function (v) { return !!v }], ['email', function (v) { return /^\S+@\S+\.\S+$/.test(v) }], ['address', function (v) { return !!v }], ['phone', function (v) { return v.replace(/\D/g, '').length >= 10 }]].forEach(function (x) { var inp = bf[x[0]], bad = !x[1](inp.value.trim()); inp.closest('.field').classList.toggle('invalid', bad); if (bad) ok = false })
+      var want = bf.querySelector('input[name=want]:checked'); bf.querySelector('.pi-want').classList.toggle('invalid', !want); if (!want) ok = false
+      if (!ok) { st.textContent = 'Please fill in the highlighted fields.'; var bad = bf.querySelector('.invalid'); if (bad) bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); return }
+      if (bf.company_website.value) return
+      var btn = bf.querySelector('button[type=submit]'); btn.disabled = true; btn.classList.add('busy'); st.textContent = 'Sending…'
+      var data = new FormData(bf); try { data.append('attribution', JSON.stringify(attribution())) } catch (x) {}
+      var done = function (preview) {
+        var first = bf.first.value.trim().replace(/[<>&"]/g, '')
+        bf.innerHTML = '<div class="ef-done"><div class="ef-done-check"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div><p class="mt-4 font-display text-[24px] font-extrabold">Thanks' + (first ? ' ' + esc(first) : '') + ', your request is in.</p><p class="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-graphite/70">A member of our team will call you within 24 hours to plan your free estimate. A confirmation is on its way to your inbox.</p>' + (preview ? '<p class="mt-4 text-[12px] text-graphite/45">Preview: nothing was sent.</p>' : '') + '</div>'
+        if (!preview && window.gtag) window.gtag('event', 'generate_lead', { form_name: 'property_insights' }) // same event as the site's estimate form
+        if (!preview && window.fbq) window.fbq('track', 'Lead')
+      }
+      if (demo || CFG.preview) return done(true)
+      fetch('/api/property/estimate', { method: 'POST', body: data }).then(function (res) { return res.json().then(function (j) { return { status: res.status, body: j } }) }).then(function (r) {
+        btn.disabled = false; btn.classList.remove('busy')
+        if (r.body && r.body.ok) return done(false)
+        st.textContent = (r.body && r.body.error) || 'Something went wrong. Please call ' + CFG.phone + '.'
+      }).catch(function () { btn.disabled = false; btn.classList.remove('busy'); st.textContent = 'We could not send your request just now. Please call ' + CFG.phone + '.' })
+    })
+  }
+  var et = params.get('e')
+  if (et && bf) {
+    try { params.delete('e'); history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash) } catch (e) {} // keep the token out of history and screenshots
+    if (demo || CFG.preview) openBook('link', { first: 'Sam', email: 'sam@example.com', address: '122 Osprey Cres, Kanata' })
+    else fetch('/api/property/estimate-start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ t: et }) }).then(function (res) { return res.json() }).then(function (j) {
+      if (j && j.ok) { state.estimateToken = et; openBook('link', { t: et, first: j.first, email: j.email, address: j.address }) }
+      else { openBook('link'); var st = $('[data-pi-book-status]', bf); if (st) st.textContent = (j && j.error) || 'This link has expired. Please fill in your details.' }
+    }).catch(function () { openBook('link') })
+  } else if (location.hash === '#book' && bf) openBook('hash')
 
   // ---------- arrivals: private report link (?r=) and the homepage address box ----------
   var r = params.get('r')

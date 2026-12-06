@@ -444,6 +444,7 @@ export function EstimateSection({ heading = 'Let’s build something exceptional
 }
 
 const ICO: Record<string, React.ReactNode> = {
+  check: <path d="M5 12l5 5 9-10" />,
   user: <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" />,
   ear: <path d="M6 9a6 6 0 1 1 12 0c0 3-2 4-3 5.5S14 18 12 19a3 3 0 0 1-4-2M9 9a3 3 0 1 1 6 0" />,
   mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></>,

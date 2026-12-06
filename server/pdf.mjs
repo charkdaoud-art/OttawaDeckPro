@@ -94,7 +94,9 @@ const range = (v) => (Math.round(v[0] / 100) === Math.round(v[1] / 100) ? money(
 
 /** Builds the PDF and resolves with a Buffer. `result` is the server's own public result (or null for the planning guide).
  *  `map` is an optional aerial view of the address from server/map.mjs (never stored). */
-export function buildReportPdf({ result = null, first = '', assessment = null, calc = null, facing = null, area = null, assume = null, years = 20, withReplace = true, map = null, now = new Date() }) {
+export function buildReportPdf({ result = null, first = '', assessment = null, calc = null, facing = null, area = null, assume = null, years = 20, withReplace = true, map = null, book = null, now = new Date() }) {
+  // book: { url, qr } the homeowner's own pre-filled estimate form (opaque token in the URL) and its QR code; else the general form
+  const bookUrl = book?.url || SITE + '/property-insights?utm_source=report&utm_medium=pdf&utm_campaign=property_insights_2027#book'
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ size: 'LETTER', margins: { top: 66, bottom: 56, left: 40, right: 40 }, bufferPages: true, autoFirstPage: false, info: { Title: 'Ottawa Deck Pro: Personalized Property & Outdoor Living Report', Author: 'Ottawa Deck Pro', Subject: 'Property Insights report', Keywords: 'Ottawa deck, property report, deck age' } })
     const chunks = []; doc.on('data', (c) => chunks.push(c)); doc.on('end', () => resolve(Buffer.concat(chunks))); doc.on('error', reject)
@@ -173,6 +175,7 @@ export function buildReportPdf({ result = null, first = '', assessment = null, c
       [events.length ? String(events[0].year) : 'n/a', 'earliest recorded permit'],
       [result.municipality || 'Ottawa', 'former municipality'],
     ] : [['4', 'materials compared'], ['20', 'year cost of ownership'], [String((G.checklist || []).length), 'step project checklist'], ['Free', 'complimentary estimate']]
+    doc.font('BS').fontSize(8.6).fillColor(C.greenD).text('Book your free estimate: scan the code on the last page, or tap here', L, H - 30, { width: CW, align: 'center', link: bookUrl, underline: true })
     facts.forEach(([v, k], i) => { const x = L + i * (fw + 6); doc.roundedRect(x, fy, fw, 64, 12).fill(i === 1 ? C.char : '#ffffff'); doc.font('H').fontSize(v.length > 8 ? 15 : 22).fillColor(i === 1 ? C.greenL : C.char).text(v, x + 12, fy + 11, { width: fw - 24, lineBreak: false, ellipsis: true }); doc.font('BM').fontSize(7.6).fillColor(i === 1 ? '#cfd3cf' : C.muted).text(k, x + 12, fy + 40, { width: fw - 22, lineGap: 0 }) })
 
     // ---------- 2. their property: deck age gauge, timeline, area ----------
@@ -369,11 +372,12 @@ export function buildReportPdf({ result = null, first = '', assessment = null, c
     })
     const ny = gy0 + 2 * 166 + 4
     doc.roundedRect(L, ny, CW, 150, 18).fill(C.char)
-    kick('Your complimentary estimate', L + 24, ny + 22, C.greenL)
-    doc.font('H').fontSize(20).fillColor('#fff').text('Ready to plan your deck?', L + 24, ny + 37)
-    doc.font('B').fontSize(9.6).fillColor('#d6d9d6').text('Measurements, a detailed estimate, a 2D layout and realistic 3D renderings, all complimentary. Call or text 613-639-1744, email hello@ottawadeckpro.ca, or scan the code.', L + 24, ny + 66, { width: CW - 190, lineGap: 1.6 })
-    doc.font('BS').fontSize(10).fillColor(C.greenL).text('ottawadeckpro.ca/contacts', L + 24, ny + 118, { width: 240, link: SITE + '/contacts?utm_source=report&utm_medium=pdf&utm_campaign=property_insights_2027#estimate', underline: true })
-    doc.roundedRect(L + CW - 140, ny + 21, 112, 112, 12).fill('#fff'); doc.image(ASSET('qr.png'), L + CW - 134, ny + 27, { width: 100, height: 100 })
+    kick('Your complimentary estimate', L + 24, ny + 20, C.greenL)
+    doc.font('H').fontSize(21).fillColor('#fff').text('Book your free estimate', L + 24, ny + 35)
+    doc.font('B').fontSize(9.4).fillColor('#d6d9d6').text((book?.url ? 'Scan the code or tap the button: your name, email and address are already filled in, just add your phone number. ' : 'Scan the code or tap the button to book. ') + 'Measurements, a detailed estimate, a 2D layout and 3D renderings, all complimentary.', L + 24, ny + 62, { width: CW - 190, lineGap: 1.5 })
+    doc.roundedRect(L + 24, ny + 108, 176, 28, 14).fill(C.green); doc.font('H').fontSize(10.5).fillColor(C.char).text('Book my free estimate', L + 24, ny + 116.5, { width: 176, align: 'center', link: bookUrl, underline: false })
+    doc.font('BS').fontSize(8.6).fillColor('#cfd3cf').text('Or call or text 613-639-1744', L + 212, ny + 117, { width: 160, link: 'tel:6136391744' })
+    doc.roundedRect(L + CW - 140, ny + 21, 112, 112, 12).fill('#fff'); doc.image(book?.qr || ASSET('qr.png'), L + CW - 134, ny + 27, { width: 100, height: 100 })
     const ay2 = ny + 166
     doc.image(logo, L, ay2, { width: 40, height: 40 })
     doc.font('H7').fontSize(10.5).fillColor(C.char).text('Ottawa Deck Pro', L + 52, ay2 + 2)

@@ -137,12 +137,28 @@ const mock = http.createServer((req, res) => { let b = ''; req.on('data', (c) =>
   if (req.url.startsWith('/geocode')) { const u = new URL(req.url, 'http://x'); const line = u.searchParams.get('singleLine'); const num = (line.match(/^\d+/) || [])[0]; res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ candidates: /^999 /.test(line) ? [] : [{ score: 100, location: { x: -75.90, y: 45.31 }, attributes: { Addr_type: 'PointAddress', AddNum: /^7 /.test(line) ? '8' : num, RegionAbbr: 'ON' } }] })) }
   if (slowAlerts && req.url === '/smtp/email' && b.includes('property-insights-lead-alert')) { setTimeout(() => { res.writeHead(500); res.end('{}') }, 3000); return }
   if (req.url.startsWith('/tiles/')) { res.writeHead(200, { 'content-type': 'image/jpeg' }); return res.end(fs.readFileSync(path.join(ROOT, 'server/report-assets/frame.jpg'))) }
-  if (req.method === 'GET' && req.url.startsWith('/contacts/')) { const e = decodeURIComponent(req.url.split('/')[2]); const known = { 'existing@example.com': { listIds: [7], attributes: { PI_ACQ_SOURCE: 'quote_form', PI_CONDITION: 'repairs' } }, 'onlist@example.com': { listIds: [7, 42], attributes: { PI_ACQ_SOURCE: 'website' } }, 'blocked@example.com': { emailBlacklisted: true, listIds: [7], attributes: {} }, 'listunsub@example.com': { listIds: [7], listUnsubscribed: [42], attributes: {} } }
+  if (req.method === 'GET' && req.url.startsWith('/contacts/')) { const e = decodeURIComponent(req.url.split('/')[2]); const known = { 'existing@example.com': { listIds: [7], attributes: { PI_ACQ_SOURCE: 'quote_form', PI_CONDITION: 'repairs' } }, 'onlist@example.com': { listIds: [7, 42], attributes: { PI_ACQ_SOURCE: 'website' } }, 'blocked@example.com': { emailBlacklisted: true, listIds: [7], attributes: {} }, 'listunsub@example.com': { listIds: [7], listUnsubscribed: [42], attributes: {} }, 'consented@example.com': { listIds: [42], attributes: { PI_CONSENT: true } }, 'blockedc@example.com': { emailBlacklisted: true, listIds: [42], attributes: { PI_CONSENT: true } } }
     if (known[e]) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ email: e, ...known[e] })) } res.writeHead(404); return res.end('{}') }
   res.writeHead(req.method === 'PUT' ? 204 : 201, { 'content-type': 'application/json' }); res.end('{}') }) }).listen(3998)
+// mock Jobber: OAuth token + GraphQL (introspection, client search, clientCreate, requestCreate)
+const jcalls = []
+const T = (name, kind = 'SCALAR') => ({ name, kind, ofType: null })
+const TYPES = { ClientCreateInput: [['firstName', T('String')], ['lastName', T('String')], ['emails', { name: null, kind: 'LIST', ofType: T('EmailCreateAttributes', 'INPUT_OBJECT') }], ['phones', { name: null, kind: 'LIST', ofType: T('PhoneNumberCreateAttributes', 'INPUT_OBJECT') }]], RequestCreateInput: [['clientId', T('EncodedId')], ['title', T('String')], ['instructions', T('String')]] }
+const jmock = http.createServer((req, res) => { let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => {
+  const json = (o) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)) }
+  if (req.url.startsWith('/api/oauth/token')) return json({ access_token: 'acc', refresh_token: 'ref', expires_in: 3600 })
+  const { query = '', variables = {} } = JSON.parse(b || '{}'); jcalls.push({ query, variables })
+  if (query.includes('__type(name: $n)')) return json({ data: { t: { inputFields: (TYPES[variables.n] || []).map(([name, type]) => ({ name, type })) } } })
+  if (query.includes('__type(name: "Mutation")')) return json({ data: { m: { fields: [{ name: 'propertyCreate', args: [{ name: 'clientId', type: T('EncodedId') }, { name: 'input', type: T('PropertyCreateInput', 'INPUT_OBJECT') }] }, { name: 'requestCreate', args: [{ name: 'input', type: T('RequestCreateInput', 'INPUT_OBJECT') }] }] } } })
+  if (query.includes('clients(first: 5')) return json({ data: { clients: { nodes: variables.q === 'existing-jobber@example.com' ? [{ id: 'C-email', emails: [{ address: 'existing-jobber@example.com' }] }] : [] } } })
+  if (query.includes('clients(first: 10')) return json({ data: { clients: { nodes: variables.q === '6135550000' ? [{ id: 'C-phone', phones: [{ number: '(613) 555-0000' }] }] : [] } } })
+  if (query.includes('clientCreate')) return json({ data: { clientCreate: { client: { id: 'C-new' }, userErrors: [] } } })
+  if (query.includes('requestCreate')) return json({ data: { requestCreate: { request: { id: 'R-1' }, userErrors: [] } } })
+  return json({ data: {} })
+}) }).listen(3996)
 const LPORT = 3997, LBASE = `http://127.0.0.1:${LPORT}`
 let liveLog = ''
-const live = spawn('node', [path.join(ROOT, 'server/api.mjs')], { env: { ...process.env, API_PORT: String(LPORT), PI_DB: path.join(ROOT, 'tests/property-insights/fixture.json.gz'), PI_REPORT_EMAIL: 'live', PI_BREVO_LIST_ID: '42', BREVO_API_KEY: 'xkeysib-test', BREVO_BASE: 'http://127.0.0.1:3998', PI_ARCGIS_KEY: 'test-key', PI_GOOGLE_MAPS_KEY: 'test-browser-key', PI_NOTIFY_EMAIL: 'alerts@example.test, Owner@Example.test, not-an-email', PI_ARCGIS_GEOCODE: 'http://127.0.0.1:3998/geocode', PI_ARCGIS_TILES: 'http://127.0.0.1:3998/tiles', JOBBER_CLIENT_ID: '', LEADS_DIR: '' }, stdio: ['ignore', 'pipe', 'pipe'] }); live.stdout.on('data', (d) => (liveLog += d)); live.stderr.on('data', (d) => (liveLog += d))
+const live = spawn('node', [path.join(ROOT, 'server/api.mjs')], { env: { ...process.env, API_PORT: String(LPORT), PI_DB: path.join(ROOT, 'tests/property-insights/fixture.json.gz'), PI_REPORT_EMAIL: 'live', PI_BREVO_LIST_ID: '42', BREVO_API_KEY: 'xkeysib-test', BREVO_BASE: 'http://127.0.0.1:3998', PI_ARCGIS_KEY: 'test-key', PI_GOOGLE_MAPS_KEY: 'test-browser-key', PI_NOTIFY_EMAIL: 'alerts@example.test, Owner@Example.test, not-an-email', PI_ARCGIS_GEOCODE: 'http://127.0.0.1:3998/geocode', PI_ARCGIS_TILES: 'http://127.0.0.1:3998/tiles', JOBBER_CLIENT_ID: 'jid', JOBBER_CLIENT_SECRET: 'jsecret', JOBBER_REFRESH_TOKEN: 'jrefresh', JOBBER_BASE: 'http://127.0.0.1:3996', LEADS_DIR: '' }, stdio: ['ignore', 'pipe', 'pipe'] }); live.stdout.on('data', (d) => (liveLog += d)); live.stderr.on('data', (d) => (liveLog += d))
 for (let i = 0; i < 40; i++) { try { await fetch(LBASE + '/api/health'); break } catch { await sleep(150) } }
 async function liveUnlock(street, extra, ip) {
   const tk = (await (await fetch(LBASE + '/api/property/token', { headers: { 'x-real-ip': ip } })).json()).t; await sleep(1300)
@@ -249,7 +265,7 @@ await t('Lead alert: every unlock alerts the team (no consent needed), reply-to 
   assert.equal(al.body.subject, 'New Property Report: Alex, 10 Testdeck Cres')
   const tx = al.body.textContent
   for (const re of [/First name: Alex/, /Email: noconsent@example\.com/, /Address: 10 Testdeck Cres, .*Ottawa, ON, K2M 2Z9/, /Region: Ottawa \(ON\)/, /Deck condition: Not checked yet/, /Timeframe: Spring 2027/, /Referred: No/, /Source: postcard \/ direct_mail \/ property_insights_2027/, /Marketing consent: No/, /Report: First report/, /Date: .*\(Toronto\)/]) assert.match(tx, re)
-  assert.match(tx, new RegExp('Private report link \\(30 days\\): ' + r.reportLink.replace(/[.?*+^$[\]\\(){}|-]/g, '\\$&')))
+  assert.ok(tx.includes('Private report link (30 days): https://www.ottawadeckpro.ca/property-insights?r=' + encodeURIComponent(r.reportLink)), 'clickable report link')
   // the homeowner's own email has none of it
   const home = homeMails()[0]; assert.ok(home); assert.doesNotMatch(home.body.htmlContent, /LEAD ALERT|Marketing consent|alerts@example/); assert.equal(home.body.to[0].email, 'noconsent@example.com'); assert.ok(!(home.body.tags || []).includes(ALERT))
 })
@@ -274,6 +290,74 @@ await t('Lead alert: no PI_NOTIFY_EMAIL means no alert', async () => {
   await full({ street: '10 Testdeck Cres' }); await sleep(300)
   const after = fs.existsSync(OUTBOX) ? fs.readdirSync(OUTBOX).filter((f) => f.startsWith('alert-')).length : 0
   assert.equal(after, before)
+})
+
+// ---------- Book my free estimate ----------
+const est = async (fields, ip, photo) => { const fd = new FormData(); for (const [k, v] of Object.entries(fields)) fd.set(k, v); if (photo) fd.append('photos', new Blob([fs.readFileSync(path.join(ROOT, 'server/report-assets/frame.jpg'))], { type: 'image/jpeg' }), 'deck.jpg'); const r = await fetch(LBASE + '/api/property/estimate', { method: 'POST', headers: { 'x-real-ip': ip }, body: fd }); return { status: r.status, body: await r.json() } }
+const waitFor = async (fn, ms = 2000) => { for (let i = 0; i < ms / 50; i++) { const v = fn(); if (v) return v; await sleep(50) } return null }
+await t('Estimate: unlock returns an opaque token (no readable personal info); it pre-fills the form; a tampered token is refused', async () => {
+  const r = await liveUnlock('10 Testdeck Cres', { email: 'alex.token@example.com', consent: false }, '10.50.0.1')
+  assert.ok(r.estimateToken && r.estimateToken.length > 40); assert.doesNotMatch(r.estimateToken, /alex|example/i); assert.doesNotMatch(Buffer.from(r.estimateToken, 'base64url').toString('latin1'), /alex|example\.com/i)
+  const s = await (await fetch(LBASE + '/api/property/estimate-start', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': '10.50.0.1' }, body: JSON.stringify({ t: r.estimateToken }) })).json()
+  assert.equal(s.ok, true); assert.equal(s.first, 'Alex'); assert.equal(s.email, 'alex.token@example.com'); assert.match(s.address, /^10 Testdeck Cres/); assert.ok(s.reportLink)
+  const bad = r.estimateToken.slice(0, -4) + (r.estimateToken.slice(-4) === 'AAAA' ? 'BBBB' : 'AAAA')
+  assert.equal((await fetch(LBASE + '/api/property/estimate-start', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': '10.50.0.1' }, body: JSON.stringify({ t: bad }) })).status, 410)
+  // the homeowner's report email carries the Book button with the token, not their details
+  const home = homeMails().find((m) => m.body.to[0].email === 'alex.token@example.com'); assert.ok(home); assert.match(home.body.htmlContent, /Book my free estimate/); assert.match(home.body.htmlContent, /property-insights\?e=[A-Za-z0-9_-]{40,}/)
+})
+await t('Estimate: same pipeline as the estimate form (lead email, confirmation), tagged Property Insights; separate ESTIMATE REQUEST alert; Jobber client + request with notes', async () => {
+  const r = await liveUnlock('10 Testdeck Cres', { email: 'alex.new@example.com', consent: false }, '10.50.0.2')
+  calls.length = 0; jcalls.length = 0
+  const o = await est({ t: r.estimateToken, phone: '613-555-1212', want: 'replace', timeframe: 'Spring 2027', condition: 'resurfacing', note: 'Old boards are soft.' }, '10.50.0.2', true)
+  assert.equal(o.status, 200, JSON.stringify(o.body))
+  const leadMail = await waitFor(() => calls.find((c) => c.u === '/smtp/email' && (c.body.tags || []).includes('website-lead')))
+  assert.ok(leadMail, 'lead email'); assert.match(leadMail.body.subject, /^New estimate request: Alex, Deck: replace, 10 Testdeck Cres/); assert.match(leadMail.body.htmlContent, /Property Insights/); assert.match(leadMail.body.htmlContent, /Deck record/); assert.equal(leadMail.body.attachment.length, 1)
+  assert.ok(await waitFor(() => calls.find((c) => c.u === '/smtp/email' && (c.body.tags || []).includes('lead-confirmation'))), 'customer confirmation')
+  const al = await waitFor(() => calls.find((c) => c.u === '/smtp/email' && (c.body.tags || []).includes('property-insights-estimate-alert')))
+  assert.ok(al, 'estimate alert'); assert.match(al.body.subject, /^ESTIMATE REQUEST: Alex, 10 Testdeck Cres/); assert.deepEqual(al.body.replyTo, { email: 'alex.new@example.com', name: 'Alex' }); assert.deepEqual(al.body.to, [{ email: 'alerts@example.test' }, { email: 'owner@example.test' }])
+  assert.match(al.body.textContent, /Phone: 613-555-1212/); assert.match(al.body.textContent, /Wants: Replace my deck/); assert.match(al.body.textContent, /Condition: Resurfacing/); assert.match(al.body.textContent, /Private report link \(30 days\): https:\/\/www\.ottawadeckpro\.ca\/property-insights\?r=/)
+  const rq = await waitFor(() => jcalls.find((c) => c.query.includes('requestCreate(')))
+  assert.ok(rq, 'jobber request'); assert.ok(jcalls.some((c) => c.query.includes('clientCreate'))); assert.equal(rq.variables.i.clientId, 'C-new'); assert.equal(rq.variables.i.title, 'Property Insights: Replace my deck')
+  for (const re of [/Deck record: /, /Condition: Resurfacing/, /Timeframe: Spring 2027/, /Private report \(30 days\): https:\/\/www\.ottawadeckpro\.ca\/property-insights\?r=/, /Note from the homeowner: Old boards are soft\./]) assert.match(rq.variables.i.instructions, re)
+})
+await t('Estimate: no duplicate Jobber clients (existing email, then existing phone)', async () => {
+  jcalls.length = 0
+  assert.equal((await est({ first: 'Pat', email: 'existing-jobber@example.com', address: '1 Test St, Ottawa', phone: '613-555-3434', want: 'new' }, '10.50.0.3')).status, 200)
+  let rq = await waitFor(() => jcalls.find((c) => c.query.includes('requestCreate('))); assert.equal(rq.variables.i.clientId, 'C-email'); assert.ok(!jcalls.some((c) => c.query.includes('clientCreate')))
+  jcalls.length = 0
+  assert.equal((await est({ first: 'Pat', email: 'someone.else@example.com', address: '1 Test St, Ottawa', phone: '(613) 555-0000', want: 'railing' }, '10.50.0.4')).status, 200)
+  rq = await waitFor(() => jcalls.find((c) => c.query.includes('requestCreate('))); assert.equal(rq.variables.i.clientId, 'C-phone'); assert.ok(!jcalls.some((c) => c.query.includes('clientCreate')))
+})
+await t('Estimate: phone and choice required; nothing reaches Jobber or email when invalid', async () => {
+  calls.length = 0; jcalls.length = 0
+  assert.equal((await est({ first: 'Pat', email: 'pat@example.com', address: '1 Test St', phone: '123', want: 'new' }, '10.50.0.5')).status, 400)
+  assert.equal((await est({ first: 'Pat', email: 'pat@example.com', address: '1 Test St', phone: '613-555-9999', want: 'pool' }, '10.50.0.5')).status, 400)
+  await sleep(200); assert.equal(calls.length, 0); assert.equal(jcalls.length, 0)
+})
+await t('Estimate: Brevo PI_LAST_SOURCE=property_insights_estimate only for consented, not blocklisted contacts; no list or status changes', async () => {
+  for (const [email, expect] of [['consented@example.com', true], ['existing@example.com', false], ['blockedc@example.com', false], ['nobody@example.com', false]]) {
+    calls.length = 0
+    assert.equal((await est({ first: 'Kim', email, address: '1 Test St, Ottawa', phone: '613-555-7878', want: 'repair' }, '10.50.1.' + email.length)).status, 200)
+    await sleep(400)
+    const put = calls.find((c) => c.m === 'PUT')
+    if (expect) { assert.ok(put, email); assert.deepEqual(Object.keys(put.body), ['attributes']); assert.equal(put.body.attributes.PI_LAST_SOURCE, 'property_insights_estimate'); assert.match(put.body.attributes.PI_LAST_SOURCE_AT, /^\d{4}-\d{2}-\d{2}$/) }
+    else assert.ok(!put, email + ' must not be updated')
+    assert.ok(!calls.some((c) => c.m === 'POST' && c.u.startsWith('/contacts')), 'never creates contacts')
+  }
+})
+await t('Estimate: unlocking or downloading a report never creates a Jobber client', async () => {
+  jcalls.length = 0
+  const r = await liveUnlock('10 Testdeck Cres', { email: 'just.reading@example.com', consent: true }, '10.50.0.6')
+  await fetch(LBASE + '/api/property/pdf', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': '10.50.0.6' }, body: JSON.stringify({ r: r.reportLink }) }).then((x) => x.arrayBuffer())
+  await sleep(300); assert.equal(jcalls.length, 0)
+})
+await t('Estimate: PDF links to the homeowner\'s own pre-filled form (token only for the same property)', async () => {
+  const r = await liveUnlock('10 Testdeck Cres', { email: 'pdf.book@example.com', consent: false }, '10.50.0.7')
+  const pdf = Buffer.from(await (await fetch(LBASE + '/api/property/pdf', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': '10.50.0.7' }, body: JSON.stringify({ r: r.reportLink, e: r.estimateToken }) })).arrayBuffer()).toString('latin1')
+  assert.ok(pdf.includes('/property-insights?e=' + r.estimateToken), 'book link in PDF'); assert.ok(!pdf.includes('pdf.book@example.com'))
+  const other = await liveUnlock('20 Testmulti Ave', { email: 'pdf.other@example.com', consent: false }, '10.50.0.8')
+  const pdf2 = Buffer.from(await (await fetch(LBASE + '/api/property/pdf', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': '10.50.0.8' }, body: JSON.stringify({ r: other.reportLink, e: r.estimateToken }) })).arrayBuffer()).toString('latin1')
+  assert.ok(!pdf2.includes('?e=' + r.estimateToken), 'token for another property is ignored')
 })
 await t('Brevo: no consent means report email only, no contact calls', async () => {
   calls.length = 0

@@ -367,13 +367,15 @@ const REC = {
   new_build: { title: 'New deck construction', text: 'No existing deck. Start with a size and material for preliminary pricing, then a complimentary design consultation.' },
 }
 
-export function reportHtml({ first, result, assessment, calc, consent, email, addressLine, link = '' }) {
+export function reportHtml({ first, result, assessment, calc, consent, email, addressLine, link = '', estimate = '' }) {
   const P = pricing()
   const img = (f) => `${SITE}/img/email/${f}`
   const font = "font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif"
   const h2 = (t) => `<div style="font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#5C8F31;margin:0 0 10px">${esc(t)}</div>`
   const card = (inner, bg = '#F7F5F0') => `<tr><td style="padding:10px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${bg};border-radius:16px"><tr><td style="padding:22px">${inner}</td></tr></table></td></tr>`
   const p = (t, extra = '') => `<p style="margin:0 0 10px;font-size:15px;line-height:1.6;color:#3f4542;${extra}">${t}</p>`
+  const book = `${SITE}/property-insights?${estimate ? 'e=' + encodeURIComponent(estimate) + '&' : ''}utm_source=brevo&utm_medium=email&utm_campaign=property_insights_report#book` // opaque token, no personal info
+  const bookBtn = (big) => `<a href="${book}" style="display:inline-block;background:#121614;color:#ffffff;font-weight:800;font-size:${big ? 17 : 15}px;text-decoration:none;padding:${big ? '16px 30px' : '13px 24px'};border-radius:999px">Book my free estimate</a>`
   const cta = (path, label) => `<a href="${SITE}${path}${path.includes('?') ? '&' : '?'}utm_source=brevo&utm_medium=email&utm_campaign=property_insights_report" style="display:inline-block;background:#7CBC42;color:#121614;font-weight:700;font-size:15px;text-decoration:none;padding:13px 24px;border-radius:999px">${esc(label)}</a>`
   let timeline = ''
   if (result && result.events?.length) {
@@ -405,7 +407,7 @@ export function reportHtml({ first, result, assessment, calc, consent, email, ad
     <div style="font-size:28px;line-height:1.15;font-weight:800;margin-top:10px">Your property. Your possibilities.</div>
     <div style="font-size:15px;color:#cfd2cf;margin-top:10px">${first ? esc(first) + ', here' : 'Here'} is your personalized report for <b style="color:#fff">${esc(addressLine)}</b>.</div>
   </td></tr>
-  ${link ? `<tr><td align="center" style="padding:24px 28px 6px"><a href="${SITE}/property-insights?r=${encodeURIComponent(link)}&utm_source=brevo&utm_medium=email&utm_campaign=property_insights_report" style="display:inline-block;background:#7CBC42;color:#121614;font-weight:800;font-size:16px;text-decoration:none;padding:15px 28px;border-radius:999px">View your full report</a><div style="font-size:13px;color:#6b6f6c;margin-top:10px;line-height:1.5">Your private link works for 30 days. From the report page you can download a PDF, print it or share it with family. Anyone with the link can see the report, so share it only with people you choose.</div></td></tr>` : ''}
+  ${link ? `<tr><td align="center" style="padding:24px 28px 6px"><a href="${SITE}/property-insights?r=${encodeURIComponent(link)}&utm_source=brevo&utm_medium=email&utm_campaign=property_insights_report" style="display:inline-block;background:#7CBC42;color:#121614;font-weight:800;font-size:16px;text-decoration:none;padding:15px 28px;border-radius:999px">View your full report</a><div style="font-size:13px;color:#6b6f6c;margin-top:10px;line-height:1.5">Your private link works for 30 days. From the report page you can download a PDF, print it or share it with family. Anyone with the link can see the report, so share it only with people you choose.</div><div style="margin-top:12px">${bookBtn(false)}</div></td></tr>` : ''}
   <tr><td style="height:14px"></td></tr>
   ${card(h2('Recorded improvement timeline') + timeline)}
   ${card(h2('Deck insights') + deckBlock)}
@@ -418,7 +420,8 @@ export function reportHtml({ first, result, assessment, calc, consent, email, ad
   </tr></table></td></tr>
   ${card(h2('Planning a 2027 project') + p('1. <b>Plan your investment.</b> Instant online pricing, or a quick call with our team.') + p('2. <b>Meet your deck experts.</b> A complimentary visit to measure and talk through ideas.') + p('3. <b>Visualize your project.</b> A detailed estimate, a 2D layout and realistic 3D renderings.') + p('4. <b>Bring it to life.</b> Approve your proposal and our crew builds it.') + (lockOn() ? p('<b>Winter price lock:</b> sign by February 28, 2027 and lock in 2026 pricing for a build that starts by June 30, 2027.', 'background:#F2F7EC;border-radius:10px;padding:12px 14px') : ''))}
   <tr><td align="center" style="padding:22px 28px 30px">
-    ${cta('/property-insights#estimate', 'Get your free estimate')}
+    ${bookBtn(true)}
+    <div style="font-size:13px;color:#6b6f6c;margin-top:8px">Your details are filled in for you. Just add your phone number.</div>
     <div style="font-size:14px;color:#5a5f5c;margin-top:14px">Questions? Call or text <a href="tel:6136391744" style="color:#20252A;font-weight:700;text-decoration:none">${PHONE}</a></div>
   </td></tr>
   <tr><td style="padding:0 24px 26px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px dashed #cfd8c4;border-radius:16px"><tr><td style="padding:18px 20px;font-size:14px;line-height:1.6;color:#3f4542" align="center"><b>Do your friends know how old their deck is?</b><br>Know someone who just bought a home or is planning a backyard? Send them the free tool: <a href="${SITE}/property-insights?utm_source=share&utm_medium=email&utm_campaign=property_insights_referral" style="color:#3E7A1F;font-weight:700">ottawadeckpro.ca/property-insights</a></td></tr></table></td></tr>
@@ -431,14 +434,85 @@ export function reportHtml({ first, result, assessment, calc, consent, email, ad
 </table></td></tr></table></body></html>`
 }
 
+// ---------- Property Insights estimate requests ----------
+// Estimate token: AES-256-GCM of { property key, first name, email, expiry }. Opaque in the URL (no readable personal info),
+// 30 days, signed by PI_SECRET, revoked with PI_LINK_EPOCH like report links.
+const EKEY = crypto.createHash('sha256').update('pi-estimate-token:' + LINK_EPOCH).update(SECRET).digest()
+export function makeEstimateToken({ key = '', first = '', email = '' }, days = 30, now = Date.now()) {
+  const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', EKEY, iv)
+  const ct = Buffer.concat([c.update(JSON.stringify({ k: key, f: first, e: email, x: now + days * 86400000 }), 'utf8'), c.final()])
+  return Buffer.concat([iv, c.getAuthTag(), ct]).toString('base64url')
+}
+export function readEstimateToken(t, now = Date.now()) {
+  try {
+    const b = Buffer.from(String(t || ''), 'base64url'); if (b.length < 29 || b.length > 1200) return null
+    const d = crypto.createDecipheriv('aes-256-gcm', EKEY, b.subarray(0, 12)); d.setAuthTag(b.subarray(12, 28))
+    const j = JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8'))
+    if (!j || now > Number(j.x) || !isEmail(j.e)) return null
+    return { key: j.k || '', first: clean(j.f, 60), email: j.e }
+  } catch { return null }
+}
+export const estimateUrl = (t) => `${SITE}/property-insights${t ? '?e=' + encodeURIComponent(t) : ''}#book`
+/** What the short estimate form is pre-filled with (from a valid token only). */
+export function estimateContext(t) {
+  const tk = readEstimateToken(t); if (!tk) return null
+  const d = db(), prop = tk.key && d ? getProp(d, tk.key) : null
+  const result = prop ? publicResult({ key: tk.key, prop, match: 'exact' }, {}) : null
+  return { first: tk.first, email: tk.email, address: result ? [tcase(result.address), result.municipality].filter(Boolean).join(', ') : '', result, link: result ? makeReportLink(tk.key) : '' }
+}
+export const WANTS = { new: 'New deck', replace: 'Replace my deck', repair: 'Repair or refresh my deck', railing: 'Railing', other: 'Something else' }
+export function estimateNotes({ result, want, condition, timeframe, note, link }) {
+  return [`Property Insights estimate request`, `Wants: ${WANTS[want] || 'Not given'}`, `Deck record: ${deckLine(result)}`, `Condition: ${COND_LABEL[condition] || 'Not checked'}`,
+    `Timeframe: ${TIMEFRAMES.includes(timeframe) ? timeframe : 'Not given'}`, `Private report (30 days): ${reportUrl(link) || 'None'}`, ...(note ? [`Note from the homeowner: ${note}`] : [])].join('\n')
+}
+/** Separate internal alert for estimate requests, so they stand out from report alerts. Background only. */
+export function estimateAlert({ name, email, phone, address, want, condition, timeframe, note, photos, result, link, attribution = {} }) {
+  const to = notifyList(); if (!to.length) return
+  setImmediate(async () => {
+    try {
+      const src = attribution && typeof attribution === 'object' ? attribution : {}
+      const source = [clean(src.utm_source, 60), clean(src.utm_medium, 60), clean(src.utm_campaign, 60)].filter(Boolean).join(' / ') || (src.ref ? 'Shared link' : 'Direct or organic')
+      const when = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', dateStyle: 'long', timeStyle: 'short' }).format(new Date()) + ' (Toronto)'
+      const rows = [['Name', name], ['Email', email], ['Phone', phone], ['Address', address], ['Wants', WANTS[want] || 'Not given'], ['Deck record', deckLine(result)], ['Condition', COND_LABEL[condition] || 'Not checked'], ['Timeframe', TIMEFRAMES.includes(timeframe) ? timeframe : 'Not given'], ['Note', note || 'None'], ['Photos', photos ? `${photos} attached to the lead email` : 'None'], ['Source', source], ['Date', when], ['Private report link (30 days)', reportUrl(link) || 'None (address not matched)']]
+      const subject = `ESTIMATE REQUEST: ${name}, ${address}`.replace(/[\r\n]+/g, ' ').slice(0, 180)
+      const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#f4f4f2;font-family:Arial,Helvetica,sans-serif;color:#20252A"><div style="max-width:560px;margin:0 auto;background:#fff;border:2px solid #7CBC42;border-radius:10px;padding:22px 24px">
+<p style="margin:0 0 4px;font-size:12px;letter-spacing:1px;color:#fff;background:#3E7A1F;display:inline-block;padding:4px 8px;border-radius:4px;font-weight:bold">ESTIMATE REQUEST</p>
+<p style="margin:10px 0 16px;font-size:18px;font-weight:bold">${esc(name)} wants a free estimate</p>
+<table style="width:100%;border-collapse:collapse;font-size:14px">${rows.map(([k, v]) => `<tr><td style="padding:7px 10px 7px 0;border-top:1px solid #eee;color:#6b6f6c;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:7px 0;border-top:1px solid #eee">${/^https:\/\//.test(v) ? `<a href="${esc(v)}" style="color:#3E7A1F">Open the report</a>` : k === 'Email' ? `<a href="mailto:${esc(v)}" style="color:#3E7A1F">${esc(v)}</a>` : k === 'Phone' ? `<a href="tel:${esc(String(v).replace(/[^\d+]/g, ''))}" style="color:#3E7A1F">${esc(v)}</a>` : esc(v)}</td></tr>`).join('')}</table>
+<p style="margin:16px 0 0;font-size:12px;color:#8a8f8b">Also saved in Jobber and in the lead backup. Reply to this email to answer ${esc(name)} directly.</p></div></body></html>`
+      const text = rows.map(([k, v]) => `${k}: ${v}`).join('\n')
+      if (MODE === 'outbox') { fs.mkdirSync(OUTBOX, { recursive: true }); const id = 'estimate-alert-' + Date.now() + '-' + crypto.randomBytes(3).toString('hex'); fs.writeFileSync(path.join(OUTBOX, id + '.html'), html); fs.writeFileSync(path.join(OUTBOX, id + '.json'), JSON.stringify({ to, replyTo: email, subject, tags: ['property-insights-estimate-alert'] }, null, 2)); return }
+      if (!KEY) throw new Error('BREVO_API_KEY not set')
+      const r = await fetch(BREVO + '/smtp/email', { method: 'POST', signal: AbortSignal.timeout(10000), headers: { 'api-key': KEY, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ sender: { name: FROM_NAME, email: FROM_EMAIL }, to: to.map((e) => ({ email: e })), replyTo: { email, name }, subject, htmlContent: html, textContent: text, tags: ['property-insights-estimate-alert'] }) })
+      if (!r.ok) throw new Error(`Brevo /smtp/email ${r.status}`)
+      console.log('property estimate alert sent')
+    } catch (e) { console.error('property estimate alert failed', e.message) }
+  })
+}
+/** Brevo: PI_LAST_SOURCE=property_insights_estimate, only for an existing contact who consented and is not blocklisted. Never lists or status. */
+export function estimateBrevo(email) {
+  if (MODE !== 'live' || !KEY || !isEmail(email)) return
+  setImmediate(async () => {
+    try {
+      const c = await brevoGetContact(email)
+      if (!c || c.emailBlacklisted || c.attributes?.PI_CONSENT !== true) return console.log('property estimate brevo skipped', !c ? 'no contact' : c.emailBlacklisted ? 'blocklisted' : 'no consent')
+      const r = await fetch(`${BREVO}/contacts/${encodeURIComponent(email)}`, { method: 'PUT', signal: AbortSignal.timeout(10000), headers: { 'api-key': KEY, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ attributes: { PI_LAST_SOURCE: 'property_insights_estimate', PI_LAST_SOURCE_AT: torontoDate() } }) })
+      if (!r.ok && r.status !== 204) throw new Error('Brevo update ' + r.status)
+      console.log('property estimate brevo updated')
+    } catch (e) { console.error('property estimate brevo failed', e.message) }
+  })
+}
+
 // ---------- internal lead alert (not marketing) ----------
 // Every unlock and every "email my report" request sends a short alert to PI_NOTIFY_EMAIL (comma-separated), with
 // reply-to set to the homeowner. Sent whether or not they consented and even if they are blocklisted in Brevo.
 // Fire-and-forget: never awaited by the homeowner's request; a failure is logged and nothing else happens.
 const ALERT_TAG = 'property-insights-lead-alert'
+export const reportUrl = (link) => (link ? `${SITE}/property-insights?r=${encodeURIComponent(link)}` : '')
 const notifyList = () => [...new Set(String(process.env.PI_NOTIFY_EMAIL || '').split(',').map((x) => x.trim().toLowerCase()).filter(isEmail))].slice(0, 5)
 const COND_LABEL = { maintenance: 'Maintenance', repairs: 'Repairs', resurfacing: 'Resurfacing', replacement: 'Replacement', new_build: 'New build' }
 const tcase = (t) => String(t || '').toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\bUnit\b/g, 'unit')
+export const deckLine = (result) => { const dk = result?.deck; return dk?.found ? (dk.removed ? `Latest deck record ${dk.latestYear} (later replaced or removed)` : `Deck permit ${dk.latestYear}, about ${dk.yearsSince} years ago`) : result ? 'No deck permit on record' : 'Address not matched to our records' }
 export function alertContent({ first, email, phone, consent, body, result, assessment, addressLine, link, updated, now = new Date() }) {
   const src = body.attribution && typeof body.attribution === 'object' ? body.attribution : {}
   const postal = clean(body.postal, 10).toUpperCase()
@@ -450,10 +524,10 @@ export function alertContent({ first, email, phone, consent, body, result, asses
     ['First name', first], ['Email', email], ...(phone ? [['Phone', phone]] : []), ['Address', addr],
     ['Region', (result?.region || clean(body.region, 4)) === 'QC' ? 'Quebec' : 'Ottawa (ON)'],
     ['Deck condition', COND_LABEL[assessment?.result] || 'Not checked yet'],
-    ['Deck record', dk?.found ? (dk.removed ? `Latest deck record ${dk.latestYear} (later replaced or removed)` : `Deck permit ${dk.latestYear}, about ${dk.yearsSince} years ago`) : result ? 'No deck permit on record' : 'Address not matched to our records'],
+    ['Deck record', deckLine(result)],
     ['Timeframe', TIMEFRAMES.includes(tf) ? tf : 'Not given'], ['Referred', src.ref ? 'Yes' : 'No'], ['Source', source],
     ['Marketing consent', consent ? 'Yes' : 'No'], ['Report', updated ? 'Updated report' : 'First report'], ['Date', when],
-    ['Private report link (30 days)', link || 'None (address not matched)'],
+    ['Private report link (30 days)', reportUrl(link) || 'None (address not matched)'],
   ]
   const subject = `New Property Report: ${first}, ${tcase(addressLine)}`.replace(/[\r\n]+/g, ' ').slice(0, 180)
   const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#f4f4f2;font-family:Arial,Helvetica,sans-serif;color:#20252A">
@@ -511,11 +585,17 @@ export async function handle(req, res, ip) {
       if (over('tok', ip, 40, 600000)) return send(429, { ok: false, error: 'Too many requests. Please try again in a few minutes.' }), true
       return send(200, { ok: true, t: makeToken(ip) }), true
     }
-    if (req.method !== 'POST' || !['/api/property/lookup', '/api/property/report', '/api/property/unlock', '/api/property/view', '/api/property/pdf'].includes(route)) return send(404, { ok: false }), true
+    if (req.method !== 'POST' || !['/api/property/lookup', '/api/property/report', '/api/property/unlock', '/api/property/view', '/api/property/pdf', '/api/property/estimate-start'].includes(route)) return send(404, { ok: false }), true
     if (!db()) return send(503, { ok: false, error: 'Property Insights is temporarily unavailable. Please call ' + PHONE + '.' }), true
     const body = await readJson(req)
     if (clean(body.hp)) return send(200, { ok: true, match: 'none' }), true // honeypot
     if (route === '/api/property/unlock') return send(...(await unlock(body, ip))), true
+    if (route === '/api/property/estimate-start') { // pre-fill for the short estimate form, from the opaque token only
+      if (over('es', ip, 30, 600000)) return send(429, { ok: false, error: 'Too many requests. Please try again later or call ' + PHONE + '.' }), true
+      const c = estimateContext(body.t)
+      if (!c) return send(410, { ok: false, error: 'This link has expired. Please fill in your details below.' }), true
+      return send(200, { ok: true, first: c.first, email: c.email, address: c.address, reportLink: c.link, deck: deckLine(c.result) }), true
+    }
     if (route === '/api/property/pdf') {
       // one-click PDF: property data only with a valid private report link (issued after the email step); otherwise the planning guide
       if (over('pdf', ip, 12, 600000)) return send(429, { ok: false, error: 'Too many downloads. Please try again in a few minutes.' }), true
@@ -528,7 +608,14 @@ export async function handle(req, res, ip) {
         const { coverMap } = await import('./map.mjs')
         const map = f ? await coverMap(f.prop.a) : null // aerial view of the address, fetched now and never stored
         const t0 = Date.now()
-        const buf = await buildReportPdf({ result: f ? publicResult(f, {}) : null, ...pdfInputs(body), map })
+        // the homeowner's own estimate link: only with a valid token for this same property
+        let book = null
+        const et = f && readEstimateToken(body.e)
+        if (et && et.key === f.key) {
+          const url = estimateUrl(clean(body.e, 1200)).replace('#book', '&utm_source=report&utm_medium=pdf&utm_campaign=property_insights_2027#book')
+          try { const QR = (await import('qrcode')).default; book = { url, qr: await QR.toBuffer(url, { margin: 1, width: 360, errorCorrectionLevel: 'M', color: { dark: '#121614', light: '#ffffff' } }) } } catch (e) { console.error('pdf qr failed', e.message); book = { url } }
+        }
+        const buf = await buildReportPdf({ result: f ? publicResult(f, {}) : null, ...pdfInputs(body), map, book })
         console.log('property pdf', f ? 'report' : 'guide', map ? 'aerial' : 'graphic', buf.length, 'bytes', Date.now() - t0, 'ms')
         res.writeHead(200, { 'content-type': 'application/pdf', 'content-length': buf.length, 'content-disposition': 'attachment; filename="Ottawa-Deck-Pro-Property-Report.pdf"', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' })
         res.end(buf); return true
@@ -571,8 +658,8 @@ export async function handle(req, res, ip) {
     if (MODE === 'off') return send(503, { ok: false, error: 'Report emails are not switched on yet. Please call ' + PHONE + '.' }), true
     const link = result ? makeReportLink(found.key) : ''
     leadAlert({ first, email, phone, consent, body, result, assessment, addressLine, link, updated: body.updated === true }) // runs in the background, even if the email below fails
-    const mode = await deliver({ first, email, phone, consent, body, result, assessment, calc, addressLine, link, updated: body.updated === true })
-    return send(200, { ok: true, mode }), true
+    const mode = await deliver({ first, email, phone, consent, body, result, assessment, calc, addressLine, link, updated: body.updated === true, key: result ? found.key : '' })
+    return send(200, { ok: true, mode, estimateToken: makeEstimateToken({ key: result ? found.key : '', first, email }) }), true
   } catch (e) {
     console.error('property error', e.message)
     return send(e.status || 500, { ok: false, error: 'Something went wrong. Please call ' + PHONE + '.' }), true
@@ -580,9 +667,9 @@ export async function handle(req, res, ip) {
 }
 
 /** Sends (or, locally, saves) the report email; adds the contact to the Brevo list only with marketing consent. Returns the mode used. */
-async function deliver({ first, email, phone, consent, body, result, assessment, calc, addressLine, link, updated = false }) {
+async function deliver({ first, email, phone, consent, body, result, assessment, calc, addressLine, link, updated = false, key = '' }) {
   const region = result?.region || clean(body.region, 4)
-  const html = reportHtml({ first, result, assessment, calc, consent, email, addressLine, link })
+  const html = reportHtml({ first, result, assessment, calc, consent, email, addressLine, link, estimate: makeEstimateToken({ key, first, email }) })
   const subject = updated ? 'Your Updated Ottawa Deck Pro Property Report' : 'Your Ottawa Deck Pro Property Report Is Ready'
   if (MODE === 'off') return 'off'
   if (MODE === 'outbox') {
@@ -611,10 +698,10 @@ async function unlock(body, ip) {
   const consent = body.consent === true
   const result = publicResult(found, {}), link = makeReportLink(found.key) // one link for the homeowner, their email and the alert
   let emailed = 'off'
-  try { emailed = await deliver({ first, email, phone, consent, body, result, assessment: null, calc: null, addressLine: result.address, link }) }
+  try { emailed = await deliver({ first, email, phone, consent, body, result, assessment: null, calc: null, addressLine: result.address, link, key: found.key }) }
   catch (e) { console.error('property unlock email failed', e.message); emailed = 'failed' }
   leadAlert({ first, email, phone, consent, body, result, assessment: null, addressLine: result.address, link, updated: false })
-  return [200, { ok: true, ...result, emailed, reportLink: link }]
+  return [200, { ok: true, ...result, emailed, reportLink: link, estimateToken: makeEstimateToken({ key: found.key, first, email }) }]
 }
 
 // Brevo contact attributes for opted-in homeowners. No street address and no permit details are stored in Brevo.
