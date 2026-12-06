@@ -6,6 +6,7 @@ import privacyJson from '../content/collections/privacy.json'
 
 export const PRIVACY_PATH = '/privacy-policy'
 export const PRIVACY = privacyJson as { approved: boolean; effective: string; intro: string; sections: { id?: string; h: string; p: string[] }[] }
+export const effectiveLabel = () => { const e = PRIVACY.effective; return /^\d{4}-\d{2}-\d{2}$/.test(e) ? new Date(e + 'T12:00:00Z').toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }) : 'on the go-live date (preview)' }
 const linkify = (t: string) => t.split(/(https:\/\/[^\s)]+)/).map((x, i) => (/^https:\/\//.test(x) ? <a key={i} href={x} rel="noopener" className="underline underline-offset-4">{x.replace(/^https:\/\//, '')}</a> : x))
 
 export function PrivacyPage() {
@@ -29,7 +30,7 @@ export function PrivacyPage() {
               {s.p.map((t, i) => <p key={i} className="mt-3 text-[16px] leading-relaxed text-graphite/80">{linkify(t)}</p>)}
             </div>
           ))}
-          <p className="mt-8 text-[14px] text-graphite/70">Effective {PRIVACY.effective}.</p>
+          <p className="mt-8 text-[14px] text-graphite/70">Effective {effectiveLabel()}.</p>
         </div>
       </section>
       <CrumbsFooter trail={trail} />

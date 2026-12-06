@@ -65,6 +65,7 @@ routes.push(['/quote', () => <QuotePage />]) // Google Ads landing page: noindex
   const demo = preview ? JSON.parse(execSync('node tests/property-insights/demo.mjs', { encoding: 'utf8' }).trim()) : undefined
   routes.push([PI_PATH, () => <PropertyInsightsPage demo={demo} />])
   // privacy policy: preview only until the owner approves the text (content/collections/privacy.json approved:true)
+  if (!preview && PRIVACY.approved && !/^\d{4}-\d{2}-\d{2}$/.test(PRIVACY.effective)) throw new Error('content/collections/privacy.json: set effective to the go-live date (YYYY-MM-DD) before a production build')
   if (preview || PRIVACY.approved) { if (routes.some(([p]) => p === PRIVACY_PATH)) throw new Error('URL conflict: ' + PRIVACY_PATH); routes.push([PRIVACY_PATH, () => <PrivacyPage />]) }
 }
 

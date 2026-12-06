@@ -117,8 +117,9 @@ Nothing below is done yet. Each step waits for the owner's go-ahead. Setting Rai
 3. **Owner confirms no photo in `server/report-assets/` or the recommendation cards is from the 95 Bradford Street project.**
 4. **Brevo** (no changes needed): sender hello@ottawadeckpro.ca is active; domain ottawadeckpro.ca is authenticated (DKIM + DMARC via Cloudflare). Optional: rename the sender display name from "Ottawa deck pro" to "Ottawa Deck Pro" (the API already sends the correct name). PI attributes, including PI_LAST_SOURCE and PI_LAST_SOURCE_AT, exist on list 17.
 5. **Sump** reviews: Property Insights fires no generate_lead or Google Ads conversion (verified in QA); `window.ODP_PI_ANALYTICS` stays off.
-6. **Merge** `feature/property-insights` into `main` (Railway auto-deploys), then check `/api/health?check=1` shows the property database loaded, run one real lookup, unlock and PDF download, and resubmit the sitemap in Search Console.
-7. **Memory**: the API runs with `--max-old-space-size=320`. Expect about 170 MB at rest and about 310 MB under heavy PDF use (measured). No plan change needed.
+6. **Privacy policy:** approved. In the merge commit set `effective` in `content/collections/privacy.json` to the go-live date (YYYY-MM-DD); the production build refuses to run without it. The page and its footer link go live with the merge.
+7. **Merge** `feature/property-insights` into `main` (Railway auto-deploys), then check `/api/health?check=1` shows the property database loaded, run one real lookup, unlock and PDF download, and resubmit the sitemap in Search Console.
+8. **Memory**: the API runs with `--max-old-space-size=320`. Expect about 170 MB at rest and about 310 MB under heavy PDF use (measured). No plan change needed.
 
 ## PDF cover image
 
