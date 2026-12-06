@@ -313,6 +313,9 @@ export function Home() {
       {/* Property Insights: homepage address lookup (src/property-insights.tsx), below Our services (owner, Dec 6 2026) */}
       <PropertyInsightsPromo variant="lookup" />
 
+      {/* 06 CREW: between the deck-age lookup and the price calculator (owner, Dec 6 2026) */}
+      <Crew />
+
       {/* quick deck pricing: same calculator and prices as /decks */}
       <section id="deck-pricing" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
         <DeckCalculator id="home-calc" target="#estimate-team" intro={<CalcIntro title="What would your dream deck cost?" text="Get an instant preliminary price for your new deck. Explore your options, understand your investment and start planning your outdoor space, without an appointment or commitment." />} />
@@ -355,9 +358,6 @@ export function Home() {
       </div></section>
       {/* reels */}
       <Reels />
-
-      {/* 06 CREW */}
-      <Crew />
 
       {/* 14 REVIEWS */}
       {/* Trust: original copy + project stats, compact */}
