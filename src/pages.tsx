@@ -269,9 +269,8 @@ export function Home() {
             <div className="reveal">
               <p className="max-w-xl text-[18px] leading-relaxed text-ivory/80">Premium decks, outdoor structures, and backyard living spaces designed and built in Ottawa.</p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Btn to="/contacts#estimate">Get Your Free Estimate <Arrow /></Btn>
+                <Btn to="#estimate">Get Your Free Estimate <Arrow /></Btn>
                 <Btn to="#deck-pricing" variant="ghost-light">Calculate My Deck Price</Btn>
-                <Btn to="/property-insights" variant="ghost-light" className="hero-pi">Get My Free Property Report <span className="nav-new">New</span></Btn>
               </div>
               <p className="mt-4 text-[14px] text-ivory/60"><a href={href('/gallery')} className="underline underline-offset-4 hover:text-ivory">Explore our projects</a></p>
             </div>
@@ -282,10 +281,9 @@ export function Home() {
 
       <TrustBar />
 
+      {/* Homepage order (owner, Dec 6 2026): proof first, then how we work, then price, then one estimate form at the end. Every section links down to #estimate; the mobile bar stays on every page. */}
       {/* before/after */}
       <Transformations />
-      {/* real client interview, featured */}
-      <ClientInterview />
 
       {/* 04 RESIDENTIAL SERVICES */}
       <section className="bg-ivory">
@@ -311,20 +309,16 @@ export function Home() {
         </div>
       </section>
 
-      {/* Property Insights: homepage address lookup (src/property-insights.tsx), below Our services (owner, Dec 6 2026) */}
-      <PropertyInsightsPromo variant="lookup" />
-
-      {/* 06 CREW: between the deck-age lookup and the price calculator (owner, Dec 6 2026) */}
-      <Crew />
-
-      {/* quick deck pricing: same calculator and prices as /decks */}
-      <section id="deck-pricing" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
-        <DeckCalculator id="home-calc" target="#estimate-team" intro={<CalcIntro title="What would your dream deck cost?" text="Get an instant preliminary price for your new deck. Explore your options, understand your investment and start planning your outdoor space, without an appointment or commitment." />} />
-        <PropertyInsightsPromo variant="inline" dark />
+      {/* 05 HOW IT WORKS: 3D design vs built + the 4 steps */}
+      <section className="bg-white" id="how-it-works"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+        <div className="reveal grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
+          <div><Eyebrow>How it works</Eyebrow><h2 className="mt-5 font-display text-[clamp(2.2rem,4.4vw,3.8rem)] font-semibold leading-[1.02] tracking-[-0.035em]">Visualize Your Deck Before You Build.</h2></div>
+          <p className="max-w-lg text-[17px] leading-relaxed text-graphite/70 lg:justify-self-end">{viz}</p>
+        </div>
+        <p className="reveal mt-10 text-center font-display text-[clamp(1.25rem,2.2vw,1.7rem)] font-semibold tracking-[-0.02em]">Same deck. <span className="text-graphite/45">Designed first,</span> <span className="text-bronze-dark">then built.</span></p>
+        <DesignVsBuilt built={PHOTOS.aerialDeck} />
+        <div id="process" className="mt-14 lg:mt-20"><ConsultOffer to="#estimate" /></div>
       </div></section>
-
-      {/* estimate form after the team */}
-      <EstimateSection id="estimate-team" eyebrow="Free estimate" heading="Let's plan your backyard." sub="Tell us about your project and our team will reach out within 24 hours for a complimentary phone consultation." photo={PHOTOS.coveredPatio} />
 
       {/* 06 FEATURED PROJECTS */}
       <section className="bg-ivory">
@@ -343,24 +337,11 @@ export function Home() {
         </div>
       </section>
 
-      {/* 05 HOW IT WORKS: 3D design vs built + the 4 steps */}
-      <section className="bg-white" id="how-it-works"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
-        <div className="reveal grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
-          <div><Eyebrow>How it works</Eyebrow><h2 className="mt-5 font-display text-[clamp(2.2rem,4.4vw,3.8rem)] font-semibold leading-[1.02] tracking-[-0.035em]">Visualize Your Deck Before You Build.</h2></div>
-          <p className="max-w-lg text-[17px] leading-relaxed text-graphite/70 lg:justify-self-end">{viz}</p>
-        </div>
-        <p className="reveal mt-10 text-center font-display text-[clamp(1.25rem,2.2vw,1.7rem)] font-semibold tracking-[-0.02em]">Same deck. <span className="text-graphite/45">Designed first,</span> <span className="text-bronze-dark">then built.</span></p>
-        <DesignVsBuilt built={PHOTOS.aerialDeck} />
-      </div></section>
-
-      {/* the residential journey + consultation offer */}
-      <section className="bg-white" id="process"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
-        <ConsultOffer to="#estimate-team" />
-      </div></section>
       {/* reels */}
       <Reels />
 
-      {/* 14 REVIEWS */}
+      {/* REVIEWS: interview, trust stats, testimonials and brands together */}
+      <ClientInterview />
       {/* Trust: original copy + project stats, compact */}
       <section id="trust" className="bg-charcoal text-ivory">
         <div className="mx-auto grid max-w-[1440px] gap-8 px-5 py-12 lg:grid-cols-[1fr_1.6fr] lg:items-center lg:px-10 lg:py-14">
@@ -377,9 +358,18 @@ export function Home() {
         </div>
       </section>
       <Testimonials heading="HOW OUR CLIENTS DESCRIBE US" eyebrow="Real Client Testimonials" limit={6} allHref="/reviews" noVideo video={{ src: 'media/kanata-composite-deck-client-testimonial.mp4', preview: 'media/kanata-composite-deck-client-testimonial-preview.mp4', poster: 'kanata-composite-deck-client-testimonial.webp', caption: 'Client testimonial · Composite deck in Kanata', label: 'Kanata homeowners talk about their new composite deck with Ottawa Deck Pro' }} />
-      {/* estimate form after the reviews */}
-      <EstimateSection id="estimate-reviews" eyebrow="Real Google reviews" heading="Your backyard is next." sub={`Rated ${(settingsJson as any).googleRating.value} from ${(settingsJson as any).googleRating.count} Google reviews. Send your project and a team member will be in touch within 24 hours.`} photo={PHOTOS.evening} />
       <Brands heading="HIGH-PERFORMANCE MATERIALS FROM TRUSTED BRAND" />
+
+      {/* quick deck pricing: same calculator and prices as /decks */}
+      <section id="deck-pricing" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+        <DeckCalculator id="home-calc" target="#estimate" intro={<CalcIntro title="What would your dream deck cost?" text="Get an instant preliminary price for your new deck. Explore your options, understand your investment and start planning your outdoor space, without an appointment or commitment." />} />
+      </div></section>
+
+      {/* CREW */}
+      <Crew />
+
+      {/* Property Insights: one homepage placement (src/property-insights.tsx) */}
+      <PropertyInsightsPromo variant="lookup" />
 
       {/* 08 FAQ */}
       <MoreFaqs items={pickFaqs('/', [], 5, consultPins('/'))} heading="Answers before you build" dark />
@@ -387,7 +377,7 @@ export function Home() {
       {/* 09 SERVICE AREAS */}
       <ShowroomMap legacyHeading="Deck & Fence Services Across Ottawa" />
 
-      {/* 10 ESTIMATE: wizard is step 1 */}
+      {/* 10 ESTIMATE: wizard is step 1, then the one estimate form (#estimate) */}
       <ProjectWizard />
       <EstimateSection eyebrow="PLANNING YOUR 2027 DECK PROJECT?" sub="Limited spots available — book your project early! Choose residential, commercial or wellness and tell us about your project." photo={PHOTOS.multiLevel} />
     </Document>
@@ -883,7 +873,7 @@ function ClientInterview() {
           <h2 className="mt-4 font-display text-[clamp(2.2rem,4.6vw,4rem)] font-bold leading-[1.02] tracking-tight">Hear it from our clients</h2>
           <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-ivory/75">Kanata homeowners talk about their new composite deck, on camera, in their own backyard. Hear what it was like working with our crew.</p>
           <a href={(settingsJson as any).googleReviewsUrl} target="_blank" rel="noopener" className="mt-8 flex items-center gap-3 text-[15px] text-ivory/70 hover:text-ivory"><Stars size={17} /><span><b className="font-semibold text-ivory">{G.value}</b> · {G.count} Google reviews</span></a>
-          <div className="mt-8 flex flex-wrap gap-3"><Btn to="/reviews" variant="primary">Read all reviews <Arrow /></Btn><Btn to="#estimate-team" variant="ghost-light">Get your free estimate</Btn></div>
+          <div className="mt-8 flex flex-wrap gap-3"><Btn to="/reviews" variant="primary">Read all reviews <Arrow /></Btn><Btn to="#estimate" variant="ghost-light">Get your free estimate</Btn></div>
         </div>
         <figure className="ci-video rv-video reveal" data-rv-video>
           <video src={asset('media/kanata-composite-deck-client-testimonial-preview.mp4')} data-full={asset('media/kanata-composite-deck-client-testimonial.mp4')} poster={imgSrc('kanata-composite-deck-client-testimonial.webp')} muted loop playsInline autoPlay preload="metadata" aria-label="Kanata homeowners talk about their new composite deck with Ottawa Deck Pro" />
