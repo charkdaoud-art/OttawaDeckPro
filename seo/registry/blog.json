@@ -319,9 +319,7 @@
    "property_insights": "Low (automatic Property Insights box only)",
    "cta": "Get Your Free Estimate",
    "photos": [
-    "2d-deck-construction-plan-helical-piles-ottawa.webp",
-    "waterfront-deck-framing-ottawa.webp",
-    "large-deck-construction-ottawa.webp"
+    "Gap: no unused footing or helical pile photo. Owner photos of footings or helical piles going in, else free-licence stock photo, labelled, never captioned as our work"
    ],
    "sources": [
     "Ontario Building Code Part 9 (footings, frost)",
@@ -361,8 +359,7 @@
    "property_insights": "Low",
    "cta": "Get Your Free Estimate",
    "photos": [
-    "deck-framing-construction-ottawa.webp (already a cover: pick another framing photo)",
-    "waterfront-deck-framing-ottawa.webp"
+    "Gap: no unused framing photo. Owner framing photos, else free-licence stock photo, labelled, never captioned as our work"
    ],
    "sources": [
     "Ontario Building Code span tables",
@@ -445,8 +442,7 @@
    "property_insights": "Low",
    "cta": "Get Your Free Estimate",
    "photos": [
-    "mike-installing-composite-decking-ottawa.webp",
-    "wood-deck-boards-ottawa.webp (stock, already used: pick another)"
+    "Gap: no unused board-install photo. Owner install photos, else free-licence stock photo, labelled, never captioned as our work"
    ],
    "sources": [
     "Trex, TimberTech and Fiberon installation guides",
@@ -486,8 +482,8 @@
    "property_insights": "Low",
    "cta": "Calculate My Deck Price",
    "photos": [
-    "deck-framing-construction-ottawa.webp alternative",
-    "ottawa-deck-pro-team.webp"
+    "ottawa-deck-pro-team.webp",
+    "Plus one free-licence stock photo, labelled, never captioned as our work of DIY framing"
    ],
    "sources": [
     "City of Ottawa permit and inspection pages"
@@ -568,8 +564,7 @@
    "property_insights": "Medium: start with the existing deck's history",
    "cta": "Get Your Free Estimate",
    "photos": [
-    "3d-deck-design-rendering-second-storey-composite-deck-ottawa.webp",
-    "deck-estimate-process-3d-design-build-plan-ottawa.webp"
+    "3d-deck-design-rendering-composite-deck-covered-balcony-ottawa.webp"
    ],
    "sources": [
     "City of Ottawa permit service standards",
@@ -611,7 +606,7 @@
    "cta": "Get My Free Property Report",
    "photos": [
     "old-deck-gazebo-before-ottawa.webp",
-    "old-wood-deck-before-estimate-ottawa.webp"
+    "old-deck-before-replacement-ottawa.webp"
    ],
    "sources": [
     "City of Ottawa building permit information",
@@ -653,7 +648,7 @@
    "cta": "Get My Free Property Report",
    "photos": [
     "new-deck-black-railing-after-ottawa.webp",
-    "old-deck-before-replacement-ottawa.webp (before and after pair)"
+    "deck-repair-kanata-stairs.webp"
    ],
    "sources": [
     "Manufacturer requirements for re-decking over an existing frame"
@@ -692,7 +687,7 @@
    "cta": "Get My Free Property Report",
    "photos": [
     "cedar-deck-railing-staining-ottawa.webp",
-    "pressure-treated-floating-deck-ottawa.webp"
+    "waterfront-deck-staining-ottawa.webp"
    ],
    "sources": [
     "content/collections/ownership.json (owner approved Dec 6)",
@@ -731,8 +726,8 @@
    "property_insights": "Low",
    "cta": "Get Your Free Estimate",
    "photos": [
-    "multi-unit-townhouse-pressure-treated-decks-privacy-fence-ottawa.webp (already a cover: pick another)",
-    "elevated-composite-deck-privacy-screens-ottawa.webp"
+    "composite-balcony-deck-privacy-screen-ottawa.webp",
+    "composite-deck-aluminum-privacy-screen-ottawa.webp"
    ],
    "sources": [
     "City of Ottawa Zoning By-law 2008-250 (projections into yards)",
@@ -818,9 +813,8 @@
     "/post/deck-joist-size-2x6-vs-2x8-ottawa"
    ],
    "photos": [
-    "ottawa-deck-permit-framing-plan.webp",
-    "2d-deck-construction-plan-helical-piles-ottawa.webp",
-    "3d-deck-design-black-aluminum-railing-ottawa.webp (check not used as a cover)"
+    "Gap: a real permit drawing set from one of our jobs, address and names removed (owner)",
+    "Else 3D render not yet used"
    ],
    "sources": [
     "City of Ottawa deck permit page and permit application checklist",
@@ -977,8 +971,7 @@
    "property_insights": "Primary: share the property report with a realtor",
    "cta": "Get My Free Property Report",
    "photos": [
-    "deck-staining-before-after-ottawa.webp",
-    "cedar-wraparound-deck-staining-ottawa.webp (already used: pick another)"
+    "deck-staining-before-after-ottawa.webp"
    ],
    "sources": [
     "City of Ottawa building permit information"
@@ -1018,8 +1011,9 @@
    "property_insights": "High: condition check and recommendations",
    "cta": "Get My Free Property Report",
    "photos": [
-    "composite-deck-lighting-aluminum-railing-ottawa.webp",
-    "under-deck-storage-composite-skirting-ottawa.webp"
+    "under-deck-enclosure-composite-skirting-walkthrough-ottawa.webp",
+    "signature-picket-aluminum-railing-ottawa.webp",
+    "deck-stair-detail-black-railings.webp"
    ],
    "sources": [
     "Owner services list (OWNER-ANSWERS.md)"
@@ -1056,9 +1050,7 @@
    "property_insights": "Low",
    "cta": "Get Your Free Estimate",
    "photos": [
-    "composite-deck-lit-stairs-louvered-privacy-screen-covered-porch-ottawa.webp",
-    "composite-porch-stairs-led-step-lights-ottawa.webp",
-    "composite-deck-lighting-aluminum-railing-ottawa.webp (if not used on day 18)"
+    "Gap: every lighting photo on file is already used. Owner photos of lit stairs or post lights at night"
    ],
    "sources": [
     "Lighting maker install guides (low voltage)"
@@ -1096,8 +1088,8 @@
    "property_insights": "Low",
    "cta": "Get Your Free Estimate",
    "photos": [
-    "large-deck-construction-ottawa.webp",
-    "deck-framing-construction-ottawa.webp alternative"
+    "elie-ottawa-deck-pro-crew.webp",
+    "sami-and-ivy-ottawa-deck-pro-crew.webp"
    ],
    "sources": [
     "Owner build timings (owner to send)",
@@ -1213,7 +1205,6 @@
    "property_insights": "Medium: maintenance schedule in the report",
    "cta": "Get My Free Property Report",
    "photos": [
-    "deck-staining-application-ottawa.webp (stock, already used: pick another)",
     "waterfront-cedar-deck-staining-ottawa.webp"
    ],
    "sources": [
@@ -1253,7 +1244,6 @@
    "cta": "Get Your Free Estimate",
    "photos": [
     "composite-deck-pergola-glass-railing-ottawa.webp",
-    "covered-composite-deck-pergola-ottawa.webp",
     "timber-frame-garage-pergola-ottawa.webp"
    ],
    "sources": [
@@ -1337,8 +1327,8 @@
     "/post/how-to-choose-a-deck-builder-ottawa"
    ],
    "photos": [
-    "ottawa-deck-pro-team.webp (if not used on day 14)",
-    "stephanie-office-ottawa-deck-pro.webp"
+    "stephanie-office-ottawa-deck-pro.webp",
+    "charbel-founder-ottawa-deck-pro.webp"
    ],
    "sources": [
     "City of Ottawa building permit application pages (applicant, owner authorization)",
@@ -1380,8 +1370,7 @@
     "/post/deck-permit-ottawa"
    ],
    "photos": [
-    "ottawa-deck-permit-framing-plan.webp alternative",
-    "deck-estimate-process-3d-design-build-plan-ottawa.webp (if not used on day 7)"
+    "Gap: a City comment letter or marked-up drawing from one of our jobs, names removed (owner), else a 3D render not yet used"
    ],
    "sources": [
     "City of Ottawa building permit review and resubmission pages",
@@ -1462,8 +1451,7 @@
     "/post/deck-railing-height-code-ontario-ottawa"
    ],
    "photos": [
-    "deck-framing-construction-ottawa.webp alternative",
-    "waterfront-deck-framing-ottawa.webp (if not used on day 1 or 2)"
+    "Gap: owner photos of a framing or footing inspection stage, else free-licence stock photo, labelled, never captioned as our work"
    ],
    "sources": [
     "City of Ottawa inspection pages (stages, booking 48 hours ahead)",
@@ -1577,8 +1565,7 @@
    "property_insights": "Low",
    "cta": "Design your retreat (wellness configurator)",
    "photos": [
-    "outdoor-sauna-cold-plunge-deck-ottawa.webp",
-    "modern-outdoor-sauna-cabin-winter-wellness-ottawa.webp (already a cover: pick another)"
+    "outdoor-sauna-cold-plunge-deck-ottawa.webp"
    ],
    "sources": [
     "City of Ottawa accessory building and permit pages",
@@ -1654,7 +1641,7 @@
    "property_insights": "Low",
    "cta": "Get Your Free Estimate",
    "photos": [
-    "screened-porch-deck-ottawa.webp"
+    "Gap: the screened porch photo is already used. Owner photos of a screened porch or three-season room"
    ],
    "sources": [
     "City of Ottawa building permit pages"
@@ -1725,5 +1712,6 @@
   {
    "request": "Drop OP-125; merge or drop OP-074 and OP-075; skip the planned footings page (blog owns them)."
   }
- ]
+ ],
+ "photo_rule": "Never reuse a photo already used in any post (guide). Photo picks were rechecked Dec 6; a 'Gap' entry means ask the owner or use a labelled free-licence stock photo, never a reused or invented one."
 }
