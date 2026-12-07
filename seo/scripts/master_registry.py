@@ -72,11 +72,28 @@ for p in pages:
 for kw, url in [('how old is my deck', '/property-insights'), ('how to find out how old your deck is', '/property-insights'), ('Ottawa building permit history lookup', '/property-insights'), ('how to check Ottawa building permit history', '/property-insights')]:
     rows.append({'url': '', 'type': 'reserved', 'owner_chat': 'website', 'status': 'reserved', 'title': '', 'h1': '', 'canonical': '', 'indexable': '', 'in_sitemap': '',
                  'primary_keyword': kw, 'secondary_keywords': '', 'intent': 'tool', 'overlap_rule': f'Reserved for {url}. Do not write a post or page for this search; link to {url}.', 'link_opportunity': '', 'last_audited': ''})
-order = {'home': 0, 'tool': 1, 'service': 2, 'topic': 3, 'area': 4, 'blog': 5, 'hub': 6, 'contact': 7, 'legal': 8, 'other': 9, 'reserved': 10}
+# Blogs chat plan (seo/registry/blog.json): every calendar post, so neither chat plans the same search twice
+_blog = json.load(open(os.path.join(R, 'blog.json'))) if os.path.exists(os.path.join(R, 'blog.json')) else {'calendar': []}
+_live = {r['url'] for r in rows}
+for c in _blog['calendar']:
+    u = c.get('url') or '/post/' + c['slug']
+    if u in _live: continue
+    rows.append({'url': u, 'type': 'planned-blog', 'owner_chat': 'blogs', 'status': f"planned (day {c['day']})", 'title': c['title'], 'h1': '', 'canonical': '', 'indexable': '', 'in_sitemap': '',
+                 'primary_keyword': c['primary_keyword'], 'secondary_keywords': '; '.join(c.get('secondary_keywords') or []), 'intent': c.get('intent') or 'informational',
+                 'overlap_rule': 'Blog owns this search (seo/registry/blog.json).', 'link_opportunity': '', 'last_audited': ''})
+# planned website pages with an owner decision (seo/registry/decisions.json), with their OP numbers
+_dec = json.load(open(os.path.join(R, 'decisions.json')))['by_url'] if os.path.exists(os.path.join(R, 'decisions.json')) else {}
+_opp = {o['proposed_url']: o for o in csv.DictReader(open(os.path.join(R, 'opportunities.csv')))}
+for u, d in _dec.items():
+    o = _opp.get(u)
+    if not o or u in _live: continue
+    rows.append({'url': u, 'type': 'planned-page', 'owner_chat': 'website', 'status': f"{o['id']}: {o['status']}", 'title': o['title'], 'h1': '', 'canonical': '', 'indexable': '', 'in_sitemap': '',
+                 'primary_keyword': o['primary_keyword'], 'secondary_keywords': '', 'intent': o['intent'], 'overlap_rule': d['why'], 'link_opportunity': '', 'last_audited': ''})
+order = {'home': 0, 'tool': 1, 'service': 2, 'topic': 3, 'area': 4, 'blog': 5, 'hub': 6, 'contact': 7, 'legal': 8, 'other': 9, 'planned-page': 10, 'planned-blog': 11, 'reserved': 12}
 rows.sort(key=lambda r: (order.get(r['type'], 9), r['url'] or r['primary_keyword']))
 with open(os.path.join(R, 'master-registry.csv'), 'w', newline='') as f:
     w = csv.DictWriter(f, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
 from collections import Counter
 print('master-registry.csv:', len(rows), 'rows', dict(Counter(r['type'] for r in rows)))
-kws = Counter(r['primary_keyword'].lower() for r in rows if r['primary_keyword'] and r['type'] != 'reserved')
+kws = Counter(r['primary_keyword'].lower() for r in rows if r['primary_keyword'] and r['type'] not in ('reserved', 'planned-page'))
 print('same primary keyword on two URLs:', [k for k, n in kws.items() if n > 1])

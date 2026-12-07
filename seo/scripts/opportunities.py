@@ -254,8 +254,16 @@ for t, s in [('Resources and planning guides', 'resources'), ('Deck pricing and 
 # priorities and phases
 rows.sort(key=lambda r: (-r['score'], -r['_tie'][0], -r['_tie'][1]))  # ties: premium fit first (brief section 28)
 for r in rows: r.pop('_tie')
+# IDs are stable: a topic keeps the OP number it had in the last opportunities.csv (owner and Blogs chat refer to them);
+# new topics get the next free numbers.
+try:
+    _prev = {x['proposed_url']: x['id'] for x in csv.DictReader(open(os.path.join(ROOT, 'seo', 'registry', 'opportunities.csv'), encoding='utf-8'))}
+except Exception:
+    _prev = {}
+_next = max([int(v[3:]) for v in _prev.values()] or [0]) + 1
 for i, r in enumerate(rows, 1):
-    r['id'] = f'OP-{i:03d}'
+    if r['proposed_url'] in _prev: r['id'] = _prev[r['proposed_url']]
+    else: r['id'] = f'OP-{_next:03d}'; _next += 1
     r['priority'] = 'P1' if r['score'] >= 23 and not r['verify_before_build'] else ('P2' if r['score'] >= 19 else ('P3' if r['score'] >= 15 else 'P4'))
     r['phase'] = '1 (days 1-30)' if r['priority'] == 'P1' else ('2 (days 31-90)' if r['priority'] == 'P2' else ('3 (months 4-6)' if r['priority'] == 'P3' else '4 (months 7-12)'))
     if r['verify_before_build']: r['status'] = 'proposed: needs verification'
@@ -268,6 +276,17 @@ except Exception:
     _built = {}
 for r in rows:
     if r['proposed_url'] in _built: r['status'] = _built[r['proposed_url']]
+# owner decisions on overlaps with the Blogs chat (seo/registry/decisions.json), keyed by URL
+try:
+    _dec = json.load(open(os.path.join(ROOT, 'seo', 'registry', 'decisions.json')))['by_url']
+except Exception:
+    _dec = {}
+for r in rows:
+    d = _dec.get(r['proposed_url'])
+    if not d: continue
+    if d['status'] in ('rejected', 'consolidate'):
+        r['status'], r['priority'], r['phase'] = (d['status'] if d['status'] == 'rejected' else 'consolidate into ' + d['into']), '-', '-'
+    r['notes'] = (r['notes'] + ' | ' if r['notes'] else '') + ('Service page only: ' if d['status'] == 'service-only' else '') + d['why']
 urls = [r['proposed_url'] for r in rows]; dup = {u for u in urls if urls.count(u) > 1}
 assert not dup, dup
 out = os.path.join(ROOT, 'seo', 'registry', 'opportunities.csv')

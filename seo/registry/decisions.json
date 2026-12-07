@@ -1,0 +1,88 @@
+{
+  "note": "Owner decisions on overlaps between website pages and the Blogs chat (seo/registry/blog.json). Keyed by URL because OP numbers change when opportunities.csv is regenerated. Read by seo/scripts/opportunities.py (status), check_blog_overlap.py (blocking) and master_registry.py.",
+  "updated": "2026-12-06",
+  "by_url": {
+    "/signs-you-need-a-new-deck-ottawa": {
+      "status": "rejected",
+      "why": "Owner, Dec 6 2026: the blog owns this question (calendar day 9 repair-resurface-or-replace, day 18 upgrade-an-old-deck)."
+    },
+    "/sauna-deck-and-platform-ottawa": {
+      "status": "consolidate",
+      "into": "/outdoor-sauna-installation-ottawa",
+      "why": "Owner, Dec 6 2026: one sauna service page about our build service. Deck, platform and foundation points become a section of the sauna installation page. The blog post (day 26, sauna-on-a-deck) covers the how-to and permits."
+    },
+    "/sauna-foundation-planning-ottawa": {
+      "status": "consolidate",
+      "into": "/outdoor-sauna-installation-ottawa",
+      "why": "Owner, Dec 6 2026: same as the sauna deck and platform page."
+    },
+    "/deck-footings-and-frost-depth-ottawa": {
+      "status": "rejected",
+      "why": "Owner, Dec 6 2026: the blog owns footing depth (calendar day 1, deck-footing-depth-ottawa)."
+    },
+    "/trex-deck-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026: service page only (Trex installation). No how-to or product explainer: the blog covers Trex decking (day 22)."
+    },
+    "/above-ground-pool-deck-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026: service page only. Rules and permits belong to the blog (day 15)."
+    },
+    "/deck-redesign-and-modernization-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026: service page only. Upgrade ideas and how-to belong to the blog (day 18)."
+    },
+    "/covered-deck-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026: covered and pergola pages are service pages only. Pergola vs covered deck belongs to the blog (day 24)."
+    },
+    "/pergola-builder-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026: service page only, no how-to."
+    },
+    "/modern-pergola-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026: service page only, no how-to."
+    },
+    "/aluminum-pergola-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026: service page only, no how-to."
+    },
+    "/wood-pergola-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026: service page only, no how-to."
+    },
+    "/louvered-pergola-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026: service page only, no how-to."
+    },
+    "/privacy-pergola-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026: service page only, no how-to."
+    },
+    "/covered-outdoor-kitchen-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026: service page only, no how-to."
+    },
+    "/covered-deck-cost-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026: covered pages are service pages only."
+    },
+    "/pergola-cost-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026: pergola pages are service pages only."
+    },
+    "/rooftop-pergola-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026: pergola pages are service pages only."
+    },
+    "/pergola-lighting-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026: pergola pages are service pages only."
+    },
+    "/outdoor-sauna-installation-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026: the one sauna service page, about our build service. Includes a section on sauna decks, platforms and foundations (merged OP-074 and OP-075). How-to and permits belong to the blog (day 26, sauna-on-a-deck)."
+    }
+  }
+}

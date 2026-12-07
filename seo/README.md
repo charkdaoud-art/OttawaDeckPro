@@ -37,6 +37,7 @@ Publishing one batch never approves the next.
 - Wellness configurator: never touched.
 
 ## Nightly batch (scheduled task, 9 PM Toronto)
+- Before drafting any page: `python3 seo/scripts/check_blog_overlap.py` must pass (exit 0). A topic that overlaps the Blogs chat (`registry/blog.json`) without an owner decision in `registry/decisions.json` is skipped and listed for the owner. See `registry/SHARED-REGISTRY.md`.
 - Drafts live on the `seo-drafts` branch only (owner approved Nov 29 2026). Railway deploys only `main`, so this branch never goes live.
 - When the owner says "push" in chat: merge `seo-drafts` into main, flip that batch to `status: 'published'`, add links to it from related live pages, pull, build, `python3 qa.py`, push main, confirm the Railway deploy, update the registry.
 - Preview packaging: `python3 seo/scripts/pack_preview.py preview <out_dir> <links.json> <slug> ...` (links.json maps site paths to preview URLs). Screenshots for QA: `python3 seo/scripts/shot.py slug1,slug2` (run from the repo root after a preview build; writes /tmp/shots).
