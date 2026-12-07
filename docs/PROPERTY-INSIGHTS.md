@@ -68,7 +68,9 @@ Channel links (all land on the same page): postcards `/d`; door hangers `/proper
 
 ## Content registry (not written, not published)
 
-How to find out how old your deck is · How to check Ottawa building permit history · How long decks last in Ottawa · When to replace a pressure-treated deck · Signs your deck needs repairs · Signs your deck may need replacing · Deck resurfacing vs replacement · What to know about a deck when buying a home · How Ottawa winters affect decks · How much replacing an older deck costs · How to discover your property’s renovation history · Modernizing an existing backyard · Upgrading a poolside deck · Planning a backyard renovation · Composite vs PVC decking · Ottawa residential building permits explained. Every one links to Property Insights through `PropertyInsightsPromo`. Deck-related blog posts already get the promo automatically.
+Dropped (owner, Dec 6 2026): "How to find out how old your deck is" and "How to check Ottawa building permit history". /property-insights owns both searches; blog posts link to it instead. Shared registry: seo/registry/master-registry.csv.
+
+How long decks last in Ottawa · When to replace a pressure-treated deck · Signs your deck needs repairs · Signs your deck may need replacing · Deck resurfacing vs replacement · What to know about a deck when buying a home · How Ottawa winters affect decks · How much replacing an older deck costs · How to discover your property’s renovation history · Modernizing an existing backyard · Upgrading a poolside deck · Planning a backyard renovation · Composite vs PVC decking · Ottawa residential building permits explained. Every one links to Property Insights through `PropertyInsightsPromo`. Deck-related blog posts already get the promo automatically.
 
 Original research (aggregate only, `data/property-insights/aggregates.json`): deck permits by year and by former municipality, pool and addition trends, Ottawa only. Publish counts by broad area only, never addresses.
 
@@ -171,3 +173,11 @@ Google Places API (New) suggestions on the tool's address field and the homepage
 - Light: no Google script on load. assets/site.js loads assets/pi-places.js on the first tap into the field (then /api/property/places-config and Google). No layout shift (measured the same as before).
 - Submit: the fine print ("Tapping the button confirms you own, live at, or are authorized to research this property") stands in for the confirm box, so /property-insights fills the address and starts the lookup on arrival. The page slug goes as `?pi_src=<slug>`, removed from the address bar on arrival and kept for the visit.
 - Tracking: GA4 event `pi_start` with `page_name` (sent with transport beacon) on submit. Brevo `PI_LAST_SOURCE = property_insights:<slug>` (plain `property_insights` when started on the tool page). The "New Property Report" alert shows "Started from". generate_lead and Meta Lead are unchanged.
+
+## SEO (owner-approved Dec 6 2026)
+
+- Title "How Old Is My Deck? Free Ottawa Permit History | Ottawa Deck Pro", H1 "Discover your property's history and your deck's age", 139-character meta. The tool stays first; education sits below it.
+- FAQ: 12 questions in `PI_FAQ` (src/property-insights.tsx), the single source for the visible FAQ and the FAQPage markup. The coverage years (July 2011 to October 2026) appear in the FAQ and the records block: update both when the permit data is refreshed.
+- Caddy sends `X-Robots-Tag: noindex, nofollow` on /property-insights with ?r= or ?e=, and on every /api response.
+- Images: `scripts/img-variants.py` makes `-800w.webp` copies of large photos; `Img` serves them to phones via srcset. Run it after adding photos (Pillow; not in the Docker build, so commit the output).
+- /16x20-deck-cost-ottawa is a lookbook; /post/16x20-deck-cost-ottawa owns the cost search. Shared rules: seo/registry/SHARED-REGISTRY.md.

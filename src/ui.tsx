@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import React from 'react'
 import { HUB_PAGE } from './seo-content'
 import reviewsJson from '../content/collections/reviews.json'
@@ -17,8 +19,11 @@ export const Arrow = () => (
 export const Btn = ({ to, children, variant = 'primary', className = '', ...rest }: any) => (
   <a href={href(to)} className={`btn btn-${variant} ${className}`} {...rest}>{children}</a>
 )
+// phone-sized copies made by scripts/img-variants.py (public/img/<name>-800w.webp), used as srcset when present
+const VARIANTS = new Set(fs.readdirSync(path.resolve('public/img')).filter((f) => f.endsWith('-800w.webp')))
+const srcsetFor = (file: string, w?: number) => { const v = file.replace(/\.webp$/, '-800w.webp'); return v !== file && VARIANTS.has(v) ? `${imgSrc(v)} 800w, ${imgSrc(file)} ${w || 2000}w` : undefined }
 export function Img({ photo, className = '', sizes = '100vw', eager = false }: { photo: Photo; className?: string; sizes?: string; eager?: boolean }) {
-  return <img src={imgSrc(photo.file)} alt={photo.alt} width={photo.w} height={photo.h} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} sizes={sizes} className={className} />
+  return <img src={imgSrc(photo.file)} srcSet={srcsetFor(photo.file, photo.w)} alt={photo.alt} width={photo.w} height={photo.h} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} sizes={sizes} className={className} />
 }
 export const Eyebrow = ({ children, light = false }: any) => <p className={`eyebrow ${light ? 'text-bronze-light' : 'text-bronze'}`}>{children}</p>
 
@@ -31,7 +36,7 @@ export function Heading({ b, as, className = '' }: { b: Block; as?: string; clas
 /* ---------- logo ---------- */
 export const Logo = ({ inverse = false }: { inverse?: boolean }) => (
   <span className="flex items-center gap-3">
-    <img src={imgSrc('ottawa-deck-pro-logo.png')} alt="Ottawa Deck Pro logo" width="48" height="48" className={`h-11 w-11 object-contain transition ${inverse ? 'logo-inverse' : ''}`} />
+    <img src={imgSrc('ottawa-deck-pro-logo-96.webp')} alt="Ottawa Deck Pro logo" width="48" height="48" className={`h-11 w-11 object-contain transition ${inverse ? 'logo-inverse' : ''}`} />
     <span className="leading-none">
       <span className="block font-display text-[15px] font-extrabold tracking-[0.14em]">OTTAWA DECK PRO</span>
       <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.3em] opacity-60">Outdoor Living. Elevated.</span>
@@ -58,13 +63,14 @@ export function Document({ meta, children, dark = true, bare = false }: { meta: 
         <meta property="og:url" content={meta.canonical} />
         <meta property="og:type" content="website" />
         {meta.og ? <meta property="og:image" content={meta.og} /> : null}
+        <meta name="twitter:card" content={meta.og ? "summary_large_image" : "summary"} />
         <meta name="theme-color" content="#0E1311" />
         {!CTX.preview ? <meta name="google-site-verification" content={TRACKING.gscVerification} /> : null}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
         <link rel="stylesheet" href={asset('assets/site.css')} />
-        <link rel="icon" href={imgSrc('ottawa-deck-pro-logo.png')} />
+        <link rel="icon" type="image/png" sizes="64x64" href={imgSrc('ottawa-deck-pro-icon-64.png')} />
         {ld.map((s, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: s }} />)}
         {!CTX.preview ? <script dangerouslySetInnerHTML={{ __html: trackingSnippet() }} /> : null}
       </head>
@@ -561,7 +567,7 @@ export function EstimateForm({ wellness = false, kind }: { wellness?: boolean; k
 export function LeadPaths({ heading = 'Let’s build something exceptional.', eyebrow, sub = 'Tell us about your backyard project and let our team help bring it to life.', photo = PHOTOS.multiLevel, id = 'estimate' }: any) {
   return (
     <section id={id} className="relative isolate overflow-hidden bg-charcoal text-ivory" data-lead-section>
-      <img src={imgSrc(photo.file)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-30" loading="lazy" />
+      <img src={imgSrc(photo.file)} srcSet={srcsetFor(photo.file, photo.w)} sizes="100vw" width={photo.w} height={photo.h} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-30" loading="lazy" decoding="async" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-charcoal via-charcoal/88 to-charcoal/55" />
       <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-14 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:px-10 lg:py-20">
         <div className="reveal lg:sticky lg:top-28">

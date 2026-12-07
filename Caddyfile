@@ -12,12 +12,21 @@
 
 	# form handler (server/api.mjs)
 	handle /api/* {
+		# never index API responses (JSON, unsubscribe and opt-in pages)
+		header X-Robots-Tag "noindex, nofollow"
 		request_body {
 			max_size 25MB
 		}
 		reverse_proxy 127.0.0.1:3001
 	}
 	encode zstd gzip
+
+	# Property Insights private links (?r= report, ?e= estimate pre-fill) are never indexed, even if a link is shared
+	@pi_private {
+		path /property-insights /property-insights/
+		expression `{query.r} != "" || {query.e} != ""`
+	}
+	header @pi_private X-Robots-Tag "noindex, nofollow"
 
 	# postcard short link (Property Insights, direct mail 2027): 302 so the campaign can change later.
 	# Any query on the card URL (e.g. ?v=wave1) is kept and comes first, so it can override the defaults.

@@ -26,14 +26,21 @@ const CONSENT_TEXT = 'Yes, keep sending me deck planning tips, project ideas and
 export const PI_LICENCE = 'Contains information licensed under the Open Government Licence – City of Ottawa.'
 export const PI_LICENCE_URL = 'https://www.ottawa.ca/opendata' // City page with the Open Data Licence version 2.0 text // City of Ottawa Open Data licence 2.0 attribution statement, as published
 
+// 12 questions, owner-approved Dec 6 2026. Visible FAQ and FAQPage markup both come from this list.
+// Coverage years must match the permit data (server: coverage.ON.note); update with each data refresh.
 export const PI_FAQ: [string, string][] = [
-  ['How do I find out how old my deck is?', 'A deck permit is one of the best clues. Enter your address above to see when a deck permit was issued for your property, if one is on record. The permit year is when the City approved the work, so the deck itself was usually built in the same season or soon after. If the deck has been rebuilt since, or was built without a permit, the record will not tell the whole story. Previous owners, home inspection reports and the materials themselves can fill the gaps.'],
-  ['Does a permit record mean the work was completed?', 'No. A permit is issued before construction starts. The records show that a permit was issued for a project at that address, not that the work was finished, inspected or built exactly as described. That is why we call them recorded permit events.'],
-  ['Why can’t I find any records for my address?', 'Records may be missing for many reasons: the work happened before our records begin, it was filed under a different address format or unit number, or it did not need a permit. In Ottawa, a low ground-level deck often does not need a building permit at all. No record does not mean no improvements were ever made. You can still use the condition check, the cost calculator and the free report.'],
-  ['Which areas does Property Insights cover?', 'Ottawa only for now. Gatineau and the Outaouais may be added later.'],
-  ['Why do you ask for my email?', 'You can see how many records we found for your address right away. To unlock the full personalized report, we ask for your first name and email: your results open on the page and we email you a copy to keep, with a private link that works for 30 days. Marketing emails are a separate choice, off by default, and you can unsubscribe at any time. The lookup itself does not save your address.'],
-  ['When should I replace my deck instead of repairing it?', 'It depends on the structure, not just the boards. Soft or rotting framing, loose railings, unstable stairs, sagging or movement are signs to have the deck professionally assessed. If the frame and footings are sound, new boards and railings (resurfacing) can be an option. If they are not, or you want a different size or layout, replacement usually makes more sense. Our condition check gives you a preliminary recommendation in about a minute.'],
-  ['Do I need a permit to replace my deck in Ottawa?', 'It depends mainly on how high the deck is above the ground and whether it is attached to the house. Our guide to [deck permits in Ottawa](/post/deck-permit-ottawa) explains the rules in plain English. We handle permits for the projects we build.'],
+  ['How can I find out how old my deck is?', 'Enter your address above. If a deck permit is on record, the report shows the year it was issued and how long ago that was. Your purchase documents or the previous owner can fill gaps.'],
+  ['Where does Property Insights get its information?', 'From City of Ottawa building permit records published as open data, under the Open Government Licence, City of Ottawa. We match your address to those records and explain what they mean for your deck.'],
+  ['Which years of Ottawa permit records are covered?', 'Permits issued from July 2011 to October 2026. The City has not published January to June 2011, and newer months appear as the City releases them.'],
+  ['Does a permit date tell me when my deck was built?', 'Not exactly. A permit is issued before work starts, and a deck can be rebuilt without a new permit. Treat the date as a strong clue, not proof.'],
+  ['What if no records match my address?', 'It doesn’t mean nothing was built. Low ground-level decks often need no permit, the work may predate July 2011, or it may be filed under another address format. You can still run the condition check and price a new deck.'],
+  ['Can I see the recorded size of my deck?', 'No. The report shows when deck permits were issued, not their size. We measure every deck on site during the free estimate.'],
+  ['Can the tool tell me if my deck needs replacing?', 'It gives a preliminary recommendation from ten quick questions: maintain, repair, resurface or replace. It is not an inspection. Our team confirms on site.'],
+  ['Is Property Insights free?', 'Yes. The lookup, the full report, the PDF, the condition check and the cost calculator are all free.'],
+  ['Why do you ask for my email?', 'To unlock the full report on screen and email you a copy with a private link. Requesting a report means we may email you about decks for up to 6 months. You can unsubscribe at any time.'],
+  ['Can I download and share my report?', 'Yes. Download a PDF from the report page, or share the private link. The link works for 30 days, and anyone who has it can see the report.'],
+  ['Can I estimate what a new deck would cost?', 'Yes. The calculator gives a preliminary price range by size, material, railing and stairs. A detailed estimate, 2D layout and 3D renderings are complimentary.'],
+  ['Is this an official City of Ottawa report?', 'No. It is a free planning tool from Ottawa Deck Pro that uses the City’s open data. For certified copies of permit records, use the City’s [Access to Building Permit Records](https://ottawa.ca/en/planning-development-and-construction/building-and-renovating/access-building-permit-records) program.'],
 ]
 
 const TRUST = ['Free property insights', 'No obligation', 'Your home’s recorded permit history', 'Personalized outdoor living recommendations', 'Locally owned and family operated']
@@ -53,12 +60,12 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
   const url = ORIGIN + PI_PATH
   const trail: [string, string][] = [['Home', '/'], ['Property Insights', PI_PATH]]
   const meta = {
-    title: 'Property Insights: How Old Is My Deck? | Ottawa Deck Pro',
-    desc: 'Look up your Ottawa home’s recorded building permit history, see when your deck permit was issued, check your deck’s condition and get preliminary replacement pricing. Free.',
+    title: 'How Old Is My Deck? Free Ottawa Permit History | Ottawa Deck Pro',
+    desc: 'Free for Ottawa homeowners: see your home’s building permit history, when your deck permit was issued and what a new deck could cost today.',
     canonical: url,
     og: ORIGIN + '/img/property-insights-how-old-is-your-deck-ottawa.jpg',
     extraLd: [
-      { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Ottawa Deck Pro Property Insights', url, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' }, provider: { '@type': 'LocalBusiness', '@id': ORIGIN + '/#business', name: BRAND.name }, description: 'Free tool for Ottawa homeowners: recorded building permit history, deck permit age, a deck condition check and preliminary deck pricing.' },
+      { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Ottawa Deck Pro Property Insights', url, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', isAccessibleForFree: true, areaServed: { '@type': 'City', name: 'Ottawa' }, featureList: ['Building permit history for your address', 'Deck permit date and age', 'Deck condition check', 'Deck cost calculator', 'Downloadable PDF report'], offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' }, provider: { '@type': 'LocalBusiness', '@id': ORIGIN + '/#business', name: BRAND.name }, description: 'Free tool for Ottawa homeowners: recorded building permit history, deck permit age, a deck condition check and preliminary deck pricing.' },
       crumbLd(trail), faqLd(PI_FAQ),
     ],
   }
@@ -72,8 +79,8 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
           <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-end">
             <div className="reveal">
               <p className="eyebrow text-bronze-light">Property Insights</p>
-              <h1 className="mt-4 font-display text-[clamp(2.4rem,6vw,5rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">What does your property’s history reveal?</h1>
-              <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-ivory/80">Discover your home’s recorded improvement history, find out how old your deck could be, and explore your backyard’s potential.</p>
+              <h1 className="mt-4 font-display text-[clamp(2.4rem,6vw,5rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">Discover your property’s history and your deck’s age</h1>
+              <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-ivory/80">See your home’s recorded improvement history, find out how old your deck could be, and explore your backyard’s potential.</p>
               <ul className="pi-trust mt-8">{TRUST.map((t) => <li key={t}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>{t}</li>)}</ul>
             </div>
             <form className="pi-search reveal" id="pi-search" noValidate data-pi-search autoComplete="on">
@@ -233,8 +240,8 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
         <div className="mx-auto max-w-[1180px] px-5 py-14 lg:px-10 lg:py-20">
           <div className="grid gap-12 lg:grid-cols-2">
             <div>
-              <Eyebrow>What the records can tell you</Eyebrow>
-              <h2 className="mt-4 font-display text-[clamp(1.7rem,3vw,2.5rem)] font-bold leading-tight tracking-tight">How old is my deck, really?</h2>
+              <Eyebrow>Your deck’s age</Eyebrow>
+              <h2 className="mt-4 font-display text-[clamp(1.7rem,3vw,2.5rem)] font-bold leading-tight tracking-tight">How to find out how old your deck is</h2>
               <div className="prose-odp mt-5 space-y-4 text-[16px] leading-relaxed text-graphite/80">
                 <p>When a deck needs a building permit in Ottawa, the permit records the address, the type of project and the date it was issued. That date is a strong clue to when your deck was built.</p>
                 <p>It is a clue, not a certificate. A permit is issued before construction, a deck may have been rebuilt without a new permit, and many low ground-level decks never needed one. If several deck permits are on record, each one is shown so you can see the history for yourself.</p>
@@ -253,6 +260,26 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
                 ].map(([t, d]) => <div key={t} className="pi-path reveal"><b>{t}</b><p>{d}</p></div>)}
               </div>
               <div className="mt-6 flex flex-wrap gap-3"><Btn to="#assess" variant="dark">Check my deck’s condition <Arrow /></Btn><Btn to="/decks" variant="outline">Explore deck replacement options</Btn></div>
+            </div>
+          </div>
+          <div className="mt-14 grid gap-12 lg:grid-cols-2">
+            <div>
+              <Eyebrow>The records</Eyebrow>
+              <h2 className="mt-4 font-display text-[clamp(1.7rem,3vw,2.5rem)] font-bold leading-tight tracking-tight">What Ottawa permit records can and can’t tell you</h2>
+              <div className="prose-odp mt-5 space-y-4 text-[16px] leading-relaxed text-graphite/80">
+                <p>The City’s open permit records cover permits issued from July 2011 to October 2026. Each record shows the address, the type of work and the date the permit was issued.</p>
+                <p>A record doesn’t prove the work was built as described, and a missing record doesn’t mean nothing was built. Planning a new deck? Our guide to <a href={href('/post/deck-permit-ottawa')} className="underline decoration-bronze underline-offset-4">deck permits in Ottawa</a> explains when you need one.</p>
+                <p>For certified copies of permit records, the City runs an <a href="https://ottawa.ca/en/planning-development-and-construction/building-and-renovating/access-building-permit-records" className="underline decoration-bronze underline-offset-4" rel="noopener">Access to Building Permit Records</a> program, for a fee.</p>
+              </div>
+            </div>
+            <div>
+              <Eyebrow>Lifespan</Eyebrow>
+              <h2 className="mt-4 font-display text-[clamp(1.7rem,3vw,2.5rem)] font-bold leading-tight tracking-tight">How long decks last in Ottawa</h2>
+              <dl className="pi-lifespan mt-6 text-[15px]">
+                <div className="pi-lifespan-h"><dt>Decking</dt><dd>Typical lifespan with regular care</dd></div>
+                {([['pt', 'Pressure-treated wood'], ['cedar', 'Cedar'], ['composite', 'Composite'], ['pvc', 'PVC']] as const).map(([k, l]) => { const r = (ownershipJson as any).materials[k].lifespan; return <div key={k}><dt>{l}</dt><dd>{r[0]} to {r[1]} years</dd></div> })}
+              </dl>
+              <p className="mt-4 text-[15px] leading-relaxed text-graphite/75">The framing and footings often decide when a deck is done, not the boards. Thinking about it? See <a href={href('/deck-replacement-ottawa')} className="underline decoration-bronze underline-offset-4">deck replacement in Ottawa</a> or <a href={href('/decks')} className="underline decoration-bronze underline-offset-4">compare deck materials</a>.</p>
             </div>
           </div>
           <div className="mt-14 grid gap-4 sm:grid-cols-3">

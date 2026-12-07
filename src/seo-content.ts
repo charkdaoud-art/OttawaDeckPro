@@ -497,58 +497,17 @@ export const SEO_PAGES: SeoPage[] = [
 
   /* ------------------------------------------------------------------ */
   {
-    id: 'SEO-005', path: '/16x20-deck-cost-ottawa', status: 'published', cluster: 'B Dimensions', template: 'Dimension pricing',
-    title: '16x20 Deck Cost in Ottawa (320 sq ft) | 2026 Prices | Ottawa Deck Pro',
-    desc: 'What a 16x20 deck costs in Ottawa in 2026: installed prices by material, railing for both layouts, stairs, sample budgets and what fits on 320 sq ft.',
-    h1: '16x20 deck cost in Ottawa',
-    eyebrow: 'Pricing and planning guide',
-    lead: 'A 16x20 deck is 320 sq ft: room for a dining table for six and a lounge set. Here is what it costs in Ottawa, by material, with railing, stairs and layouts.',
+    // Owner, Dec 6 2026: lookbook. Cost is owned by /post/16x20-deck-cost-ottawa (same URL kept; the page links there for prices).
+    id: 'SEO-005', path: '/16x20-deck-cost-ottawa', status: 'published', cluster: 'B Dimensions', template: 'Dimension lookbook',
+    title: '16x20 Deck Ideas and Layouts for Ottawa Homes | Ottawa Deck Pro',
+    desc: 'Ideas for a 16x20 deck in Ottawa: layouts for dining and lounge zones, which way to face it, railing, stairs and lighting, with real Ottawa Deck Pro builds.',
+    h1: '16x20 deck ideas and layouts',
+    eyebrow: 'Design ideas',
+    lead: 'A 16x20 deck is 320 sq ft: room for a dining table for six and a lounge set. Here is how to lay it out, which way to face it and the details that make it feel finished.',
     hero: X.blackRailCorner,
-    keyword: '16x20 deck cost', secondary: ['16x20 deck cost Ottawa', '16x20 composite deck cost', '320 sq ft deck cost', '20x16 deck price'],
-    answer: 'A 16x20 deck is 320 sq ft. In Ottawa it costs about {deck:320:pt} in pressure-treated wood, {deck:320:cedar} in cedar, {deck:320:composite} in composite and {deck:320:pvc} in PVC, installed and before tax. Railing and stairs are extra: about 48 to 52 ft of aluminum railing adds roughly {rail:48:aluminum} to {rail:52:aluminum}, and stairs are {p-steps} per step.',
+    keyword: '16x20 deck ideas', secondary: ['16x20 deck layout', '16x20 deck design', '320 sq ft deck ideas', '16x20 deck Ottawa'],
+    answer: 'A 16x20 deck (320 sq ft) fits two real zones, usually dining near the door and lounging at the far end. Decide which side meets the house, plan a clear path to the stairs, then choose the railing, lighting and borders. For prices by material, see our [16x20 deck cost guide](/post/16x20-deck-cost-ottawa).',
     sections: [
-      {
-        id: 'material', eyebrow: 'By material', h2: '16x20 deck cost by material',
-        body: ['These are installed ranges for the deck itself (framing, decking and labour), before tax. They come from the same pricing as our calculator. Footings are not included: they usually add about $2,000 to $4,000 per deck, more on a very large deck, and we confirm them after the site visit.'],
-        table: {
-          head: ['Material', 'Per sq ft', '16x20 deck (320 sq ft)'],
-          rows: [
-            ['Pressure-treated', '{p:pt}', '{deck:320:pt}'],
-            ['Cedar', '{p:cedar}', '{deck:320:cedar}'],
-            ['Composite', '{p:composite}', '{deck:320:composite}'],
-            ['PVC', '{p:pvc}', '{deck:320:pvc}'],
-          ],
-          note: 'Footings, railing, stairs and extras such as lighting, skirting or privacy screens are priced on top.',
-        },
-      },
-      {
-        id: 'railing', eyebrow: 'Railing', h2: 'How much railing a 16x20 deck needs',
-        body: [
-          'A raised deck attached to the house has three open sides, and which side touches the house changes the total. Both layouts below leave a 4 ft opening for stairs. A deck under 600 mm (24 in) above the ground does not need a guard by code, so a low 16x20 deck can skip railing entirely.',
-        ],
-        table: {
-          head: ['Railing', 'Per linear ft', '20 ft side on the house (48 ft)', '16 ft side on the house (52 ft)'],
-          rows: [
-            ['Wood', '{r:wood}', '{rail:48:wood}', '{rail:52:wood}'],
-            ['Aluminum', '{r:aluminum}', '{rail:48:aluminum}', '{rail:52:aluminum}'],
-            ['Glass', '{r:glass}', '{rail:48:glass}', '{rail:52:glass}'],
-          ],
-          note: '20 ft side on the house: 16 + 20 + 16 = 52 ft, less a 4 ft stair opening. 16 ft side on the house: 20 + 16 + 20 = 56 ft, less 4 ft.',
-        },
-      },
-      {
-        id: 'budgets', eyebrow: 'Sample budgets', h2: 'Three sample 16x20 budgets',
-        body: ['Illustrative combinations computed from our pricing, not past project budgets. Each one has the 20 ft side against the house (48 ft of railing).'],
-        table: {
-          head: ['Combination', 'Deck', 'Railing', 'Stairs', 'Total'],
-          rows: [
-            ['Pressure-treated, wood railing, 3 steps', '{deck:320:pt}', '{rail:48:wood}', '{steps:3}', '{sum:320:pt:48:wood:3}'],
-            ['Composite, aluminum railing, 3 steps', '{deck:320:composite}', '{rail:48:aluminum}', '{steps:3}', '{sum:320:composite:48:aluminum:3}'],
-            ['PVC, glass railing, 6 steps', '{deck:320:pvc}', '{rail:48:glass}', '{steps:6}', '{sum:320:pvc:48:glass:6}'],
-          ],
-          note: 'Installed, before tax. Final pricing depends on measurements, height, site conditions and the details you choose.',
-        },
-      },
       {
         id: 'layout', eyebrow: 'What fits', h2: 'What fits on a 16x20 deck',
         body: [
@@ -570,36 +529,48 @@ export const SEO_PAGES: SeoPage[] = [
         ],
       },
       {
+        id: 'details', eyebrow: 'Finishing details', h2: 'Details that make a 16x20 deck feel finished',
+        body: ['A deck this size is big enough that small details show. These are the ones homeowners ask us about most.'],
+        bullets: [
+          'A [picture-frame border](/picture-frame-deck-borders-ottawa) hides board ends and outlines the two zones.',
+          '[Two-tone decking](/two-tone-and-multi-colour-decking-ottawa) can mark the dining and lounge areas without a step.',
+          'Wide [custom stairs](/custom-deck-stairs-ottawa) with step lights make the deck easier and safer to use at night.',
+          'A [privacy screen](/deck-privacy-screens-ottawa) on one side helps on a close lot.',
+          '[Skirting](/deck-skirting-ottawa) closes in the space under a raised deck.',
+        ],
+      },
+      {
+        id: 'cost', eyebrow: 'Budget', h2: 'What does a 16x20 deck cost?',
+        body: ['Prices depend on the material, the height, the railing and the stairs. Our [16x20 deck cost guide](/post/16x20-deck-cost-ottawa) breaks it down by material with sample budgets, and the [deck calculator](/decks) gives a preliminary price in seconds.'],
+      },
+      {
         id: 'compare', eyebrow: 'Other sizes', h2: 'Is 16x20 the right size?',
         body: [
           'If 320 sq ft feels like more than you need, a [14x20 deck](/post/14x20-deck-cost-ottawa) (280 sq ft) keeps the same width with less depth. A [12x24 deck](/post/12x24-deck-cost-ottawa) (288 sq ft) is long and shallow, good along a wide house. If you want more room for a large table and a sectional, look at a [20x20 deck](/post/20x20-deck-cost-ottawa) (400 sq ft).',
         ],
       },
     ],
-    gallery: { eyebrow: 'Recent projects', h2: 'Decks we built in Ottawa', sub: 'Real Ottawa Deck Pro projects, shown as examples of our work. Sizes vary; none is labelled as 16x20 unless it is one.', photos: [X.groundComposite, X.ptLarge, X.octagon, X.smallComposite, X.whiteRailRaised, X.fenceDeck] },
-    calc: { material: 'composite', length: 20, width: 16, rail: 'aluminum', stairs: 'short', title: 'Your 16x20 deck, priced.', text: 'The calculator is set to 20 x 16 ft in composite with aluminum railing. Change the material, railing or stairs to compare options in seconds.' },
+    gallery: { eyebrow: 'Lookbook', h2: 'Deck ideas from our Ottawa builds', sub: 'Real Ottawa Deck Pro projects, shown for ideas. Sizes vary; none is labelled as 16x20 unless it is one.', photos: [X.groundComposite, X.frameStairs, X.ptLarge, X.octagon, X.litStairs, X.smallComposite, X.whiteRailRaised, X.brownStairs, X.fenceDeck] },
     reviews: ['Alix Basa', 'cassius miron', 'Monalize Maaz'],
     faqs: [
-      ['How much does a 16x20 composite deck cost in Ottawa?', 'About {deck:320:composite} for the deck itself, installed and before tax. With 48 ft of aluminum railing and 3 steps, a typical total is about {sum:320:composite:48:aluminum:3}.'],
       ['Is a 16x20 deck big enough for a dining table and a lounge set?', 'Yes. A table for six needs roughly 12x12 ft, which leaves room for a small lounge set or a BBQ area on a 16x20 deck.'],
+      ['Should the 16 ft or the 20 ft side be against the house?', 'With the 20 ft side on the house you get more width along the back wall and a shallower deck. With the 16 ft side on the house, the deck reaches 20 ft into the yard, which can suit a narrow lot.'],
       ['Does a 16x20 deck need a permit in Ottawa?', 'It depends on height, not just size. An attached deck more than 600 mm (24 in) above grade needs a permit. A freestanding deck needs one if it is over 10 m² (about 108 sq ft) and more than 600 mm high, which a 16x20 deck would be if raised. We prepare the drawings and handle the permit.'],
       ['How long does it take to build a 16x20 deck?', 'Once permits and materials are ready, most standard decks take one to two weeks on site. Height, stairs and extras can add time.'],
-      ['Is a bigger deck cheaper per square foot?', 'Usually a little. Fixed costs like setup, permits and stairs are spread over more area, so the price per square foot can drop slightly as the deck gets bigger, even though the total goes up.'],
+      ['How much does a 16x20 deck cost?', 'It depends on the material, height, railing and stairs. Our 16x20 deck cost guide lists installed prices by material with sample budgets.'],
     ],
     related: [
+      ['16x20 deck cost', '/post/16x20-deck-cost-ottawa', 'Prices by material and sample budgets.'],
       ['14x20 deck cost', '/post/14x20-deck-cost-ottawa', 'A slightly smaller option.'],
       ['20x20 deck cost', '/post/20x20-deck-cost-ottawa', 'A larger option.'],
       ['12x24 deck cost', '/post/12x24-deck-cost-ottawa', 'Long and shallow.'],
-      ['Composite deck cost per sq ft', '/post/composite-deck-cost-per-square-foot-ottawa', 'What drives composite pricing.'],
-      ['Aluminum railing cost', '/post/aluminum-railing-cost-ottawa', 'Railing prices in detail.'],
       ['Multi-level decks', '/multi-level-deck-ottawa', 'Split 320 sq ft into two levels.'],
       ['Decks', '/decks', 'Materials and the full calculator.'],
     ],
     sources: [OTTAWA_PERMITS, OBC],
-    updated: '2026-11-29', schema: 'Article',
-    estimateHeading: 'Get your 16x20 deck priced exactly.', estimatePhoto: X.greyWater,
+    updated: '2026-12-06', schema: 'Article',
+    estimateHeading: 'Plan your 16x20 deck with us.', estimatePhoto: X.greyWater,
   },
-  /* ============================ BATCH 2 ============================ */
   {
     id: 'SEO-006', path: '/walkout-basement-deck-ottawa', status: 'published', cluster: 'A General construction', template: 'Residential service',
     title: 'Walkout Basement Decks in Ottawa | Upper Deck and Patio Below',

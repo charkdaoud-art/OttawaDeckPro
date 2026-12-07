@@ -1058,3 +1058,8 @@ html.has-occ .site-header { top: var(--occ-h); }
 .pi-box .pi-box-fine.bad { color: #B3261E; font-weight: 600; }
 .article .pi-box { margin: 2.2em 0; }
 @media (min-width: 900px) { .article .pi-box { grid-template-columns: 1fr; gap: 16px; } }
+.pi-lifespan > div { display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(32,37,42,.1); }
+.pi-lifespan dt { font-weight: 700; color: #20252A; }
+.pi-lifespan dd { margin: 0; color: rgba(32,37,42,.8); }
+.pi-lifespan .pi-lifespan-h { padding-top: 0; border-bottom-color: rgba(32,37,42,.18); }
+.pi-lifespan .pi-lifespan-h dt, .pi-lifespan .pi-lifespan-h dd { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(32,37,42,.6); }
