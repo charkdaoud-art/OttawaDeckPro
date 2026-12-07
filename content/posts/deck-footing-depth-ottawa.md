@@ -20,7 +20,7 @@ Below, we explain where the rule comes from, when a deck can skip it, how many f
 
 Ottawa soil freezes and thaws every year. Water in the soil expands as it freezes and can push a shallow footing up. This is called frost heave. When it happens, posts lift unevenly, the deck tilts, boards and railings loosen, and an attached deck can pull away from the house.
 
-Putting the bottom of the footing below the depth where the ground freezes keeps it sitting on soil that stays stable all winter. That is the whole point of the depth rule.
+Putting the bottom of the footing below the depth where the ground freezes keeps it sitting on soil that stays stable all winter.
 
 > In Ottawa, plan on deck footings at least 1.2 m (4 feet) deep, and below frost, unless your soil is rock or your deck clearly meets the small floating deck exemption. Confirm your lot with the City or your designer.
 
@@ -33,7 +33,7 @@ The Ontario Building Code has a table of minimum foundation depths (Article 9.12
 - **Coarse-grained soils:** below the depth of frost penetration where drainage is poor. Where drainage is good, the table sets no minimum.
 - **Rock:** no minimum depth.
 
-The Code also allows lesser depths where experience with local soil shows they work, or where the foundation is designed for a lesser depth. In practice, that means a design backed by the right information, not a guess. If you are not sure what your soil is, treat it as "not clearly defined" and plan for 1.2 m.
+The Code also allows lesser depths where experience with local soil shows they work, or where the foundation is designed for a lesser depth. If you are not sure what your soil is, treat it as "not clearly defined" and plan for 1.2 m.
 
 ### Is there an Ottawa frost depth number?
 
@@ -67,7 +67,7 @@ Helical piles are an engineered product. Canada's construction materials centre 
 
 ### Why we prefer helical piles
 
-We install both concrete footings and helical piles, and we prefer helical piles. For most backyards they mean less digging, a cleaner yard and a faster start on framing. Concrete still has its place, and we will tell you which one fits your lot and design.
+We install both concrete footings and helical piles, and we prefer helical piles. For most backyards they mean less digging, a cleaner yard and a faster start on framing. They also let us build in winter: there is no concrete that needs to cure, so the deck can go up in the cold. Concrete still has its place, and we will tell you which one fits your lot and design.
 
 ## How many footings does a deck need?
 
@@ -77,18 +77,17 @@ There is no fixed number. The count comes from the deck's design:
 - **Beam spans.** Longer beam spans mean fewer posts, but bigger beams.
 - **Height.** Raised and second-storey decks carry more load through each post.
 - **Loads.** A hot tub, a roof, a pergola or a heavy planter changes the math.
-- **Attachment.** A deck fastened to the house with a ledger needs fewer posts along that side than a freestanding deck.
 
 The Building Code sets the minimum sizes for joists, beams and footings based on the loads they carry. For helical piles, the engineer sets the number and spacing. Your permit drawings show where every footing goes, and the 3-4-5 rule helps put them in the right spots. See our guide to the [3-4-5 rule for deck layout](/post/3-4-5-rule-deck-layout-ottawa).
 
 ## How much do deck footings cost in Ottawa?
 
-Footings usually run **about $2,000 to $4,000 per deck**, more on a very large deck. They are not part of the range in our online [deck cost calculator](/decks#calculator), so add them when you budget.
+Footings usually run **about $400 to $700 per footing**, depending on the type. Multiply by the number of footings your design needs to get a budget for the foundation. Footings are not part of the range in our online [deck cost calculator](/decks#calculator), so add them when you budget.
 
 What moves the number:
 
 - The number of footings the design needs.
-- Helical piles or concrete.
+- The type of footing: helical pile or concrete.
 - Soil and access for equipment.
 - Deck height and loads such as a hot tub.
 
@@ -102,7 +101,9 @@ When a permit is required, footings are the first inspection. For piers and pads
 
 ### Building footings in winter
 
-The City's frost check advisory says the soil under a foundation must be protected from frost during cold weather. If an inspector finds an excavation was not protected, a geotechnical frost check report is required within 48 hours of the foundation inspection. Read more in our guide to [winter deck building in Ottawa](/post/winter-deck-building-ottawa).
+Helical piles are how we build decks in winter. They are screwed in, so there is no concrete that needs to dry, and framing can follow right away.
+
+With concrete, the cold is harder. The City's frost check advisory says the soil under a foundation must be protected from frost during cold weather. If an inspector finds an excavation was not protected, a geotechnical frost check report is required within 48 hours of the foundation inspection. Read more in our guide to [winter deck building in Ottawa](/post/winter-deck-building-ottawa).
 
 ## Replacing a deck: what about the old footings?
 
@@ -129,13 +130,13 @@ For most attached decks, at least 1.2 m (4 feet) below finished ground and not l
 Not always. A deck of 1 storey or less, 55 m² or less, with joists no more than 600 mm above the ground, no roof, and not attached to another structure is exempt from the depth rules.
 
 ### Are helical piles better than concrete footings?
-Both work when they are designed and installed properly. We prefer helical piles because there is less digging and no concrete to cure, so framing can start sooner.
+Both work when they are designed and installed properly. We prefer helical piles because there is less digging and no concrete to cure, so framing can start sooner. They also let us build a deck in winter.
 
 ### How many footings does a 12x16 deck need?
 It depends on the beam layout, height, loads and whether the deck is attached to the house. The permit drawings, or the engineer for helical piles, set the exact number and spacing.
 
 ### How much do deck footings cost?
-In Ottawa, footings usually run about $2,000 to $4,000 per deck, more on a very large deck. They are not included in our online calculator's range.
+In Ottawa, footings usually run about $400 to $700 per footing, depending on the type. They are not included in our online calculator's range.
 
 ### Does the City inspect deck footings?
 Yes, when a permit is required. The inspector checks piers and pads against the Building Code and the permit plans before backfill.
