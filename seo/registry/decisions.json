@@ -83,6 +83,116 @@
     "/outdoor-sauna-installation-ottawa": {
       "status": "service-only",
       "why": "Owner, Dec 6 2026: the one sauna service page, about our build service. Includes a section on sauna decks, platforms and foundations (merged OP-074 and OP-075). How-to and permits belong to the blog (day 26, sauna-on-a-deck)."
+    },
+    "/how-to-read-a-deck-estimate-ottawa": {
+      "status": "rejected",
+      "why": "Owner, Dec 6 2026 (approved recommendation): drop as a page; the blog owns reading a deck estimate (/post/deck-estimate-ottawa)."
+    },
+    "/covered-deck-permits-ottawa": {
+      "status": "rejected",
+      "why": "Owner, Dec 6 2026 (approved recommendation): drop as a page; the blog owns deck permits (/post/deck-permit-ottawa)."
+    },
+    "/deck-setbacks-and-property-lines-ottawa": {
+      "status": "rejected",
+      "why": "Owner, Dec 6 2026 (approved recommendation): drop as a page; the blog owns setbacks (calendar day 11)."
+    },
+    "/how-long-does-deck-construction-take-ottawa": {
+      "status": "rejected",
+      "why": "Owner, Dec 6 2026 (approved recommendation): drop as a page; the blog owns build time (calendar day 20)."
+    },
+    "/deck-load-and-hot-tub-weight-ottawa": {
+      "status": "rejected",
+      "why": "Owner, Dec 6 2026 (approved recommendation): drop as a page; the blog owns hot tub weight (calendar day 16, deck-with-hot-tub)."
+    },
+    "/how-long-does-a-deck-last-ottawa": {
+      "status": "rejected",
+      "why": "Owner, Dec 6 2026 (approved recommendation): drop as a page; the blog owns deck lifespan (composite lifespan post, calendar day 10)."
+    },
+    "/composite-vs-pvc-decking-ottawa": {
+      "status": "rejected",
+      "why": "Owner, Dec 6 2026 (approved recommendation): drop as a page; composite vs PVC is covered by the best-deck-material post and the composite and PVC pages."
+    },
+    "/trex-vs-timbertech-ottawa": {
+      "status": "rejected",
+      "why": "Owner, Dec 6 2026 (approved recommendation): drop as a page; Trex is covered by the blog (calendar day 22) and the OP-046 service page."
+    },
+    "/aluminum-vs-wood-railing-ottawa": {
+      "status": "rejected",
+      "why": "Owner, Dec 6 2026 (approved recommendation): drop as a page; railing comparisons belong to the blog."
+    },
+    "/glass-vs-cable-railing-ottawa": {
+      "status": "rejected",
+      "why": "Owner, Dec 6 2026 (approved recommendation): drop as a page; railing comparisons belong to the blog."
+    },
+    "/screened-porch-on-a-deck-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026 (approved recommendation): service page only, no how-to; calendar day 29 compares screened porches and three-season rooms."
+    },
+    "/three-season-room-on-a-deck-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026 (approved recommendation): service page only, no how-to; calendar day 29 compares screened porches and three-season rooms."
+    },
+    "/in-ground-pool-deck-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026 (approved recommendation): service page only, no how-to; pool deck rules belong to the blog (day 15)."
+    },
+    "/townhouse-condo-deck-replacement-program-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026 (approved recommendation): service page only, no how-to; the blog covers condo deck replacement (day 25)."
+    },
+    "/phased-deck-replacement-for-condos-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026 (approved recommendation): service page only, no how-to; the blog covers condo deck replacement (day 25)."
+    },
+    "/elevated-hot-tub-deck-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026 (approved recommendation): service page only, no how-to; the blog covers hot tub decks (day 16)."
+    },
+    "/sunken-hot-tub-deck-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026 (approved recommendation): service page only, no how-to; the blog covers hot tub decks (day 16)."
+    },
+    "/hot-tub-privacy-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026 (approved recommendation): service page only, no how-to; the blog covers hot tub decks (day 16)."
+    },
+    "/black-aluminum-railing-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026 (approved recommendation): service page only, no how-to; railing comparisons and costs belong to the blog posts."
+    },
+    "/glass-deck-railing-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026 (approved recommendation): service page only, no how-to; railing comparisons belong to the blog posts."
+    },
+    "/rooftop-glass-railings-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026 (approved recommendation): service page only, no how-to; railing comparisons belong to the blog posts."
+    },
+    "/projects/glass-railing-showcase": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026 (approved recommendation): service page only, no how-to; project showcase only; comparisons belong to the blog."
+    },
+    "/pressure-treated-decking-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026 (approved recommendation): service page only, no how-to; lifespan belongs to the blog (day 10)."
+    },
+    "/deck-lighting-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026 (approved recommendation): service page only, no how-to; lighting ideas belong to the blog (day 19)."
+    },
+    "/glass-railing-cost-ottawa": {
+      "status": "service-only",
+      "why": "Owner, Dec 6 2026 (approved recommendation): service page only, no how-to; the blog covers aluminum railing cost only; this page covers glass railing pricing as a service."
+    },
+    "/pvc-deck-cost-ottawa": {
+      "status": "consolidate",
+      "into": "/pvc-decks-ottawa",
+      "why": "Owner, Dec 6 2026 (approved recommendation): fold the pricing into /pvc-decks-ottawa; the blog marked the cost cluster as full."
+    },
+    "/deck-replacement-cost-ottawa": {
+      "status": "consolidate",
+      "into": "/deck-replacement-ottawa",
+      "why": "Owner, Dec 6 2026 (approved recommendation): fold the pricing into /deck-replacement-ottawa; the blog marked the cost cluster as full."
     }
   }
 }

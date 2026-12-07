@@ -29,6 +29,9 @@
 - Dropped: OP-125 signs you need a new deck, OP-307 footings and frost depth (the blog owns both).
 - OP-074 sauna deck and platform and OP-075 sauna foundation planning: merged as one section of OP-071, the single sauna service page. The blog's sauna post covers the how-to and permits.
 - Service pages only, no how-to: OP-046 Trex, OP-056 above-ground pool deck, OP-123 deck redesign, and the covered and pergola pages.
+- Also dropped (blog owns the question): OP-289, OP-291, OP-292, OP-296, OP-314, OP-318, OP-187, OP-253, OP-193, OP-194.
+- Also service pages only: OP-039, OP-040, OP-057, OP-064, OP-067, OP-149, OP-150, OP-151, OP-161, OP-162, OP-145, OP-133, OP-179, OP-256, OP-104.
+- Folded into live pages: OP-099 into /pvc-decks-ottawa, OP-102 into /deck-replacement-ottawa (the cost cluster is full).
 
 ## Updating
 After a production build:
