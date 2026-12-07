@@ -122,7 +122,7 @@ function Header() {
         </nav>
         <div className="flex items-center gap-3">
           <a href={BRAND.phoneHref} className="hidden whitespace-nowrap text-[14px] font-semibold lg:inline min-[1440px]:hidden" data-track="phone">{BRAND.phone}</a>
-          <Btn to="/contacts#estimate" className="hidden whitespace-nowrap sm:inline-flex">Get a free estimate</Btn>
+          <Btn to={estHref()} className="hidden whitespace-nowrap sm:inline-flex">Get a free estimate</Btn>
           <button className="menu-btn min-[1440px]:hidden" aria-label="Open menu" aria-expanded="false" data-menu-open>
             <span /><span />
           </button>
@@ -147,7 +147,7 @@ function Header() {
           </details>
         ) : <a key={n.label} href={href(n.href)} className="m-link">{n.label}{(n as any).badge ? <span className="nav-new">{(n as any).badge}</span> : null}</a>)}
         <div className="mt-10 space-y-3">
-          <Btn to="/contacts#estimate" className="w-full justify-center">Get a free estimate</Btn>
+          <Btn to={estHref()} className="w-full justify-center">Get a free estimate</Btn>
           <a href={BRAND.phoneHref} className="btn btn-ghost-light w-full justify-center" data-track="phone">Call {BRAND.phone}</a>
         </div>
       </nav>
@@ -157,6 +157,8 @@ function Header() {
 
 /* ---------- footer ---------- */
 // the resources hub link appears only in builds that contain the hub (published, or any preview build)
+/* homepage has its own estimate form at the bottom: header and phone-bar buttons jump to it there (owner, Dec 6 2026) */
+const estHref = () => (CTX.path === '/' ? '#estimate' : '/contacts#estimate')
 const hubLive = () => HUB_PAGE.status === 'published' || CTX.preview
 const FOOTER_AREAS: [string, string][] = [['Stittsville', 'stittsville'], ['Kanata', 'kanata'], ['Carp', 'carp'], ['Arnprior', 'arnprior'], ['Carleton Place', 'carleton-place'], ['Barrhaven', 'barrhaven'], ['Nepean', 'nepean'], ['Manotick', 'manotick'], ['Dunrobin', 'dunrobin']]
 
@@ -285,7 +287,7 @@ function MobileBar() {
   return (
     <div className="mobile-bar lg:hidden" data-mobile-bar>
       <a href={BRAND.phoneHref} className="btn btn-ghost-light flex-1 justify-center" data-track="phone">Call</a>
-      <Btn to="/contacts#estimate" className="flex-[2] justify-center">Get a free estimate</Btn>
+      <Btn to={estHref()} className="flex-[2] justify-center">Get a free estimate</Btn>
     </div>
   )
 }

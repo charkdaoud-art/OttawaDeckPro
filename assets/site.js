@@ -25,6 +25,7 @@
   }
   openBtn && openBtn.addEventListener('click', function () { setMenu(true) })
   d.querySelectorAll('[data-menu-close]').forEach(function (b) { b.addEventListener('click', function () { setMenu(false) }) })
+  if (menu) menu.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a[href^="#"]')) setMenu(false) }) // in-page links (homepage estimate) close the menu
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu && !menu.hidden) setMenu(false) })
 
   // reveal on scroll
