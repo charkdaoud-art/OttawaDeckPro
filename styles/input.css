@@ -1063,3 +1063,6 @@ html.has-occ .site-header { top: var(--occ-h); }
 .pi-lifespan dd { margin: 0; color: rgba(32,37,42,.8); }
 .pi-lifespan .pi-lifespan-h { padding-top: 0; border-bottom-color: rgba(32,37,42,.18); }
 .pi-lifespan .pi-lifespan-h dt, .pi-lifespan .pi-lifespan-h dd { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(32,37,42,.6); }
+
+/* Eyebrow labels on light backgrounds: darker green for WCAG AA contrast (owner-approved Dec 6 2026). Hero/dark labels use text-bronze-light. */
+.eyebrow.text-bronze { color: #39731C; }
