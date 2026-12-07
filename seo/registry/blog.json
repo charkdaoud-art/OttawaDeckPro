@@ -8,7 +8,8 @@
   "Old Wix posts are updated one by one: new sections added, old text kept.",
   "Google Business Profile posts go through the owner's growth agent; prepare caption and photo only.",
   "Never write posts that compete with /property-insights: no 'how old is my deck' and no 'discover your home's recorded improvement history'.",
-  "Never guess owner inputs (build timings, Trex projects, winter deck photo); entries waiting on them are skipped."
+  "Never guess owner inputs (build timings, Trex projects, winter deck photo); entries waiting on them are skipped.",
+  "Footings (owner, Dec 7 2026): about $400 to $700 per footing, depending on the type (replaces $2,000 to $4,000 per deck); not in the calculator. Helical piles let us build decks in winter: no concrete needs to dry. Use in all future posts."
  ],
  "existing": [
   {
@@ -332,7 +333,7 @@
    "day": 1,
    "date": "2026-12-07",
    "url": "/post/deck-footing-depth-ottawa",
-   "status": "draft",
+   "status": "approved",
    "waiting_on": []
   },
   {
