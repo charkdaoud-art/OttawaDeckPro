@@ -1,6 +1,6 @@
 {
  "note": "Blog content registry for Ottawa Deck Pro. Shared with the ODP Website chat. One URL per search intent. 'calendar' is the proposed 30-day plan (Dec 7 2026 start); status per entry: proposed > approved-topic > draft > approved > published (only after the owner says 'push').",
- "updated": "2026-12-06",
+ "updated": "2026-12-08",
  "owner_rules": [
   "One post a day (owner, Dec 6 2026). Days 1 to 5 are the remaining People-also-ask topics g to k.",
   "'push' is the only word that publishes, for the blog and SEO pages.",
@@ -8,7 +8,8 @@
   "Old Wix posts are updated one by one: new sections added, old text kept.",
   "Google Business Profile posts go through the owner's growth agent; prepare caption and photo only.",
   "Never write posts that compete with /property-insights: no 'how old is my deck' and no 'discover your home's recorded improvement history'.",
-  "Never guess owner inputs (build timings, Trex projects, winter deck photo); entries waiting on them are skipped."
+  "Never guess owner inputs (build timings, Trex projects, winter deck photo); entries waiting on them are skipped.",
+  "Footings (owner, Dec 7 2026): about $400 to $700 per footing, depending on the type (replaces $2,000 to $4,000 per deck); not in the calculator. Helical piles let us build decks in winter: no concrete needs to dry. Use in all future posts."
  ],
  "existing": [
   {
@@ -305,7 +306,7 @@
    "cluster": "Structure and code",
    "slug": "deck-footing-depth-ottawa",
    "target_customer": "Homeowners planning a new or replacement deck; DIYers",
-   "angle": "Ottawa frost rules from the Building Code and the City, plus the owner's preference for helical piles and the footing allowance of about $2,000 to $4,000 per deck",
+   "angle": "Ottawa frost rules from the Building Code and the City, plus the owner's preference for helical piles and footings at about $400 to $700 per footing depending on type (owner, Dec 7 2026; replaces $2,000 to $4,000 per deck); helical piles let us build in winter with no concrete to dry (owner, Dec 7 2026)",
    "service_links": [
     "/decks",
     "/elevated-deck-ottawa",
@@ -319,9 +320,8 @@
    "property_insights": "Low (automatic Property Insights box only)",
    "cta": "Get Your Free Estimate",
    "photos": [
-    "2d-deck-construction-plan-helical-piles-ottawa.webp",
-    "waterfront-deck-framing-ottawa.webp",
-    "large-deck-construction-ottawa.webp"
+    "Gap: no unused footing or helical pile photo. Owner photos of footings or helical piles going in, else free-licence stock photo, labelled, never captioned as our work",
+    "Draft Dec 7 2026: cover second-storey-deck-glass-railing-ottawa.webp; body second-storey-wood-deck-lattice-before-rebuild-ottawa.webp (both unused in any post). Stock sites unreachable from the workspace; owner footing or helical pile photos requested."
    ],
    "sources": [
     "Ontario Building Code Part 9 (footings, frost)",
@@ -333,7 +333,7 @@
    "day": 1,
    "date": "2026-12-07",
    "url": "/post/deck-footing-depth-ottawa",
-   "status": "approved-topic",
+   "status": "approved",
    "waiting_on": []
   },
   {
@@ -352,22 +352,35 @@
    "angle": "Spans from the Ontario Building Code and the City's sundeck guide, plus composite makers' joist spacing rules (why composite often needs 12 or 16 inch spacing)",
    "service_links": [
     "/decks",
-    "/composite-decks-ottawa (once live)"
+    "/decks#calculator",
+    "/composite-decks-ottawa",
+    "/elevated-deck-ottawa",
+    "/deck-replacement-ottawa"
    ],
    "article_links": [
-    "/post/deck-footing-depth-ottawa",
-    "/post/how-to-install-deck-boards-ottawa"
+    "/post/deck-footing-depth-ottawa (add once day 1 is live)",
+    "/post/how-to-install-deck-boards-ottawa (add once day 4 is live)",
+    "/post/deck-permit-ottawa",
+    "/post/what-to-put-under-decking-ottawa",
+    "/post/most-expensive-part-of-building-a-deck-ottawa"
    ],
    "property_insights": "Low",
    "cta": "Get Your Free Estimate",
    "photos": [
-    "deck-framing-construction-ottawa.webp (already a cover: pick another framing photo)",
-    "waterfront-deck-framing-ottawa.webp"
+    "Gap: no unused framing photo. Owner framing photos, else free-licence stock photo, labelled, never captioned as our work",
+    "Draft Dec 8 2026: cover deck-cost-ottawa.webp; body grey-composite-deck-white-railing-walkthrough-ottawa.webp (both unused in any post). No unused framing photo (deck-repair-kanata-stairs.webp is kept for day 9); stock sites unreachable from the workspace; owner framing photos requested."
    ],
    "sources": [
     "Ontario Building Code span tables",
     "City of Ottawa sundeck guide",
-    "Trex and TimberTech install guides (joist spacing)"
+    "Trex and TimberTech install guides (joist spacing)",
+    "https://ottawa.ca/en/planning-development-and-construction/building-and-renovating/do-i-need-building-permit/decks",
+    "https://documents.ottawa.ca/sites/default/files/advisory_ledger_board_en.pdf",
+    "https://www.cityofkingston.ca/media/2alhyvmz/deck-guide.pdf (CWC Span Book 2020 joist spans)",
+    "https://www.orillia.ca/en/living-here/resources/Development-Services_Building/Orillia-Deck-Details-2024-OBC.pdf",
+    "https://www.trex.com/academy/how-to-guides/all-guides/how-to-install-deck-joists",
+    "https://shop.timbertech.com/resources/deck-building/deck-joist-spacing/",
+    "https://shop.timbertech.com/ideas/deck-floor-joist-spacing/"
    ],
    "cannibalization": "None found.",
    "type": "new",
@@ -375,7 +388,7 @@
    "day": 2,
    "date": "2026-12-08",
    "url": "/post/deck-joist-size-2x6-vs-2x8-ottawa",
-   "status": "approved-topic",
+   "status": "draft",
    "waiting_on": []
   },
   {
@@ -445,8 +458,7 @@
    "property_insights": "Low",
    "cta": "Get Your Free Estimate",
    "photos": [
-    "mike-installing-composite-decking-ottawa.webp",
-    "wood-deck-boards-ottawa.webp (stock, already used: pick another)"
+    "Gap: no unused board-install photo. Owner install photos, else free-licence stock photo, labelled, never captioned as our work"
    ],
    "sources": [
     "Trex, TimberTech and Fiberon installation guides",
@@ -486,8 +498,8 @@
    "property_insights": "Low",
    "cta": "Calculate My Deck Price",
    "photos": [
-    "deck-framing-construction-ottawa.webp alternative",
-    "ottawa-deck-pro-team.webp"
+    "ottawa-deck-pro-team.webp",
+    "Plus one free-licence stock photo, labelled, never captioned as our work of DIY framing"
    ],
    "sources": [
     "City of Ottawa permit and inspection pages"
@@ -568,8 +580,7 @@
    "property_insights": "Medium: start with the existing deck's history",
    "cta": "Get Your Free Estimate",
    "photos": [
-    "3d-deck-design-rendering-second-storey-composite-deck-ottawa.webp",
-    "deck-estimate-process-3d-design-build-plan-ottawa.webp"
+    "3d-deck-design-rendering-composite-deck-covered-balcony-ottawa.webp"
    ],
    "sources": [
     "City of Ottawa permit service standards",
@@ -611,7 +622,7 @@
    "cta": "Get My Free Property Report",
    "photos": [
     "old-deck-gazebo-before-ottawa.webp",
-    "old-wood-deck-before-estimate-ottawa.webp"
+    "old-deck-before-replacement-ottawa.webp"
    ],
    "sources": [
     "City of Ottawa building permit information",
@@ -653,7 +664,7 @@
    "cta": "Get My Free Property Report",
    "photos": [
     "new-deck-black-railing-after-ottawa.webp",
-    "old-deck-before-replacement-ottawa.webp (before and after pair)"
+    "deck-repair-kanata-stairs.webp"
    ],
    "sources": [
     "Manufacturer requirements for re-decking over an existing frame"
@@ -692,7 +703,7 @@
    "cta": "Get My Free Property Report",
    "photos": [
     "cedar-deck-railing-staining-ottawa.webp",
-    "pressure-treated-floating-deck-ottawa.webp"
+    "waterfront-deck-staining-ottawa.webp"
    ],
    "sources": [
     "content/collections/ownership.json (owner approved Dec 6)",
@@ -731,8 +742,8 @@
    "property_insights": "Low",
    "cta": "Get Your Free Estimate",
    "photos": [
-    "multi-unit-townhouse-pressure-treated-decks-privacy-fence-ottawa.webp (already a cover: pick another)",
-    "elevated-composite-deck-privacy-screens-ottawa.webp"
+    "composite-balcony-deck-privacy-screen-ottawa.webp",
+    "composite-deck-aluminum-privacy-screen-ottawa.webp"
    ],
    "sources": [
     "City of Ottawa Zoning By-law 2008-250 (projections into yards)",
@@ -787,43 +798,49 @@
    "waiting_on": []
   },
   {
-   "title": "Can You Have a Fire Pit or Fire Table on a Deck in Ottawa?",
-   "primary_keyword": "fire pit on a deck Ottawa",
-   "secondary_keywords": [
-    "propane fire table on composite deck",
-    "Ottawa open air fire bylaw",
-    "fire pit on wood deck"
+   "intent": "Commercial investigation",
+   "cluster": "Permits and regulations",
+   "target_customer": "Homeowners planning a permitted deck for spring",
+   "cta": "Get Your Free Estimate",
+   "status": "approved-topic",
+   "waiting_on": [
+    "Owner answers: who draws the permit drawings and who holds the BCIN, whether we submit as the homeowner's agent, whether the City fee is in the quote, who answers City comments and books inspections, engineer stamps for raised decks"
    ],
-   "intent": "Informational",
-   "cluster": "Design and entertaining",
-   "slug": "fire-pit-on-a-deck-ottawa",
-   "target_customer": "Homeowners planning an entertaining deck",
-   "angle": "Answers the rules question with the City's by-law and manufacturer clearance guidance, then design options",
+   "priority": true,
+   "type": "new",
+   "property_insights": "Low (automatic Property Insights box only)",
+   "title": "What Drawings Does the City of Ottawa Need for a Deck Permit?",
+   "primary_keyword": "deck permit drawings Ottawa",
+   "secondary_keywords": [
+    "deck permit drawing requirements Ottawa",
+    "site plan for deck permit",
+    "deck framing plan permit",
+    "do I need an architect for a deck permit"
+   ],
+   "slug": "deck-permit-drawings-ottawa",
+   "angle": "The City's own checklist made plain: site plan, framing plan, sections, footing and guard details, then how we prepare them for our clients (owner facts only)",
    "service_links": [
-    "/backyard-makeover",
+    "/deck-permit-service-ottawa (once live)",
     "/decks"
    ],
    "article_links": [
-    "/post/luxury-deck-ideas-ottawa",
-    "/post/deck-railing-height-code-ontario-ottawa"
+    "/post/deck-permit-ottawa",
+    "/post/deck-footing-depth-ottawa",
+    "/post/deck-joist-size-2x6-vs-2x8-ottawa"
    ],
-   "property_insights": "Low",
-   "cta": "Get Your Free Estimate",
    "photos": [
-    "backyard-makeover-patio-fire-feature-ottawa.webp (concept: label as design inspiration if not built)"
+    "Gap: a real permit drawing set from one of our jobs, address and names removed (owner)",
+    "Else 3D render not yet used"
    ],
    "sources": [
-    "City of Ottawa open air fire by-law page",
-    "Trex and TimberTech guidance on fire features"
+    "City of Ottawa deck permit page and permit application checklist",
+    "Ontario Building Code Division C (who may design, BCIN)"
    ],
-   "cannibalization": "None found.",
-   "type": "new",
-   "note": "",
+   "cannibalization": "Low: /post/deck-permit-ottawa says only 'plans and details'. Link from its 'How to apply' section.",
    "day": 13,
    "date": "2026-12-19",
-   "url": "/post/fire-pit-on-a-deck-ottawa",
-   "status": "approved-topic",
-   "waiting_on": []
+   "url": "/post/deck-permit-drawings-ottawa",
+   "note": "Permit series (owner, Dec 6). Priority: write as soon as the owner's answers arrive, ahead of lower days."
   },
   {
    "title": "How to Choose a Deck Builder in Ottawa: Questions to Ask",
@@ -970,8 +987,7 @@
    "property_insights": "Primary: share the property report with a realtor",
    "cta": "Get My Free Property Report",
    "photos": [
-    "deck-staining-before-after-ottawa.webp",
-    "cedar-wraparound-deck-staining-ottawa.webp (already used: pick another)"
+    "deck-staining-before-after-ottawa.webp"
    ],
    "sources": [
     "City of Ottawa building permit information"
@@ -1011,8 +1027,9 @@
    "property_insights": "High: condition check and recommendations",
    "cta": "Get My Free Property Report",
    "photos": [
-    "composite-deck-lighting-aluminum-railing-ottawa.webp",
-    "under-deck-storage-composite-skirting-ottawa.webp"
+    "under-deck-enclosure-composite-skirting-walkthrough-ottawa.webp",
+    "signature-picket-aluminum-railing-ottawa.webp",
+    "deck-stair-detail-black-railings.webp"
    ],
    "sources": [
     "Owner services list (OWNER-ANSWERS.md)"
@@ -1049,9 +1066,7 @@
    "property_insights": "Low",
    "cta": "Get Your Free Estimate",
    "photos": [
-    "composite-deck-lit-stairs-louvered-privacy-screen-covered-porch-ottawa.webp",
-    "composite-porch-stairs-led-step-lights-ottawa.webp",
-    "composite-deck-lighting-aluminum-railing-ottawa.webp (if not used on day 18)"
+    "Gap: every lighting photo on file is already used. Owner photos of lit stairs or post lights at night"
    ],
    "sources": [
     "Lighting maker install guides (low voltage)"
@@ -1089,8 +1104,8 @@
    "property_insights": "Low",
    "cta": "Get Your Free Estimate",
    "photos": [
-    "large-deck-construction-ottawa.webp",
-    "deck-framing-construction-ottawa.webp alternative"
+    "elie-ottawa-deck-pro-crew.webp",
+    "sami-and-ivy-ottawa-deck-pro-crew.webp"
    ],
    "sources": [
     "Owner build timings (owner to send)",
@@ -1206,7 +1221,6 @@
    "property_insights": "Medium: maintenance schedule in the report",
    "cta": "Get My Free Property Report",
    "photos": [
-    "deck-staining-application-ottawa.webp (stock, already used: pick another)",
     "waterfront-cedar-deck-staining-ottawa.webp"
    ],
    "sources": [
@@ -1246,7 +1260,6 @@
    "cta": "Get Your Free Estimate",
    "photos": [
     "composite-deck-pergola-glass-railing-ottawa.webp",
-    "covered-composite-deck-pergola-ottawa.webp",
     "timber-frame-garage-pergola-ottawa.webp"
    ],
    "sources": [
@@ -1300,81 +1313,90 @@
    "waiting_on": []
   },
   {
-   "title": "Can You Put a Sauna on a Deck? Structure, Permits and Planning",
-   "primary_keyword": "can you put a sauna on a deck",
-   "secondary_keywords": [
-    "outdoor sauna on composite deck",
-    "sauna foundation",
-    "backyard sauna permit Ottawa"
+   "intent": "Commercial investigation",
+   "cluster": "Permits and regulations",
+   "target_customer": "Homeowners planning a permitted deck for spring",
+   "cta": "Get Your Free Estimate",
+   "status": "approved-topic",
+   "waiting_on": [
+    "Owner answers: who draws the permit drawings and who holds the BCIN, whether we submit as the homeowner's agent, whether the City fee is in the quote, who answers City comments and books inspections, engineer stamps for raised decks"
    ],
-   "intent": "Informational",
-   "cluster": "Outdoor wellness",
-   "slug": "sauna-on-a-deck-ottawa",
-   "target_customer": "Wellness buyers",
-   "angle": "Load, clearance and permit questions answered with sources; custom-built saunas with heaters from reputable brands (owner wording)",
+   "priority": true,
+   "type": "new",
+   "property_insights": "Low (automatic Property Insights box only)",
+   "title": "Who Applies for a Deck Permit in Ottawa: the Homeowner or the Contractor?",
+   "primary_keyword": "who gets the deck permit homeowner or contractor",
+   "secondary_keywords": [
+    "contractor apply for permit on behalf of homeowner Ottawa",
+    "who is responsible for building permit Ontario",
+    "owner authorization building permit Ottawa"
+   ],
+   "slug": "who-applies-for-deck-permit-ottawa",
+   "angle": "Who is responsible under the City's process, what an agent authorization means, and exactly what we take off the homeowner's plate (owner facts only)",
    "service_links": [
-    "/wellness",
-    "/wellness/retreat-configurator"
+    "/deck-permit-service-ottawa (once live)",
+    "/decks"
    ],
    "article_links": [
-    "/post/deck-with-hot-tub-ottawa"
+    "/post/deck-permit-ottawa",
+    "/post/deck-permit-drawings-ottawa",
+    "/post/how-to-choose-a-deck-builder-ottawa"
    ],
-   "property_insights": "Low",
-   "cta": "Design your retreat (wellness configurator)",
    "photos": [
-    "outdoor-sauna-cold-plunge-deck-ottawa.webp",
-    "modern-outdoor-sauna-cabin-winter-wellness-ottawa.webp (already a cover: pick another)"
+    "stephanie-office-ottawa-deck-pro.webp",
+    "charbel-founder-ottawa-deck-pro.webp"
    ],
    "sources": [
-    "City of Ottawa accessory building and permit pages",
-    "Heater maker clearance requirements"
+    "City of Ottawa building permit application pages (applicant, owner authorization)",
+    "Ontario Building Code Act basics only if sourced"
    ],
-   "cannibalization": "High with the website chat's planned OP-074 'sauna deck and platform' and OP-075 'sauna foundation planning'. Recommend this post owns the question and those two are merged or dropped.",
-   "type": "new",
-   "note": "",
+   "cannibalization": "Low. Day 14 (choosing a builder) mentions permits as a question to ask; this post goes deep.",
    "day": 26,
    "date": "2027-01-01",
-   "url": "/post/sauna-on-a-deck-ottawa",
-   "status": "approved-topic",
-   "waiting_on": []
+   "url": "/post/who-applies-for-deck-permit-ottawa",
+   "note": "Permit series (owner, Dec 6). Priority: write as soon as the owner's answers arrive, ahead of lower days."
   },
   {
-   "title": "How to Clean a Deck in Spring: Wood and Composite",
-   "primary_keyword": "how to clean a composite deck",
-   "secondary_keywords": [
-    "how to clean a wood deck",
-    "remove black mould from deck",
-    "pressure washing composite deck"
+   "intent": "Commercial investigation",
+   "cluster": "Permits and regulations",
+   "target_customer": "Homeowners planning a permitted deck for spring",
+   "cta": "Get Your Free Estimate",
+   "status": "approved-topic",
+   "waiting_on": [
+    "Owner answers: who draws the permit drawings and who holds the BCIN, whether we submit as the homeowner's agent, whether the City fee is in the quote, who answers City comments and books inspections, engineer stamps for raised decks"
    ],
-   "intent": "Informational",
-   "cluster": "Climate and maintenance",
-   "slug": "how-to-clean-a-deck-ottawa",
-   "target_customer": "Every deck owner",
-   "angle": "Manufacturer-approved cleaning steps for each material, what voids warranties (pressure settings), seasonal checklist",
+   "priority": true,
+   "type": "new",
+   "property_insights": "Low (automatic Property Insights box only)",
+   "title": "The City Sent Comments on My Deck Permit. What Happens Now?",
+   "primary_keyword": "deck permit comments Ottawa",
+   "secondary_keywords": [
+    "deck permit refused Ottawa",
+    "building permit deficiency letter Ottawa",
+    "how to resubmit a building permit Ottawa"
+   ],
+   "slug": "deck-permit-comments-ottawa",
+   "angle": "What examiner comments are, typical reasons a deck application is sent back, how revisions are resubmitted, and how we handle that conversation with the City for our clients",
    "service_links": [
-    "/staining"
+    "/deck-permit-service-ottawa (once live)"
    ],
    "article_links": [
-    "/post/how-often-to-stain-a-deck-ottawa",
-    "/post/winter-deck-care-ottawa"
+    "/post/deck-permit-drawings-ottawa",
+    "/post/deck-near-property-line-ottawa",
+    "/post/deck-permit-ottawa"
    ],
-   "property_insights": "Medium: maintenance plan",
-   "cta": "Get My Free Property Report",
    "photos": [
-    "deck-staining-before-after-ottawa.webp (if not used on day 17)"
+    "Gap: a City comment letter or marked-up drawing from one of our jobs, names removed (owner), else a 3D render not yet used"
    ],
    "sources": [
-    "Trex and TimberTech cleaning guides",
-    "Stain maker cleaning guidance"
+    "City of Ottawa building permit review and resubmission pages",
+    "City of Ottawa service standards"
    ],
-   "cannibalization": "Low.",
-   "type": "new",
-   "note": "",
+   "cannibalization": "None found.",
    "day": 27,
    "date": "2027-01-02",
-   "url": "/post/how-to-clean-a-deck-ottawa",
-   "status": "approved-topic",
-   "waiting_on": []
+   "url": "/post/deck-permit-comments-ottawa",
+   "note": "Permit series (owner, Dec 6). Priority: write as soon as the owner's answers arrive, ahead of lower days."
   },
   {
    "title": "UPDATE: 5 Deck Building Mistakes to Avoid in Ottawa",
@@ -1414,41 +1436,48 @@
    "waiting_on": []
   },
   {
-   "title": "Screened Porch, Three-Season Room or Open Deck?",
-   "primary_keyword": "screened porch vs three season room",
-   "secondary_keywords": [
-    "three season room on a deck Ottawa",
-    "screened in deck",
-    "enclosing a deck"
-   ],
    "intent": "Commercial investigation",
-   "cluster": "Design and premium",
-   "slug": "screened-porch-vs-three-season-room-ottawa",
-   "target_customer": "Homeowners who want more months outside",
-   "angle": "Comparison for Ottawa's bug season and winters: use, structure, permits. Owner confirmed we build both; no prices",
+   "cluster": "Permits and regulations",
+   "target_customer": "Homeowners planning a permitted deck for spring",
+   "cta": "Get Your Free Estimate",
+   "status": "approved-topic",
+   "waiting_on": [
+    "Owner answers: who draws the permit drawings and who holds the BCIN, whether we submit as the homeowner's agent, whether the City fee is in the quote, who answers City comments and books inspections, engineer stamps for raised decks"
+   ],
+   "priority": true,
+   "type": "new",
+   "property_insights": "Low (automatic Property Insights box only)",
+   "title": "How to Pass a Deck Inspection in Ottawa: What the Inspector Checks",
+   "primary_keyword": "deck inspection Ottawa",
+   "secondary_keywords": [
+    "deck footing inspection",
+    "deck framing inspection checklist",
+    "final deck inspection Ottawa",
+    "booking a building inspection Ottawa"
+   ],
+   "slug": "deck-inspection-ottawa",
+   "angle": "The three City inspection stages in detail, common reasons a stage fails, and how we schedule the build around them",
    "service_links": [
-    "/backyard-makeover",
+    "/deck-permit-service-ottawa (once live)",
     "/decks"
    ],
    "article_links": [
-    "/post/pergola-vs-covered-deck-ottawa"
+    "/post/deck-permit-ottawa",
+    "/post/deck-footing-depth-ottawa",
+    "/post/deck-railing-height-code-ontario-ottawa"
    ],
-   "property_insights": "Low",
-   "cta": "Get Your Free Estimate",
    "photos": [
-    "screened-porch-deck-ottawa.webp"
+    "Gap: owner photos of a framing or footing inspection stage, else free-licence stock photo, labelled, never captioned as our work"
    ],
    "sources": [
-    "City of Ottawa building permit pages"
+    "City of Ottawa inspection pages (stages, booking 48 hours ahead)",
+    "Ontario Building Code (footings, guards)"
    ],
-   "cannibalization": "Medium: the website chat plans OP-039 and OP-040 service pages. This is the comparison.",
-   "type": "new",
-   "note": "",
+   "cannibalization": "Medium: /post/deck-permit-ottawa has a short inspections list. This goes deeper; link both ways.",
    "day": 29,
    "date": "2027-01-04",
-   "url": "/post/screened-porch-vs-three-season-room-ottawa",
-   "status": "approved-topic",
-   "waiting_on": []
+   "url": "/post/deck-inspection-ottawa",
+   "note": "Permit series (owner, Dec 6). Priority: write as soon as the owner's answers arrive, ahead of lower days."
   },
   {
    "title": "UPDATE: How Much Should You Budget for Deck Building in Ottawa",
@@ -1487,6 +1516,158 @@
    "day": 30,
    "date": "2027-01-05",
    "url": "/post/how-much-should-you-budget-for-deck-building-in-ottawa",
+   "status": "approved-topic",
+   "waiting_on": []
+  },
+  {
+   "title": "Can You Have a Fire Pit or Fire Table on a Deck in Ottawa?",
+   "primary_keyword": "fire pit on a deck Ottawa",
+   "secondary_keywords": [
+    "propane fire table on composite deck",
+    "Ottawa open air fire bylaw",
+    "fire pit on wood deck"
+   ],
+   "intent": "Informational",
+   "cluster": "Design and entertaining",
+   "slug": "fire-pit-on-a-deck-ottawa",
+   "target_customer": "Homeowners planning an entertaining deck",
+   "angle": "Answers the rules question with the City's by-law and manufacturer clearance guidance, then design options",
+   "service_links": [
+    "/backyard-makeover",
+    "/decks"
+   ],
+   "article_links": [
+    "/post/luxury-deck-ideas-ottawa",
+    "/post/deck-railing-height-code-ontario-ottawa"
+   ],
+   "property_insights": "Low",
+   "cta": "Get Your Free Estimate",
+   "photos": [
+    "backyard-makeover-patio-fire-feature-ottawa.webp (concept: label as design inspiration if not built)"
+   ],
+   "sources": [
+    "City of Ottawa open air fire by-law page",
+    "Trex and TimberTech guidance on fire features"
+   ],
+   "cannibalization": "None found.",
+   "type": "new",
+   "note": "Moved from day 13 for the permit series (owner, Dec 6)",
+   "day": 31,
+   "date": "2027-01-06",
+   "url": "/post/fire-pit-on-a-deck-ottawa",
+   "status": "approved-topic",
+   "waiting_on": []
+  },
+  {
+   "title": "Can You Put a Sauna on a Deck? Structure, Permits and Planning",
+   "primary_keyword": "can you put a sauna on a deck",
+   "secondary_keywords": [
+    "outdoor sauna on composite deck",
+    "sauna foundation",
+    "backyard sauna permit Ottawa"
+   ],
+   "intent": "Informational",
+   "cluster": "Outdoor wellness",
+   "slug": "sauna-on-a-deck-ottawa",
+   "target_customer": "Wellness buyers",
+   "angle": "Load, clearance and permit questions answered with sources; custom-built saunas with heaters from reputable brands (owner wording)",
+   "service_links": [
+    "/wellness",
+    "/wellness/retreat-configurator"
+   ],
+   "article_links": [
+    "/post/deck-with-hot-tub-ottawa"
+   ],
+   "property_insights": "Low",
+   "cta": "Design your retreat (wellness configurator)",
+   "photos": [
+    "outdoor-sauna-cold-plunge-deck-ottawa.webp"
+   ],
+   "sources": [
+    "City of Ottawa accessory building and permit pages",
+    "Heater maker clearance requirements"
+   ],
+   "cannibalization": "High with the website chat's planned OP-074 'sauna deck and platform' and OP-075 'sauna foundation planning'. Recommend this post owns the question and those two are merged or dropped.",
+   "type": "new",
+   "note": "Moved from day 26 for the permit series (owner, Dec 6)",
+   "day": 32,
+   "date": "2027-01-07",
+   "url": "/post/sauna-on-a-deck-ottawa",
+   "status": "approved-topic",
+   "waiting_on": []
+  },
+  {
+   "title": "How to Clean a Deck in Spring: Wood and Composite",
+   "primary_keyword": "how to clean a composite deck",
+   "secondary_keywords": [
+    "how to clean a wood deck",
+    "remove black mould from deck",
+    "pressure washing composite deck"
+   ],
+   "intent": "Informational",
+   "cluster": "Climate and maintenance",
+   "slug": "how-to-clean-a-deck-ottawa",
+   "target_customer": "Every deck owner",
+   "angle": "Manufacturer-approved cleaning steps for each material, what voids warranties (pressure settings), seasonal checklist",
+   "service_links": [
+    "/staining"
+   ],
+   "article_links": [
+    "/post/how-often-to-stain-a-deck-ottawa",
+    "/post/winter-deck-care-ottawa"
+   ],
+   "property_insights": "Medium: maintenance plan",
+   "cta": "Get My Free Property Report",
+   "photos": [
+    "deck-staining-before-after-ottawa.webp (if not used on day 17)"
+   ],
+   "sources": [
+    "Trex and TimberTech cleaning guides",
+    "Stain maker cleaning guidance"
+   ],
+   "cannibalization": "Low.",
+   "type": "new",
+   "note": "Moved from day 27 for the permit series (owner, Dec 6)",
+   "day": 33,
+   "date": "2027-01-08",
+   "url": "/post/how-to-clean-a-deck-ottawa",
+   "status": "approved-topic",
+   "waiting_on": []
+  },
+  {
+   "title": "Screened Porch, Three-Season Room or Open Deck?",
+   "primary_keyword": "screened porch vs three season room",
+   "secondary_keywords": [
+    "three season room on a deck Ottawa",
+    "screened in deck",
+    "enclosing a deck"
+   ],
+   "intent": "Commercial investigation",
+   "cluster": "Design and premium",
+   "slug": "screened-porch-vs-three-season-room-ottawa",
+   "target_customer": "Homeowners who want more months outside",
+   "angle": "Comparison for Ottawa's bug season and winters: use, structure, permits. Owner confirmed we build both; no prices",
+   "service_links": [
+    "/backyard-makeover",
+    "/decks"
+   ],
+   "article_links": [
+    "/post/pergola-vs-covered-deck-ottawa"
+   ],
+   "property_insights": "Low",
+   "cta": "Get Your Free Estimate",
+   "photos": [
+    "Gap: the screened porch photo is already used. Owner photos of a screened porch or three-season room"
+   ],
+   "sources": [
+    "City of Ottawa building permit pages"
+   ],
+   "cannibalization": "Medium: the website chat plans OP-039 and OP-040 service pages. This is the comparison.",
+   "type": "new",
+   "note": "Moved from day 29 for the permit series (owner, Dec 6)",
+   "day": 34,
+   "date": "2027-01-09",
+   "url": "/post/screened-porch-vs-three-season-room-ottawa",
    "status": "approved-topic",
    "waiting_on": []
   }
@@ -1537,5 +1718,16 @@
    "issue": "Keep the page service-focused and link to the post for per-square-foot detail."
   }
  ],
- "calendar_status": "Approved by the owner on Dec 6 2026. Each article still needs its own approval, then 'push'."
+ "calendar_status": "Approved by the owner on Dec 6 2026 (34 days: permit series swapped into days 13, 26, 27, 29; the four moved topics are days 31 to 34). Each article still needs its own approval, then 'push'.",
+ "website_chat_requests": [
+  {
+   "page": "/deck-permit-service-ottawa",
+   "status": "requested by owner Dec 6 2026; build before the permit blog series goes live",
+   "brief": "Service page: 'We handle your deck permit, from drawings to approval.' Primary keyword 'deck permit help Ottawa'; also 'deck permit drawings Ottawa' (shared with the blog post, which answers the requirements question; the page sells the service). Sections: the step-by-step process (3D design, permit drawings, zoning check, submission, replies to City comments, permit issued, inspections booked, final sign-off), what the homeowner does vs what we do, timelines (City published standards unless the owner gives his), FAQ, real photos (ottawa-deck-permit-framing-plan.webp, 2d-deck-construction-plan-helical-piles-ottawa.webp, 3D renderings), estimate form. Only owner-confirmed facts: who drafts, BCIN holder, agent submission, permit fee in quote or not, engineer stamps (see the blog's waiting_on list). Link to /post/deck-permit-ottawa and the four permit posts as they go live. Never mention a consultation fee."
+  },
+  {
+   "request": "Drop OP-125; merge or drop OP-074 and OP-075; skip the planned footings page (blog owns them)."
+  }
+ ],
+ "photo_rule": "Never reuse a photo already used in any post (guide). Photo picks were rechecked Dec 6; a 'Gap' entry means ask the owner or use a labelled free-licence stock photo, never a reused or invented one."
 }
