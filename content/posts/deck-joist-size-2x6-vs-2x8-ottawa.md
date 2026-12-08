@@ -8,7 +8,7 @@ cover: deck-cost-ottawa.webp
 coverAlt: Ground-level composite deck with black aluminum railing and a picture-frame step in Ottawa
 keyword: 2x6 or 2x8 deck joists
 category: Permits & code
-status: draft
+status: published
 ---
 **Should a deck be built with 2x6 or 2x8 deck joists?** For most Ottawa decks, 2x8 is the smallest joist worth using, and many decks need 2x10 or 2x12. A 2x6 spans a much shorter distance, it gives less room to fasten railing posts, and several Ontario municipal deck guides leave 2x6 out of their joist tables altogether. The size you need depends on the span, the joist spacing, the lumber grade and the load.
 
