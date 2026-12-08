@@ -181,3 +181,11 @@ Google Places API (New) suggestions on the tool's address field and the homepage
 - Caddy sends `X-Robots-Tag: noindex, nofollow` on /property-insights with ?r= or ?e=, and on every /api response.
 - Images: `scripts/img-variants.py` makes `-800w.webp` copies of large photos; `Img` serves them to phones via srcset. Run it after adding photos (Pillow; not in the Docker build, so commit the output).
 - /16x20-deck-cost-ottawa is a lookbook; /post/16x20-deck-cost-ottawa owns the cost search. Shared rules: seo/registry/SHARED-REGISTRY.md.
+
+## Report limit per email (owner, Dec 8 2026)
+- One email can unlock full reports for up to 3 different properties in any rolling 12 months. The same property never counts twice (re-opening, "updated report" and "email my report" for it are always allowed). The search and teaser stay open to everyone.
+- Same person = same email after normalizing: lowercase, anything after "+" ignored, Gmail/Googlemail dots ignored. Email only (owner decision): the unlock form has no phone field.
+- Applies to /api/property/unlock and /api/property/report (new property only). Blocked = 403 `{ code: 'cap' }`; the page shows the message with a "Copy link" button for ottawadeckpro.ca/property-insights.
+- The first time an email hits the limit, one "Possible realtor or investor" alert goes to PI_NOTIFY_EMAIL (reply-to the person). Once per email per 12 months.
+- Storage: LEADS_DIR/pi-caps.json on the Railway volume (PI_CAP_FILE overrides). Only HMAC fingerprints of the email and the property, no readable email or address. Entries older than 12 months are dropped. Without the file it runs in memory; any error allows the request (fail open).
+- Optional Railway variables: PI_CAP_MAX (default 3; 0 turns the limit off), PI_CAP_ALLOW (comma-separated emails with no limit, e.g. partner realtors or the team). Neither is needed to go live.

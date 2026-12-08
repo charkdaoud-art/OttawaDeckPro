@@ -1066,3 +1066,8 @@ html.has-occ .site-header { top: var(--occ-h); }
 
 /* Eyebrow labels on light backgrounds: darker green for WCAG AA contrast (owner-approved Dec 6 2026). Hero/dark labels use text-bronze-light. */
 .eyebrow.text-bronze { color: #39731C; }
+
+/* Property Insights: report limit message (assets/property-insights.js showCap) */
+.pi-cap { display: block; line-height: 1.5; }
+.pi-cap-copy { display: flex; width: fit-content; margin-top: .75rem; padding: .45rem .9rem; border-radius: 999px; background: #7CBC42; color: #121614; font-weight: 700; font-size: .875rem; }
+.pi-cap-copy:hover { background: #8fcb57; }

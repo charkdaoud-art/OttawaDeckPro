@@ -9,13 +9,13 @@ import assert from 'node:assert/strict'
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..')
 const PORT = 3999, BASE = `http://127.0.0.1:${PORT}`
 const OUTBOX = fs.mkdtempSync('/tmp/pi-outbox-')
-const srv = spawn('node', [path.join(ROOT, 'server/api.mjs')], { env: { ...process.env, API_PORT: String(PORT), PI_DB: path.join(ROOT, 'tests/property-insights/fixture.json.gz'), PI_REPORT_EMAIL: 'outbox', PI_OUTBOX: OUTBOX, PI_BREVO_LIST_ID: '99', BREVO_API_KEY: '', BREVO_BASE: 'http://127.0.0.1:9/never', JOBBER_CLIENT_ID: '', LEADS_DIR: '' }, stdio: ['ignore', 'pipe', 'pipe'] })
+const srv = spawn('node', [path.join(ROOT, 'server/api.mjs')], { env: { ...process.env, API_PORT: String(PORT), PI_DB: path.join(ROOT, 'tests/property-insights/fixture.json.gz'), PI_REPORT_EMAIL: 'outbox', PI_OUTBOX: OUTBOX, PI_BREVO_LIST_ID: '99', BREVO_API_KEY: '', BREVO_BASE: 'http://127.0.0.1:9/never', JOBBER_CLIENT_ID: '', LEADS_DIR: '', PI_CAP_ALLOW: 'test@example.com' }, stdio: ['ignore', 'pipe', 'pipe'] })
 let logs = ''
 srv.stdout.on('data', (d) => (logs += d)); srv.stderr.on('data', (d) => (logs += d))
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 let ipN = 1
 const results = []
-async function t(name, fn) { try { await fn(); results.push(['PASS', name]) } catch (e) { results.push(['FAIL', name, e.message]) } }
+async function t(name, fn) { if (process.env.PI_TEST_TRACE) console.log('START', name); try { await fn(); results.push(['PASS', name]) } catch (e) { results.push(['FAIL', name, e.message]) } }
 async function token(ip) { const r = await fetch(BASE + '/api/property/token', { headers: { 'x-real-ip': ip } }); return (await r.json()).t }
 async function lookup(body, { ip = `10.0.0.${ipN++}`, wait = 1300, tok } = {}) {
   const tk = tok ?? (await token(ip)); if (wait) await sleep(wait)
@@ -133,6 +133,29 @@ const ALERT = 'property-insights-lead-alert'
 const isAlert = (c) => c.u === '/smtp/email' && (c.body.tags || []).includes(ALERT)
 const homeMails = () => calls.filter((c) => c.u === '/smtp/email' && !isAlert(c))
 let slowAlerts = false
+// ---------- per-email cap: 3 different properties per email in 12 months ----------
+await t('cap: the same person (case, +tags, Gmail dots) gets 3 different properties, the 4th is blocked', async () => {
+  const a = await full({ street: '10 Testdeck Cres' }, { email: 'Cap.User@gmail.com' }); assert.equal(a.status, 200)
+  const b = await full({ street: '20 Testmulti Ave' }, { email: 'capuser+client1@gmail.com' }); assert.equal(b.status, 200)
+  const c = await full({ street: '40 Testpool Dr' }, { email: 'c.a.p.u.s.e.r@googlemail.com' }); assert.equal(c.status, 200)
+  const d = await full({ street: '50 Testreno Way' }, { email: 'capuser@gmail.com' })
+  assert.equal(d.status, 403); assert.equal(d.body.code, 'cap'); assert.match(d.body.error, /3 properties/); assert.match(d.body.error, /property-insights/); assert.doesNotMatch(d.body.error, /[—–]/)
+  assert.ok(!('deck' in d.body) && !d.body.reportLink, 'no report data when blocked')
+})
+await t('cap: the same property never counts twice and still opens after the cap', async () => {
+  const again = await full({ street: '10 Testdeck Cres' }, { email: 'CAPUSER@gmail.com' }); assert.equal(again.status, 200); assert.equal(again.body.deck.found, true)
+})
+await t('cap: "email my report" for a new property is blocked too, the same property is not', async () => {
+  const ip = '10.3.0.7'; const tk = await token(ip); await sleep(1300)
+  const send = (street) => fetch(BASE + '/api/property/report', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': ip }, body: JSON.stringify({ t: tk, first: 'Cap', email: 'capuser@gmail.com', consent: false, street }) }).then(async (r) => ({ status: r.status, body: await r.json() }))
+  const blocked = await send('60 Testloop Circle'); assert.equal(blocked.status, 403); assert.equal(blocked.body.code, 'cap')
+  const same = await send('20 Testmulti Ave'); assert.equal(same.status, 200)
+})
+await t('cap: a different person is not affected, and an allowlisted email has no cap', async () => {
+  assert.equal((await full({ street: '50 Testreno Way' }, { email: 'someone.else@example.com' })).status, 200)
+  for (const street of ['20 Testmulti Ave', '40 Testpool Dr', '50 Testreno Way', '60 Testloop Circle']) assert.equal((await full({ street }, { email: 'test@example.com' })).status, 200)
+})
+
 const mock = http.createServer((req, res) => { let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => {
   calls.push({ m: req.method, u: req.url, body: b ? JSON.parse(b) : null })
   if (req.url.startsWith('/geocode')) { const u = new URL(req.url, 'http://x'); const line = u.searchParams.get('singleLine'); const num = (line.match(/^\d+/) || [])[0]; res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ candidates: /^999 /.test(line) ? [] : [{ score: 100, location: { x: -75.90, y: 45.31 }, attributes: { Addr_type: 'PointAddress', AddNum: /^7 /.test(line) ? '8' : num, RegionAbbr: 'ON' } }] })) }
@@ -469,6 +492,32 @@ await t('6-month cleanup: removes only contacts past 6 months without express co
   const rm = calls.filter((x) => x.u.includes('/remove')); assert.equal(rm.length, 1); assert.equal(rm[0].u, '/contacts/lists/43/contacts/remove'); assert.deepEqual(rm[0].body, { ids: [1, 5] })
   assert.ok(!calls.some((x) => x.u.includes('/lists/42') || x.m === 'PUT' || x.m === 'DELETE'), 'never touches the express list or contact status')
   assert.match(out, /removed 2/); assert.doesNotMatch(out, /@example\.com/)
+})
+await t('cap: the owner gets one "possible realtor" alert, the first time only', async () => {
+  for (const [i, street] of ['10 Testdeck Cres', '20 Testmulti Ave', '40 Testpool Dr'].entries()) { const r = await liveUnlock(street, { email: 'agent@example.com' }, `10.30.0.${i + 1}`); assert.ok(r.ok, JSON.stringify(r)) }
+  calls.length = 0
+  const b1 = await liveUnlock('50 Testreno Way', { email: 'agent@example.com' }, '10.30.0.9'); assert.equal(b1.code, 'cap')
+  const b2 = await liveUnlock('60 Testloop Circle', { email: 'agent+x@example.com' }, '10.30.0.10'); assert.equal(b2.code, 'cap')
+  await sleep(500)
+  const caps = calls.filter((x) => x.u === '/smtp/email' && /Possible realtor/.test(x.body.subject))
+  assert.equal(caps.length, 1, 'one alert'); assert.deepEqual(caps[0].body.to.map((x) => x.email), ['alerts@example.test', 'owner@example.test']); assert.equal(caps[0].body.replyTo.email, 'agent@example.com')
+  assert.match(caps[0].body.htmlContent, /pulled reports for 3 properties/); assert.doesNotMatch(caps[0].body.subject + caps[0].body.htmlContent, /[—–]/)
+  assert.ok(!calls.some((x) => x.u === '/smtp/email' && /Property Report/.test(x.body.subject || '')), 'no report email or lead alert when blocked')
+})
+await t('cap: stored on disk as fingerprints only, survives a restart, expires after 12 months, fails open, PI_CAP_MAX=0 turns it off', async () => {
+  const dir = fs.mkdtempSync('/tmp/pi-cap-'), file = path.join(dir, 'pi-caps.json')
+  const run = (code, env = {}) => new Promise((res) => { let o = ''; const c = spawn('node', ['--input-type=module', '-e', `const m = await import(${JSON.stringify(pathToFileURL(path.join(ROOT, 'server/property.mjs')).href)}); ${code}; process.exit(0)`], { env: { ...process.env, PI_SECRET: 'cap-test', PI_DB: path.join(ROOT, 'tests/property-insights/fixture.json.gz'), ...env } }); c.stdout.on('data', (d) => (o += d)); c.stderr.on('data', (d) => (o += d)); c.on('close', () => res(o)) })
+  const out1 = await run(`console.log('R', ['k1','k2','k3','k4'].map((k) => m.capCheck('Realtor@Example.com', k).ok).join(','))`, { PI_CAP_FILE: file })
+  assert.match(out1, /R true,true,true,false/)
+  const raw = fs.readFileSync(file, 'utf8'); assert.doesNotMatch(raw, /realtor|example|k1/i)
+  const out2 = await run(`console.log('R', m.capCheck('realtor@example.com', 'k5').ok, m.capCheck('realtor@example.com', 'k2').ok, m.capCheck('realtor@example.com', 'k6', { now: Date.now() + m.CAP_YEAR + 86400000 }).ok)`, { PI_CAP_FILE: file })
+  assert.match(out2, /R false true true/)
+  const out3 = await run(`console.log('R', ['a','b','c','d'].map((k) => m.capCheck('x@example.com', k).ok).join(','))`, { PI_CAP_FILE: '/dev/null/nope/pi-caps.json' })
+  assert.match(out3, /R true,true,true,false/, 'unwritable storage: cap still works in memory and never throws')
+  const out4 = await run(`console.log('R', ['a','b','c','d','e'].map((k) => m.capCheck('y@example.com', k).ok).join(','))`, { PI_CAP_MAX: '0' })
+  assert.match(out4, /R true,true,true,true,true/)
+  const out5 = await run(`console.log('R', m.normEmail(' J.O.H.N+tag@GoogleMail.com '), m.normEmail('a.b+c@outlook.com'))`)
+  assert.match(out5, /R john@gmail\.com a\.b@outlook\.com/)
 })
 live.kill(); mock.close()
 

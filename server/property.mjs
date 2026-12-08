@@ -336,6 +336,81 @@ function over(name, ip, max, windowMs) {
   if (buckets.size > 50000) buckets.clear()
   return list.length > max
 }
+// ---------- per-email property cap (owner, Dec 8 2026) ----------
+// One email can unlock full reports for up to PI_CAP_MAX (default 3) different properties in any rolling 12 months.
+// The same property never counts twice. Emails in PI_CAP_ALLOW (comma-separated) have no cap; PI_CAP_MAX=0 turns it off.
+// Only keyed fingerprints are kept (HMAC of the normalized email and of the property key): no readable email or address.
+// Stored in LEADS_DIR/pi-caps.json (Railway volume) so a deploy does not reset it; without LEADS_DIR it lives in memory.
+// Fail open: any storage error allows the request.
+export const CAP_YEAR = 365 * 86400000
+export function normEmail(e) {
+  let [local, domain] = String(e || '').trim().toLowerCase().split('@')
+  if (!local || !domain) return String(e || '').trim().toLowerCase()
+  local = local.split('+')[0]
+  if (domain === 'googlemail.com') domain = 'gmail.com'
+  if (domain === 'gmail.com') local = local.replace(/\./g, '')
+  return local + '@' + domain
+}
+const capMax = () => { const n = Number(process.env.PI_CAP_MAX ?? 3); return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 3 }
+const capAllow = () => new Set(String(process.env.PI_CAP_ALLOW || '').split(',').map((x) => normEmail(x)).filter(isEmail))
+const capFile = () => process.env.PI_CAP_FILE || (process.env.LEADS_DIR ? path.join(process.env.LEADS_DIR, 'pi-caps.json') : '')
+const fp = (kind, v) => crypto.createHmac('sha256', SECRET).update(kind + ':' + v).digest('base64url').slice(0, 22)
+let capMem = null
+function capLoad() {
+  if (capMem) return capMem
+  capMem = {}
+  const f = capFile()
+  if (f) { try { capMem = JSON.parse(fs.readFileSync(f, 'utf8')) || {} } catch (e) { if (e.code !== 'ENOENT') console.error('pi cap read failed', e.message) } }
+  return capMem
+}
+function capSave() {
+  const f = capFile(); if (!f) return
+  try { fs.mkdirSync(path.dirname(f), { recursive: true }); const tmp = f + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(capMem)); fs.renameSync(tmp, f) } catch (e) { console.error('pi cap write failed', e.message) }
+}
+function capPrune(entry, now) { for (const [k, t] of Object.entries(entry.k || {})) if (now - t > CAP_YEAR) delete entry.k[k] }
+/** 'ok' (allowed, now recorded) or 'blocked'. record=false checks without recording. Never throws. */
+export function capCheck(email, key, { record = true, now = Date.now() } = {}) {
+  try {
+    const max = capMax(), ne = normEmail(email)
+    if (!max || !key || capAllow().has(ne)) return { ok: true }
+    const store = capLoad(), id = fp('e', ne), pk = fp('p', key)
+    const entry = store[id] || { k: {} }
+    capPrune(entry, now)
+    if (entry.k[pk]) { if (record) { entry.k[pk] = now; store[id] = entry; capSave() } return { ok: true } }
+    if (Object.keys(entry.k).length >= max) {
+      const firstBlock = !entry.a || now - entry.a > CAP_YEAR
+      if (firstBlock) { entry.a = now; store[id] = entry; capSave() }
+      return { ok: false, firstBlock, count: Object.keys(entry.k).length }
+    }
+    if (record) { entry.k[pk] = now; store[id] = entry; if (Object.keys(store).length > 200000) { for (const [i, en] of Object.entries(store)) { capPrune(en, now); if (!Object.keys(en.k).length) delete store[i] } } capSave() }
+    return { ok: true }
+  } catch (e) { console.error('pi cap failed open', e.message); return { ok: true } }
+}
+export const _capReset = () => { capMem = null }
+export const capMessage = () => `You've already pulled reports for ${capMax()} properties. Helping a client or a family member? Send them this link so they can get their own free report: ottawadeckpro.ca/property-insights. Own more properties? Call us at ${PHONE} and we'll help.`
+/** One short alert to PI_NOTIFY_EMAIL the first time an email hits the cap. Fire-and-forget. */
+export function capAlertContent({ first, email, count, addressLine, now = new Date() }) {
+  const when = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', dateStyle: 'long', timeStyle: 'short' }).format(now) + ' (Toronto)'
+  const subject = `Possible realtor or investor: ${first} (${email})`.replace(/[\r\n]+/g, ' ').slice(0, 180)
+  const rows = [['First name', first], ['Email', email], ['Reports already unlocked', String(count)], ['Tried', tcase(addressLine) || 'Another property'], ['Date', when]]
+  const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#f4f4f2;font-family:Arial,Helvetica,sans-serif;color:#20252A"><div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #e3dfd5;border-radius:10px;padding:22px 24px"><p style="margin:0 0 4px;font-size:12px;letter-spacing:1px;color:#3E7A1F;font-weight:bold">PROPERTY INSIGHTS: REPORT LIMIT REACHED</p><p style="margin:0 0 16px;font-size:18px;font-weight:bold">${esc(first)} has pulled reports for ${count} properties and just tried another</p><table style="width:100%;border-collapse:collapse;font-size:14px">${rows.map(([k, v]) => `<tr><td style="padding:7px 10px 7px 0;border-top:1px solid #eee;color:#6b6f6c;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:7px 0;border-top:1px solid #eee">${esc(v)}</td></tr>`).join('')}</table><p style="margin:16px 0 0;font-size:14px">Probably a realtor or an investor. Worth a call. They were shown the link to send to clients. Reply to this email to reach them. Sent once per person.</p></div></body></html>`
+  const text = rows.map(([k, v]) => `${k}: ${v}`).join('\n') + '\n\nProbably a realtor or an investor. Worth a call. Sent once per person.'
+  return { subject, html, text }
+}
+function capAlert(args) {
+  const to = notifyList(); if (!to.length) return
+  setImmediate(async () => {
+    try {
+      const { subject, html, text } = capAlertContent(args)
+      if (MODE === 'outbox') { fs.mkdirSync(OUTBOX, { recursive: true }); const id = 'cap-alert-' + Date.now() + '-' + crypto.randomBytes(3).toString('hex'); fs.writeFileSync(path.join(OUTBOX, id + '.html'), html); fs.writeFileSync(path.join(OUTBOX, id + '.json'), JSON.stringify({ to, replyTo: args.email, subject, tags: ['property-insights-cap-alert'] }, null, 2)); return }
+      if (!KEY) throw new Error('BREVO_API_KEY not set')
+      const r = await fetch(BREVO + '/smtp/email', { method: 'POST', signal: AbortSignal.timeout(10000), headers: { 'api-key': KEY, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ sender: { name: FROM_NAME, email: FROM_EMAIL }, to: to.map((email) => ({ email })), replyTo: { email: args.email, name: args.first }, subject, htmlContent: html, textContent: text, tags: ['property-insights-cap-alert'] }) })
+      if (!r.ok) throw new Error(`Brevo /smtp/email ${r.status}`)
+      console.log('property cap alert sent')
+    } catch (e) { console.error('property cap alert failed', e.message) }
+  })
+}
+
 const distinct = new Map() // ip -> Set of address keys looked up in the last 24 h
 function tooManyAddresses(ip, key) {
   const k = ipHash(ip), now = Date.now(), e = distinct.get(k)
@@ -667,6 +742,7 @@ export async function handle(req, res, ip) {
     const c = body.calc && typeof body.calc === 'object' ? body.calc : null
     const calc = c && c.price ? { price: clean(c.price, 60), selections: clean(c.selections, 240) } : null
     if (MODE === 'off') return send(503, { ok: false, error: 'Report emails are not switched on yet. Please call ' + PHONE + '.' }), true
+    if (result) { const cap = capCheck(email, found.key); if (!cap.ok) { if (cap.firstBlock) capAlert({ first, email, count: cap.count, addressLine }); return send(403, { ok: false, code: 'cap', error: capMessage() }), true } }
     const link = result ? makeReportLink(found.key) : ''
     leadAlert({ first, email, phone, consent, body, result, assessment, addressLine, link, updated: body.updated === true }) // runs in the background, even if the email below fails
     const mode = await deliver({ first, email, phone, consent, body, result, assessment, calc, addressLine, link, updated: body.updated === true, key: result ? found.key : '' })
@@ -706,6 +782,8 @@ async function unlock(body, ip) {
   const first = clean(body.first, 60).replace(/[<>]/g, ''), email = clean(body.email, 200).toLowerCase(), phone = clean(body.phone, 30).replace(/[^\d+()\- .]/g, '')
   if (!first) return [400, { ok: false, error: 'Please enter your first name.', field: 'first' }]
   if (!isEmail(email)) return [400, { ok: false, error: 'Please enter a valid email address.', field: 'email' }]
+  const cap = capCheck(email, found.key)
+  if (!cap.ok) { if (cap.firstBlock) capAlert({ first, email, count: cap.count, addressLine: found.prop && found.prop.a }); return [403, { ok: false, code: 'cap', error: capMessage() }] }
   const consent = body.consent === true
   const result = publicResult(found, {}), link = makeReportLink(found.key) // one link for the homeowner, their email and the alert
   let emailed = 'off'

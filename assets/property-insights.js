@@ -75,6 +75,17 @@
   // ---------- search ----------
   var form = $('[data-pi-search]'), statusEl = $('[data-pi-status]')
   var resultsSec = $('#pi-results'), resultsBox = $('[data-pi-results]')
+  /* report limit reached (server code 'cap'): the message plus a button that copies the public tool link */
+  function showCap(el, msg) {
+    if (!el) return
+    el.innerHTML = '<span class="pi-cap"><span>' + esc(msg) + '</span> <button type="button" class="pi-cap-copy" data-pi-cap-copy>Copy link</button></span>'
+    var b = el.querySelector('[data-pi-cap-copy]'), url = 'https://www.ottawadeckpro.ca/property-insights'
+    b && b.addEventListener('click', function () {
+      var done = function () { b.textContent = 'Link copied' }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link:', url) })
+      else window.prompt('Copy this link:', url)
+    })
+  }
   function setStatus(msg, bad) { if (!statusEl) return; statusEl.textContent = msg; statusEl.classList.toggle('bad', !!bad) }
   $$('[data-pi-try]').forEach(function (b) { b.addEventListener('click', function () { form.street.value = b.getAttribute('data-pi-try'); form.confirm.checked = true; form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })) }) })
   form && form.addEventListener('submit', function (e) {
@@ -173,7 +184,7 @@
     req.then(function (res) {
       btn.disabled = false; btn.classList.remove('busy')
       var r = res.body || {}
-      if (!r.ok) { st.textContent = r.error || 'Something went wrong. Please try again.'; if (r.code === 'expired') { tok = null } return }
+      if (!r.ok) { if (r.code === 'cap') { showCap(st, r.error); return } st.textContent = r.error || 'Something went wrong. Please try again.'; if (r.code === 'expired') { tok = null } return }
       track('property_report_unlocked', { region: b.region, referred: REF ? 'yes' : 'no' })
       track('property_report_requested', { with_lookup: 'yes', with_assessment: 'no', with_calculator: 'no', referred: REF ? 'yes' : 'no' })
       if (consent) track('property_marketing_opt_in', { referred: REF ? 'yes' : 'no' })
@@ -458,6 +469,7 @@
     send.then(function (res) {
       btn.disabled = false
       if (res.body && res.body.ok) { if (res.body.estimateToken) state.estimateToken = res.body.estimateToken; state.contact = state.contact || { first: rForm.first.value.trim(), email: rForm.email.value.trim() }; rForm.classList.add('sent'); rStatus.innerHTML = '<b>Your report is on its way.</b> Check your inbox in a few minutes' + (res.body.demo ? ' (preview: nothing was sent)' : '') + '.'; return }
+      if (res.body && res.body.code === 'cap') { showCap(rStatus, res.body.error); return }
       rStatus.textContent = (res.body && res.body.error) || 'Something went wrong. Please call ' + CFG.phone + '.'
     }).catch(function () { btn.disabled = false; rStatus.textContent = 'We could not send your report just now. Please try again or call ' + CFG.phone + '.' })
   })
