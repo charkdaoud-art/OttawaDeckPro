@@ -412,17 +412,25 @@
    ],
    "article_links": [
     "/post/deck-building-mistakes-ottawa",
-    "/post/deck-footing-depth-ottawa"
+    "/post/deck-joist-size-2x6-vs-2x8-ottawa",
+    "/post/deck-railing-height-code-ontario-ottawa",
+    "/post/deck-footing-depth-ottawa (add once day 1 is live)"
    ],
    "property_insights": "High: older decks, check the recorded permit history and deck age",
    "cta": "Get My Free Property Report",
    "photos": [
     "old-deck-before-replacement-ottawa.webp",
-    "second-storey-wood-deck-lattice-before-rebuild-ottawa.webp"
+    "second-storey-wood-deck-lattice-before-rebuild-ottawa.webp",
+    "Draft Dec 9 2026: cover old-deck-before-replacement-ottawa.webp; body ottawa-aluminum-railing-installation.webp and black-aluminum-railing-installation-ottawa.webp (all unused in any post). second-storey-wood-deck-lattice-before-rebuild-ottawa.webp is already used in the day 1 footing post, so it was not reused."
    ],
    "sources": [
     "Authoritative safety sources only (government or industry body); cite any percentage",
-    "Ontario Building Code (attachment to the house)"
+    "Ontario Building Code (attachment to the house)",
+    "https://documents.ottawa.ca/sites/default/files/advisory_ledger_board_en.pdf",
+    "https://carletonplace.ca/wp-content/uploads/2025/07/Code-Guideline-Part-9-Decks2025.pdf (OBC 2024 deck guideline)",
+    "https://www.nadra.org/wp-content/uploads/2023/05/NADRA_DSM_Checklist.pdf",
+    "https://www.nachi.org/deck-inspections.htm",
+    "https://www.jlconline.com/deck-builder/nailed-ledgers-the-cause-of-most-deck-collapses_o (90% figure = Frank Woeste's estimate, not a dataset; presented as such)"
    ],
    "cannibalization": "Low. The old Wix 'deck building mistakes' post touches ledgers; it gets an update on day 28 linking here.",
    "type": "new",
@@ -430,7 +438,7 @@
    "day": 3,
    "date": "2026-12-09",
    "url": "/post/what-causes-deck-collapses-ottawa",
-   "status": "approved-topic",
+   "status": "draft",
    "waiting_on": []
   },
   {
