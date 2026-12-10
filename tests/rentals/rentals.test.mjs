@@ -150,6 +150,11 @@ await t('browser API: quote forwarded unchanged and never cached; CRM error text
   assert.equal((await post('/api/rentals/quote', { slug: '../etc' })).status, 422)
   assert.equal((await post('/api/rentals/quote', '{bad json')).status, 400)
 })
+await t('browser API: street + city reach the CRM even with no postal code', async () => {
+  await post('/api/rentals/quote', { ...fence, deliveryAddress: { street: '1 Main St', city: 'Arnprior', postalCode: '' } }, { ip: '10.7.7.7' })
+  const sent = crmLog.filter((l) => l.url.endsWith('/rentals/quote')).pop().body.deliveryAddress
+  assert.deepEqual(sent, { street: '1 Main St', city: 'Arnprior', postalCode: '' })
+})
 await t('browser API: availability via the CRM; holds, agreements, uploads and reservations stay off in Phase 1', async () => {
   const r = await fetch(B + '/api/rentals/products/temporary-fencing/availability?from=2027-03-31&to=2027-04-01'); const j = await r.json()
   assert.deepEqual(j.days.map((d) => d.state), ['unavailable', 'available'])
