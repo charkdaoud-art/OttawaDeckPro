@@ -1,0 +1,1633 @@
+{
+ "_note": "DEVELOPMENT ONLY. Seed data for server/rentals-mock.mjs, shaped like GET /rentals/products/{slug} in the handoff doc v1.1. The real data lives in the ODP CRM. Fields under _dev are mock-only (stock, admin blocks).",
+ "categories": [
+  {
+   "slug": "earthmoving",
+   "name": "Earthmoving & Excavation",
+   "sort": 1
+  },
+  {
+   "slug": "trailers",
+   "name": "Trailer Rentals",
+   "sort": 2
+  },
+  {
+   "slug": "fencing",
+   "name": "Temporary Fencing",
+   "sort": 3
+  },
+  {
+   "slug": "wellness",
+   "name": "Outdoor Wellness",
+   "sort": 4
+  }
+ ],
+ "products": [
+  {
+   "slug": "temporary-fencing",
+   "category": "fencing",
+   "name": "Temporary Construction Fencing",
+   "shortSpecs": [
+    "10 ft galvanized steel panels",
+    "Bases and clamps included",
+    "Delivery and installation available"
+   ],
+   "cardImage": {
+    "url": "/img/rentals/temporary-fencing.svg",
+    "alt": "Galvanized temporary construction fence panels around a job site",
+    "width": 800,
+    "height": 600,
+    "representative": true
+   },
+   "featured": true,
+   "sort": 1,
+   "status": "unavailable",
+   "nextAvailableDate": "2027-04-01",
+   "bookingMode": "reserve",
+   "pricingModel": "per_unit_packages",
+   "unitLabel": "panel",
+   "displayPrices": [
+    {
+     "code": "1d",
+     "label": "1 day",
+     "amount": 25.0
+    },
+    {
+     "code": "1w",
+     "label": "1 week",
+     "amount": 35.0
+    },
+    {
+     "code": "4w",
+     "label": "4 weeks",
+     "amount": 50.0
+    }
+   ],
+   "longTermOffer": {
+    "label": "Long-term contract, 3-month minimum",
+    "amount": 15.0,
+    "per": "panel per month",
+    "minimumMonths": 3
+   },
+   "minimumRentalDays": 1,
+   "protectionRequired": false,
+   "priceOnRequest": false,
+   "reservationDepositPercent": 25,
+   "securityDeposit": null,
+   "priceNote": "Prices are per panel and exclude HST. Delivery, pickup and installation are optional extras; free if you collect and return the panels.",
+   "seo": {
+    "title": "Temporary Fence Rental Ottawa | Construction Fencing | Ottawa Deck Pro",
+    "description": "Rent 10 ft galvanized temporary fence panels in Ottawa from $25 per panel. Instant online pricing, delivery, installation and pickup available.",
+    "ogImage": "/img/rentals/temporary-fencing.svg",
+    "indexable": true
+   },
+   "description": "<p>Secure a construction site, renovation or event with galvanized steel temporary fence panels. Each panel is 10 feet wide and comes with its bases and clamps, so the fence goes up quickly and stays put.</p><p>Tell us how many feet you need and the calculator rounds up to whole panels. We can deliver, install, dismantle and collect, or you can pick the panels up and return them yourself.</p>",
+   "specs": [
+    {
+     "label": "Panel width",
+     "value": "10 ft",
+     "verified": true
+    },
+    {
+     "label": "Panel height",
+     "value": "6 ft",
+     "verified": false
+    },
+    {
+     "label": "Material",
+     "value": "Galvanized steel",
+     "verified": true
+    },
+    {
+     "label": "Included",
+     "value": "Bases and connecting clamps",
+     "verified": true
+    }
+   ],
+   "applications": [
+    "Construction sites",
+    "Demolition projects",
+    "Residential renovations",
+    "Pool construction",
+    "Commercial properties",
+    "Events"
+   ],
+   "faqs": [
+    {
+     "q": "How many panels do I need?",
+     "a": "Divide the length of fence you need by 10 feet and round up. The calculator does this for you: 235 feet needs 24 panels, which gives you 240 feet of fence."
+    },
+    {
+     "q": "Can you install the fence for us?",
+     "a": "Yes. Installation and dismantling are optional services you can add to your quote. You can also install the panels yourself."
+    },
+    {
+     "q": "Can I pick up the panels myself?",
+     "a": "Yes. Customer pickup and return are free. You need a vehicle that can safely carry the panels and bases."
+    },
+    {
+     "q": "Do you rent fencing for several months?",
+     "a": "Yes. For 3 months or more you can choose a long-term contract with a lower monthly rate per panel."
+    },
+    {
+     "q": "Does temporary fencing meet pool enclosure rules?",
+     "a": "Temporary construction fencing is not a permanent pool enclosure. Check the City of Ottawa's requirements for your project before relying on it."
+    }
+   ],
+   "requirementsText": "<p>Tell us about anything that affects installation, such as hard surfaces, slopes or underground services. Panels must stay at the rental address.</p>",
+   "gallery": [
+    {
+     "url": "/img/rentals/temporary-fencing.svg",
+     "thumbUrl": "/img/rentals/temporary-fencing.svg",
+     "alt": "Galvanized temporary construction fence panels around a job site",
+     "width": 1600,
+     "height": 1200,
+     "representative": true
+    }
+   ],
+   "videos": [],
+   "related": [
+    "dump-trailer-12ft",
+    "bobcat-mt85"
+   ],
+   "packages": [
+    {
+     "code": "1d",
+     "label": "1 day",
+     "hours": 24,
+     "amount": 25.0
+    },
+    {
+     "code": "1w",
+     "label": "1 week",
+     "hours": 168,
+     "amount": 35.0
+    },
+    {
+     "code": "4w",
+     "label": "4 weeks",
+     "hours": 672,
+     "amount": 50.0
+    }
+   ],
+   "minimumCharge": 100.0,
+   "unit": {
+    "label": "panel",
+    "widthFeet": 10
+   },
+   "runHours": null,
+   "accessories": [
+    {
+     "code": "ped_gate",
+     "name": "Pedestrian access gate",
+     "amount": 25.0,
+     "per": "each per 4 weeks",
+     "selectable": true
+    },
+    {
+     "code": "veh_gate",
+     "name": "Vehicle access gate",
+     "amount": 75.0,
+     "per": "each per 4 weeks",
+     "selectable": true
+    },
+    {
+     "code": "stabilizer",
+     "name": "Additional stabilization",
+     "amount": 10.0,
+     "per": "panel per 4 weeks",
+     "selectable": true
+    },
+    {
+     "code": "privacy",
+     "name": "Privacy screening",
+     "amount": 25.0,
+     "per": "panel per 4 weeks",
+     "selectable": false,
+     "note": "Coming soon"
+    }
+   ],
+   "services": [
+    {
+     "code": "install",
+     "name": "Installation",
+     "model": "per_unit_min",
+     "perUnit": 5.0,
+     "minimum": 100.0
+    },
+    {
+     "code": "dismantle",
+     "name": "Dismantling",
+     "model": "per_unit_min",
+     "perUnit": 3.0,
+     "minimum": 75.0
+    }
+   ],
+   "damageWaiver": {
+    "required": false,
+    "ownInsuranceAllowed": true,
+    "levels": [],
+    "draft": true
+   },
+   "fuelPolicy": {
+    "applies": false
+   },
+   "cancellationPolicy": {
+    "category": "fencing",
+    "text": "<p>Cancel 24 hours or more before your rental starts for a full refund of your deposit. Inside 24 hours we keep $100 of the deposit. If the truck is already loaded for delivery, the delivery fee is also charged.</p>",
+    "draft": true
+   },
+   "transport": {
+    "delivery": {
+     "model": "tiers",
+     "tiers": [
+      {
+       "upTo": 10,
+       "amount": 125.0
+      },
+      {
+       "upTo": 20,
+       "amount": 200.0
+      },
+      {
+       "upTo": 30,
+       "amount": 300.0
+      },
+      {
+       "upTo": 60,
+       "amount": 500.0
+      },
+      {
+       "upTo": 100,
+       "amount": 750.0
+      }
+     ],
+     "overflowPerUnit": 5.0
+    },
+    "pickup": {
+     "model": "tiers",
+     "tiers": [
+      {
+       "upTo": 10,
+       "amount": 125.0
+      },
+      {
+       "upTo": 20,
+       "amount": 200.0
+      },
+      {
+       "upTo": 30,
+       "amount": 300.0
+      },
+      {
+       "upTo": 60,
+       "amount": 500.0
+      },
+      {
+       "upTo": 100,
+       "amount": 750.0
+      }
+     ],
+     "overflowPerUnit": 5.0
+    },
+    "customerPickupAllowed": true,
+    "customerReturnAllowed": true,
+    "customerTransportNote": "You need a suitable vehicle to load and carry the panels.",
+    "radiusKm": 25,
+    "perKmBeyond": 3.0
+   },
+   "requirements": [],
+   "turnaroundHours": 24,
+   "_dev": {
+    "quantityBased": true,
+    "stock": 500,
+    "blockedThrough": "2027-03-31"
+   },
+   "published": true,
+   "updatedAt": "2026-12-10T09:00:00-05:00"
+  },
+  {
+   "slug": "dump-trailer-12ft",
+   "category": "trailers",
+   "name": "12' x 6' Hydraulic Dump Trailer",
+   "shortSpecs": [
+    "12 x 6 ft box",
+    "7,000 lb capacity",
+    "Hydraulic dump",
+    "Tandem axle"
+   ],
+   "cardImage": {
+    "url": "/img/rentals/dump-trailer-12ft.svg",
+    "alt": "Black 12 ft hydraulic dump trailer",
+    "width": 800,
+    "height": 600,
+    "representative": true
+   },
+   "featured": true,
+   "sort": 2,
+   "status": "unavailable",
+   "nextAvailableDate": "2027-04-01",
+   "bookingMode": "reserve",
+   "pricingModel": "packages",
+   "longTermOffer": null,
+   "minimumRentalDays": 1,
+   "protectionRequired": true,
+   "priceOnRequest": false,
+   "unitLabel": null,
+   "reservationDepositPercent": 25,
+   "securityDeposit": 750.0,
+   "priceNote": "Prices exclude HST. Delivery and pickup extra; free if you collect and return it.",
+   "seo": {
+    "title": "Dump Trailer Rental Ottawa | 12 x 6 Hydraulic | Ottawa Deck Pro",
+    "description": "Rent a 12' x 6' hydraulic dump trailer in Ottawa from $180 a day. 7,000 lb capacity, tandem axle. Instant online pricing and booking.",
+    "ogImage": "/img/rentals/dump-trailer-12ft.svg",
+    "indexable": true
+   },
+   "description": "<p>Haul renovation debris, soil, gravel or mulch and tip it out at the push of a button. This 12' x 6' hydraulic dump trailer carries up to 7,000 lb on a tandem axle, so it handles heavy loads without a dump truck.</p><p>Pick it up yourself or have us drop it on your driveway and collect it when you're done.</p>",
+   "specs": [
+    {
+     "label": "Box size",
+     "value": "12 ft x 6 ft",
+     "verified": true
+    },
+    {
+     "label": "Capacity",
+     "value": "7,000 lb (advertised)",
+     "verified": false
+    },
+    {
+     "label": "Dumping",
+     "value": "Hydraulic",
+     "verified": true
+    },
+    {
+     "label": "Axles",
+     "value": "Tandem",
+     "verified": true
+    }
+   ],
+   "applications": [
+    "Construction debris",
+    "Landscaping materials",
+    "Renovation cleanouts",
+    "Soil, gravel and mulch",
+    "General hauling"
+   ],
+   "faqs": [
+    {
+     "q": "What do I need to tow it?",
+     "a": "A truck rated to tow the loaded trailer, with a working brake controller and the right hitch. Tell us your vehicle when you book and we'll confirm it's suitable."
+    },
+    {
+     "q": "Can you deliver it?",
+     "a": "Yes. We deliver and collect across Ottawa. Delivery covers 25 km from our yard; farther addresses are priced by distance in your quote."
+    },
+    {
+     "q": "What can't I put in it?",
+     "a": "Hazardous waste, liquids and anything that could damage the box or exceed the trailer's capacity."
+    },
+    {
+     "q": "Do I need the damage waiver?",
+     "a": "Every trailer rental needs either our damage waiver or your own insurance certificate, which our office approves before the booking is final."
+    }
+   ],
+   "requirementsText": "<p>If you tow it yourself: a suitable truck, brake controller, hitch details and proof of insurance. Do not exceed the trailer's capacity.</p>",
+   "gallery": [
+    {
+     "url": "/img/rentals/dump-trailer-12ft.svg",
+     "thumbUrl": "/img/rentals/dump-trailer-12ft.svg",
+     "alt": "Black 12 ft hydraulic dump trailer",
+     "width": 1600,
+     "height": 1200,
+     "representative": true
+    }
+   ],
+   "videos": [],
+   "related": [
+    "enclosed-trailer-12ft",
+    "bobcat-mt85"
+   ],
+   "packages": [
+    {
+     "code": "4h",
+     "label": "4 hours",
+     "hours": 4,
+     "amount": 180.0
+    },
+    {
+     "code": "1d",
+     "label": "1 day",
+     "hours": 24,
+     "amount": 180.0
+    },
+    {
+     "code": "weekend",
+     "label": "Weekend (Fri after 3 PM to Mon before 8 AM)",
+     "hours": null,
+     "amount": 180.0,
+     "window": {
+      "startDay": "FRI",
+      "startAfter": "15:00",
+      "endDay": "MON",
+      "endBefore": "08:00"
+     }
+    },
+    {
+     "code": "1w",
+     "label": "1 week",
+     "hours": 168,
+     "amount": 640.0
+    },
+    {
+     "code": "4w",
+     "label": "4 weeks",
+     "hours": 672,
+     "amount": 1560.0
+    }
+   ],
+   "minimumCharge": null,
+   "unit": null,
+   "runHours": null,
+   "accessories": [
+    {
+     "code": "hitch",
+     "name": "Hitch adapter",
+     "amount": 10.0,
+     "per": "rental",
+     "selectable": true,
+     "draft": true
+    },
+    {
+     "code": "straps",
+     "name": "Ratchet straps",
+     "amount": 10.0,
+     "per": "rental",
+     "selectable": true,
+     "draft": true
+    }
+   ],
+   "services": [
+    {
+     "code": "cleaning",
+     "name": "Cleaning (skip the wash)",
+     "model": "flat",
+     "amount": 95.0,
+     "optional": true,
+     "defaultSelected": false,
+     "draft": true
+    }
+   ],
+   "damageWaiver": {
+    "required": true,
+    "ownInsuranceAllowed": true,
+    "levels": [
+     {
+      "code": "standard",
+      "name": "Standard waiver",
+      "pricing": "percent_of_rental",
+      "percent": 12,
+      "customerShare": 500.0,
+      "default": true
+     },
+     {
+      "code": "premium",
+      "name": "Premium protection",
+      "pricing": "percent_of_rental",
+      "percent": 18,
+      "customerShare": 250.0,
+      "default": false
+     }
+    ],
+    "coverageText": "<p>Covers accidental damage during normal, careful use, cosmetic damage, and theft when the equipment was locked or secured and a police report is filed within 24 hours. You pay the first part of a covered loss (your share, shown above) and we cover the rest.</p>",
+    "exclusionsText": "<p>Not covered: misuse or overloading, wrong fuel, missed daily checks, damage while towing or in transit, equipment left unsecured or away from the rental address, floods and storms, and wear items such as tires, teeth and blades.</p>",
+    "coiRequirementsText": "<p>To decline the waiver, upload a certificate of insurance showing general liability of at least $2,000,000 per occurrence, physical damage cover for the full replacement value of rented equipment, and Ottawa Deck Pro named as loss payee and additional insured. Our office checks it before your booking is final.</p>",
+    "draft": true
+   },
+   "fuelPolicy": {
+    "applies": false
+   },
+   "cancellationPolicy": {
+    "category": "trailers",
+    "text": "<p>Cancel 24 hours or more before your rental starts for a full refund of your deposit. Inside 24 hours we keep $50 of the deposit. If the truck is already loaded for delivery, the delivery fee is also charged.</p>",
+    "draft": true
+   },
+   "transport": {
+    "delivery": {
+     "model": "flat",
+     "amount": 150.0
+    },
+    "pickup": {
+     "model": "flat",
+     "amount": 150.0
+    },
+    "customerPickupAllowed": true,
+    "customerReturnAllowed": true,
+    "customerTransportNote": "Towing it yourself needs a suitable truck, brake controller and insurance.",
+    "radiusKm": 25,
+    "perKmBeyond": 3.0
+   },
+   "requirements": [
+    {
+     "code": "tow_vehicle",
+     "label": "Towing vehicle and hitch details",
+     "required": true,
+     "appliesTo": "customer_pickup"
+    }
+   ],
+   "turnaroundHours": 24,
+   "_dev": {
+    "units": 1,
+    "blockedThrough": "2027-03-31"
+   },
+   "displayPrices": [
+    {
+     "code": "4h",
+     "label": "4 hours",
+     "amount": 180.0
+    },
+    {
+     "code": "1d",
+     "label": "1 day",
+     "amount": 180.0
+    },
+    {
+     "code": "1w",
+     "label": "1 week",
+     "amount": 640.0
+    },
+    {
+     "code": "4w",
+     "label": "4 weeks",
+     "amount": 1560.0
+    }
+   ],
+   "published": true,
+   "updatedAt": "2026-12-10T09:00:00-05:00"
+  },
+  {
+   "slug": "enclosed-trailer-12ft",
+   "category": "trailers",
+   "name": "6' x 12' Enclosed Trailer",
+   "shortSpecs": [
+    "12 x 6 ft enclosed",
+    "2,000 lb capacity",
+    "2 in ball hitch"
+   ],
+   "cardImage": {
+    "url": "/img/rentals/enclosed-trailer-12ft.svg",
+    "alt": "6 by 12 ft enclosed cargo trailer",
+    "width": 800,
+    "height": 600,
+    "representative": true
+   },
+   "featured": false,
+   "sort": 3,
+   "status": "unavailable",
+   "nextAvailableDate": "2027-04-01",
+   "bookingMode": "reserve",
+   "pricingModel": "packages",
+   "longTermOffer": null,
+   "minimumRentalDays": 1,
+   "protectionRequired": true,
+   "priceOnRequest": false,
+   "unitLabel": null,
+   "reservationDepositPercent": 25,
+   "securityDeposit": 500.0,
+   "priceNote": "Prices exclude HST. Delivery and pickup extra; free if you collect and return it.",
+   "seo": {
+    "title": "Enclosed Trailer Rental Ottawa | 6 x 12 Cargo Trailer | Ottawa Deck Pro",
+    "description": "Rent a 6' x 12' enclosed cargo trailer in Ottawa from $75 a day. 2,000 lb capacity, 2 in ball hitch. Instant online pricing and booking.",
+    "ogImage": "/img/rentals/enclosed-trailer-12ft.svg",
+    "indexable": true
+   },
+   "description": "<p>Move furniture, tools or building materials out of the weather. This enclosed trailer is 12 feet long and 6 feet wide, carries up to 2,000 lb and weighs about 1,500 lb empty, so most trucks and many SUVs can tow it.</p><p>It hooks up to a standard 2-inch ball. Use it for a move, a job site or short-term storage.</p>",
+   "specs": [
+    {
+     "label": "Size",
+     "value": "12 ft long x 6 ft wide",
+     "verified": true
+    },
+    {
+     "label": "Capacity",
+     "value": "2,000 lb",
+     "verified": true
+    },
+    {
+     "label": "Empty weight",
+     "value": "About 1,500 lb",
+     "verified": true
+    },
+    {
+     "label": "Hitch",
+     "value": "2 in ball",
+     "verified": true
+    }
+   ],
+   "applications": [
+    "Moving and transport",
+    "Temporary storage",
+    "Tool and equipment storage",
+    "Contractor use",
+    "Residential and commercial projects"
+   ],
+   "faqs": [
+    {
+     "q": "What vehicle can tow it?",
+     "a": "Most pickups and many SUVs with a 2-inch ball and a towing rating above the loaded trailer's weight. Tell us your vehicle when you book."
+    },
+    {
+     "q": "Can I keep it on a job site?",
+     "a": "Yes, as long as it stays at the rental address and is locked when unattended."
+    },
+    {
+     "q": "Can you deliver it?",
+     "a": "Yes. We deliver and collect across Ottawa, or you can pick it up and return it yourself for free."
+    }
+   ],
+   "requirementsText": "<p>If you tow it yourself: a suitable vehicle with a 2-inch ball, wiring for trailer lights and proof of insurance.</p>",
+   "gallery": [
+    {
+     "url": "/img/rentals/enclosed-trailer-12ft.svg",
+     "thumbUrl": "/img/rentals/enclosed-trailer-12ft.svg",
+     "alt": "6 by 12 ft enclosed cargo trailer",
+     "width": 1600,
+     "height": 1200,
+     "representative": true
+    }
+   ],
+   "videos": [],
+   "related": [
+    "dump-trailer-12ft",
+    "temporary-fencing"
+   ],
+   "packages": [
+    {
+     "code": "4h",
+     "label": "4 hours",
+     "hours": 4,
+     "amount": 75.0
+    },
+    {
+     "code": "1d",
+     "label": "1 day",
+     "hours": 24,
+     "amount": 75.0
+    },
+    {
+     "code": "weekend",
+     "label": "Weekend (Fri after 3 PM to Mon before 8 AM)",
+     "hours": null,
+     "amount": 75.0,
+     "window": {
+      "startDay": "FRI",
+      "startAfter": "15:00",
+      "endDay": "MON",
+      "endBefore": "08:00"
+     }
+    },
+    {
+     "code": "1w",
+     "label": "1 week",
+     "hours": 168,
+     "amount": 300.0
+    },
+    {
+     "code": "4w",
+     "label": "4 weeks",
+     "hours": 672,
+     "amount": 720.0
+    }
+   ],
+   "minimumCharge": null,
+   "unit": null,
+   "runHours": null,
+   "accessories": [
+    {
+     "code": "hitch",
+     "name": "Hitch adapter",
+     "amount": 10.0,
+     "per": "rental",
+     "selectable": true,
+     "draft": true
+    },
+    {
+     "code": "straps",
+     "name": "Ratchet straps",
+     "amount": 10.0,
+     "per": "rental",
+     "selectable": true,
+     "draft": true
+    }
+   ],
+   "services": [
+    {
+     "code": "cleaning",
+     "name": "Cleaning (skip the wash)",
+     "model": "flat",
+     "amount": 95.0,
+     "optional": true,
+     "defaultSelected": false,
+     "draft": true
+    }
+   ],
+   "damageWaiver": {
+    "required": true,
+    "ownInsuranceAllowed": true,
+    "levels": [
+     {
+      "code": "standard",
+      "name": "Standard waiver",
+      "pricing": "percent_of_rental",
+      "percent": 12,
+      "customerShare": 500.0,
+      "default": true
+     },
+     {
+      "code": "premium",
+      "name": "Premium protection",
+      "pricing": "percent_of_rental",
+      "percent": 18,
+      "customerShare": 250.0,
+      "default": false
+     }
+    ],
+    "coverageText": "<p>Covers accidental damage during normal, careful use, cosmetic damage, and theft when the equipment was locked or secured and a police report is filed within 24 hours. You pay the first part of a covered loss (your share, shown above) and we cover the rest.</p>",
+    "exclusionsText": "<p>Not covered: misuse or overloading, wrong fuel, missed daily checks, damage while towing or in transit, equipment left unsecured or away from the rental address, floods and storms, and wear items such as tires, teeth and blades.</p>",
+    "coiRequirementsText": "<p>To decline the waiver, upload a certificate of insurance showing general liability of at least $2,000,000 per occurrence, physical damage cover for the full replacement value of rented equipment, and Ottawa Deck Pro named as loss payee and additional insured. Our office checks it before your booking is final.</p>",
+    "draft": true
+   },
+   "fuelPolicy": {
+    "applies": false
+   },
+   "cancellationPolicy": {
+    "category": "trailers",
+    "text": "<p>Cancel 24 hours or more before your rental starts for a full refund of your deposit. Inside 24 hours we keep $50 of the deposit. If the truck is already loaded for delivery, the delivery fee is also charged.</p>",
+    "draft": true
+   },
+   "transport": {
+    "delivery": {
+     "model": "flat",
+     "amount": 150.0
+    },
+    "pickup": {
+     "model": "flat",
+     "amount": 150.0
+    },
+    "customerPickupAllowed": true,
+    "customerReturnAllowed": true,
+    "customerTransportNote": "Towing it yourself needs a suitable vehicle and insurance.",
+    "radiusKm": 25,
+    "perKmBeyond": 3.0
+   },
+   "requirements": [
+    {
+     "code": "tow_vehicle",
+     "label": "Towing vehicle and hitch details",
+     "required": true,
+     "appliesTo": "customer_pickup"
+    }
+   ],
+   "turnaroundHours": 24,
+   "_dev": {
+    "units": 1,
+    "blockedThrough": "2027-03-31"
+   },
+   "displayPrices": [
+    {
+     "code": "4h",
+     "label": "4 hours",
+     "amount": 75.0
+    },
+    {
+     "code": "1d",
+     "label": "1 day",
+     "amount": 75.0
+    },
+    {
+     "code": "1w",
+     "label": "1 week",
+     "amount": 300.0
+    },
+    {
+     "code": "4w",
+     "label": "4 weeks",
+     "amount": 720.0
+    }
+   ],
+   "published": true,
+   "updatedAt": "2026-12-10T09:00:00-05:00"
+  },
+  {
+   "slug": "bobcat-mt85",
+   "category": "earthmoving",
+   "name": "Bobcat MT85 Mini Track Loader",
+   "shortSpecs": [
+    "850 lb rated capacity",
+    "36 in wide (narrow tracks)",
+    "Stand-on, diesel"
+   ],
+   "cardImage": {
+    "url": "/img/rentals/bobcat-mt85.svg",
+    "alt": "Bobcat MT85 stand-on mini track loader",
+    "width": 800,
+    "height": 600,
+    "representative": true
+   },
+   "featured": true,
+   "sort": 4,
+   "status": "unavailable",
+   "nextAvailableDate": "2027-04-01",
+   "bookingMode": "reserve",
+   "pricingModel": "packages",
+   "longTermOffer": null,
+   "minimumRentalDays": 1,
+   "protectionRequired": true,
+   "priceOnRequest": false,
+   "unitLabel": null,
+   "reservationDepositPercent": 25,
+   "securityDeposit": 1500.0,
+   "priceNote": "Prices exclude HST. Delivery and pickup extra; free if you collect and return it with your own trailer.",
+   "seo": {
+    "title": "Bobcat MT85 Mini Track Loader Rental Ottawa | Ottawa Deck Pro",
+    "description": "Rent a Bobcat MT85 mini track loader in Ottawa from $290 a day. 850 lb capacity, fits through gates. Instant online pricing and booking.",
+    "ogImage": "/img/rentals/bobcat-mt85.svg",
+    "indexable": true
+   },
+   "description": "<p>Replace the wheelbarrow and shovel on tight jobs. The Bobcat MT85 is a stand-on mini track loader that fits through backyard gates, lifts up to 850 lb and turns on its tracks with little turf damage.</p><p>Use it for grading, moving soil and gravel, digging post holes and footings with the auger, and clearing backyard sites before a deck or fence goes in.</p>",
+   "specs": [
+    {
+     "label": "Rated operating capacity",
+     "value": "850 lb",
+     "verified": true
+    },
+    {
+     "label": "Tipping load",
+     "value": "2,458 lb",
+     "verified": true
+    },
+    {
+     "label": "Operating weight",
+     "value": "3,103 lb",
+     "verified": true
+    },
+    {
+     "label": "Engine",
+     "value": "24.8 hp diesel",
+     "verified": true
+    },
+    {
+     "label": "Height to hinge pin",
+     "value": "80.9 in",
+     "verified": true
+    },
+    {
+     "label": "Width",
+     "value": "36 in with narrow tracks (44 in wide tracks)",
+     "verified": false
+    }
+   ],
+   "applications": [
+    "Landscaping",
+    "Moving soil, gravel and mulch",
+    "Grading",
+    "Excavation preparation",
+    "Backyard construction",
+    "Deck and fence projects",
+    "Restricted-access sites"
+   ],
+   "faqs": [
+    {
+     "q": "Will it fit through my gate?",
+     "a": "With narrow tracks the MT85 is about 36 inches wide, so it fits through most standard backyard gates. Measure your gate and tell us when you book."
+    },
+    {
+     "q": "Do I need experience to run it?",
+     "a": "Tell us your experience when you book. We show you the controls and daily checks at delivery."
+    },
+    {
+     "q": "How many hours can I use it?",
+     "a": "A day or weekend includes 8 hours on the hour meter, a week 40 hours and 4 weeks 160 hours. Extra hours are billed after return."
+    },
+    {
+     "q": "Which attachments are available?",
+     "a": "An auger, pallet forks and an extra bucket can be added to your rental."
+    }
+   ],
+   "requirementsText": "<p>Operating experience or a walkthrough at delivery. If you tow it yourself: a suitable truck and trailer, insurance and office approval.</p>",
+   "gallery": [
+    {
+     "url": "/img/rentals/bobcat-mt85.svg",
+     "thumbUrl": "/img/rentals/bobcat-mt85.svg",
+     "alt": "Bobcat MT85 stand-on mini track loader",
+     "width": 1600,
+     "height": 1200,
+     "representative": true
+    }
+   ],
+   "videos": [],
+   "related": [
+    "mini-excavator-3-5-ton",
+    "dump-trailer-12ft"
+   ],
+   "packages": [
+    {
+     "code": "4h",
+     "label": "4 hours",
+     "hours": 4,
+     "amount": 290.0
+    },
+    {
+     "code": "1d",
+     "label": "1 day",
+     "hours": 24,
+     "amount": 290.0
+    },
+    {
+     "code": "weekend",
+     "label": "Weekend (Fri after 3 PM to Mon before 8 AM)",
+     "hours": null,
+     "amount": 290.0,
+     "window": {
+      "startDay": "FRI",
+      "startAfter": "15:00",
+      "endDay": "MON",
+      "endBefore": "08:00"
+     }
+    },
+    {
+     "code": "1w",
+     "label": "1 week",
+     "hours": 168,
+     "amount": 1045.0
+    },
+    {
+     "code": "4w",
+     "label": "4 weeks",
+     "hours": 672,
+     "amount": 2650.0
+    }
+   ],
+   "minimumCharge": null,
+   "unit": null,
+   "runHours": {
+    "includedPerDay": 8,
+    "includedPerWeekend": 8,
+    "includedPerWeek": 40,
+    "includedPer4Weeks": 160,
+    "overagePerHour": 36.25,
+    "note": "Extra hour-meter hours are billed after return, pro-rated at the day rate divided by 8."
+   },
+   "accessories": [
+    {
+     "code": "auger",
+     "name": "Auger attachment with bit",
+     "amount": 95.0,
+     "per": "day",
+     "selectable": true,
+     "draft": true
+    },
+    {
+     "code": "forks",
+     "name": "Pallet forks",
+     "amount": 40.0,
+     "per": "day",
+     "selectable": true,
+     "draft": true
+    },
+    {
+     "code": "bucket_extra",
+     "name": "Extra bucket",
+     "amount": 25.0,
+     "per": "day",
+     "selectable": true,
+     "draft": true
+    }
+   ],
+   "services": [
+    {
+     "code": "cleaning",
+     "name": "Cleaning (skip the wash)",
+     "model": "flat",
+     "amount": 95.0,
+     "optional": true,
+     "defaultSelected": false,
+     "draft": true
+    }
+   ],
+   "damageWaiver": {
+    "required": true,
+    "ownInsuranceAllowed": true,
+    "levels": [
+     {
+      "code": "standard",
+      "name": "Standard waiver",
+      "pricing": "percent_of_rental",
+      "percent": 12,
+      "customerShare": 1000.0,
+      "default": true
+     },
+     {
+      "code": "premium",
+      "name": "Premium protection",
+      "pricing": "percent_of_rental",
+      "percent": 18,
+      "customerShare": 250.0,
+      "default": false
+     }
+    ],
+    "coverageText": "<p>Covers accidental damage during normal, careful use, cosmetic damage, and theft when the equipment was locked or secured and a police report is filed within 24 hours. You pay the first part of a covered loss (your share, shown above) and we cover the rest.</p>",
+    "exclusionsText": "<p>Not covered: misuse or overloading, wrong fuel, missed daily checks, damage while towing or in transit, equipment left unsecured or away from the rental address, floods and storms, and wear items such as tires, teeth and blades.</p>",
+    "coiRequirementsText": "<p>To decline the waiver, upload a certificate of insurance showing general liability of at least $2,000,000 per occurrence, physical damage cover for the full replacement value of rented equipment, and Ottawa Deck Pro named as loss payee and additional insured. Our office checks it before your booking is final.</p>",
+    "draft": true
+   },
+   "fuelPolicy": {
+    "applies": true,
+    "text": "Goes out full. Refuelled on return and billed per litre at market rate after return.",
+    "draft": true
+   },
+   "cancellationPolicy": {
+    "category": "earthmoving",
+    "text": "<p>Cancel 24 hours or more before your rental starts for a full refund of your deposit. Inside 24 hours we keep $100 of the deposit. If the truck is already loaded for delivery, the delivery fee is also charged.</p>",
+    "draft": true
+   },
+   "transport": {
+    "delivery": {
+     "model": "flat",
+     "amount": 175.0
+    },
+    "pickup": {
+     "model": "flat",
+     "amount": 175.0
+    },
+    "customerPickupAllowed": true,
+    "customerReturnAllowed": true,
+    "customerTransportNote": "Customer towing needs a suitable truck and trailer, insurance and office approval.",
+    "radiusKm": 25,
+    "perKmBeyond": 3.0
+   },
+   "requirements": [
+    {
+     "code": "tow_vehicle",
+     "label": "Truck and trailer details",
+     "required": true,
+     "appliesTo": "customer_pickup"
+    },
+    {
+     "code": "experience",
+     "label": "Your experience with mini track loaders",
+     "required": false,
+     "appliesTo": "all"
+    }
+   ],
+   "turnaroundHours": 24,
+   "_dev": {
+    "units": 1,
+    "blockedThrough": "2027-03-31"
+   },
+   "displayPrices": [
+    {
+     "code": "4h",
+     "label": "4 hours",
+     "amount": 290.0
+    },
+    {
+     "code": "1d",
+     "label": "1 day",
+     "amount": 290.0
+    },
+    {
+     "code": "1w",
+     "label": "1 week",
+     "amount": 1045.0
+    },
+    {
+     "code": "4w",
+     "label": "4 weeks",
+     "amount": 2650.0
+    }
+   ],
+   "published": true,
+   "updatedAt": "2026-12-10T09:00:00-05:00"
+  },
+  {
+   "slug": "mini-excavator-3-5-ton",
+   "category": "earthmoving",
+   "name": "Mini Excavator, 3.5 Ton, 61\"",
+   "shortSpecs": [
+    "3.5 ton class",
+    "61 in wide",
+    "Rubber tracks"
+   ],
+   "cardImage": {
+    "url": "/img/rentals/mini-excavator-3-5-ton.svg",
+    "alt": "Compact 3.5 ton mini excavator",
+    "width": 800,
+    "height": 600,
+    "representative": true
+   },
+   "featured": false,
+   "sort": 5,
+   "status": "coming_soon",
+   "nextAvailableDate": null,
+   "bookingMode": "request",
+   "pricingModel": "packages",
+   "longTermOffer": null,
+   "minimumRentalDays": 1,
+   "protectionRequired": true,
+   "priceOnRequest": false,
+   "unitLabel": null,
+   "reservationDepositPercent": 25,
+   "securityDeposit": 2000.0,
+   "priceNote": "Prices exclude HST. Delivery and pickup extra. Coming soon: request a quote or join the waitlist.",
+   "seo": {
+    "title": "Mini Excavator Rental Ottawa | 3.5 Ton | Ottawa Deck Pro",
+    "description": "3.5 ton mini excavator rental in Ottawa, coming soon. From $390 a day. Join the waitlist or request a quote for your project dates.",
+    "ogImage": "/img/rentals/mini-excavator-3-5-ton.svg",
+    "indexable": true
+   },
+   "description": "<p>A 3.5 ton mini excavator digs footings, trenches and foundations where a full-size machine won't fit. At 61 inches wide, this class of machine reaches backyards, side yards and tight lots.</p><p>We're adding one to our fleet. Join the waitlist or request a quote and we'll contact you as soon as it's available.</p>",
+   "specs": [
+    {
+     "label": "Class",
+     "value": "3.5 ton",
+     "verified": true
+    },
+    {
+     "label": "Width",
+     "value": "61 in",
+     "verified": true
+    },
+    {
+     "label": "Operating weight",
+     "value": "About 7,000 to 7,500 lb (typical for the class)",
+     "verified": false
+    },
+    {
+     "label": "Dig depth",
+     "value": "About 10 ft (typical for the class)",
+     "verified": false
+    }
+   ],
+   "applications": [
+    "Footings and foundations",
+    "Trenching",
+    "Drainage",
+    "Pool and landscape excavation",
+    "Stump and rock removal"
+   ],
+   "faqs": [
+    {
+     "q": "When will it be available?",
+     "a": "It's coming soon. Join the waitlist and we'll email you as soon as you can book it."
+    },
+    {
+     "q": "Which machine will it be?",
+     "a": "A 3.5 ton, 61 inch class mini excavator. We'll confirm the make, model and exact specifications before bookings open."
+    },
+    {
+     "q": "Can I get a price now?",
+     "a": "Yes. The prices shown are what we plan to charge. Request a quote for your dates and we'll confirm."
+    }
+   ],
+   "requirementsText": "<p>Operating experience required. Office approval for customer towing.</p>",
+   "gallery": [
+    {
+     "url": "/img/rentals/mini-excavator-3-5-ton.svg",
+     "thumbUrl": "/img/rentals/mini-excavator-3-5-ton.svg",
+     "alt": "Compact 3.5 ton mini excavator",
+     "width": 1600,
+     "height": 1200,
+     "representative": true
+    }
+   ],
+   "videos": [],
+   "related": [
+    "bobcat-mt85",
+    "dump-trailer-12ft"
+   ],
+   "packages": [
+    {
+     "code": "4h",
+     "label": "4 hours",
+     "hours": 4,
+     "amount": 390.0
+    },
+    {
+     "code": "1d",
+     "label": "1 day",
+     "hours": 24,
+     "amount": 390.0
+    },
+    {
+     "code": "weekend",
+     "label": "Weekend (Fri after 3 PM to Mon before 8 AM)",
+     "hours": null,
+     "amount": 390.0,
+     "window": {
+      "startDay": "FRI",
+      "startAfter": "15:00",
+      "endDay": "MON",
+      "endBefore": "08:00"
+     }
+    },
+    {
+     "code": "1w",
+     "label": "1 week",
+     "hours": 168,
+     "amount": 1450.0
+    },
+    {
+     "code": "4w",
+     "label": "4 weeks",
+     "hours": 672,
+     "amount": 3960.0
+    }
+   ],
+   "minimumCharge": null,
+   "unit": null,
+   "runHours": {
+    "includedPerDay": 8,
+    "includedPerWeekend": 8,
+    "includedPerWeek": 40,
+    "includedPer4Weeks": 160,
+    "overagePerHour": 48.75,
+    "note": "Extra hour-meter hours are billed after return, pro-rated at the day rate divided by 8."
+   },
+   "accessories": [
+    {
+     "code": "bucket_extra",
+     "name": "Extra bucket",
+     "amount": 25.0,
+     "per": "day",
+     "selectable": true,
+     "draft": true
+    },
+    {
+     "code": "auger",
+     "name": "Auger",
+     "amount": 95.0,
+     "per": "day",
+     "selectable": true,
+     "draft": true
+    },
+    {
+     "code": "ripper",
+     "name": "Frost ripper",
+     "amount": 75.0,
+     "per": "day",
+     "selectable": true,
+     "draft": true
+    },
+    {
+     "code": "breaker",
+     "name": "Hydraulic breaker",
+     "amount": 150.0,
+     "per": "day",
+     "selectable": true,
+     "draft": true
+    }
+   ],
+   "services": [
+    {
+     "code": "cleaning",
+     "name": "Cleaning (skip the wash)",
+     "model": "flat",
+     "amount": 95.0,
+     "optional": true,
+     "defaultSelected": false,
+     "draft": true
+    }
+   ],
+   "damageWaiver": {
+    "required": true,
+    "ownInsuranceAllowed": true,
+    "levels": [
+     {
+      "code": "standard",
+      "name": "Standard waiver",
+      "pricing": "percent_of_rental",
+      "percent": 12,
+      "customerShare": 1000.0,
+      "default": true
+     },
+     {
+      "code": "premium",
+      "name": "Premium protection",
+      "pricing": "percent_of_rental",
+      "percent": 18,
+      "customerShare": 250.0,
+      "default": false
+     }
+    ],
+    "coverageText": "<p>Covers accidental damage during normal, careful use, cosmetic damage, and theft when the equipment was locked or secured and a police report is filed within 24 hours. You pay the first part of a covered loss (your share, shown above) and we cover the rest.</p>",
+    "exclusionsText": "<p>Not covered: misuse or overloading, wrong fuel, missed daily checks, damage while towing or in transit, equipment left unsecured or away from the rental address, floods and storms, and wear items such as tires, teeth and blades.</p>",
+    "coiRequirementsText": "<p>To decline the waiver, upload a certificate of insurance showing general liability of at least $2,000,000 per occurrence, physical damage cover for the full replacement value of rented equipment, and Ottawa Deck Pro named as loss payee and additional insured. Our office checks it before your booking is final.</p>",
+    "draft": true
+   },
+   "fuelPolicy": {
+    "applies": true,
+    "text": "Goes out full. Refuelled on return and billed per litre at market rate after return.",
+    "draft": true
+   },
+   "cancellationPolicy": {
+    "category": "earthmoving",
+    "text": "<p>Cancel 24 hours or more before your rental starts for a full refund of your deposit. Inside 24 hours we keep $100 of the deposit. If the truck is already loaded for delivery, the delivery fee is also charged.</p>",
+    "draft": true
+   },
+   "transport": {
+    "delivery": {
+     "model": "flat",
+     "amount": 200.0
+    },
+    "pickup": {
+     "model": "flat",
+     "amount": 200.0
+    },
+    "customerPickupAllowed": true,
+    "customerReturnAllowed": true,
+    "customerTransportNote": "Customer towing needs a suitable truck and trailer, insurance and office approval.",
+    "radiusKm": 25,
+    "perKmBeyond": 3.0
+   },
+   "requirements": [
+    {
+     "code": "tow_vehicle",
+     "label": "Truck and trailer details",
+     "required": true,
+     "appliesTo": "customer_pickup"
+    }
+   ],
+   "turnaroundHours": 24,
+   "_dev": {
+    "units": 0,
+    "comingSoon": true
+   },
+   "displayPrices": [
+    {
+     "code": "4h",
+     "label": "4 hours",
+     "amount": 390.0
+    },
+    {
+     "code": "1d",
+     "label": "1 day",
+     "amount": 390.0
+    },
+    {
+     "code": "1w",
+     "label": "1 week",
+     "amount": 1450.0
+    },
+    {
+     "code": "4w",
+     "label": "4 weeks",
+     "amount": 3960.0
+    }
+   ],
+   "published": true,
+   "updatedAt": "2026-12-10T09:00:00-05:00"
+  },
+  {
+   "slug": "mobile-sauna",
+   "category": "wellness",
+   "name": "Portable Mobile Sauna",
+   "shortSpecs": [
+    "Delivered on its own trailer",
+    "Set up at your home",
+    "Weekday, weekend and weekly packages"
+   ],
+   "cardImage": {
+    "url": "/img/rentals/mobile-sauna.svg",
+    "alt": "Modern outdoor sauna mounted on a utility trailer",
+    "width": 800,
+    "height": 600,
+    "representative": true
+   },
+   "featured": true,
+   "sort": 6,
+   "status": "unavailable",
+   "nextAvailableDate": "2027-03-25",
+   "bookingMode": "reserve",
+   "pricingModel": "packages",
+   "longTermOffer": null,
+   "minimumRentalDays": 1,
+   "protectionRequired": true,
+   "priceOnRequest": false,
+   "unitLabel": null,
+   "reservationDepositPercent": 25,
+   "securityDeposit": 500.0,
+   "displayPrices": [
+    {
+     "code": "weekday",
+     "label": "Single weekday",
+     "amount": 249.0
+    },
+    {
+     "code": "2n",
+     "label": "Two nights",
+     "amount": 399.0
+    },
+    {
+     "code": "weekend",
+     "label": "Weekend",
+     "amount": 499.0
+    },
+    {
+     "code": "7d",
+     "label": "Seven days",
+     "amount": 749.0
+    },
+    {
+     "code": "4w",
+     "label": "Four weeks",
+     "amount": 2199.0
+    }
+   ],
+   "priceNote": "Prices exclude HST. Delivery and pickup extra.",
+   "seo": {
+    "title": "Mobile Sauna Rental Ottawa | Delivered to Your Home | Ottawa Deck Pro",
+    "description": "Rent a portable sauna delivered to your Ottawa home. Weekday from $249, weekends $499, weekly and monthly packages. Book online.",
+    "ogImage": "/img/rentals/mobile-sauna.svg",
+    "indexable": true
+   },
+   "description": "<p>Bring a private sauna to your own backyard for a night, a weekend or a month. We deliver the sauna on its trailer, set it up and show you how to use it, then collect it at the end of your rental.</p><p>A simple way to try sauna life at home, host a wellness weekend or warm up a winter party.</p>",
+   "specs": [
+    {
+     "label": "Delivery",
+     "value": "Mounted on a utility trailer",
+     "verified": true
+    },
+    {
+     "label": "Heater",
+     "value": "Wood-fired (firewood bundles available)",
+     "verified": false
+    },
+    {
+     "label": "Seating",
+     "value": "Confirmed before bookings open",
+     "verified": false
+    }
+   ],
+   "applications": [
+    "Backyard wellness weekends",
+    "Trying a sauna before buying",
+    "Winter gatherings and events",
+    "Recovery after sport"
+   ],
+   "faqs": [
+    {
+     "q": "How much space do I need?",
+     "a": "A level spot your driveway or yard can reach with a truck and trailer. We'll check access when you book."
+    },
+    {
+     "q": "Do you set it up?",
+     "a": "Yes. We deliver, level and set up the sauna, show you how to use it safely and collect it at the end."
+    },
+    {
+     "q": "Can I add a cold plunge?",
+     "a": "A cold plunge add-on is coming soon."
+    }
+   ],
+   "requirementsText": "<p>A level, accessible spot for the trailer and a responsible adult present at delivery. Follow the safety instructions we give you.</p>",
+   "gallery": [
+    {
+     "url": "/img/rentals/mobile-sauna.svg",
+     "thumbUrl": "/img/rentals/mobile-sauna.svg",
+     "alt": "Modern outdoor sauna mounted on a utility trailer",
+     "width": 1600,
+     "height": 1200,
+     "representative": true
+    }
+   ],
+   "videos": [],
+   "related": [
+    "temporary-fencing",
+    "enclosed-trailer-12ft"
+   ],
+   "packages": [
+    {
+     "code": "weekday",
+     "label": "Single weekday",
+     "hours": 24,
+     "amount": 249.0
+    },
+    {
+     "code": "2n",
+     "label": "Two nights",
+     "hours": 48,
+     "amount": 399.0
+    },
+    {
+     "code": "weekend",
+     "label": "Weekend (Fri after 3 PM to Mon before 8 AM)",
+     "hours": null,
+     "amount": 499.0,
+     "window": {
+      "startDay": "FRI",
+      "startAfter": "15:00",
+      "endDay": "MON",
+      "endBefore": "08:00"
+     }
+    },
+    {
+     "code": "7d",
+     "label": "Seven days",
+     "hours": 168,
+     "amount": 749.0
+    },
+    {
+     "code": "4w",
+     "label": "Four weeks",
+     "hours": 672,
+     "amount": 2199.0
+    }
+   ],
+   "minimumCharge": null,
+   "unit": null,
+   "runHours": null,
+   "accessories": [
+    {
+     "code": "firewood",
+     "name": "Firewood bundle",
+     "amount": 15.0,
+     "per": "each",
+     "selectable": true,
+     "draft": true
+    },
+    {
+     "code": "cold_plunge",
+     "name": "Cold plunge",
+     "amount": 0.0,
+     "per": "rental",
+     "selectable": false,
+     "note": "Coming soon"
+    }
+   ],
+   "services": [],
+   "damageWaiver": {
+    "required": true,
+    "ownInsuranceAllowed": true,
+    "levels": [
+     {
+      "code": "standard",
+      "name": "Standard waiver",
+      "pricing": "percent_of_rental",
+      "percent": 12,
+      "customerShare": 500.0,
+      "default": true
+     },
+     {
+      "code": "premium",
+      "name": "Premium protection",
+      "pricing": "percent_of_rental",
+      "percent": 18,
+      "customerShare": 250.0,
+      "default": false
+     }
+    ],
+    "coverageText": "<p>Covers accidental damage during normal, careful use, cosmetic damage, and theft when the equipment was locked or secured and a police report is filed within 24 hours. You pay the first part of a covered loss (your share, shown above) and we cover the rest.</p>",
+    "exclusionsText": "<p>Not covered: misuse or overloading, wrong fuel, missed daily checks, damage while towing or in transit, equipment left unsecured or away from the rental address, floods and storms, and wear items such as tires, teeth and blades.</p>",
+    "coiRequirementsText": "<p>To decline the waiver, upload a certificate of insurance showing general liability of at least $2,000,000 per occurrence, physical damage cover for the full replacement value of rented equipment, and Ottawa Deck Pro named as loss payee and additional insured. Our office checks it before your booking is final.</p>",
+    "draft": true
+   },
+   "fuelPolicy": {
+    "applies": false
+   },
+   "cancellationPolicy": {
+    "category": "wellness",
+    "text": "<p>Cancel 24 hours or more before your rental starts for a full refund of your deposit. Inside 24 hours we keep $50 of the deposit. If the truck is already loaded for delivery, the delivery fee is also charged.</p>",
+    "draft": true
+   },
+   "transport": {
+    "delivery": {
+     "model": "flat",
+     "amount": 100.0
+    },
+    "pickup": {
+     "model": "flat",
+     "amount": 100.0
+    },
+    "customerPickupAllowed": true,
+    "customerReturnAllowed": true,
+    "customerTransportNote": "Customer towing needs a suitable truck, insurance and office approval.",
+    "radiusKm": 25,
+    "perKmBeyond": 3.0
+   },
+   "requirements": [
+    {
+     "code": "tow_vehicle",
+     "label": "Towing vehicle and hitch details",
+     "required": true,
+     "appliesTo": "customer_pickup"
+    }
+   ],
+   "turnaroundHours": 24,
+   "_dev": {
+    "units": 1,
+    "blockedThrough": "2027-03-24"
+   },
+   "published": true,
+   "updatedAt": "2026-12-10T09:00:00-05:00"
+  }
+ ]
+}

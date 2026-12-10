@@ -66,7 +66,7 @@ for p in sorted(M):
     new_links = set(a['href'].split('#')[0] or '/' for a in soup.find_all('a', href=True) if a['href'].startswith('/'))
     lost_links = sorted(l for l in orig_links if l.split('#')[0] not in new_links and REDIRECTS.get(l.split('#')[0].rstrip('/') or '/') not in new_links)
     for l in new_links:
-        if l.split('?')[0] not in pages and not l.startswith(('/img/', '/assets/')): broken.add((p, l))
+        if l.split('?')[0] not in pages and not l.startswith(('/img/', '/assets/', '/rentals')): broken.add((p, l))  # /rentals*: rendered by the Node server from CRM data
     imgs_orig = {b['s'] for b in B[p] if b['t'] == 'img' and '11062b_' not in b['s']}
     imgs_kept = sum(1 for s in imgs_orig if s in IM)
     r.update(status='200', title_match=title == want_title(p), desc_match=(desc or '') == want_desc(p), canonical_match=canon == M[p]['canonical'],

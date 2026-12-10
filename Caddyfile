@@ -53,6 +53,12 @@
 	@html path_regexp html ^(.+)/index\.html$
 	redir @html {re.html.1} 301
 
+	# rentals storefront: server-rendered from the ODP CRM on each visit (server/rentals.mjs), not static files
+	@rentals path /rentals /rentals/*
+	handle @rentals {
+		reverse_proxy 127.0.0.1:3001
+	}
+
 	header /img/* Cache-Control "public, max-age=31536000, immutable"
 	header /media/* Cache-Control "public, max-age=31536000, immutable"
 	header /assets/* Cache-Control "public, max-age=31536000, immutable"

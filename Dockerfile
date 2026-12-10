@@ -12,10 +12,12 @@ RUN apk add --no-cache caddy
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /app/redirects.caddy /etc/caddy/redirects.caddy
 COPY --from=build /app/dist /srv
+# rentals page shell (header, footer, styles): the Node server fills it with CRM data on each visit
+COPY --from=build /app/rentals-shell.html /app/rentals-shell.html
 # server runtime dependency (pdfkit, for the Property Insights PDF): installed from server/package-lock.json, no dev packages
 COPY server/package.json server/package-lock.json /app/
 RUN cd /app && npm ci --omit=dev --no-audit --no-fund
-COPY server/api.mjs server/jobber.mjs server/property.mjs server/pdf.mjs server/map.mjs content/collections/consultation.json content/collections/pricing.json content/collections/ownership.json content/collections/pi-guidance.json /app/
+COPY server/api.mjs server/jobber.mjs server/property.mjs server/pdf.mjs server/map.mjs server/rentals.mjs server/rentals-crm.mjs server/rentals-pages.mjs server/rentals-mock.mjs server/rentals-seed.json content/collections/consultation.json content/collections/pricing.json content/collections/ownership.json content/collections/pi-guidance.json /app/
 COPY server/fonts /app/fonts
 COPY server/report-assets /app/report-assets
 # Property Insights permit database: server side only (never under /srv, so Caddy cannot serve it)

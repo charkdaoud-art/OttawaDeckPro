@@ -1,0 +1,419 @@
+{
+  "_note": "Content import for the ODP CRM (handoff doc v1.1), written by the website chat on Dec 10, 2026. Fields follow GET /rentals/products/{slug}. Prices, packages, transport, deposits, waiver, policies and availability are NOT in this file: they are CRM settings. Specs with verified:false must be checked against the real equipment. seo.ogImage is left for the CRM to set once photos are uploaded.",
+  "products": [
+    {
+      "slug": "temporary-fencing",
+      "category": "fencing",
+      "name": "Temporary Construction Fencing",
+      "shortSpecs": [
+        "10 ft galvanized steel panels",
+        "Bases and clamps included",
+        "Delivery and installation available"
+      ],
+      "description": "<p>Secure a construction site, renovation or event with galvanized steel temporary fence panels. Each panel is 10 feet wide and comes with its bases and clamps, so the fence goes up quickly and stays put.</p><p>Tell us how many feet you need and the calculator rounds up to whole panels. We can deliver, install, dismantle and collect, or you can pick the panels up and return them yourself.</p>",
+      "specs": [
+        {
+          "label": "Panel width",
+          "value": "10 ft",
+          "verified": true
+        },
+        {
+          "label": "Panel height",
+          "value": "6 ft",
+          "verified": false
+        },
+        {
+          "label": "Material",
+          "value": "Galvanized steel",
+          "verified": true
+        },
+        {
+          "label": "Included",
+          "value": "Bases and connecting clamps",
+          "verified": true
+        }
+      ],
+      "applications": [
+        "Construction sites",
+        "Demolition projects",
+        "Residential renovations",
+        "Pool construction",
+        "Commercial properties",
+        "Events"
+      ],
+      "faqs": [
+        {
+          "q": "How many panels do I need?",
+          "a": "Divide the length of fence you need by 10 feet and round up. The calculator does this for you: 235 feet needs 24 panels, which gives you 240 feet of fence."
+        },
+        {
+          "q": "Can you install the fence for us?",
+          "a": "Yes. Installation and dismantling are optional services you can add to your quote. You can also install the panels yourself."
+        },
+        {
+          "q": "Can I pick up the panels myself?",
+          "a": "Yes. Customer pickup and return are free. You need a vehicle that can safely carry the panels and bases."
+        },
+        {
+          "q": "Do you rent fencing for several months?",
+          "a": "Yes. For 3 months or more you can choose a long-term contract with a lower monthly rate per panel."
+        },
+        {
+          "q": "Does temporary fencing meet pool enclosure rules?",
+          "a": "Temporary construction fencing is not a permanent pool enclosure. Check the City of Ottawa's requirements for your project before relying on it."
+        }
+      ],
+      "requirementsText": "<p>Tell us about anything that affects installation, such as hard surfaces, slopes or underground services. Panels must stay at the rental address.</p>",
+      "related": [
+        "dump-trailer-12ft",
+        "bobcat-mt85"
+      ],
+      "seo": {
+        "title": "Temporary Fence Rental Ottawa | Construction Fencing | Ottawa Deck Pro",
+        "description": "Rent 10 ft galvanized temporary fence panels in Ottawa from $25 per panel. Instant online pricing, delivery, installation and pickup available.",
+        "ogImage": null,
+        "indexable": true
+      }
+    },
+    {
+      "slug": "dump-trailer-12ft",
+      "category": "trailers",
+      "name": "12' x 6' Hydraulic Dump Trailer",
+      "shortSpecs": [
+        "12 x 6 ft box",
+        "7,000 lb capacity",
+        "Hydraulic dump",
+        "Tandem axle"
+      ],
+      "description": "<p>Haul renovation debris, soil, gravel or mulch and tip it out at the push of a button. This 12' x 6' hydraulic dump trailer carries up to 7,000 lb on a tandem axle, so it handles heavy loads without a dump truck.</p><p>Pick it up yourself or have us drop it on your driveway and collect it when you're done.</p>",
+      "specs": [
+        {
+          "label": "Box size",
+          "value": "12 ft x 6 ft",
+          "verified": true
+        },
+        {
+          "label": "Capacity",
+          "value": "7,000 lb (advertised)",
+          "verified": false
+        },
+        {
+          "label": "Dumping",
+          "value": "Hydraulic",
+          "verified": true
+        },
+        {
+          "label": "Axles",
+          "value": "Tandem",
+          "verified": true
+        }
+      ],
+      "applications": [
+        "Construction debris",
+        "Landscaping materials",
+        "Renovation cleanouts",
+        "Soil, gravel and mulch",
+        "General hauling"
+      ],
+      "faqs": [
+        {
+          "q": "What do I need to tow it?",
+          "a": "A truck rated to tow the loaded trailer, with a working brake controller and the right hitch. Tell us your vehicle when you book and we'll confirm it's suitable."
+        },
+        {
+          "q": "Can you deliver it?",
+          "a": "Yes. We deliver and collect across Ottawa. Delivery covers 25 km from our yard; farther addresses are priced by distance in your quote."
+        },
+        {
+          "q": "What can't I put in it?",
+          "a": "Hazardous waste, liquids and anything that could damage the box or exceed the trailer's capacity."
+        },
+        {
+          "q": "Do I need the damage waiver?",
+          "a": "Every trailer rental needs either our damage waiver or your own insurance certificate, which our office approves before the booking is final."
+        }
+      ],
+      "requirementsText": "<p>If you tow it yourself: a suitable truck, brake controller, hitch details and proof of insurance. Do not exceed the trailer's capacity.</p>",
+      "related": [
+        "enclosed-trailer-12ft",
+        "bobcat-mt85"
+      ],
+      "seo": {
+        "title": "Dump Trailer Rental Ottawa | 12 x 6 Hydraulic | Ottawa Deck Pro",
+        "description": "Rent a 12' x 6' hydraulic dump trailer in Ottawa from $180 a day. 7,000 lb capacity, tandem axle. Instant online pricing and booking.",
+        "ogImage": null,
+        "indexable": true
+      }
+    },
+    {
+      "slug": "enclosed-trailer-12ft",
+      "category": "trailers",
+      "name": "6' x 12' Enclosed Trailer",
+      "shortSpecs": [
+        "12 x 6 ft enclosed",
+        "2,000 lb capacity",
+        "2 in ball hitch"
+      ],
+      "description": "<p>Move furniture, tools or building materials out of the weather. This enclosed trailer is 12 feet long and 6 feet wide, carries up to 2,000 lb and weighs about 1,500 lb empty, so most trucks and many SUVs can tow it.</p><p>It hooks up to a standard 2-inch ball. Use it for a move, a job site or short-term storage.</p>",
+      "specs": [
+        {
+          "label": "Size",
+          "value": "12 ft long x 6 ft wide",
+          "verified": true
+        },
+        {
+          "label": "Capacity",
+          "value": "2,000 lb",
+          "verified": true
+        },
+        {
+          "label": "Empty weight",
+          "value": "About 1,500 lb",
+          "verified": true
+        },
+        {
+          "label": "Hitch",
+          "value": "2 in ball",
+          "verified": true
+        }
+      ],
+      "applications": [
+        "Moving and transport",
+        "Temporary storage",
+        "Tool and equipment storage",
+        "Contractor use",
+        "Residential and commercial projects"
+      ],
+      "faqs": [
+        {
+          "q": "What vehicle can tow it?",
+          "a": "Most pickups and many SUVs with a 2-inch ball and a towing rating above the loaded trailer's weight. Tell us your vehicle when you book."
+        },
+        {
+          "q": "Can I keep it on a job site?",
+          "a": "Yes, as long as it stays at the rental address and is locked when unattended."
+        },
+        {
+          "q": "Can you deliver it?",
+          "a": "Yes. We deliver and collect across Ottawa, or you can pick it up and return it yourself for free."
+        }
+      ],
+      "requirementsText": "<p>If you tow it yourself: a suitable vehicle with a 2-inch ball, wiring for trailer lights and proof of insurance.</p>",
+      "related": [
+        "dump-trailer-12ft",
+        "temporary-fencing"
+      ],
+      "seo": {
+        "title": "Enclosed Trailer Rental Ottawa | 6 x 12 Cargo Trailer | Ottawa Deck Pro",
+        "description": "Rent a 6' x 12' enclosed cargo trailer in Ottawa from $75 a day. 2,000 lb capacity, 2 in ball hitch. Instant online pricing and booking.",
+        "ogImage": null,
+        "indexable": true
+      }
+    },
+    {
+      "slug": "bobcat-mt85",
+      "category": "earthmoving",
+      "name": "Bobcat MT85 Mini Track Loader",
+      "shortSpecs": [
+        "850 lb rated capacity",
+        "36 in wide (narrow tracks)",
+        "Stand-on, diesel"
+      ],
+      "description": "<p>Replace the wheelbarrow and shovel on tight jobs. The Bobcat MT85 is a stand-on mini track loader that fits through backyard gates, lifts up to 850 lb and turns on its tracks with little turf damage.</p><p>Use it for grading, moving soil and gravel, digging post holes and footings with the auger, and clearing backyard sites before a deck or fence goes in.</p>",
+      "specs": [
+        {
+          "label": "Rated operating capacity",
+          "value": "850 lb",
+          "verified": true
+        },
+        {
+          "label": "Tipping load",
+          "value": "2,458 lb",
+          "verified": true
+        },
+        {
+          "label": "Operating weight",
+          "value": "3,103 lb",
+          "verified": true
+        },
+        {
+          "label": "Engine",
+          "value": "24.8 hp diesel",
+          "verified": true
+        },
+        {
+          "label": "Height to hinge pin",
+          "value": "80.9 in",
+          "verified": true
+        },
+        {
+          "label": "Width",
+          "value": "36 in with narrow tracks (44 in wide tracks)",
+          "verified": false
+        }
+      ],
+      "applications": [
+        "Landscaping",
+        "Moving soil, gravel and mulch",
+        "Grading",
+        "Excavation preparation",
+        "Backyard construction",
+        "Deck and fence projects",
+        "Restricted-access sites"
+      ],
+      "faqs": [
+        {
+          "q": "Will it fit through my gate?",
+          "a": "With narrow tracks the MT85 is about 36 inches wide, so it fits through most standard backyard gates. Measure your gate and tell us when you book."
+        },
+        {
+          "q": "Do I need experience to run it?",
+          "a": "Tell us your experience when you book. We show you the controls and daily checks at delivery."
+        },
+        {
+          "q": "How many hours can I use it?",
+          "a": "A day or weekend includes 8 hours on the hour meter, a week 40 hours and 4 weeks 160 hours. Extra hours are billed after return."
+        },
+        {
+          "q": "Which attachments are available?",
+          "a": "An auger, pallet forks and an extra bucket can be added to your rental."
+        }
+      ],
+      "requirementsText": "<p>Operating experience or a walkthrough at delivery. If you tow it yourself: a suitable truck and trailer, insurance and office approval.</p>",
+      "related": [
+        "mini-excavator-3-5-ton",
+        "dump-trailer-12ft"
+      ],
+      "seo": {
+        "title": "Bobcat MT85 Mini Track Loader Rental Ottawa | Ottawa Deck Pro",
+        "description": "Rent a Bobcat MT85 mini track loader in Ottawa from $290 a day. 850 lb capacity, fits through gates. Instant online pricing and booking.",
+        "ogImage": null,
+        "indexable": true
+      }
+    },
+    {
+      "slug": "mini-excavator-3-5-ton",
+      "category": "earthmoving",
+      "name": "Mini Excavator, 3.5 Ton, 61\"",
+      "shortSpecs": [
+        "3.5 ton class",
+        "61 in wide",
+        "Rubber tracks"
+      ],
+      "description": "<p>A 3.5 ton mini excavator digs footings, trenches and foundations where a full-size machine won't fit. At 61 inches wide, this class of machine reaches backyards, side yards and tight lots.</p><p>We're adding one to our fleet. Join the waitlist or request a quote and we'll contact you as soon as it's available.</p>",
+      "specs": [
+        {
+          "label": "Class",
+          "value": "3.5 ton",
+          "verified": true
+        },
+        {
+          "label": "Width",
+          "value": "61 in",
+          "verified": true
+        },
+        {
+          "label": "Operating weight",
+          "value": "About 7,000 to 7,500 lb (typical for the class)",
+          "verified": false
+        },
+        {
+          "label": "Dig depth",
+          "value": "About 10 ft (typical for the class)",
+          "verified": false
+        }
+      ],
+      "applications": [
+        "Footings and foundations",
+        "Trenching",
+        "Drainage",
+        "Pool and landscape excavation",
+        "Stump and rock removal"
+      ],
+      "faqs": [
+        {
+          "q": "When will it be available?",
+          "a": "It's coming soon. Join the waitlist and we'll email you as soon as you can book it."
+        },
+        {
+          "q": "Which machine will it be?",
+          "a": "A 3.5 ton, 61 inch class mini excavator. We'll confirm the make, model and exact specifications before bookings open."
+        },
+        {
+          "q": "Can I get a price now?",
+          "a": "Yes. The prices shown are what we plan to charge. Request a quote for your dates and we'll confirm."
+        }
+      ],
+      "requirementsText": "<p>Operating experience required. Office approval for customer towing.</p>",
+      "related": [
+        "bobcat-mt85",
+        "dump-trailer-12ft"
+      ],
+      "seo": {
+        "title": "Mini Excavator Rental Ottawa | 3.5 Ton | Ottawa Deck Pro",
+        "description": "3.5 ton mini excavator rental in Ottawa, coming soon. From $390 a day. Join the waitlist or request a quote for your project dates.",
+        "ogImage": null,
+        "indexable": true
+      }
+    },
+    {
+      "slug": "mobile-sauna",
+      "category": "wellness",
+      "name": "Portable Mobile Sauna",
+      "shortSpecs": [
+        "Delivered on its own trailer",
+        "Set up at your home",
+        "Weekday, weekend and weekly packages"
+      ],
+      "description": "<p>Bring a private sauna to your own backyard for a night, a weekend or a month. We deliver the sauna on its trailer, set it up and show you how to use it, then collect it at the end of your rental.</p><p>A simple way to try sauna life at home, host a wellness weekend or warm up a winter party.</p>",
+      "specs": [
+        {
+          "label": "Delivery",
+          "value": "Mounted on a utility trailer",
+          "verified": true
+        },
+        {
+          "label": "Heater",
+          "value": "Wood-fired (firewood bundles available)",
+          "verified": false
+        },
+        {
+          "label": "Seating",
+          "value": "Confirmed before bookings open",
+          "verified": false
+        }
+      ],
+      "applications": [
+        "Backyard wellness weekends",
+        "Trying a sauna before buying",
+        "Winter gatherings and events",
+        "Recovery after sport"
+      ],
+      "faqs": [
+        {
+          "q": "How much space do I need?",
+          "a": "A level spot your driveway or yard can reach with a truck and trailer. We'll check access when you book."
+        },
+        {
+          "q": "Do you set it up?",
+          "a": "Yes. We deliver, level and set up the sauna, show you how to use it safely and collect it at the end."
+        },
+        {
+          "q": "Can I add a cold plunge?",
+          "a": "A cold plunge add-on is coming soon."
+        }
+      ],
+      "requirementsText": "<p>A level, accessible spot for the trailer and a responsible adult present at delivery. Follow the safety instructions we give you.</p>",
+      "related": [
+        "temporary-fencing",
+        "enclosed-trailer-12ft"
+      ],
+      "seo": {
+        "title": "Mobile Sauna Rental Ottawa | Delivered to Your Home | Ottawa Deck Pro",
+        "description": "Rent a portable sauna delivered to your Ottawa home. Weekday from $249, weekends $499, weekly and monthly packages. Book online.",
+        "ogImage": null,
+        "indexable": true
+      }
+    }
+  ]
+}
