@@ -77,7 +77,7 @@
    "priceNote": "Prices are per panel and exclude HST. Delivery, pickup and installation are optional extras; free if you collect and return the panels.",
    "seo": {
     "title": "Temporary Fence Rental Ottawa | Construction Fencing | Ottawa Deck Pro",
-    "description": "Rent 10 ft galvanized temporary fence panels in Ottawa from $25 per panel. Instant online pricing, delivery, installation and pickup available.",
+    "description": "Rent 10 ft galvanized temporary fence panels in Ottawa. See your price instantly online, with delivery, installation and pickup available.",
     "ogImage": "/img/rentals/temporary-fencing-1600.webp",
     "indexable": true
    },
@@ -312,7 +312,6 @@
    "name": "12' x 6' Hydraulic Dump Trailer",
    "shortSpecs": [
     "12 x 6 ft box",
-    "7,000 lb capacity",
     "Hydraulic dump",
     "Tandem axle"
    ],
@@ -339,11 +338,11 @@
    "priceNote": "Prices exclude HST. Delivery and pickup extra; free if you collect and return it.",
    "seo": {
     "title": "Dump Trailer Rental Ottawa | 12 x 6 Hydraulic | Ottawa Deck Pro",
-    "description": "Rent a 12' x 6' hydraulic dump trailer in Ottawa from $180 a day. 7,000 lb capacity, tandem axle. Instant online pricing and booking.",
+    "description": "Rent a 12' x 6' hydraulic dump trailer in Ottawa. Tandem axle, delivery or pickup. See your price instantly online and request a quote.",
     "ogImage": "/img/rentals/dump-trailer-12ft-1600.webp",
     "indexable": true
    },
-   "description": "<p>Haul renovation debris, soil, gravel or mulch and tip it out at the push of a button. This 12' x 6' hydraulic dump trailer carries up to 7,000 lb on a tandem axle, so it handles heavy loads without a dump truck.</p><p>Pick it up yourself or have us drop it on your driveway and collect it when you're done.</p>",
+   "description": "<p>Haul renovation debris, soil, gravel or mulch and tip it out at the push of a button. This 12' x 6' hydraulic dump trailer rides on a tandem axle and handles heavy loads without a dump truck.</p><p>Pick it up yourself or have us drop it on your driveway and collect it when you're done.</p>",
    "specs": [
     {
      "label": "Box size",
@@ -595,8 +594,8 @@
    "securityDeposit": 500.0,
    "priceNote": "Prices exclude HST. Delivery and pickup extra; free if you collect and return it.",
    "seo": {
-    "title": "Enclosed Trailer Rental Ottawa | 6 x 12 Cargo Trailer | Ottawa Deck Pro",
-    "description": "Rent a 6' x 12' enclosed cargo trailer in Ottawa from $75 a day. 2,000 lb capacity, 2 in ball hitch. Instant online pricing and booking.",
+    "title": "Enclosed Trailer Rental Ottawa | 6x12 Cargo Trailer | Ottawa Deck Pro",
+    "description": "Rent a 6' x 12' enclosed cargo trailer in Ottawa. 2,000 lb capacity, 2 in ball hitch. See your price instantly online and request a quote.",
     "ogImage": "/img/rentals/enclosed-trailer-12ft-1600.webp",
     "indexable": true
    },
@@ -849,7 +848,7 @@
    "priceNote": "Prices exclude HST. Delivery and pickup extra; free if you collect and return it with your own trailer.",
    "seo": {
     "title": "Bobcat MT85 Mini Track Loader Rental Ottawa | Ottawa Deck Pro",
-    "description": "Rent a Bobcat MT85 mini track loader in Ottawa from $290 a day. 850 lb capacity, fits through gates. Instant online pricing and booking.",
+    "description": "Rent a Bobcat MT85 mini track loader in Ottawa. 850 lb capacity, fits through backyard gates. See your price instantly online and request a quote.",
     "ogImage": "/img/rentals/bobcat-mt85-1600.webp",
     "indexable": true
    },
@@ -1112,7 +1111,7 @@
   {
    "slug": "mini-excavator-3-5-ton",
    "category": "earthmoving",
-   "name": "Mini Excavator, 3.5 Ton, 61\"",
+   "name": "3.5 Ton Mini Excavator",
    "shortSpecs": [
     "3.5 ton class",
     "61 in wide",
@@ -1141,7 +1140,7 @@
    "priceNote": "Prices exclude HST. Delivery and pickup extra. Coming soon: request a quote or join the waitlist.",
    "seo": {
     "title": "Mini Excavator Rental Ottawa | 3.5 Ton | Ottawa Deck Pro",
-    "description": "3.5 ton mini excavator rental in Ottawa, coming soon. From $390 a day. Join the waitlist or request a quote for your project dates.",
+    "description": "3.5 ton mini excavator rental in Ottawa, coming soon. See planned pricing online, request a quote or join the waitlist for your dates.",
     "ogImage": "/img/rentals/mini-excavator-3-5-ton-1600.webp",
     "indexable": true
    },
@@ -1392,13 +1391,13 @@
    "category": "wellness",
    "name": "Portable Mobile Sauna",
    "shortSpecs": [
+    "7 x 8 ft barrel sauna",
     "Delivered on its own trailer",
-    "Set up at your home",
     "Weekday, weekend and weekly packages"
    ],
    "cardImage": {
-    "url": "/img/rentals/mobile-sauna.svg",
-    "alt": "Modern outdoor sauna mounted on a utility trailer",
+    "url": "/img/rentals/mobile-sauna-800.webp",
+    "alt": "7 by 8 ft barrel sauna mounted on a single-axle trailer with entry steps",
     "width": 800,
     "height": 600,
     "representative": true
@@ -1446,15 +1445,20 @@
    "priceNote": "Prices exclude HST. Delivery and pickup extra.",
    "seo": {
     "title": "Mobile Sauna Rental Ottawa | Delivered to Your Home | Ottawa Deck Pro",
-    "description": "Rent a portable sauna delivered to your Ottawa home. Weekday from $249, weekends $499, weekly and monthly packages. Book online.",
-    "ogImage": "/img/rentals/mobile-sauna.svg",
+    "description": "Rent a 7 x 8 ft mobile barrel sauna delivered to your Ottawa home. Weekday, weekend, weekly and monthly packages. See your price online.",
+    "ogImage": "/img/rentals/mobile-sauna-1600.webp",
     "indexable": true
    },
    "description": "<p>Bring a private sauna to your own backyard for a night, a weekend or a month. We deliver the sauna on its trailer, set it up and show you how to use it, then collect it at the end of your rental.</p><p>A simple way to try sauna life at home, host a wellness weekend or warm up a winter party.</p>",
    "specs": [
     {
+     "label": "Size",
+     "value": "7 ft x 8 ft barrel",
+     "verified": true
+    },
+    {
      "label": "Delivery",
-     "value": "Mounted on a utility trailer",
+     "value": "Mounted on a single-axle trailer",
      "verified": true
     },
     {
@@ -1491,9 +1495,9 @@
    "requirementsText": "<p>A level, accessible spot for the trailer and a responsible adult present at delivery. Follow the safety instructions we give you.</p>",
    "gallery": [
     {
-     "url": "/img/rentals/mobile-sauna.svg",
-     "thumbUrl": "/img/rentals/mobile-sauna.svg",
-     "alt": "Modern outdoor sauna mounted on a utility trailer",
+     "url": "/img/rentals/mobile-sauna-1600.webp",
+     "thumbUrl": "/img/rentals/mobile-sauna-320.webp",
+     "alt": "7 by 8 ft barrel sauna mounted on a single-axle trailer with entry steps",
      "width": 1600,
      "height": 1200,
      "representative": true
