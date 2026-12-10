@@ -8,7 +8,7 @@ cover: composite-deck-built-in-planters-ottawa.webp
 coverAlt: Brown composite deck with picture-frame borders, built-in benches and planters behind an Ottawa home
 keyword: how to install deck boards
 category: Materials
-status: draft
+status: published
 ---
 **How do you install deck boards?** Snap a straight line for the first board, keep a set gap between boards, leave an end gap that matches the temperature, and fasten every board at every joist: two screws per joist, or one hidden clip. Every board end must land on a joist, and seams need extra support. The exact numbers come from your decking maker's install guide, and they differ between composite and wood.
 
