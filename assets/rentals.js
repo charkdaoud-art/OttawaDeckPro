@@ -112,7 +112,8 @@
       b.accessories = [].slice.call(form.querySelectorAll('[name="accessory"]:checked')).map(function (x) { var q = form.querySelector('[name="qty-' + x.value + '"]'); return { code: x.value, qty: q ? Math.max(1, Number(q.value) || 1) : 1 } })
       var pr = (form.querySelector('[name="protection"]:checked') || {}).value
       b.protection = !pr ? null : pr === 'own_insurance' ? { choice: 'own_insurance' } : { choice: 'waiver', level: pr.split(':')[1] }
-      b.deliveryAddress = { street: v('street'), city: v('city'), postalCode: v('postalCode') }
+      // the city box is pre-filled with Ottawa: only a street or postal code counts as an address the CRM should measure
+      b.deliveryAddress = v('street') || v('postalCode') ? { street: v('street'), city: v('city'), postalCode: v('postalCode') } : {}
       return b
     }
     function markBad(fields) {
