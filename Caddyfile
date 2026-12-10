@@ -21,6 +21,10 @@
 	}
 	encode zstd gzip
 
+	# test copies only: SITE_NOINDEX=1 tells search engines to index nothing on this host (unset on the live site)
+	@noindex_all expression {env.SITE_NOINDEX} == "1"
+	header @noindex_all X-Robots-Tag "noindex, nofollow"
+
 	# Property Insights private links (?r= report, ?e= estimate pre-fill) are never indexed, even if a link is shared
 	@pi_private {
 		path /property-insights /property-insights/

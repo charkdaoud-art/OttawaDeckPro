@@ -8,7 +8,7 @@ export const REDIRECTS = (redirectsJson as { redirects: Record<string, string> }
 export const finalPath = (p: string) => { const m = /^([^#?]*)(.*)$/.exec(p)!; const clean = m[1].length > 1 ? m[1].replace(/\/$/, '') : m[1]; return REDIRECTS[clean] ? REDIRECTS[clean] + m[2] : p }
 
 /** Render context: depth of the current page and whether we build the self-contained preview. */
-export const CTX = { depth: 0, preview: false, path: '/' }
+export const CTX = { depth: 0, preview: false, path: '/', noTrack: process.env.SITE_NOINDEX === '1' } // noTrack: test copies (SITE_NOINDEX=1) ship no analytics, ads or pixel tags
 
 export function href(p?: string): string {
   if (!p) return '#'

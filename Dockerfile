@@ -4,6 +4,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+# test copies only (e.g. the rentals test service): SITE_NOINDEX=1 builds without analytics, ads or pixel tags; unset on the live site
+ARG SITE_NOINDEX
 RUN npx tsx src/build.tsx
 
 # 2) Caddy serves dist/ (clean URLs, 301s, 404s) and proxies /api/* to the form handler

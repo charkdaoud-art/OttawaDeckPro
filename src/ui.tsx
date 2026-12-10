@@ -65,14 +65,15 @@ export function Document({ meta, children, dark = true, bare = false }: { meta: 
         {meta.og ? <meta property="og:image" content={meta.og} /> : null}
         <meta name="twitter:card" content={meta.og ? "summary_large_image" : "summary"} />
         <meta name="theme-color" content="#0E1311" />
-        {!CTX.preview ? <meta name="google-site-verification" content={TRACKING.gscVerification} /> : null}
+        {!CTX.preview && !CTX.noTrack ? <meta name="google-site-verification" content={TRACKING.gscVerification} /> : null}
+        {CTX.noTrack ? <meta name="robots" content="noindex, nofollow" /> : null}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
         <link rel="stylesheet" href={asset('assets/site.css')} />
         <link rel="icon" type="image/png" sizes="64x64" href={imgSrc('ottawa-deck-pro-icon-64.png')} />
         {ld.map((s, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: s }} />)}
-        {!CTX.preview ? <script dangerouslySetInnerHTML={{ __html: trackingSnippet() }} /> : null}
+        {!CTX.preview && !CTX.noTrack ? <script dangerouslySetInnerHTML={{ __html: trackingSnippet() }} /> : null}
       </head>
       <body className={`bg-ivory text-graphite antialiased ${dark ? 'has-dark-hero' : ''}`}>
         <a href="#main" className="skip">Skip to content</a>
