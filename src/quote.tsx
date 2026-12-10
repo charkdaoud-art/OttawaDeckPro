@@ -106,7 +106,7 @@ function QuoteForm() {
   )
 }
 
-const H2 = ({ children, light = false }: { children: React.ReactNode; light?: boolean }) => <h2 className={`font-display text-[clamp(1.7rem,4.2vw,2.6rem)] font-bold leading-[1.08] tracking-tight ${light ? 'text-ivory' : 'text-charcoal'}`}>{children}</h2>
+const H2 = ({ children, light = false }: { children: React.ReactNode; light?: boolean }) => <h2 className={`font-display text-[clamp(1.53rem,3.44vw,2.08rem)] font-bold leading-[1.08] tracking-tight ${light ? 'text-ivory' : 'text-charcoal'}`}>{children}</h2>
 const Img = ({ f, lazy = true, className = '' }: { f: string; lazy?: boolean; className?: string }) => <img src={imgSrc(f + '.webp')} alt={CAP[f]} className={className} loading={lazy ? 'lazy' : undefined} decoding="async" />
 
 export function QuotePage() {
@@ -134,7 +134,7 @@ export function QuotePage() {
           <div className="absolute inset-0 -z-10 bg-gradient-to-b from-charcoal/70 via-charcoal/80 to-charcoal lg:bg-gradient-to-r lg:from-charcoal lg:via-charcoal/85 lg:to-charcoal/40" />
           <div className="mx-auto grid max-w-[1240px] gap-6 px-5 pb-10 pt-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-x-12 lg:px-8 lg:py-16">
             <div className="lg:col-start-1 lg:row-start-1">
-              <h1 className="font-display text-[clamp(2.1rem,6.5vw,3.6rem)] font-extrabold leading-[1.02] tracking-tight">Premium Composite &amp; PVC Decks in Ottawa</h1>
+              <h1 className="font-display text-[clamp(1.89rem,5.33vw,2.88rem)] font-extrabold leading-[1.02] tracking-tight">Premium Composite &amp; PVC Decks in Ottawa</h1>
               <p className="mt-4 text-[17px] leading-relaxed text-ivory/85 lg:text-[19px]">Designed in 3D. Built by our own Ottawa crew. Rated {RATED}.</p>
             </div>
             <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 text-graphite"><QuoteForm /></div>
@@ -151,11 +151,11 @@ export function QuotePage() {
 
         {/* 2 OFFER */}
         <section id="offer" className="scroll-mt-4 bg-white">
-          <div className="mx-auto max-w-[1240px] px-5 py-14 lg:px-8 lg:py-20">
+          <div className="mx-auto max-w-[1240px] px-5 py-12 lg:px-8 lg:py-16">
             {lock ? <div data-until={PRICE_LOCK_UNTIL}><H2>Winter offer: two ways to save</H2></div> : null}
             <div className="mt-8 grid gap-4 md:grid-cols-2">
-              <PriceLockText as="div" className="rounded-3xl border border-graphite/10 bg-ivory p-6 lg:p-8"><p className="text-[17px] font-semibold leading-relaxed text-charcoal">Sign your contract by February 28, 2027 and we lock in 2026 pricing for a build that starts by June 30, 2027.</p></PriceLockText>
-              <div className="rounded-3xl border border-graphite/10 bg-ivory p-6 lg:p-8"><p className="text-[17px] font-semibold leading-relaxed text-charcoal">Signed projects of $40,000 or more (before tax) get $2,500 off. One offer per household and property. Credited on your final invoice.</p></div>
+              <PriceLockText as="div" className="rounded-3xl border border-graphite/10 bg-ivory p-6 lg:p-8"><p className="text-[15.5px] sm:text-[17px] font-semibold leading-relaxed text-charcoal">Sign your contract by February 28, 2027 and we lock in 2026 pricing for a build that starts by June 30, 2027.</p></PriceLockText>
+              <div className="rounded-3xl border border-graphite/10 bg-ivory p-6 lg:p-8"><p className="text-[15.5px] sm:text-[17px] font-semibold leading-relaxed text-charcoal">Signed projects of $40,000 or more (before tax) get $2,500 off. One offer per household and property. Credited on your final invoice.</p></div>
             </div>
             <p className="mt-5 max-w-4xl text-[12.5px] leading-relaxed text-graphite/60">Valid on new projects with a signed contract of $40,000 or more, before tax. You must join the list before your contract is signed. One offer per household and property. Applied as a credit on your final invoice. No cash value. Available in Ottawa Deck Pro service areas only. Ottawa Deck Pro may change or end this offer at any time; offers already in a signed contract are honoured.<PriceLockText> Can be combined with the winter price lock.</PriceLockText></p>
             <div className="mt-10 max-w-3xl rounded-3xl bg-charcoal p-6 text-ivory lg:p-8">
@@ -167,7 +167,7 @@ export function QuotePage() {
 
         {/* 3 WHY */}
         <section className="bg-ivory">
-          <div className="mx-auto max-w-[1240px] px-5 py-14 lg:px-8 lg:py-20">
+          <div className="mx-auto max-w-[1240px] px-5 py-12 lg:px-8 lg:py-16">
             <H2>Why Ottawa Deck Pro</H2>
             <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {[RATED, 'WSIB covered: every employee and trade', '$5M liability insured: your home is protected', '5-year workmanship warranty, plus manufacturer warranties', 'Free 3D design: see your deck before we build it', 'Family-owned in Stittsville'].map((t) => (
@@ -181,7 +181,7 @@ export function QuotePage() {
 
         {/* 4 GALLERY */}
         <section className="bg-white">
-          <div className="mx-auto max-w-[1240px] py-14 lg:px-8 lg:py-20">
+          <div className="mx-auto max-w-[1240px] py-12 lg:px-8 lg:py-16">
             <div className="px-5 lg:px-0"><H2>Recent projects</H2></div>
             <ul className="q-swipe mt-8 flex snap-x snap-mandatory scroll-pl-5 gap-3 overflow-x-auto px-5 pb-2 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0">
               {GALLERY.map((f, i) => (
@@ -211,7 +211,7 @@ export function QuotePage() {
 
         {/* 5 REVIEWS */}
         <section className="bg-ivory">
-          <div className="mx-auto max-w-[1240px] px-5 py-14 lg:px-8 lg:py-20">
+          <div className="mx-auto max-w-[1240px] px-5 py-12 lg:px-8 lg:py-16">
             <p className="flex items-center gap-2 text-[15px] font-semibold text-charcoal"><span className="text-gold">★★★★★</span>{RATING.value} · {RATING.count} Google reviews</p>
             <div className="mt-6 grid gap-4 lg:grid-cols-3">
               {REVIEWS.map((r) => (
@@ -226,12 +226,12 @@ export function QuotePage() {
 
         {/* 6 STEPS */}
         <section className="bg-white">
-          <div className="mx-auto max-w-[1240px] px-5 py-14 lg:px-8 lg:py-20">
+          <div className="mx-auto max-w-[1240px] px-5 py-12 lg:px-8 lg:py-16">
             <ol className="grid gap-4 md:grid-cols-3">
               {[['Send your project', 'Takes about 60 seconds. Free, no obligation.'], ['We call you within 24 hours', 'A complimentary phone consultation about your project.'], ['Design and estimate', 'A complimentary on-site consultation with measurements, a detailed estimate and 2D and 3D design.']].map(([h, t], i) => (
                 <li key={h} className="rounded-3xl bg-ivory p-6">
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-charcoal font-display text-[18px] font-bold text-ivory">{i + 1}</span>
-                  <h3 className="mt-4 font-display text-[19px] font-bold text-charcoal">{h}</h3>
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-charcoal font-display text-[16px] sm:text-[18px] font-bold text-ivory">{i + 1}</span>
+                  <h3 className="mt-4 font-display text-[16.5px] sm:text-[19px] font-bold text-charcoal">{h}</h3>
                   <p className="mt-1.5 text-[15.5px] leading-relaxed text-graphite/75">{t}</p>
                 </li>
               ))}
@@ -241,7 +241,7 @@ export function QuotePage() {
 
         {/* 7 FAQ */}
         <section className="bg-ivory">
-          <div className="mx-auto max-w-[900px] px-5 py-14 lg:px-8 lg:py-20">
+          <div className="mx-auto max-w-[900px] px-5 py-12 lg:px-8 lg:py-16">
             <H2>Questions, answered</H2>
             <div className="mt-6 divide-y divide-graphite/10 rounded-3xl bg-white px-5 shadow-sm">
               {[...FAQ_QS.map((q) => [q, faqAnswer(q)] as [string, string]), ...(lock ? [OFFER_FAQ] : [])].map(([q, a]) => (
@@ -256,9 +256,9 @@ export function QuotePage() {
 
         {/* 8 FINAL CTA */}
         <section className="bg-charcoal text-ivory">
-          <div className="mx-auto max-w-[900px] px-5 py-14 text-center lg:py-20">
+          <div className="mx-auto max-w-[900px] px-5 py-12 text-center lg:py-16">
             <H2 light>Ready to see your deck in 3D?</H2>
-            <p className="mt-3 text-[17px] text-ivory/80">Tell us about your project. We'll call you within 24 hours.</p>
+            <p className="mt-3 text-[15.5px] sm:text-[17px] text-ivory/80">Tell us about your project. We'll call you within 24 hours.</p>
             <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <a href="#quote-form" className="btn btn-primary min-h-[48px] w-full justify-center sm:w-auto">Get my free estimate <Arrow /></a>
               <a href="tel:+16136391744" className="btn btn-ghost-light min-h-[48px] w-full justify-center sm:w-auto"><Phone />Call 613-639-1744</a>

@@ -37,8 +37,8 @@ function SvcHero({ trail, h1, intro, photo, s, eyebrow, second }: { trail: [stri
       <div className="mx-auto w-full max-w-[1440px] px-5 pb-16 pt-36 lg:px-10 lg:pb-20">
         <div className="reveal"><Crumbs trail={trail} /></div>
         <p className="reveal eyebrow mt-8 text-bronze-light">{eyebrow}</p>
-        <h1 className="reveal mt-4 font-display text-[clamp(3rem,9vw,8rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.03em]">{h1}</h1>
-        <p className="reveal mt-6 max-w-2xl text-[18px] leading-relaxed text-ivory/85"><Inline text={intro} /></p>
+        <h1 className="reveal mt-4 font-display text-[clamp(2.7rem,7.38vw,6.4rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.03em]">{h1}</h1>
+        <p className="reveal mt-6 max-w-2xl text-[16px] sm:text-[18px] leading-relaxed text-ivory/85"><Inline text={intro} /></p>
         <div className="reveal mt-9 flex flex-wrap gap-3">
           <Btn to="/contacts#estimate">Get your free estimate <Arrow /></Btn>
           {second ? <a href={second[1]} className="btn btn-ghost-light">{second[0]}</a> : null}
@@ -54,7 +54,7 @@ function Head({ eyebrow, title, sub, center = false, light = false, as = 'h2' }:
   return (
     <div className={`reveal ${center ? 'mx-auto max-w-3xl text-center' : 'max-w-3xl'}`}>
       {eyebrow ? <Eyebrow light={light}>{eyebrow}</Eyebrow> : null}
-      <H className="mt-4 font-display text-[clamp(2.1rem,4.4vw,3.8rem)] font-bold uppercase leading-[1] tracking-[-0.02em]">{title}</H>
+      <H className="mt-4 font-display text-[clamp(1.89rem,3.61vw,3.04rem)] font-bold uppercase leading-[1] tracking-[-0.02em]">{title}</H>
       {sub ? <p className={`mt-5 text-[17px] leading-relaxed ${light ? 'text-ivory/70' : 'text-graphite/70'}`}>{sub}</p> : null}
     </div>
   )
@@ -83,16 +83,16 @@ function TrustStats({ path, heading, text, links = [], photo }: { path: string; 
     <section className="relative isolate overflow-hidden bg-charcoal text-ivory">
       <div className="absolute inset-0 -z-10 opacity-25"><Img photo={photo} className="h-full w-full object-cover" /></div>
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-charcoal via-charcoal/90 to-charcoal/70" />
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-16 lg:grid-cols-[1fr_1.4fr] lg:items-center lg:px-10 lg:py-20">
+      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-14 lg:grid-cols-[1fr_1.4fr] lg:items-center lg:px-10 lg:py-16">
         <div className="reveal">
-          <h2 className="font-display text-[clamp(2rem,3.6vw,3rem)] font-bold leading-[1.02] tracking-[-0.02em]">{heading}</h2>
+          <h2 className="font-display text-[clamp(1.8rem,2.95vw,2.4rem)] font-bold leading-[1.02] tracking-[-0.02em]">{heading}</h2>
           {text ? <p className="mt-4 max-w-md text-[16px] leading-relaxed text-ivory/70">{text}</p> : null}
           <div className="mt-7 flex flex-wrap gap-3">{links.map(([l, to], i) => i === 0 ? <Btn key={to} to={to}>{l} <Arrow /></Btn> : <a key={to} href={to} target={/^https?:/.test(to) ? '_blank' : undefined} rel="noopener" className="btn btn-ghost-light">{l}</a>)}</div>
         </div>
         <div className="reveal">
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-bronze-light">PROJECT STATS</p>
           <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-ivory/10">
-            {S.map(([l, v]) => <div key={l} className="bg-charcoal/80 p-6"><dd className="font-display text-[clamp(1.6rem,2.8vw,2.4rem)] font-light leading-none tracking-[-0.03em]">{v}</dd><dt className="mt-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-bronze-light">{l}</dt></div>)}
+            {S.map(([l, v]) => <div key={l} className="bg-charcoal/80 p-6"><dd className="font-display text-[clamp(1.44rem,2.3vw,1.92rem)] font-light leading-none tracking-[-0.03em]">{v}</dd><dt className="mt-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-bronze-light">{l}</dt></div>)}
           </dl>
         </div>
       </div>
@@ -121,7 +121,7 @@ export function DecksPage({ metaFor }: { metaFor: (p: string, ld?: object[]) => 
       <SvcHero trail={trail} h1={x(path, 2)} intro={x(path, 3)} photo={PHOTOS.wrapStairs} eyebrow="Ottawa deck builders" second={['Estimate my cost', '#calculator']} />
       <TrustBar />
 
-      <section className="bg-ivory"><div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10 lg:py-24">
+      <section className="bg-ivory"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
         <Head eyebrow="Choose your material" title={<>Four materials.<br />One standard.</>} sub="Every deck is framed to Ontario code by our own crew. Pick the surface that fits your backyard, budget and how much upkeep you want." />
         <TypeCards items={[
           { title: x(path, 5), text: x(path, 6), photo: PHOTOS.frameStairs },
@@ -132,16 +132,16 @@ export function DecksPage({ metaFor }: { metaFor: (p: string, ld?: object[]) => 
       </div></section>
       <PiBox path={path} />
 
-      <section id="calculator" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10 lg:py-24">
+      <section id="calculator" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
         <Head light eyebrow="Deck cost calculator" title={x(path, 26)} sub="Set your size, material, railing and stairs to see a preliminary price in seconds. No personal information needed." />
         <DeckCalculator />
       </div></section>
 
 
-      <section className="bg-sand"><div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-16 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:px-10 lg:py-24">
+      <section className="bg-sand"><div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-14 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:px-10 lg:py-20">
         <div className="reveal">
           <Eyebrow>{x(path, 27)}</Eyebrow>
-          <h2 className="mt-4 font-display text-[clamp(1.6rem,2.8vw,2.4rem)] font-bold uppercase leading-[1.08] tracking-[-0.01em]">{x(path, 28)}</h2>
+          <h2 className="mt-4 font-display text-[clamp(1.44rem,2.3vw,1.92rem)] font-bold uppercase leading-[1.08] tracking-[-0.01em]">{x(path, 28)}</h2>
           <ul className="mt-7 grid gap-3 sm:grid-cols-2">{[29, 30, 31, 32, 33, 34].map((i) => <li key={i} className="flex items-start gap-3 rounded-2xl bg-white p-4 text-[15px] font-medium"><span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-bronze text-charcoal"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg></span>{x(path, i)}</li>)}</ul>
           <p className="mt-7 text-[16px] leading-relaxed text-graphite/70"><Inline text={x(path, 16)} /></p>
         </div>
@@ -152,7 +152,7 @@ export function DecksPage({ metaFor }: { metaFor: (p: string, ld?: object[]) => 
       {HUB_PAGE.status === 'published' || CTX.preview ? (
         <section className="bg-ivory"><div className="mx-auto max-w-[1440px] px-5 py-10 lg:px-10">
           <a href={href('/resources')} className="reveal group flex flex-wrap items-center justify-between gap-4 rounded-[24px] bg-white p-6 shadow-[0_20px_50px_-35px_rgba(0,0,0,.35)] lg:p-8">
-            <span><span className="eyebrow text-bronze">Plan your project</span><span className="mt-2 block font-display text-[clamp(1.3rem,2.2vw,1.8rem)] font-bold leading-tight tracking-tight">Resources and planning guides</span><span className="mt-1 block text-[15px] text-graphite/65">Deck pricing, sizes, raised and multi-level decks, privacy, replacement and permits.</span></span>
+            <span><span className="eyebrow text-bronze">Plan your project</span><span className="mt-2 block font-display text-[clamp(1.17rem,1.8vw,1.44rem)] font-bold leading-tight tracking-tight">Resources and planning guides</span><span className="mt-1 block text-[15px] text-graphite/65">Deck pricing, sizes, raised and multi-level decks, privacy, replacement and permits.</span></span>
             <span className="btn btn-dark">Browse the guides <Arrow /></span>
           </a>
         </div></section>
@@ -170,7 +170,7 @@ function RailingAreas() {
     return [name, M[rail] && !REDIRECTS[rail] ? rail : '/deck-builder-' + slug] as const
   }).filter(([, p]) => M[p] && !REDIRECTS[p])
   return (
-    <section className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10">
+    <section className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10">
       <p className="eyebrow text-bronze">Where we install railings</p>
       <ul className="areas mt-6">{towns.map(([name, p]) => <li key={p}><a href={href(p)} className="chip areas-link">{name}</a></li>)}</ul>
     </div></section>
@@ -190,7 +190,7 @@ export function RailingsPage({ metaFor }: { metaFor: (p: string, ld?: object[]) 
     <Document meta={meta(metaFor, path, trail)}>
       <SvcHero trail={trail} h1={x(path, 5)} intro={x(path, 6)} s={src(path, 2)} eyebrow="Aluminum & glass railings" second={['See the collections', '#collections']} />
       <TrustBar />
-      <section id="collections" className="bg-ivory"><div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10 lg:py-24">
+      <section id="collections" className="bg-ivory"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
         <Head eyebrow="Railing collections" title={<>Three collections.<br />Built to last.</>} sub="Powder-coated aluminum and tempered glass systems, installed by our own crew and built for Ottawa winters." />
         <div className="mt-12 grid gap-6">
           {cols.map((c, i) => (
@@ -198,8 +198,8 @@ export function RailingsPage({ metaFor }: { metaFor: (p: string, ld?: object[]) 
               <figure className="rail-main"><Pic s={c.main} className="h-full w-full object-cover" /></figure>
               <div className="rail-body">
                 <span className="font-display text-[13px] font-bold tracking-[0.2em] text-bronze-dark">0{i + 1}</span>
-                <h3 className="mt-2 font-display text-[clamp(1.6rem,2.6vw,2.3rem)] font-bold uppercase leading-[1.05] tracking-[-0.01em]">{c.title}</h3>
-                {i < 2 ? <h4 className="mt-3 text-[17px] leading-relaxed text-graphite/70">{c.text}</h4> : <p className="mt-3 text-[17px] leading-relaxed text-graphite/70">{c.text}</p>}
+                <h3 className="mt-2 font-display text-[clamp(1.44rem,2.13vw,1.84rem)] font-bold uppercase leading-[1.05] tracking-[-0.01em]">{c.title}</h3>
+                {i < 2 ? <h4 className="mt-3 text-[15.5px] sm:text-[17px] leading-relaxed text-graphite/70">{c.text}</h4> : <p className="mt-3 text-[15.5px] sm:text-[17px] leading-relaxed text-graphite/70">{c.text}</p>}
                 {c.swatches.length ? <><p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.2em] text-graphite/45">Panel styles</p><div className="rail-swatches mt-3">{c.swatches.map((s) => <Pic key={s} s={s} className="h-full w-full object-contain" />)}</div></> : null}
                 {(c as any).photos?.length ? <div className="rail-photos mt-6">{(c as any).photos.map((s: string) => <Pic key={s} s={s} className="h-full w-full object-cover" />)}</div> : null}
               </div>
@@ -208,7 +208,7 @@ export function RailingsPage({ metaFor }: { metaFor: (p: string, ld?: object[]) 
         </div>
       </div></section>
       <PiBox path={path} />
-      <section className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10 lg:py-24">
+      <section className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
         <Head as="h3" eyebrow="Recent installs" title={x(path, 37)} />
         <Gallery items={[imgSrc(PHOTOS.blackRailCorner.file), src(path, 45), imgSrc(PHOTOS.glassGrey.file), imgSrc(PHOTOS.litStairs.file), imgSrc(PHOTOS.frontPorch.file), src(path, 4), imgSrc(PHOTOS.glassStairs.file)]} />
       </div></section>
@@ -229,11 +229,11 @@ export function StainingPage({ metaFor }: { metaFor: (p: string, ld?: object[]) 
     <Document meta={meta(metaFor, path, trail)}>
       <SvcHero trail={trail} h1={x(path, 4)} intro={x(path, 2)} s={hero} eyebrow="Sanding, staining & sealing" second={['See our work', '#work']} />
       <TrustBar />
-      <section className="bg-ivory"><div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-16 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:px-10 lg:py-24">
+      <section className="bg-ivory"><div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-14 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:px-10 lg:py-20">
         <div>
           <Head eyebrow="How we do it" title={x(path, 48)} />
           <ol className="mt-10 grid gap-4">
-            {[[49, 50], [51, 52], [53, 54]].map(([n, t]) => <li key={n} className="reveal flex items-center gap-5 rounded-[22px] bg-white p-5 shadow-[0_12px_40px_-24px_rgba(0,0,0,.35)]"><h4 className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-charcoal font-display text-[24px] font-bold text-bronze-light">{x(path, n)}</h4><h5 className="font-display text-[18px] font-bold uppercase tracking-tight">{x(path, t)}</h5></li>)}
+            {[[49, 50], [51, 52], [53, 54]].map(([n, t]) => <li key={n} className="reveal flex items-center gap-5 rounded-[22px] bg-white p-5 shadow-[0_12px_40px_-24px_rgba(0,0,0,.35)]"><h4 className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-charcoal font-display text-[24px] font-bold text-bronze-light">{x(path, n)}</h4><h5 className="font-display text-[16px] sm:text-[18px] font-bold uppercase tracking-tight">{x(path, t)}</h5></li>)}
           </ol>
         </div>
         <figure className="reveal relative overflow-hidden rounded-[28px] shadow-[0_30px_80px_-30px_rgba(14,19,17,.45)]">
@@ -242,7 +242,7 @@ export function StainingPage({ metaFor }: { metaFor: (p: string, ld?: object[]) 
         </figure>
       </div></section>
       <PiBox path={path} />
-      <section id="work" className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10 lg:py-24">
+      <section id="work" className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
         <Head eyebrow="Recent projects" title={x(path, 14)} sub="Decks, railings, porticos and pergolas across Ottawa, washed, sanded and finished by our crew." />
         <Gallery items={work} />
       </div></section>
@@ -263,7 +263,7 @@ export function FencesPage({ metaFor }: { metaFor: (p: string, ld?: object[]) =>
     <Document meta={meta(metaFor, path, trail)}>
       <SvcHero trail={trail} h1={x(path, 2)} intro={x(path, 3)} s={hero} eyebrow="Fence installation Ottawa" second={['See our work', '#work']} />
       <TrustBar />
-      <section className="bg-ivory"><div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10 lg:py-24">
+      <section className="bg-ivory"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
         <Head eyebrow="Fence types" title={<>Privacy, security<br />and clean lines.</>} />
         <TypeCards items={[
           { title: x(path, 8), text: x(path, 9), s: typePics[1] },
@@ -272,7 +272,7 @@ export function FencesPage({ metaFor }: { metaFor: (p: string, ld?: object[]) =>
         ]} />
       </div></section>
       <PiBox path={path} />
-      <section id="work" className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10 lg:py-24">
+      <section id="work" className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
         <Head as="h3" eyebrow="Recent projects" title={x(path, 23)} />
         <Gallery items={work} />
       </div></section>

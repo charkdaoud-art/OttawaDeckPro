@@ -75,7 +75,7 @@ export function SeoIntro({ secs }: { secs: Section[] }) {
   const [lead, ...rest] = secs as any[]
   if (!lead) return null
   const body = (s: any, light = false) => <>
-    {s.heading ? <Heading b={{ ...s.heading, t: 'h2' }} className="font-display text-[clamp(1.6rem,3vw,2.4rem)] font-bold leading-[1.08] tracking-tight" /> : null}
+    {s.heading ? <Heading b={{ ...s.heading, t: 'h2' }} className="font-display text-[clamp(1.44rem,2.46vw,1.92rem)] font-bold leading-[1.08] tracking-tight" /> : null}
     <div className="mt-4"><BlockList blocks={s.blocks.filter((b: Block) => b.t !== 'img')} light={light} /></div>
   </>
   return (
@@ -84,7 +84,7 @@ export function SeoIntro({ secs }: { secs: Section[] }) {
         {rest.length ? <div className="reveal">{body(lead)}</div> : null}
         {rest.length ? <Fold height="sm" className="reveal">{rest.map((s, i) => <div key={i} className={i ? 'mt-8' : ''}>{body(s)}</div>)}</Fold> : (
           <div className="reveal max-w-3xl">
-            {lead.heading ? <Heading b={{ ...lead.heading, t: 'h2' }} className="font-display text-[clamp(1.6rem,3vw,2.4rem)] font-bold leading-[1.08] tracking-tight" /> : null}
+            {lead.heading ? <Heading b={{ ...lead.heading, t: 'h2' }} className="font-display text-[clamp(1.44rem,2.46vw,1.92rem)] font-bold leading-[1.08] tracking-tight" /> : null}
             <Fold height="sm" className="mt-4"><BlockList blocks={lead.blocks.filter((b: Block) => b.t !== 'img')} /></Fold>
           </div>
         )}
@@ -98,11 +98,11 @@ export function SeoWork({ heading, area, skip, photos = SEO_WORK, noun = 'Decks 
   photos = photos.filter((p) => p.file !== skip).slice(0, 9)
   return (
     <section className="bg-ivory">
-      <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+      <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <Eyebrow>Recent projects</Eyebrow>
-            {heading ? <Heading b={heading} className="mt-3 font-display text-[clamp(1.8rem,3.4vw,2.8rem)] font-bold uppercase leading-[1.05] tracking-tight" /> : <h2 className="mt-3 font-display text-[clamp(1.8rem,3.4vw,2.8rem)] font-bold leading-[1.05] tracking-tight">{noun} near {area}</h2>}
+            {heading ? <Heading b={heading} className="mt-3 font-display text-[clamp(1.62rem,2.79vw,2.24rem)] font-bold uppercase leading-[1.05] tracking-tight" /> : <h2 className="mt-3 font-display text-[clamp(1.62rem,2.79vw,2.24rem)] font-bold leading-[1.05] tracking-tight">{noun} near {area}</h2>}
           </div>
           <a href={href('/gallery')} className="text-[14px] font-semibold text-bronze-dark hover:underline">See all projects →</a>
         </div>
@@ -123,9 +123,9 @@ export function SeoMore({ title, secs, photos }: { title: string; secs: Section[
   if (!secs.length) return null
   return (
     <section className="bg-white">
-      <div className="mx-auto max-w-[1100px] px-5 py-14 lg:px-10 lg:py-20">
+      <div className="mx-auto max-w-[1100px] px-5 py-12 lg:px-10 lg:py-16">
         <Eyebrow>Local guide</Eyebrow>
-        <p className="mt-3 font-display text-[clamp(1.6rem,3vw,2.4rem)] font-bold leading-[1.08] tracking-tight">{title}</p>
+        <p className="mt-3 font-display text-[clamp(1.44rem,2.46vw,1.92rem)] font-bold leading-[1.08] tracking-tight">{title}</p>
         <Fold className="mt-4">
           <Sections sections={secs} fallbackPhotos={photos} compact />
         </Fold>

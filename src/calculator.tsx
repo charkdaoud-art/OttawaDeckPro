@@ -78,7 +78,7 @@ export function CalcIntro({ eyebrow = 'Plan your investment', title, text, point
   const H = as
   return <>
     <p className="eyebrow text-bronze-light">{eyebrow}</p>
-    <H className="mt-4 font-display text-[clamp(2rem,3.6vw,3.1rem)] font-semibold leading-[1.04] tracking-[-0.03em]">{title}</H>
+    <H className="mt-4 font-display text-[clamp(1.8rem,2.95vw,2.48rem)] font-semibold leading-[1.04] tracking-[-0.03em]">{title}</H>
     <p className="mt-5 max-w-md text-[16.5px] leading-relaxed text-ivory/70">{text}</p>
     <ul className="calc-points mt-6">{points.map((p) => <li key={p}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>{p}</li>)}</ul>
   </>

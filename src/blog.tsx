@@ -89,12 +89,12 @@ export function NewPost({ post }: { post: BlogPost }) {
           <Crumbs trail={trail} />
           {post.status !== 'published' ? <p className="mt-6 inline-block rounded-full bg-[#F4C430] px-3 py-1 text-[12px] font-bold uppercase tracking-[0.16em] text-charcoal">Draft preview, not published</p> : null}
           <p className="mt-6 eyebrow text-bronze-light">{post.category}</p>
-          <h1 className="mt-4 font-display text-[clamp(2.2rem,5vw,4.2rem)] font-extrabold leading-[1.02] tracking-[-0.02em]">{post.h1}</h1>
+          <h1 className="mt-4 font-display text-[clamp(1.98rem,4.1vw,3.36rem)] font-extrabold leading-[1.02] tracking-[-0.02em]">{post.h1}</h1>
           <p className="mt-6 text-[15px] text-ivory/70">{longDate(post.date)} · {mins} min read · By the Ottawa Deck Pro team</p>
         </div>
       </section>
       <div className="bg-ivory">
-        <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 lg:grid-cols-[1fr_280px] lg:py-20">
+        <div className="mx-auto grid max-w-6xl gap-12 px-5 py-14 lg:grid-cols-[1fr_280px] lg:py-16">
           <article className="article post-body">{withMidBox(render(post.body), post.path)}</article>
           <aside className="hidden lg:block">
             <div className="sticky top-28 space-y-5">
@@ -105,9 +105,9 @@ export function NewPost({ post }: { post: BlogPost }) {
         </div>
       </div>
       {post.faqs.length ? (
-        <section className="bg-white"><div className="mx-auto max-w-3xl px-5 py-16">
-          <Eyebrow>FAQ</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.8rem,3vw,2.6rem)] font-bold tracking-tight">Frequently asked questions</h2>
-          <div className="mt-8 divide-y divide-graphite/10 border-y border-graphite/10">{post.faqs.map(([q, a]) => <details key={q} className="group py-5"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[17px] font-semibold">{q}<span className="text-bronze-dark transition group-open:rotate-45">+</span></summary><p className="mt-3 text-[16px] leading-relaxed text-graphite/75">{inline(a)}</p></details>)}</div>
+        <section className="bg-white"><div className="mx-auto max-w-3xl px-5 py-14">
+          <Eyebrow>FAQ</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.62rem,2.46vw,2.08rem)] font-bold tracking-tight">Frequently asked questions</h2>
+          <div className="mt-8 divide-y divide-graphite/10 border-y border-graphite/10">{post.faqs.map(([q, a]) => <details key={q} className="group py-5"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15.5px] sm:text-[17px] font-semibold">{q}<span className="text-bronze-dark transition group-open:rotate-45">+</span></summary><p className="mt-3 text-[16px] leading-relaxed text-graphite/75">{inline(a)}</p></details>)}</div>
         </div></section>
       ) : null}
       <EstimateSection photo={PHOTOS.luxuryCovered} />

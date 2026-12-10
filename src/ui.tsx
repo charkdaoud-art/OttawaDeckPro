@@ -36,9 +36,9 @@ export function Heading({ b, as, className = '' }: { b: Block; as?: string; clas
 /* ---------- logo ---------- */
 export const Logo = ({ inverse = false }: { inverse?: boolean }) => (
   <span className="flex items-center gap-3">
-    <img src={imgSrc('ottawa-deck-pro-logo-96.webp')} alt="Ottawa Deck Pro logo" width="48" height="48" className={`h-11 w-11 object-contain transition ${inverse ? 'logo-inverse' : ''}`} />
+    <img src={imgSrc('ottawa-deck-pro-logo-96.webp')} alt="Ottawa Deck Pro logo" width="48" height="48" className={`h-9 w-9 object-contain transition lg:h-10 lg:w-10 ${inverse ? 'logo-inverse' : ''}`} />
     <span className="leading-none">
-      <span className="block font-display text-[15px] font-extrabold tracking-[0.14em]">OTTAWA DECK PRO</span>
+      <span className="block font-display text-[14px] font-extrabold tracking-[0.14em]">OTTAWA DECK PRO</span>
       <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.3em] opacity-60">Outdoor Living. Elevated.</span>
     </span>
   </span>
@@ -95,7 +95,7 @@ window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
 function Header() {
   return (<>
     <header className="site-header" data-header>
-      <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-6 px-5 lg:h-[84px] lg:px-10">
+      <div className="mx-auto flex h-[60px] max-w-[1440px] items-center justify-between gap-6 px-5 lg:h-[68px] lg:px-10">
         <a href={href('/')} aria-label="Ottawa Deck Pro home" className="shrink-0"><Logo /></a>
         <nav aria-label="Main" className="hidden min-[1440px]:block">
           <ul className="flex items-center gap-0 text-[13.5px] font-semibold">
@@ -122,7 +122,7 @@ function Header() {
         </nav>
         <div className="flex items-center gap-3">
           <a href={BRAND.phoneHref} className="hidden whitespace-nowrap text-[14px] font-semibold lg:inline min-[1440px]:hidden" data-track="phone">{BRAND.phone}</a>
-          <Btn to={estHref()} className="hidden whitespace-nowrap sm:inline-flex">Get a free estimate</Btn>
+          <Btn to={estHref()} className="hidden whitespace-nowrap !px-5 !py-2.5 sm:inline-flex">Get a free estimate</Btn>
           <button className="menu-btn min-[1440px]:hidden" aria-label="Open menu" aria-expanded="false" data-menu-open>
             <span /><span />
           </button>
@@ -130,7 +130,7 @@ function Header() {
       </div>
     </header>
       <div className="mobile-menu" data-menu hidden>
-      <div className="flex h-[72px] items-center justify-between px-5">
+      <div className="flex h-[60px] items-center justify-between px-5">
         <Logo inverse />
         <button className="text-ivory" aria-label="Close menu" data-menu-close>
           <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M7 7l14 14M21 7L7 21" stroke="currentColor" strokeWidth="1.6" /></svg>
@@ -142,7 +142,7 @@ function Header() {
           <details key={n.label} className="m-group">
             <summary className="m-link">{n.label}</summary>
             <div className="pb-4 pl-1">
-              {n.items.map((it) => <a key={it.label} href={href(it.href)} className="block py-2.5 text-[17px] text-ivory/75">{it.label}</a>)}
+              {n.items.map((it) => <a key={it.label} href={href(it.href)} className="block py-2.5 text-[15.5px] sm:text-[17px] text-ivory/75">{it.label}</a>)}
             </div>
           </details>
         ) : <a key={n.label} href={href(n.href)} className="m-link">{n.label}{(n as any).badge ? <span className="nav-new">{(n as any).badge}</span> : null}</a>)}
@@ -205,7 +205,7 @@ function OfferBand() {
       <div className="mx-auto grid max-w-[1440px] gap-8 px-5 py-12 lg:grid-cols-[1fr_1.25fr] lg:items-center lg:px-10">
         <div>
           <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-bronze-light">Backyard makeover offer</p>
-          <h2 className="mt-3 font-display text-[clamp(1.9rem,3.4vw,2.8rem)] font-bold leading-[1.05] tracking-tight">Join the list. Get <span className="text-gold">$2,500 off</span> your backyard makeover.</h2>
+          <h2 className="mt-3 font-display text-[clamp(1.71rem,2.79vw,2.24rem)] font-bold leading-[1.05] tracking-tight">Join the list. Get <span className="text-gold">$2,500 off</span> your backyard makeover.</h2>
           <p className="mt-3 text-[14px] text-ivory/60">On signed projects of $40,000+ before tax. Conditions apply.</p>
           <PriceLockText as="p" className="mt-2 text-[14px] font-semibold text-ivory/85">Winter price lock: sign by Feb 28, 2027 and lock in 2026 pricing for a build that starts by June 30, 2027.</PriceLockText>
         </div>
@@ -223,7 +223,7 @@ function OfferPopup() {
         <img src={imgSrc('luxury-composite-deck-covered-patio-ottawa.webp')} alt="" className="offer-pop-img" loading="lazy" />
         <div className="p-6 sm:p-8">
           <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-bronze-dark">New visitor offer</p>
-          <h2 id="offer-pop-h" className="mt-2 font-display text-[clamp(1.8rem,4vw,2.5rem)] font-bold leading-[1.05] tracking-tight">$2,500 off your backyard makeover</h2>
+          <h2 id="offer-pop-h" className="mt-2 font-display text-[clamp(1.62rem,3.28vw,2rem)] font-bold leading-[1.05] tracking-tight">$2,500 off your backyard makeover</h2>
           <p className="mt-2 text-[15px] text-graphite/70">Join our list for design ideas, seasonal offers and early booking spots.</p>
           <p className="mt-1 text-[13px] font-medium text-graphite/55">On signed projects of $40,000+ before tax. Conditions apply.</p>
           <PriceLockText as="p" className="mt-2 text-[13.5px] font-semibold text-graphite/80">Winter price lock: sign by Feb 28, 2027 and lock in 2026 pricing for a build that starts by June 30, 2027.</PriceLockText>
@@ -328,7 +328,7 @@ export function PageHero({ h1, eyebrow, blocks = [], img, photo, trail, short = 
       <div className="mx-auto w-full max-w-[1440px] px-5 pb-14 pt-36 lg:px-10 lg:pb-20">
         {crumbs ? <div className="reveal"><Crumbs trail={trail} /></div> : null}
         {eyebrow ? <div className={`reveal ${crumbs ? 'mt-8' : ''}`}><Eyebrow light>{eyebrow}</Eyebrow></div> : null}
-        <h1 className={`reveal mt-5 max-w-5xl font-display text-[clamp(2.4rem,6.4vw,5.6rem)] font-extrabold leading-[0.98] tracking-[-0.02em] ${isCaps(h1.x || '') ? 'uppercase' : ''}`}>{plain(h1.x || '')}</h1>
+        <h1 className={`reveal mt-5 max-w-5xl font-display text-[clamp(2.16rem,5.25vw,4.48rem)] font-extrabold leading-[0.98] tracking-[-0.02em] ${isCaps(h1.x || '') ? 'uppercase' : ''}`}>{plain(h1.x || '')}</h1>
         {ps.map((p, i) => <p key={i} className="reveal mt-6 max-w-2xl text-[17px] leading-relaxed text-ivory/80 md:text-[19px]"><Inline text={p.x || ''} /></p>)}
         <div className="reveal mt-9 flex flex-wrap gap-3">
           <Btn to="/contacts#estimate">Get your free estimate <Arrow /></Btn>
@@ -344,12 +344,12 @@ export function PageHero({ h1, eyebrow, blocks = [], img, photo, trail, short = 
 export function StatsBand({ dark = false }: { dark?: boolean }) {
   return (
     <section aria-label="Project stats" className={dark ? 'bg-charcoal text-ivory' : 'bg-ivory'}>
-      <div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10 lg:py-20">
+      <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-16">
         <p className={`eyebrow ${dark ? 'text-bronze-light' : 'text-bronze'}`}>Project stats</p>
         <dl className="mt-8 grid grid-cols-2 gap-y-10 lg:grid-cols-4">
           {STATS.map((s) => (
             <div key={s.label} className={`reveal border-l pl-5 ${dark ? 'border-ivory/15' : 'border-graphite/15'}`}>
-              <dd className="font-display text-[clamp(1.6rem,3.2vw,2.75rem)] font-bold tracking-tight">{s.value}</dd>
+              <dd className="font-display text-[clamp(1.44rem,2.62vw,2.2rem)] font-bold tracking-tight">{s.value}</dd>
               <dt className={`mt-1 text-[13px] font-semibold uppercase tracking-[0.18em] ${dark ? 'text-ivory/55' : 'text-graphite/55'}`}>{s.label}</dt>
             </div>
           ))}
@@ -394,7 +394,7 @@ export function Testimonials({ heading, eyebrow, noVideo = false, video, limit, 
   const tiles: any[] = [
     <div key="sum" className="rv-tile rv-summary reveal">
       <p className="flex items-center gap-2.5 text-[12px] font-semibold uppercase tracking-[0.22em] text-ivory/70"><span className="grid h-8 w-8 place-items-center rounded-full bg-white"><GLogo size={18} /></span>Google rating</p>
-      <p className="mt-3 font-display text-[64px] font-light leading-none tracking-[-0.04em]">{G.value}</p>
+      <p className="mt-3 font-display text-[52px] font-light leading-none tracking-[-0.04em]">{G.value}</p>
       <div className="mt-3"><Stars size={18} /></div>
       <p className="mt-3 text-[15px] text-ivory/75">{G.count} Google reviews from Ottawa-area homeowners.</p>
       <a href={(settingsJson as any).googleReviewsUrl} target="_blank" rel="noopener" className="btn btn-primary mt-6">Read our Google reviews <Arrow /></a>
@@ -412,9 +412,9 @@ export function Testimonials({ heading, eyebrow, noVideo = false, video, limit, 
   })
   return (
     <section className="bg-sand" id="reviews" data-rv>
-      <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+      <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div><Eyebrow>{eyebrow || 'Client reviews'}</Eyebrow><H className="mt-4 font-display text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-tight tracking-[-0.03em]">{heading || 'How our clients describe us'}</H></div>
+          <div><Eyebrow>{eyebrow || 'Client reviews'}</Eyebrow><H className="mt-4 font-display text-[clamp(1.8rem,3.28vw,2.6rem)] font-semibold leading-tight tracking-[-0.03em]">{heading || 'How our clients describe us'}</H></div>
           <a href={(settingsJson as any).googleReviewsUrl} target="_blank" rel="noopener" className="flex items-center gap-3 text-[15px] text-graphite/65 hover:text-graphite"><Stars /><span><b className="font-semibold text-graphite">{G.value}</b> · {G.count} Google reviews</span></a>
         </div>
         <div className="rv-grid mt-12">{tiles}</div>
@@ -428,13 +428,13 @@ export function Testimonials({ heading, eyebrow, noVideo = false, video, limit, 
 export function FaqBlock({ heading, qa, id = 'faq' }: { heading?: string; qa: [string, string][]; id?: string }) {
   return (
     <section id={id} className="bg-ivory">
-      <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-14 lg:grid-cols-[0.8fr_1.2fr] lg:px-10 lg:py-20">
-        <div><Eyebrow>Questions</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-bold leading-tight tracking-tight">{heading ? plain(heading) : 'Frequently asked questions'}</h2></div>
+      <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-12 lg:grid-cols-[0.8fr_1.2fr] lg:px-10 lg:py-16">
+        <div><Eyebrow>Questions</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.71rem,2.95vw,2.4rem)] font-bold leading-tight tracking-tight">{heading ? plain(heading) : 'Frequently asked questions'}</h2></div>
         <div className="divide-y divide-graphite/10 border-y border-graphite/10">
           {qa.map(([q, a], i) => (
             <details key={i} className="faq group" open={i === 0}>
               <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-6">
-                <h3 className="text-[18px] font-semibold leading-snug">{plain(q)}</h3>
+                <h3 className="text-[16px] sm:text-[18px] font-semibold leading-snug">{plain(q)}</h3>
                 <span className="faq-icon" aria-hidden="true" />
               </summary>
               <div className="pb-7 pr-10 text-[16px] leading-relaxed text-graphite/75"><Inline text={a} /></div>
@@ -571,11 +571,11 @@ export function LeadPaths({ heading = 'Let’s build something exceptional.', ey
     <section id={id} className="relative isolate overflow-hidden bg-charcoal text-ivory" data-lead-section>
       <img src={imgSrc(photo.file)} srcSet={srcsetFor(photo.file, photo.w)} sizes="100vw" width={photo.w} height={photo.h} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-30" loading="lazy" decoding="async" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-charcoal via-charcoal/88 to-charcoal/55" />
-      <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-14 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:px-10 lg:py-20">
+      <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:px-10 lg:py-16">
         <div className="reveal lg:sticky lg:top-28">
           <Eyebrow light>{eyebrow || 'Free estimate'}</Eyebrow>
-          <h2 className="mt-5 font-display text-[clamp(2.2rem,5vw,4.5rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.01em]">{heading}</h2>
-          <p className="mt-6 max-w-md text-[17px] leading-relaxed text-ivory/75">{sub}</p>
+          <h2 className="mt-5 font-display text-[clamp(1.98rem,4.1vw,3.6rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.01em]">{heading}</h2>
+          <p className="mt-6 max-w-md text-[15.5px] sm:text-[17px] leading-relaxed text-ivory/75">{sub}</p>
           <ol className="ef-steps mt-10">
             {[['Send your project', 'Takes about 60 seconds. Free, no obligation.'], ['We call you within 24 hours', 'A complimentary phone consultation about your project.'], ['Design and estimate', 'A complimentary on-site consultation with measurements, a detailed estimate and 2D and 3D design.']].map(([t, d], i) => <li key={t}><span>{i + 1}</span><div><b>{t}</b><small>{d}</small></div></li>)}
           </ol>
@@ -613,7 +613,7 @@ export function BlockList({ blocks, light = false }: { blocks: Block[]; light?: 
       // owner, Nov 29 2026: quote buttons follow the site wording and land on the form (same /contacts link, plus #estimate)
       const quote = /^\/contacts$/.test(b.h || '') && /^(Get a free quote|Get an Estimate)$/i.test(b.x)
       out.push(<p key={i}><a href={b.h?.startsWith('tel:') ? BRAND.phoneHref : quote ? href('/contacts') + '#estimate' : href(b.h)} className={`btn ${light ? 'btn-ghost-light' : 'btn-outline'} mt-2`} {...(quote ? { 'data-track': 'cta_estimate' } : {})}>{quote ? 'Get your free estimate' : b.x} <Arrow /></a></p>)
-    } else if (/^h[56]$/.test(b.t)) out.push(<h3 key={i} className="mt-8 text-[18px] font-semibold"><Inline text={b.x || ''} /></h3>)
+    } else if (/^h[56]$/.test(b.t)) out.push(<h3 key={i} className="mt-8 text-[16px] sm:text-[18px] font-semibold"><Inline text={b.x || ''} /></h3>)
   })
   flush(9999)
   return <div className={`prose-odp ${light ? 'prose-light' : ''}`}>{out}</div>
@@ -639,7 +639,7 @@ function CardGrid({ cards, light }: { cards: Card[]; light?: boolean }) {
           <article key={i} className={`card reveal ${light ? 'card-dark' : ''}`}>
             {src ? <div className="card-media"><img src={src} alt={c.img?.a && !/\.(jpe?g|png)$/i.test(c.img.a) ? c.img.a : plain(c.title.x || '')} loading="lazy" /></div> : null}
             <div className="p-6">
-              <h3 className="font-display text-[19px] font-bold leading-snug tracking-tight"><Inline text={c.title.x || ''} /></h3>
+              <h3 className="font-display text-[16.5px] sm:text-[19px] font-bold leading-snug tracking-tight"><Inline text={c.title.x || ''} /></h3>
               {startAt ? <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-graphite/50">{startAt.x}</p> : null}
               {price ? <p className="font-display text-[30px] font-extrabold tracking-tight text-bronze-dark">{price.x}</p> : null}
               <div className="mt-3"><BlockList blocks={c.body.filter((b) => b !== price && b !== startAt && !used.has(b) && !(b.t === 'a' && upgrades.length))} light={light} /></div>
@@ -696,11 +696,11 @@ export function Sections({ sections, fallbackPhotos, compact = false }: { sectio
         const flip = idx % 2 === 1
         return (
           <section key={i} className={compact ? '' : dark ? 'bg-charcoal text-ivory' : idx % 2 ? 'bg-white' : 'bg-ivory'}>
-            <div className={compact ? 'py-8 lg:py-10' : 'mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20'}>
+            <div className={compact ? 'py-8 lg:py-10' : 'mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16'}>
               <div className={sidePhoto ? `grid items-center gap-12 lg:grid-cols-2 lg:gap-20` : ''}>
                 <div className={sidePhoto && flip ? 'lg:order-2' : ''}>
                   {s.eyebrow ? <Eyebrow light={dark}>{s.eyebrow}</Eyebrow> : null}
-                  {s.heading ? <Heading b={{ ...s.heading, t: s.heading.t === 'h1' ? 'h1' : 'h2' }} className={`reveal mt-4 font-display font-bold leading-[1.05] tracking-tight ${isCaps(s.heading.x || '') ? 'text-[clamp(1.7rem,3.4vw,2.9rem)] uppercase' : 'text-[clamp(2rem,4vw,3.4rem)]'} ${sidePhoto ? '' : 'max-w-4xl'}`} /> : null}
+                  {s.heading ? <Heading b={{ ...s.heading, t: s.heading.t === 'h1' ? 'h1' : 'h2' }} className={`reveal mt-4 font-display font-bold leading-[1.05] tracking-tight ${isCaps(s.heading.x || '') ? 'text-[clamp(1.53rem,2.79vw,2.32rem)] uppercase' : 'text-[clamp(1.8rem,3.28vw,2.72rem)]'} ${sidePhoto ? '' : 'max-w-4xl'}`} /> : null}
                   {nonImg.length ? <div className={`reveal mt-6 ${sidePhoto ? '' : 'max-w-3xl'}`}><BlockList blocks={nonImg} light={dark} /></div> : null}
                 </div>
                 {sidePhoto ? <div className={`reveal overflow-hidden rounded-[28px] ${flip ? 'lg:order-1' : ''}`}><img src={sidePhoto.src} alt={/\.(jpe?g|png|heic)/i.test(sidePhoto.alt) ? 'Ottawa Deck Pro project photo' : sidePhoto.alt} loading="lazy" className="aspect-[4/3] w-full object-cover" /></div> : null}
@@ -774,7 +774,7 @@ export function PhotoBand({ cats, exclude = [], heading = 'Recent work across Ot
     <section className={dark ? 'bg-charcoal text-ivory' : 'bg-ivory'}>
       <div className="mx-auto max-w-[1440px] px-5 pt-12 lg:px-10 lg:pt-14">
         <div className="flex items-end justify-between gap-6">
-          <h2 className="font-display text-[clamp(1.6rem,3vw,2.4rem)] font-bold tracking-tight">{heading}</h2>
+          <h2 className="font-display text-[clamp(1.44rem,2.46vw,1.92rem)] font-bold tracking-tight">{heading}</h2>
           <div className="hidden gap-3 text-[14px] font-semibold sm:flex"><a href={href('/gallery')} className={dark ? 'text-bronze-light hover:underline' : 'text-bronze-dark hover:underline'}>All projects →</a><a href={BRAND.instagram} className={dark ? 'text-ivory/70 hover:underline' : 'text-graphite/60 hover:underline'} rel="noopener">Watch the builds ↗</a></div>
         </div>
       </div>
@@ -808,7 +808,7 @@ export function TrustBar() {
       <div className="no-scrollbar mx-auto flex max-w-[1440px] snap-x overflow-x-auto divide-x divide-graphite/10 lg:grid lg:grid-cols-6 lg:overflow-visible">
         <a href={(settingsJson as any).googleReviewsUrl} target="_blank" rel="noopener" className={item + ' hover:bg-ivory'}>
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white shadow-[0_2px_10px_rgba(0,0,0,.12)]"><GLogo size={22} /></span>
-          <span><span className="flex items-center gap-1.5 font-display text-[18px] font-bold leading-none">{G.value}<span className="text-gold"><Stars size={13} /></span></span><span className="mt-1 block text-[12.5px] text-graphite/60">{G.count} Google reviews</span></span>
+          <span><span className="flex items-center gap-1.5 font-display text-[16px] sm:text-[18px] font-bold leading-none">{G.value}<span className="text-gold"><Stars size={13} /></span></span><span className="mt-1 block text-[12.5px] text-graphite/60">{G.count} Google reviews</span></span>
         </a>
         <a href={TRUST.bbbUrl} target="_blank" rel="noopener" className={item + ' hover:bg-ivory'}>
           <img src={imgSrc('bbb-accredited-ottawa-deck-pro.png')} alt="BBB Accredited Business" width="44" height="44" className="h-11 w-11 shrink-0 object-contain" loading="lazy" />
@@ -846,10 +846,10 @@ export function ProcessSteps() {
   ]
   return (
     <section className="bg-white" aria-labelledby="process-h">
-      <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+      <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
         <div className="grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
-          <h2 id="process-h" className="reveal font-display text-[clamp(2.2rem,4.4vw,3.8rem)] font-semibold leading-[1.02] tracking-[-0.035em]">Ready to start <span className="text-bronze">your project?</span></h2>
-          <p className="reveal max-w-lg text-[17px] leading-relaxed text-graphite/70 lg:justify-self-end">Fill out the form below. We get back to you within 1 business day for a complimentary phone consultation about your ideas.</p>
+          <h2 id="process-h" className="reveal font-display text-[clamp(1.98rem,3.61vw,3.04rem)] font-semibold leading-[1.02] tracking-[-0.035em]">Ready to start <span className="text-bronze">your project?</span></h2>
+          <p className="reveal max-w-lg text-[15.5px] sm:text-[17px] leading-relaxed text-graphite/70 lg:justify-self-end">Fill out the form below. We get back to you within 1 business day for a complimentary phone consultation about your ideas.</p>
         </div>
         <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(([t, d, ic], i) => (

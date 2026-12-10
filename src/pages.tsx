@@ -129,7 +129,7 @@ export function ExistingPage({ path }: { path: string }) {
         <PageHero h1={hero.heading} eyebrow={hero.eyebrow} blocks={hero.blocks} img={coverImg} photo={coverImg ? cover : side[0]} trail={trail} crumbs={false} />
         <TrustBar />
         <SeoBeforeAfter />
-        {calc ? <section id="deck-pricing" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20"><DeckCalculator id={famKey!} material={calc.material} intro={<CalcIntro title={calc.title} text={calc.text} />} /></div></section> : null}
+        {calc ? <section id="deck-pricing" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16"><DeckCalculator id={famKey!} material={calc.material} intro={<CalcIntro title={calc.title} text={calc.text} />} /></div></section> : null}
         <SeoWork heading={work?.heading} area={areaName} photos={workPhotos} noun={sf.noun} />
         <SeoIntro secs={intro} />
         {cards.length ? <Sections sections={cards} fallbackPhotos={side} /> : null}
@@ -159,7 +159,7 @@ export function ExistingPage({ path }: { path: string }) {
       <PhotoBand cats={BAND[famKey || path] || ['composite', 'railings']} heading="Recent work across Ottawa" exclude={[...coreTaken]} />
       <PiBox path={path} />
       <Sections sections={coreSecs} fallbackPhotos={photos} />
-      {calc ? <section id="deck-pricing" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20"><DeckCalculator id={famKey!} material={calc.material} intro={<CalcIntro title={calc.title} text={calc.text} />} /></div></section> : null}
+      {calc ? <section id="deck-pricing" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16"><DeckCalculator id={famKey!} material={calc.material} intro={<CalcIntro title={calc.title} text={calc.text} />} /></div></section> : null}
       <MoreFaqs items={more} heading={fam ? `${fam.label} questions, answered` : undefined} />
       {fam ? <RelatedAreas family={famKey!} current={area} /> : null}
       {consultPage ? <ConsultOfferCompact pricing={calc ? '#deck-pricing' : undefined} /> : null}
@@ -175,7 +175,7 @@ function RelatedAreas({ family, current }: { family: string; current: string }) 
   const slugs = family === 'deck-builder' ? same : [...same, ...Object.keys(M).filter((p) => p.startsWith('/deck-builder-') && live(p))]
   return (
     <section className="bg-white">
-      <div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10">
+      <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10">
         <p className="eyebrow text-bronze">Also serving</p>
         <ul className="areas mt-6">
           {slugs.map((p) => <li key={p}><a href={href(p)} className="chip areas-link">{M[p].title.split('|')[0].trim()}</a></li>)}
@@ -209,7 +209,7 @@ function SeoBeforeAfter() {
   return (
     <section className="bg-ivory"><div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
       <div className="reveal grid gap-4 lg:grid-cols-[1fr_1fr] lg:items-end">
-        <div><Eyebrow>Before and after</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-semibold leading-[1.04] tracking-[-0.03em]">The transformation speaks for itself.</h2></div>
+        <div><Eyebrow>Before and after</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.71rem,2.95vw,2.4rem)] font-semibold leading-[1.04] tracking-[-0.03em]">The transformation speaks for itself.</h2></div>
         <p className="max-w-lg text-[16px] leading-relaxed text-graphite/70 lg:justify-self-end">Drag the handle to compare. Real photos of an Ottawa Deck Pro rebuild.</p>
       </div>
       <div className="mx-auto mt-8 max-w-[980px]">
@@ -229,9 +229,9 @@ function SeoBeforeAfter() {
 /* SEO pages: proof section, 3D vs built and a real before/after. */
 function SeoProof({ built, area }: { built: Photo; area: string }) {
   return (
-    <section className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+    <section className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
       <div className="reveal grid gap-4 lg:grid-cols-2 lg:items-end">
-        <div><Eyebrow>Designed first, then built</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-semibold leading-[1.04] tracking-[-0.03em]">See your deck before we build it.</h2></div>
+        <div><Eyebrow>Designed first, then built</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.71rem,2.95vw,2.4rem)] font-semibold leading-[1.04] tracking-[-0.03em]">See your deck before we build it.</h2></div>
         <p className="max-w-lg text-[16px] leading-relaxed text-graphite/70 lg:justify-self-end">Real Ottawa Deck Pro projects. Homeowners near {area} approve a 3D design first, then our crew builds it.</p>
       </div>
       <div className="mt-8"><DesignVsBuilt built={built} /></div>
@@ -264,10 +264,10 @@ export function Home() {
         <div className="mx-auto w-full max-w-[1440px] px-5 pb-16 pt-40 lg:px-10 lg:pb-20">
           <p className="reveal eyebrow text-bronze-light">DESIGNED TO LAST. BUILT TO IMPRESS</p>
           <h1 className="reveal mt-5 text-[13px] font-semibold uppercase tracking-[0.24em] text-ivory/80">OTTAWA’S TRUSTED DECK &amp; RAILING EXPERTS.</h1>
-          <p className="reveal mt-4 font-display text-[clamp(3rem,10vw,9rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.03em]">Your backyard.<br /><span className="text-bronze-light">Reimagined.</span></p>
+          <p className="reveal mt-4 font-display text-[clamp(2.6rem,7vw,6.2rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.03em]">Your backyard.<br /><span className="text-bronze-light">Reimagined.</span></p>
           <div className="mt-10 flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
             <div className="reveal">
-              <p className="max-w-xl text-[18px] leading-relaxed text-ivory/80">Premium decks, outdoor structures, and backyard living spaces designed and built in Ottawa.</p>
+              <p className="max-w-xl text-[16px] sm:text-[18px] leading-relaxed text-ivory/80">Premium decks, outdoor structures, and backyard living spaces designed and built in Ottawa.</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Btn to="#estimate">Get Your Free Estimate <Arrow /></Btn>
                 <Btn to="#deck-pricing" variant="ghost-light">Calculate My Deck Price</Btn>
@@ -287,9 +287,9 @@ export function Home() {
 
       {/* 04 RESIDENTIAL SERVICES */}
       <section className="bg-ivory">
-        <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+        <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div><Eyebrow>Luxury residential</Eyebrow><h2 className="mt-4 font-display text-[clamp(2.2rem,4.6vw,4rem)] font-bold tracking-tight">OUR SERVICES</h2></div>
+            <div><Eyebrow>Luxury residential</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.98rem,3.77vw,3.2rem)] font-bold tracking-tight">OUR SERVICES</h2></div>
             <Btn to="/decks" variant="outline">Explore our services <Arrow /></Btn>
           </div>
           <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -305,26 +305,26 @@ export function Home() {
               </a>
             ))}
           </div>
-          <Fold height="xs" className="fold-ivory mx-auto mt-10 max-w-4xl text-center" label="Learn more"><p className="text-[17px] leading-relaxed text-graphite/70"><Inline text={seo} /></p></Fold>
+          <Fold height="xs" className="fold-ivory mx-auto mt-10 max-w-4xl text-center" label="Learn more"><p className="text-[15.5px] sm:text-[17px] leading-relaxed text-graphite/70"><Inline text={seo} /></p></Fold>
         </div>
       </section>
 
       {/* 05 HOW IT WORKS: 3D design vs built + the 4 steps */}
-      <section className="bg-white" id="how-it-works"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+      <section className="bg-white" id="how-it-works"><div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
         <div className="reveal grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
-          <div><Eyebrow>How it works</Eyebrow><h2 className="mt-5 font-display text-[clamp(2.2rem,4.4vw,3.8rem)] font-semibold leading-[1.02] tracking-[-0.035em]">Visualize Your Deck Before You Build.</h2></div>
-          <p className="max-w-lg text-[17px] leading-relaxed text-graphite/70 lg:justify-self-end">{viz}</p>
+          <div><Eyebrow>How it works</Eyebrow><h2 className="mt-5 font-display text-[clamp(1.98rem,3.61vw,3.04rem)] font-semibold leading-[1.02] tracking-[-0.035em]">Visualize Your Deck Before You Build.</h2></div>
+          <p className="max-w-lg text-[15.5px] sm:text-[17px] leading-relaxed text-graphite/70 lg:justify-self-end">{viz}</p>
         </div>
-        <p className="reveal mt-10 text-center font-display text-[clamp(1.25rem,2.2vw,1.7rem)] font-semibold tracking-[-0.02em]">Same deck. <span className="text-graphite/45">Designed first,</span> <span className="text-bronze-dark">then built.</span></p>
+        <p className="reveal mt-10 text-center font-display text-[clamp(1.12rem,1.8vw,1.36rem)] font-semibold tracking-[-0.02em]">Same deck. <span className="text-graphite/45">Designed first,</span> <span className="text-bronze-dark">then built.</span></p>
         <DesignVsBuilt built={PHOTOS.aerialDeck} />
         <div id="process" className="mt-14 lg:mt-20"><ConsultOffer to="#estimate" /></div>
       </div></section>
 
       {/* 06 FEATURED PROJECTS */}
       <section className="bg-ivory">
-        <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+        <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div><Eyebrow>REAL OTTAWA PROJECTS</Eyebrow><h2 className="mt-4 font-display text-[clamp(2.2rem,4.6vw,4rem)] font-bold tracking-tight">OUR PROJECTS</h2></div>
+            <div><Eyebrow>REAL OTTAWA PROJECTS</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.98rem,3.77vw,3.2rem)] font-bold tracking-tight">OUR PROJECTS</h2></div>
             <Btn to="/gallery" variant="outline">View our projects <Arrow /></Btn>
           </div>
           <div className="mt-10 grid grid-flow-dense auto-rows-[220px] grid-cols-2 gap-3 md:auto-rows-[260px] md:grid-cols-4">
@@ -346,13 +346,13 @@ export function Home() {
       <section id="trust" className="bg-charcoal text-ivory">
         <div className="mx-auto grid max-w-[1440px] gap-8 px-5 py-12 lg:grid-cols-[1fr_1.6fr] lg:items-center lg:px-10 lg:py-14">
           <div>
-            <h2 className="font-display text-[clamp(1.8rem,3vw,2.6rem)] font-semibold leading-[1.05] tracking-[-0.03em]">Ottawa’s Trusted Deck Builders</h2>
+            <h2 className="font-display text-[clamp(1.62rem,2.46vw,2.08rem)] font-semibold leading-[1.05] tracking-[-0.03em]">Ottawa’s Trusted Deck Builders</h2>
             <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ivory/65">Clear communication. Clean execution. Attention to every detail. The kind of craftsmanship homeowners confidently recommend.</p>
           </div>
           <p className="sr-only">PROJECT STATS</p>
           <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-ivory/10 sm:grid-cols-4">
             {STATS.map((s) => { const m = /^([\d,.]+\+?)\s*(.*)$/.exec(s.value) || [s.value, s.value, '']; return (
-              <div key={s.label} className="bg-charcoal p-5"><dd className="font-display text-[clamp(1.6rem,2.6vw,2.3rem)] font-light leading-none tracking-[-0.04em]"><span data-count={m[1]}>{m[1]}</span> <span className="text-[13px] font-medium tracking-normal text-ivory/45">{m[2]}</span></dd><dt className="mt-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-bronze-light">{s.label}</dt></div>
+              <div key={s.label} className="bg-charcoal p-5"><dd className="font-display text-[clamp(1.44rem,2.13vw,1.84rem)] font-light leading-none tracking-[-0.04em]"><span data-count={m[1]}>{m[1]}</span> <span className="text-[13px] font-medium tracking-normal text-ivory/45">{m[2]}</span></dd><dt className="mt-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-bronze-light">{s.label}</dt></div>
             ) })}
           </dl>
         </div>
@@ -361,7 +361,7 @@ export function Home() {
       <Brands heading="HIGH-PERFORMANCE MATERIALS FROM TRUSTED BRAND" />
 
       {/* quick deck pricing: same calculator and prices as /decks */}
-      <section id="deck-pricing" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+      <section id="deck-pricing" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
         <DeckCalculator id="home-calc" target="#estimate" intro={<CalcIntro title="What would your dream deck cost?" text="Get an instant preliminary price for your new deck. Explore your options, understand your investment and start planning your outdoor space, without an appointment or commitment." />} />
       </div></section>
 
@@ -433,8 +433,8 @@ export function Gallery() {
       <section className="bg-charcoal pb-14 pt-36 text-ivory lg:pt-44">
         <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
           <Crumbs trail={trail} />
-          <h1 className="reveal mt-8 max-w-5xl font-display text-[clamp(2.4rem,6vw,5.4rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.02em]">SEE WHAT WE’VE BUILT ACROSS OTTAWA.</h1>
-          <p className="reveal mt-6 max-w-2xl text-[18px] leading-relaxed text-ivory/75">{intro}</p>
+          <h1 className="reveal mt-8 max-w-5xl font-display text-[clamp(2.16rem,4.92vw,4.32rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.02em]">SEE WHAT WE’VE BUILT ACROSS OTTAWA.</h1>
+          <p className="reveal mt-6 max-w-2xl text-[16px] sm:text-[18px] leading-relaxed text-ivory/75">{intro}</p>
           <div className="mt-10 flex flex-wrap gap-2" role="toolbar" aria-label="Filter projects" data-filters>
             {GALLERY_FILTERS.map((f, i) => <button key={f.id} type="button" className={`filter ${i === 0 ? 'is-on' : ''}`} data-filter={f.id} aria-pressed={i === 0}>{f.label}</button>)}
           </div>
@@ -469,7 +469,7 @@ export function Gallery() {
       <PropertyInsightsPromo />
       <StatsBand />
       <section className="bg-white">
-        <div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10">
+        <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10">
           <h2 className="eyebrow text-bronze">AREAS WE SERVE</h2>
           <ul className="mt-6 flex flex-wrap gap-2">{areaLinks.map((a) => <li key={a.h + (a.x || '')}><a href={href(a.h)} className="chip">{(a.x || '').replace(/^\W+\s*/, '').replace('STITSVILLE', 'STITTSVILLE')}</a></li>)}</ul>
         </div>
@@ -508,8 +508,8 @@ export function Contacts() {
       <section className="bg-charcoal pb-10 pt-36 text-ivory lg:pt-44">
         <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
           <Crumbs trail={trail} />
-          <h1 className="mt-8 font-display text-[clamp(2.4rem,6vw,5.4rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.02em]">Contact Ottawa Deck Pro</h1>
-          <p className="mt-5 max-w-xl text-[18px] text-ivory/75">You'll be Satisfied as well, we Promise!</p>
+          <h1 className="mt-8 font-display text-[clamp(2.16rem,4.92vw,4.32rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.02em]">Contact Ottawa Deck Pro</h1>
+          <p className="mt-5 max-w-xl text-[16px] sm:text-[18px] text-ivory/75">You'll be Satisfied as well, we Promise!</p>
         </div>
       </section>
       {/* form first: visitors from "Get your free estimate" land right on it */}
@@ -533,11 +533,11 @@ export function BlogIndex() {
         <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
           <Crumbs trail={trail} />
           <p className="mt-8 eyebrow text-bronze-light">Deck building tips &amp; ideas</p>
-          <h1 className="mt-4 font-display text-[clamp(2.4rem,6vw,5.4rem)] font-extrabold leading-[0.98] tracking-[-0.02em]">All Posts</h1>
+          <h1 className="mt-4 font-display text-[clamp(2.16rem,4.92vw,4.32rem)] font-extrabold leading-[0.98] tracking-[-0.02em]">All Posts</h1>
         </div>
       </section>
       <section className="bg-ivory">
-        <div className="mx-auto grid max-w-[1440px] gap-6 px-5 py-14 md:grid-cols-2 lg:grid-cols-3 lg:px-10">
+        <div className="mx-auto grid max-w-[1440px] gap-6 px-5 py-12 md:grid-cols-2 lg:grid-cols-3 lg:px-10">
           {loadPosts(CTX.preview).map((bp) => (
             <a key={bp.path} href={href(bp.path)} className="card reveal group">
               <div className="card-media relative"><img src={imgSrc(bp.cover)} alt={bp.coverAlt} loading="lazy" />{bp.status !== 'published' ? <span className="absolute left-3 top-3 rounded-full bg-[#F4C430] px-2.5 py-1 text-[11px] font-bold uppercase text-charcoal">Draft</span> : null}</div>
@@ -586,7 +586,7 @@ export function Post({ path }: { path: string }) {
       <section className="bg-charcoal pb-16 pt-36 text-ivory lg:pt-44">
         <div className="mx-auto max-w-4xl px-5">
           <Crumbs trail={trail} />
-          <h1 className="mt-8 font-display text-[clamp(2.1rem,4.6vw,3.8rem)] font-extrabold leading-[1.04] tracking-tight">{plain(h1?.x || '')}</h1>
+          <h1 className="mt-8 font-display text-[clamp(1.89rem,3.77vw,3.04rem)] font-extrabold leading-[1.04] tracking-tight">{plain(h1?.x || '')}</h1>
         </div>
       </section>
       {heroSrc ? <div className="bg-charcoal"><div className="mx-auto max-w-5xl px-5"><img src={heroSrc} alt="" className="aspect-[16/8] w-full translate-y-10 rounded-[28px] object-cover" /></div></div> : null}
@@ -610,12 +610,12 @@ export function ServiceAreas() {
       <section className="bg-charcoal pb-16 pt-36 text-ivory lg:pt-44">
         <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
           <Crumbs trail={trail} />
-          <h1 className="mt-8 font-display text-[clamp(2.4rem,6vw,5.4rem)] font-extrabold leading-[0.98] tracking-[-0.02em]">Service areas</h1>
-          <p className="mt-5 max-w-2xl text-[18px] text-ivory/75">{BRAND.radius} Choose your community and service.</p>
+          <h1 className="mt-8 font-display text-[clamp(2.16rem,4.92vw,4.32rem)] font-extrabold leading-[0.98] tracking-[-0.02em]">Service areas</h1>
+          <p className="mt-5 max-w-2xl text-[16px] sm:text-[18px] text-ivory/75">{BRAND.radius} Choose your community and service.</p>
         </div>
       </section>
       <section className="bg-ivory">
-        <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10">
+        <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10">
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
             {AREAS.map(([slug, name]) => {
               const links = fams.map((f) => pages.find((p) => p === `/${f}-${slug}` || p === `/${f}-${slug.replace('-', '')}`)).filter(Boolean) as string[]
@@ -659,8 +659,8 @@ export function Wellness() {
           <div>
             <Crumbs trail={trail} />
             <p className="reveal mt-8 eyebrow text-sage-light">ODP Wellness · Wellness, built into your backyard</p>
-            <h1 className="reveal mt-5 font-display text-[clamp(2.8rem,6.4vw,6rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.03em]">Your backyard.<br /><span className="text-sage-light">Your sanctuary.</span></h1>
-            <p className="reveal mt-6 max-w-md text-[18px] leading-relaxed text-ivory/80">Beautifully designed outdoor saunas, cold plunges, and integrated wellness retreats.</p>
+            <h1 className="reveal mt-5 font-display text-[clamp(2.52rem,5.25vw,4.8rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.03em]">Your backyard.<br /><span className="text-sage-light">Your sanctuary.</span></h1>
+            <p className="reveal mt-6 max-w-md text-[16px] sm:text-[18px] leading-relaxed text-ivory/80">Beautifully designed outdoor saunas, cold plunges, and integrated wellness retreats.</p>
             <div className="reveal mt-8 flex flex-wrap gap-3"><a href={href('/wellness/retreat-configurator') + '#configure'} className="btn btn-sage" data-track="configurator">Design your retreat <Arrow /></a><a href="#saunas" className="btn btn-ghost-light">Explore our saunas</a></div>
             <p className="mt-6 text-[13px] text-ivory/55">Pick a package, decking, sauna, plunge, lighting and privacy. See it in 3D with a live estimate. <a href="#wellness-quote" className="underline underline-offset-4 hover:text-ivory">Or request a wellness quote</a>.</p>
           </div>
@@ -678,9 +678,9 @@ export function Wellness() {
         </div>
       </section>
       <section id="saunas" className="bg-ivory">
-        <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+        <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
           <Eyebrow>Proposed offerings</Eyebrow>
-          <h2 className="mt-4 max-w-3xl font-display text-[clamp(2.2rem,4.4vw,3.8rem)] font-bold leading-[1.04] tracking-tight">Heat, cold and stillness, built to last in Ottawa.</h2>
+          <h2 className="mt-4 max-w-3xl font-display text-[clamp(1.98rem,3.61vw,3.04rem)] font-bold leading-[1.04] tracking-tight">Heat, cold and stillness, built to last in Ottawa.</h2>
           <div className="mt-10 grid gap-5 md:grid-cols-2">
             {cats.map(([t, d, list], i) => (
               <article key={t} className="reveal rounded-[28px] bg-white p-8 lg:p-10">
@@ -694,20 +694,20 @@ export function Wellness() {
         </div>
       </section>
       <section className="bg-[#0f1714] text-ivory">
-        <div className="mx-auto grid max-w-[1440px] items-center gap-12 px-5 py-14 lg:grid-cols-2 lg:px-10 lg:py-20">
+        <div className="mx-auto grid max-w-[1440px] items-center gap-12 px-5 py-12 lg:grid-cols-2 lg:px-10 lg:py-16">
           <div>
             <Eyebrow light>Design yours in 3D</Eyebrow>
-            <h2 className="mt-4 font-display text-[clamp(2rem,4vw,3.4rem)] font-bold leading-tight tracking-tight">The Retreat Configurator</h2>
-            <p className="mt-5 max-w-md text-[17px] leading-relaxed text-ivory/75">Pick a package, decking colour, sauna and plunge options, pergola, lighting and privacy, and watch a live 3D model and estimate update as you go.</p>
+            <h2 className="mt-4 font-display text-[clamp(1.8rem,3.28vw,2.72rem)] font-bold leading-tight tracking-tight">The Retreat Configurator</h2>
+            <p className="mt-5 max-w-md text-[15.5px] sm:text-[17px] leading-relaxed text-ivory/75">Pick a package, decking colour, sauna and plunge options, pergola, lighting and privacy, and watch a live 3D model and estimate update as you go.</p>
             <a href={href('/wellness/retreat-configurator')} className="btn btn-sage mt-8">Open the configurator <Arrow /></a>
           </div>
           <a href={href('/wellness/retreat-configurator')} className="reveal block aspect-[4/3] overflow-hidden rounded-[28px]"><Panel kind="wellness" className="h-full w-full" big /></a>
         </div>
       </section>
       <section className="bg-white">
-        <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+        <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
           <Eyebrow>Smart sauna technology</Eyebrow>
-          <h2 className="mt-4 font-display text-[clamp(2.2rem,4.4vw,3.8rem)] font-bold uppercase leading-[1.02] tracking-tight">Smart wellness.<br />Seamless control.</h2>
+          <h2 className="mt-4 font-display text-[clamp(1.98rem,3.61vw,3.04rem)] font-bold uppercase leading-[1.02] tracking-tight">Smart wellness.<br />Seamless control.</h2>
           <div className="mt-10 grid gap-px overflow-hidden rounded-[28px] bg-graphite/10 sm:grid-cols-2 lg:grid-cols-5">
             {['App-enabled temperature control', 'Scheduled heating', 'Remote heater management', 'Smart lighting', 'Temperature monitoring'].map((f) => (
               <div key={f} className="bg-white p-7"><h3 className="text-[16px] font-semibold">{f}</h3><p className="mt-2 text-[13px] text-graphite/55">Depends on the heater manufacturer selected. To be confirmed.</p></div>
@@ -716,8 +716,8 @@ export function Wellness() {
         </div>
       </section>
       <section id="wellness-quote" className="bg-sand">
-        <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-14 lg:grid-cols-[1fr_1.1fr] lg:px-10 lg:py-20">
-          <div><Eyebrow>Request a wellness quote</Eyebrow><h2 className="mt-4 font-display text-[clamp(2rem,4vw,3.4rem)] font-bold leading-tight tracking-tight">Tell us about your retreat.</h2><p className="mt-5 max-w-md text-[17px] text-graphite/70">We’ll follow up as products and pricing are confirmed. Related: <a className="link" href={href('/decks')}>custom decks</a>, <a className="link" href={href('/backyard-makeover')}>backyard makeovers</a>, <a className="link" href={href('/railings')}>railings</a>.</p></div>
+        <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-12 lg:grid-cols-[1fr_1.1fr] lg:px-10 lg:py-16">
+          <div><Eyebrow>Request a wellness quote</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.8rem,3.28vw,2.72rem)] font-bold leading-tight tracking-tight">Tell us about your retreat.</h2><p className="mt-5 max-w-md text-[15.5px] sm:text-[17px] text-graphite/70">We’ll follow up as products and pricing are confirmed. Related: <a className="link" href={href('/decks')}>custom decks</a>, <a className="link" href={href('/backyard-makeover')}>backyard makeovers</a>, <a className="link" href={href('/railings')}>railings</a>.</p></div>
           <EstimateForm wellness />
         </div>
       </section>
@@ -752,71 +752,71 @@ export function Commercial() {
         <div className="mx-auto w-full max-w-[1440px] px-5 pb-14 pt-40 lg:px-10">
           <Crumbs trail={trail} />
           <p className="reveal mt-8 eyebrow text-bronze-light">Commercial & multi-unit division</p>
-          <h1 className="reveal mt-5 font-display text-[clamp(2.8rem,8vw,7.4rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.03em]">Commercial scale.<br /><span className="text-bronze-light">Uncompromising quality.</span></h1>
-          <p className="reveal mt-7 max-w-xl text-[18px] leading-relaxed text-ivory/80">Professional deck construction and replacement for condominiums, multi-unit developments, and commercial properties throughout Ottawa.</p>
+          <h1 className="reveal mt-5 font-display text-[clamp(2.52rem,6.56vw,5.92rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.03em]">Commercial scale.<br /><span className="text-bronze-light">Uncompromising quality.</span></h1>
+          <p className="reveal mt-7 max-w-xl text-[16px] sm:text-[18px] leading-relaxed text-ivory/80">Professional deck construction and replacement for condominiums, multi-unit developments, and commercial properties throughout Ottawa.</p>
           <div className="reveal mt-9 flex flex-wrap gap-3"><a href="#commercial-quote" className="btn btn-primary">Request a commercial quote <Arrow /></a><a href="#commercial-projects" className="btn btn-ghost-light">View commercial projects</a></div>
         </div>
       </section>
 
       <section className="bg-ivory">
-        <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-14 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:px-10 lg:py-20">
+        <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-12 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:px-10 lg:py-16">
           <div>
             <Eyebrow>Proven multi-unit experience</Eyebrow>
-            <h2 className="reveal mt-4 font-display text-[clamp(2rem,4vw,3.4rem)] font-extrabold uppercase leading-[1] tracking-tight">Beyond the single backyard.</h2>
-            <p className="reveal mt-6 max-w-lg text-[17px] leading-relaxed text-graphite/75">Ottawa Deck Pro completed commercial work during 2026, including condominium and multi-unit projects. Our team coordinates multiple deck structures, material logistics, scheduling and phased construction, so a building gets the same craftsmanship as a single custom backyard.</p>
+            <h2 className="reveal mt-4 font-display text-[clamp(1.8rem,3.28vw,2.72rem)] font-extrabold uppercase leading-[1] tracking-tight">Beyond the single backyard.</h2>
+            <p className="reveal mt-6 max-w-lg text-[15.5px] sm:text-[17px] leading-relaxed text-graphite/75">Ottawa Deck Pro completed commercial work during 2026, including condominium and multi-unit projects. Our team coordinates multiple deck structures, material logistics, scheduling and phased construction, so a building gets the same craftsmanship as a single custom backyard.</p>
           </div>
           <article className="reveal overflow-hidden rounded-[28px] bg-charcoal text-ivory">
             {C[1] ? <Media item={C[1]} className="aspect-[16/9]" /> : null}
             <div className="grid gap-6 p-8 sm:grid-cols-[auto_1fr] sm:items-center">
-              <p className="font-display text-[72px] font-extrabold leading-none text-bronze-light">10+</p>
-              <div><p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-ivory/60">2026 commercial work</p><p className="mt-2 text-[17px] leading-snug text-ivory/80">Condominium and multi-unit decks completed in 2026.</p></div>
+              <p className="font-display text-[60px] font-extrabold leading-none text-bronze-light">10+</p>
+              <div><p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-ivory/60">2026 commercial work</p><p className="mt-2 text-[15.5px] sm:text-[17px] leading-snug text-ivory/80">Condominium and multi-unit decks completed in 2026.</p></div>
             </div>
           </article>
         </div>
       </section>
 
       <section className="bg-white">
-        <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+        <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
           <Eyebrow>Commercial services</Eyebrow>
-          <h2 className="reveal mt-4 max-w-3xl font-display text-[clamp(2rem,4vw,3.4rem)] font-extrabold uppercase leading-[1] tracking-tight">Decks and railings for every kind of property.</h2>
+          <h2 className="reveal mt-4 max-w-3xl font-display text-[clamp(1.8rem,3.28vw,2.72rem)] font-extrabold uppercase leading-[1] tracking-tight">Decks and railings for every kind of property.</h2>
           <ul className="mt-10 grid gap-px overflow-hidden rounded-[28px] bg-graphite/10 sm:grid-cols-2 lg:grid-cols-4">
-            {services.map((s, i) => <li key={s} className="reveal bg-white p-7"><span className="font-display text-[15px] font-bold text-bronze">{String(i + 1).padStart(2, '0')}</span><h3 className="mt-4 text-[18px] font-semibold leading-snug">{s}</h3></li>)}
+            {services.map((s, i) => <li key={s} className="reveal bg-white p-7"><span className="font-display text-[15px] font-bold text-bronze">{String(i + 1).padStart(2, '0')}</span><h3 className="mt-4 text-[16px] sm:text-[18px] font-semibold leading-snug">{s}</h3></li>)}
           </ul>
           <p className="mt-8 max-w-3xl text-[16px] leading-relaxed text-graphite/70">The same materials we install on residential projects, including <a className="link" href={href('/decks')}>composite, PVC and pressure-treated decking</a> and <a className="link" href={href('/railings')}>aluminum and glass railings</a>, built to the scale of a building.</p>
         </div>
       </section>
 
       <section className="bg-charcoal text-ivory">
-        <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+        <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
           <Eyebrow light>Built for complex projects</Eyebrow>
-          <h2 className="reveal mt-4 max-w-3xl font-display text-[clamp(2rem,4vw,3.4rem)] font-extrabold uppercase leading-[1] tracking-tight">Organized for many decks at once.</h2>
+          <h2 className="reveal mt-4 max-w-3xl font-display text-[clamp(1.8rem,3.28vw,2.72rem)] font-extrabold uppercase leading-[1] tracking-tight">Organized for many decks at once.</h2>
           <div className="mt-10 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-            {strengths.map(([t, d]) => <div key={t} className="reveal border-t border-ivory/15 pt-5"><h3 className="text-[17px] font-semibold">{t}</h3><p className="mt-2 text-[15px] leading-relaxed text-ivory/65">{d}</p></div>)}
+            {strengths.map(([t, d]) => <div key={t} className="reveal border-t border-ivory/15 pt-5"><h3 className="text-[15.5px] sm:text-[17px] font-semibold">{t}</h3><p className="mt-2 text-[15px] leading-relaxed text-ivory/65">{d}</p></div>)}
           </div>
         </div>
       </section>
 
       <section id="commercial-projects" className="bg-ivory">
-        <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+        <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
           <Eyebrow>Commercial project gallery</Eyebrow>
-          <h2 className="reveal mt-4 font-display text-[clamp(2rem,4vw,3.4rem)] font-extrabold uppercase leading-[1] tracking-tight">Multi-unit work.</h2>
+          <h2 className="reveal mt-4 font-display text-[clamp(1.8rem,3.28vw,2.72rem)] font-extrabold uppercase leading-[1] tracking-tight">Multi-unit work.</h2>
           {C.length ? null : <div className="mt-10 grid gap-3 lg:grid-cols-[1.4fr_1fr]"><Panel kind="commercial" className="aspect-[16/10] rounded-[28px]" big /><div className="flex flex-col justify-end rounded-[28px] bg-white p-8"><p className="font-display text-[26px] font-semibold leading-tight tracking-tight">Recent multi-unit work, on request.</p><p className="mt-3 text-[15px] leading-relaxed text-graphite/65">Ask us for photos and references from our 2026 condominium and multi-unit projects during your site review.</p><a href="#commercial-quote" className="btn btn-dark mt-6 self-start">Request a site review <Arrow /></a></div></div>}
           {C.length ? <div className="mt-6 grid gap-3 md:grid-cols-3">{C.filter((c: any) => c !== C[1]).map((c: any) => <Media key={c.src} item={c} className="reveal aspect-[4/3] rounded-2xl" sizes="33vw" />)}</div> : null}
         </div>
       </section>
 
       <section className="bg-white">
-        <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+        <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
           <Eyebrow>Who we work with</Eyebrow>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {who.map(([t, d]) => <article key={t} className="reveal rounded-[24px] bg-ivory p-7"><h3 className="font-display text-[19px] font-extrabold uppercase leading-tight">{t}</h3><p className="mt-3 text-[14px] leading-relaxed text-graphite/65">{d}</p></article>)}
+            {who.map(([t, d]) => <article key={t} className="reveal rounded-[24px] bg-ivory p-7"><h3 className="font-display text-[16.5px] sm:text-[19px] font-extrabold uppercase leading-tight">{t}</h3><p className="mt-3 text-[14px] leading-relaxed text-graphite/65">{d}</p></article>)}
           </div>
         </div>
       </section>
 
       <section id="commercial-quote" className="relative isolate overflow-hidden bg-charcoal text-ivory">
-        <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-14 lg:grid-cols-[1fr_1.1fr] lg:px-10 lg:py-20">
-          <div className="reveal"><Eyebrow light>Commercial inquiry</Eyebrow><h2 className="mt-5 font-display text-[clamp(2.2rem,5vw,4.2rem)] font-extrabold uppercase leading-[0.98]">Discuss your commercial project.</h2><p className="mt-6 max-w-md text-[17px] leading-relaxed text-ivory/75">Share the property, number of decks and timeline. Plans and documents are welcome.</p><p className="mt-8 text-[15px] text-ivory/70">Phone: <a href={BRAND.phoneHref} className="text-ivory hover:underline">{BRAND.phone}</a> · Email: <a href={`mailto:${BRAND.email}`} className="text-ivory hover:underline">{BRAND.email}</a></p></div>
+        <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-12 lg:grid-cols-[1fr_1.1fr] lg:px-10 lg:py-16">
+          <div className="reveal"><Eyebrow light>Commercial inquiry</Eyebrow><h2 className="mt-5 font-display text-[clamp(1.98rem,4.1vw,3.36rem)] font-extrabold uppercase leading-[0.98]">Discuss your commercial project.</h2><p className="mt-6 max-w-md text-[15.5px] sm:text-[17px] leading-relaxed text-ivory/75">Share the property, number of decks and timeline. Plans and documents are welcome.</p><p className="mt-8 text-[15px] text-ivory/70">Phone: <a href={BRAND.phoneHref} className="text-ivory hover:underline">{BRAND.phone}</a> · Email: <a href={`mailto:${BRAND.email}`} className="text-ivory hover:underline">{BRAND.email}</a></p></div>
           <EstimateForm kind="commercial" />
         </div>
       </section>
@@ -835,8 +835,8 @@ export function WellnessProduct({ p }: { p: any }) {
   const rows: [string, any][] = [['Dimensions', p.dimensions], ['Capacity', p.capacity], ['Materials', p.materials], ['Heater options', (p.heaterOptions || []).join(', ')], ['Electrical requirements', p.electrical], ['Available finishes', (p.finishes || []).join(', ')], ['Smart features', (p.smartFeatures || []).join(', ')], ['Optional upgrades', (p.upgrades || []).join(', ')], ['Installation', p.installation], ['Price', p.price ? `$${p.price} CAD` : 'Quote on request']]
   return (
     <Document meta={meta}>
-      <section className="bg-[#0f1714] pb-16 pt-36 text-ivory"><div className="mx-auto max-w-[1440px] px-5 lg:px-10"><Crumbs trail={trail} /><h1 className="mt-8 font-display text-[clamp(2.4rem,6vw,5rem)] font-extrabold uppercase leading-[0.95]">{p.name}</h1></div></section>
-      <section className="bg-ivory"><div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-14 lg:grid-cols-2 lg:px-10">
+      <section className="bg-[#0f1714] pb-16 pt-36 text-ivory"><div className="mx-auto max-w-[1440px] px-5 lg:px-10"><Crumbs trail={trail} /><h1 className="mt-8 font-display text-[clamp(2.16rem,4.92vw,4rem)] font-extrabold uppercase leading-[0.95]">{p.name}</h1></div></section>
+      <section className="bg-ivory"><div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-12 lg:grid-cols-2 lg:px-10">
         <div className="grid gap-3">{(p.images || []).map((im: any) => <Media key={im.src} item={im} className="rounded-2xl" />)}</div>
         <dl className="divide-y divide-graphite/10 border-y border-graphite/10">{rows.filter(([, v]) => v).map(([k, v]) => <div key={k} className="grid grid-cols-[180px_1fr] gap-4 py-4"><dt className="text-graphite/55">{k}</dt><dd className="font-medium">{v}</dd></div>)}</dl>
       </div></section>
@@ -853,8 +853,8 @@ export function NotFound() {
       <section className="bg-charcoal pb-24 pt-40 text-ivory lg:pt-48">
         <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
           <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-bronze-light">404</p>
-          <h1 className="mt-4 font-display text-[clamp(2.4rem,6vw,5rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.02em]">Page not found</h1>
-          <p className="mt-5 max-w-xl text-[18px] text-ivory/75">This page moved or never existed. Try one of these:</p>
+          <h1 className="mt-4 font-display text-[clamp(2.16rem,4.92vw,4rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.02em]">Page not found</h1>
+          <p className="mt-5 max-w-xl text-[16px] sm:text-[18px] text-ivory/75">This page moved or never existed. Try one of these:</p>
           <div className="mt-8 flex flex-wrap gap-3">{links.map(([l, h]) => <a key={h} href={h} className="btn btn-ghost-light">{l}</a>)}</div>
           <a href="/" className="btn btn-primary mt-8">Back to home</a>
         </div>
@@ -867,11 +867,11 @@ function ClientInterview() {
   const G = (settingsJson as any).googleRating
   return (
     <section className="ci bg-charcoal text-ivory">
-      <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 py-14 lg:grid-cols-[1fr_0.8fr] lg:gap-16 lg:px-10 lg:py-20">
+      <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 py-12 lg:grid-cols-[1fr_0.8fr] lg:gap-16 lg:px-10 lg:py-16">
         <div className="reveal">
           <p className="eyebrow text-bronze-light">Real client interview</p>
-          <h2 className="mt-4 font-display text-[clamp(2.2rem,4.6vw,4rem)] font-bold leading-[1.02] tracking-tight">Hear it from our clients</h2>
-          <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-ivory/75">Kanata homeowners talk about their new composite deck, on camera, in their own backyard. Hear what it was like working with our crew.</p>
+          <h2 className="mt-4 font-display text-[clamp(1.98rem,3.77vw,3.2rem)] font-bold leading-[1.02] tracking-tight">Hear it from our clients</h2>
+          <p className="mt-6 max-w-xl text-[16px] sm:text-[18px] leading-relaxed text-ivory/75">Kanata homeowners talk about their new composite deck, on camera, in their own backyard. Hear what it was like working with our crew.</p>
           <a href={(settingsJson as any).googleReviewsUrl} target="_blank" rel="noopener" className="mt-8 flex items-center gap-3 text-[15px] text-ivory/70 hover:text-ivory"><Stars size={17} /><span><b className="font-semibold text-ivory">{G.value}</b> · {G.count} Google reviews</span></a>
           <div className="mt-8 flex flex-wrap gap-3"><Btn to="/reviews" variant="primary">Read all reviews <Arrow /></Btn><Btn to="#estimate" variant="ghost-light">Get your free estimate</Btn></div>
         </div>
@@ -926,13 +926,13 @@ export function Reviews() {
           <div className="mt-8 grid items-end gap-10 lg:grid-cols-[1.25fr_0.75fr]">
             <div>
               <p className="eyebrow text-bronze-light">Client reviews</p>
-              <h1 className="mt-4 font-display text-[clamp(2.4rem,5.4vw,4.6rem)] font-semibold leading-[1.02] tracking-[-0.035em]">Ottawa deck builder reviews</h1>
-              <p className="mt-6 max-w-2xl text-[18px] leading-relaxed text-ivory/75">Real words from Ottawa homeowners who built with us. Every review below comes straight from our Google listing, unedited.</p>
+              <h1 className="mt-4 font-display text-[clamp(2.16rem,4.43vw,3.68rem)] font-semibold leading-[1.02] tracking-[-0.035em]">Ottawa deck builder reviews</h1>
+              <p className="mt-6 max-w-2xl text-[16px] sm:text-[18px] leading-relaxed text-ivory/75">Real words from Ottawa homeowners who built with us. Every review below comes straight from our Google listing, unedited.</p>
               <div className="mt-8 flex flex-wrap gap-3"><a href={GURL} target="_blank" rel="noopener" className="btn btn-primary">Read them on Google <Arrow /></a><Btn to="#estimate" variant="ghost-light">Get your free estimate</Btn></div>
             </div>
             <div className="rvp-score">
               <p className="flex items-center gap-2.5 text-[12px] font-semibold uppercase tracking-[0.22em] text-ivory/70"><span className="grid h-8 w-8 place-items-center rounded-full bg-white"><GLogo size={18} /></span>Google rating</p>
-              <div className="mt-4 flex items-end gap-4"><span className="font-display text-[84px] font-light leading-none tracking-[-0.04em]">{G.value}</span><span className="pb-3"><Stars size={22} /><span className="mt-2 block text-[14px] text-ivory/70">{G.count} Google reviews</span></span></div>
+              <div className="mt-4 flex items-end gap-4"><span className="font-display text-[68px] font-light leading-none tracking-[-0.04em]">{G.value}</span><span className="pb-3"><Stars size={22} /><span className="mt-2 block text-[14px] text-ivory/70">{G.count} Google reviews</span></span></div>
               {top ? <p className="mt-5 border-t border-ivory/10 pt-5 text-[14.5px] text-ivory/70"><b className="text-ivory">{top.count} of {ALL.length}</b> written reviews say they would recommend us.</p> : null}
             </div>
           </div>
@@ -941,15 +941,15 @@ export function Reviews() {
 
       {/* themes */}
       <section className="bg-ivory">
-        <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+        <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
           <Eyebrow>In their words</Eyebrow>
-          <h2 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-semibold leading-tight tracking-[-0.03em]">What Ottawa clients mention most</h2>
+          <h2 className="mt-4 font-display text-[clamp(1.71rem,2.95vw,2.4rem)] font-semibold leading-tight tracking-[-0.03em]">What Ottawa clients mention most</h2>
           <p className="mt-4 max-w-2xl text-[16px] text-graphite/65">Counted across all {ALL.length} written reviews on this page.</p>
           <div className="rvp-themes mt-10">
             {themes.map((t) => (
               <figure key={t.label} className="rvp-theme reveal">
                 <p className="rvp-num">{t.count}<span> reviews</span></p>
-                <h3 className="mt-1 text-[17px] font-semibold">{t.label}</h3>
+                <h3 className="mt-1 text-[15.5px] sm:text-[17px] font-semibold">{t.label}</h3>
                 {t.pick ? <blockquote className="mt-4 text-[14.5px] leading-relaxed text-graphite/70">“{t.pick.line}”<figcaption className="mt-2 text-[12.5px] font-semibold not-italic text-graphite/50">{t.pick.name}</figcaption></blockquote> : null}
               </figure>
             ))}
@@ -970,16 +970,16 @@ export function Reviews() {
       {/* leave a review */}
       <section className="bg-charcoal text-ivory">
         <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-6 px-5 py-12 md:flex-row md:items-center lg:px-10">
-          <div><h2 className="font-display text-[clamp(1.6rem,3vw,2.3rem)] font-semibold tracking-[-0.02em]">Built with us? Tell Ottawa how it went.</h2><p className="mt-2 text-[16px] text-ivory/65">Your review helps other homeowners pick the right builder.</p></div>
+          <div><h2 className="font-display text-[clamp(1.44rem,2.46vw,1.84rem)] font-semibold tracking-[-0.02em]">Built with us? Tell Ottawa how it went.</h2><p className="mt-2 text-[16px] text-ivory/65">Your review helps other homeowners pick the right builder.</p></div>
           <a href={GURL} target="_blank" rel="noopener" className="btn btn-primary shrink-0"><span className="grid h-6 w-6 place-items-center rounded-full bg-white"><GLogo size={14} /></span>Leave a Google review</a>
         </div>
       </section>
 
       {/* explore the work */}
       <section className="bg-ivory">
-        <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+        <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
           <Eyebrow>The work behind the reviews</Eyebrow>
-          <h2 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-semibold leading-tight tracking-[-0.03em]">See what our clients are talking about</h2>
+          <h2 className="mt-4 font-display text-[clamp(1.71rem,2.95vw,2.4rem)] font-semibold leading-tight tracking-[-0.03em]">See what our clients are talking about</h2>
           <div className="rvp-links mt-10">
             {links.map(([to, t, d]) => <a key={to} href={href(to)} className="rvp-link"><span><b>{t}</b><small>{d}</small></span><Arrow /></a>)}
           </div>

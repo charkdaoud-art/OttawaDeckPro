@@ -50,9 +50,9 @@ export function Panel({ kind, className = '', big = false }: { kind: 'commercial
       <div className="relative flex h-full flex-col justify-between p-5 sm:p-7 lg:p-9">
         <p className="text-[11px] font-semibold uppercase tracking-[0.28em] opacity-70">{c ? 'Commercial & multi-unit' : 'ODP Wellness'}</p>
         {c ? (
-          <div><p className={`font-display font-light leading-none tracking-[-0.04em] ${big ? 'text-[clamp(6rem,14vw,12rem)]' : 'text-[clamp(4rem,9vw,7.5rem)]'}`}>10+</p><p className="mt-3 max-w-[260px] text-[13px] leading-snug opacity-80 sm:text-[15px]">Condominium and multi-unit decks completed in 2026.</p></div>
+          <div><p className={`font-display font-light leading-none tracking-[-0.04em] ${big ? 'text-[clamp(5.4rem,11.48vw,9.6rem)]' : 'text-[clamp(3.6rem,7.38vw,6rem)]'}`}>10+</p><p className="mt-3 max-w-[260px] text-[13px] leading-snug opacity-80 sm:text-[15px]">Condominium and multi-unit decks completed in 2026.</p></div>
         ) : (
-          <div><p className={`font-display font-light leading-[0.95] tracking-[-0.03em] ${big ? 'text-[clamp(3.4rem,7vw,6rem)]' : 'text-[clamp(2.8rem,5vw,4rem)]'}`}>Heat.<br />Cold.<br /><span className="opacity-60">Stillness.</span></p></div>
+          <div><p className={`font-display font-light leading-[0.95] tracking-[-0.03em] ${big ? 'text-[clamp(3.06rem,5.74vw,4.8rem)]' : 'text-[clamp(2.52rem,4.1vw,3.2rem)]'}`}>Heat.<br />Cold.<br /><span className="opacity-60">Stillness.</span></p></div>
         )}
       </div>
     </div>
@@ -63,12 +63,12 @@ const proj = (id: string) => P.find((p) => p.id === id)!.image as MediaItem
 const WELLNESS_IMG: MediaItem = { src: 'wellness-hero.webp', alt: 'Concept rendering of a backyard sauna, cold plunge and composite deck at dusk', source: 'concept', category: 'wellness' }
 
 const Section = ({ id, dark = false, tone = '', children, className = '' }: any) => (
-  <section id={id} className={`${dark ? 'bg-charcoal text-ivory' : tone || 'bg-ivory'} ${className}`}><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">{children}</div></section>
+  <section id={id} className={`${dark ? 'bg-charcoal text-ivory' : tone || 'bg-ivory'} ${className}`}><div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">{children}</div></section>
 )
 const Title = ({ eyebrow, children, light = false, sub }: any) => (
   <div className="max-w-3xl">
     {eyebrow ? <Eyebrow light={light}>{eyebrow}</Eyebrow> : null}
-    <h2 className="reveal mt-4 font-display text-[clamp(2.3rem,4.8vw,4.4rem)] font-semibold leading-[1.0] tracking-[-0.035em]">{children}</h2>
+    <h2 className="reveal mt-4 font-display text-[clamp(2.07rem,3.94vw,3.52rem)] font-semibold leading-[1.0] tracking-[-0.035em]">{children}</h2>
     {sub ? <p className={`reveal mt-5 max-w-xl text-[17px] leading-relaxed ${light ? 'text-ivory/70' : 'text-graphite/70'}`}>{sub}</p> : null}
   </div>
 )
@@ -142,7 +142,7 @@ export function Reels() {
       <div className="mx-auto max-w-[1440px] px-5 pt-14 lg:px-10 lg:pt-20">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <Title eyebrow="On Instagram & Facebook" light sub="Real projects. Real craftsmanship. Real people. Follow the Ottawa Deck Pro team as we transform outdoor spaces across the city.">Built in Ottawa.<br /><span className="text-bronze-light">Watched everywhere.</span></Title>
-          {featured ? <div className="reveal shrink-0 border-l border-ivory/15 pl-6"><p className="font-display text-[64px] font-extrabold leading-none" data-count={featured.value}>{featured.value}</p><p className="mt-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-ivory/60">Views</p><p className="mt-1 max-w-[220px] text-[14px] text-ivory/70">{featured.detail}</p></div> : null}
+          {featured ? <div className="reveal shrink-0 border-l border-ivory/15 pl-6"><p className="font-display text-[52px] font-extrabold leading-none" data-count={featured.value}>{featured.value}</p><p className="mt-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-ivory/60">Views</p><p className="mt-1 max-w-[220px] text-[14px] text-ivory/70">{featured.detail}</p></div> : null}
         </div>
       </div>
       <div className="reel-track no-scrollbar" data-reels tabIndex={0} aria-label="Reels">
@@ -188,8 +188,8 @@ export function ShowroomMap({ legacyHeading }: { legacyHeading: string }) {
       <div className="grid gap-12 lg:grid-cols-[0.9fr_1.3fr]">
         <div>
           <Eyebrow>Service areas</Eyebrow>
-          <h2 className="reveal mt-4 font-display text-[clamp(2.2rem,4.6vw,4rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.015em]">Ottawa is our showroom.</h2>
-          <h3 className="mt-5 text-[19px] font-semibold">{legacyHeading}</h3>
+          <h2 className="reveal mt-4 font-display text-[clamp(1.98rem,3.77vw,3.2rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.015em]">Ottawa is our showroom.</h2>
+          <h3 className="mt-5 text-[16.5px] sm:text-[19px] font-semibold">{legacyHeading}</h3>
           <p className="mt-3 max-w-md text-[16px] leading-relaxed text-graphite/70">{BRAND.radius} Based at {BRAND.street}. Gold markers are verified client reviews; project markers are added as projects are documented.</p>
           <div className="mt-7 flex flex-wrap gap-2" role="toolbar" aria-label="Filter map" data-map-filters>
             {MAP_FILTERS.map(([id, l], i) => <button key={id} type="button" className={`chip ${i === 0 ? 'chip-on' : ''}`} data-map-filter={id} aria-pressed={i === 0}>{l}</button>)}
@@ -221,7 +221,7 @@ export function ShowroomMap({ legacyHeading }: { legacyHeading: string }) {
             <button type="button" className="absolute right-3 top-2 text-[22px] text-graphite/50" data-map-close aria-label="Close">×</button>
             <img alt="" data-mc-img hidden className="mb-3 aspect-[16/9] w-full rounded-xl object-cover" />
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-bronze-dark" data-mc-area />
-            <p className="mt-1 font-display text-[18px] font-bold" data-mc-title />
+            <p className="mt-1 font-display text-[16px] sm:text-[18px] font-bold" data-mc-title />
             <p className="mt-2 text-[14px] leading-relaxed text-graphite/70" data-mc-desc />
             <a className="link mt-3 inline-block text-[14px]" data-mc-link target="_blank" rel="noopener">View</a>
           </div>
@@ -266,7 +266,7 @@ export function LiveFeed() {
 export function CommercialSpotlight() {
   return (
     <section id="commercial" className="bg-charcoal text-ivory">
-      <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+      <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.25fr] lg:items-center">
           <div>
             <Title eyebrow="Commercial & multi-unit" light sub="From one exceptional backyard to full condominium developments, Ottawa Deck Pro brings the same commitment to quality to every project.">Built for homes.<br /><span className="text-bronze-light">Equipped for scale.</span></Title>
@@ -314,8 +314,8 @@ export function Crew() {
         <figure className="reveal order-2 overflow-hidden rounded-[28px] lg:order-1"><img src={imgSrc('ottawa-deck-pro-team.webp')} alt="The Ottawa Deck Pro team in front of a finished composite deck project" loading="lazy" className="aspect-[16/10] w-full object-cover" /></figure>
         <div className="reveal order-1 lg:order-2">
           <Eyebrow>Meet the team</Eyebrow>
-          <h2 className="mt-4 font-display text-[clamp(2.2rem,4.4vw,3.8rem)] font-semibold leading-[1.02] tracking-[-0.035em]">The people behind<br />the projects.</h2>
-          <p className="mt-6 max-w-md text-[17px] leading-relaxed text-graphite/70">A local Stittsville crew that designs, builds and answers your calls. The same people who quote your project are the ones who show up to build it.</p>
+          <h2 className="mt-4 font-display text-[clamp(1.98rem,3.61vw,3.04rem)] font-semibold leading-[1.02] tracking-[-0.035em]">The people behind<br />the projects.</h2>
+          <p className="mt-6 max-w-md text-[15.5px] sm:text-[17px] leading-relaxed text-graphite/70">A local Stittsville crew that designs, builds and answers your calls. The same people who quote your project are the ones who show up to build it.</p>
           <Btn to="/contacts#estimate" variant="dark" className="mt-8">Book a consultation <Arrow /></Btn>
         </div>
       </div>
@@ -361,7 +361,7 @@ export function ProjectWizard() {
         <div data-step="1">
           <div className="grid gap-4 md:grid-cols-3">
             {[['residential', 'Luxury Residential Deck', { src: PHOTOS.loungeBalcony.file, alt: PHOTOS.loungeBalcony.alt, source: 'actual', category: 'residential' }], ['commercial', 'Commercial / Multi-Unit Project', CS.multiUnitReal], ['wellness', 'Outdoor Wellness', WELL[1]]].map(([k, l, im]: any) => (
-              <button key={k} type="button" className="wiz-type group" data-wiz-type={k}>{im ? <Media item={im} className="aspect-[4/3]" imgClass="transition duration-700 group-hover:scale-105" sizes="33vw" /> : <Panel kind={k} className="aspect-[4/3]" />}<span className="block p-5 text-left font-display text-[19px] font-semibold tracking-tight">{l}</span></button>
+              <button key={k} type="button" className="wiz-type group" data-wiz-type={k}>{im ? <Media item={im} className="aspect-[4/3]" imgClass="transition duration-700 group-hover:scale-105" sizes="33vw" /> : <Panel kind={k} className="aspect-[4/3]" />}<span className="block p-5 text-left font-display text-[16.5px] sm:text-[19px] font-semibold tracking-tight">{l}</span></button>
             ))}
           </div>
         </div>
@@ -381,7 +381,7 @@ export function ProjectWizard() {
           <div className="mt-8 flex gap-3"><button type="button" className="btn btn-outline" data-wiz-back>Back</button><button type="button" className="btn btn-dark" data-wiz-next>Request a custom estimate <Arrow /></button></div>
         </div>
         <div data-step="4" hidden>
-          <p className="text-[17px] text-graphite/70">Your selections are attached to the estimate form below.</p>
+          <p className="text-[15.5px] sm:text-[17px] text-graphite/70">Your selections are attached to the estimate form below.</p>
           <div className="mt-4 rounded-2xl bg-ivory p-5 text-[15px]" data-wiz-summary />
           <a href="#estimate" className="btn btn-dark mt-6" data-wiz-go>Continue to the estimate form <Arrow /></a>
         </div>

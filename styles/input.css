@@ -13,7 +13,7 @@ img { max-width: 100%; height: auto; }
 
 @layer components {
   .eyebrow { @apply text-[12px] font-semibold uppercase tracking-[0.26em]; }
-  .btn { @apply inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[14px] font-semibold transition duration-300; }
+  .btn { @apply inline-flex items-center gap-2 rounded-full px-5 py-3 text-[14px] font-semibold transition duration-300 sm:px-6 sm:py-3.5; }
   .btn-primary { @apply bg-bronze text-charcoal hover:bg-bronze-light; }
   .btn-dark { @apply bg-charcoal text-ivory hover:bg-black; }
   .btn-sage { @apply bg-sage text-white hover:bg-sage-light hover:text-charcoal; }
@@ -1071,3 +1071,9 @@ html.has-occ .site-header { top: var(--occ-h); }
 .pi-cap { display: block; line-height: 1.5; }
 .pi-cap-copy { display: flex; width: fit-content; margin-top: .75rem; padding: .45rem .9rem; border-radius: 999px; background: #7CBC42; color: #121614; font-weight: 700; font-size: .875rem; }
 .pi-cap-copy:hover { background: #8fcb57; }
+
+/* Scale pass (owner, Dec 9 2026): media never taller than the screen. Before/after sliders and wide photos are capped on desktop. */
+.ba { max-height: min(72svh, 680px); }
+@media (min-width: 1024px) { .ba-wide { aspect-ratio: auto; height: min(62svh, 560px); } }
+html.has-occ { --occ-h: 34px; }
+@media (max-width: 640px) { html.has-occ { --occ-h: 32px; } }

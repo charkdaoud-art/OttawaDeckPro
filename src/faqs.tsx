@@ -110,7 +110,7 @@ export function FaqItem({ f, open = false, light = false }: { f: Faq; open?: boo
   return (
     <details id={f.id} className="faq group" open={open} data-faq-q={plain(f.q + ' ' + f.a).toLowerCase()}>
       <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-5">
-        <h3 className="text-[17px] font-semibold leading-snug">{plain(f.q)}</h3>
+        <h3 className="text-[15.5px] sm:text-[17px] font-semibold leading-snug">{plain(f.q)}</h3>
         <span className="faq-icon" aria-hidden="true" />
       </summary>
       <Answer f={f} light={light} />
@@ -124,11 +124,11 @@ export function MoreFaqs({ items, heading = 'More questions from Ottawa homeowne
   const half = Math.ceil(items.length / 2)
   return (
     <section className={dark ? 'bg-charcoal text-ivory' : 'bg-white'} id="more-faq">
-      <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+      <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <p className={`eyebrow ${dark ? 'text-bronze-light' : 'text-bronze'}`}>FAQ</p>
-            <h2 className="mt-3 max-w-2xl font-display text-[clamp(1.8rem,3.4vw,2.8rem)] font-bold leading-[1.08] tracking-tight">{heading}</h2>
+            <h2 className="mt-3 max-w-2xl font-display text-[clamp(1.62rem,2.79vw,2.24rem)] font-bold leading-[1.08] tracking-tight">{heading}</h2>
           </div>
           <a href={href('/faq')} className={`btn ${dark ? 'btn-ghost-light' : 'btn-outline'}`}>All {FAQ_TOTAL} answers →</a>
         </div>
@@ -151,7 +151,7 @@ export function FaqLibrary({ legacy }: { legacy: [string, string][] }) {
   const groups: [string, string, Faq[]][] = [['top', 'Most asked', legacyItems], ...Object.entries(FAQ_CATS).map(([k, label]) => [k, label, lib.filter((f) => f.cat === k)] as [string, string, Faq[]])]
   return (
     <section className="bg-ivory" data-faq-lib>
-      <div className="sticky top-[72px] z-20 border-b border-graphite/10 bg-ivory/90 backdrop-blur">
+      <div className="sticky top-[60px] z-20 lg:top-[68px] border-b border-graphite/10 bg-ivory/90 backdrop-blur">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-5 py-4 lg:flex-row lg:items-center lg:px-10">
           <label className="relative block shrink-0 lg:w-[300px]">
             <span className="sr-only">Search questions</span>
@@ -162,11 +162,11 @@ export function FaqLibrary({ legacy }: { legacy: [string, string][] }) {
           </nav>
         </div>
       </div>
-      <div className="mx-auto max-w-[1100px] px-5 py-14 lg:py-20">
+      <div className="mx-auto max-w-[1100px] px-5 py-12 lg:py-16">
         <p className="hidden pb-10 text-[15px] text-graphite/60" data-faq-empty>No questions match that search. <a className="link" href="#estimate">Ask us directly</a>.</p>
         {groups.map(([k, label, items]) => (
           <div key={k} id={`topic-${k}`} className="scroll-mt-40 pb-14" data-faq-group>
-            <h2 className="font-display text-[clamp(1.6rem,3vw,2.4rem)] font-bold tracking-tight">{k === 'top' ? 'Your questions, answered' : label}</h2>
+            <h2 className="font-display text-[clamp(1.44rem,2.46vw,1.92rem)] font-bold tracking-tight">{k === 'top' ? 'Your questions, answered' : label}</h2>
             {k === 'top' ? null : <p className="mt-1 text-[14px] text-graphite/55">{items.length} questions</p>}
             <div className="mt-6 divide-y divide-graphite/10 border-y border-graphite/10">
               {items.map((f, i) => <FaqItem key={f.id} f={f} open={k === 'top' && i === 0} />)}

@@ -79,8 +79,8 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
           <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-end">
             <div className="reveal">
               <p className="eyebrow text-bronze-light">Property Insights</p>
-              <h1 className="mt-4 font-display text-[clamp(2.4rem,6vw,5rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">Discover your property’s history and your deck’s age</h1>
-              <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-ivory/80">See your home’s recorded improvement history, find out how old your deck could be, and explore your backyard’s potential.</p>
+              <h1 className="mt-4 font-display text-[clamp(2.16rem,4.92vw,4rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">Discover your property’s history and your deck’s age</h1>
+              <p className="mt-6 max-w-xl text-[16px] sm:text-[18px] leading-relaxed text-ivory/80">See your home’s recorded improvement history, find out how old your deck could be, and explore your backyard’s potential.</p>
               <ul className="pi-trust mt-8">{TRUST.map((t) => <li key={t}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>{t}</li>)}</ul>
             </div>
             <form className="pi-search reveal" id="pi-search" noValidate data-pi-search autoComplete="on">
@@ -119,7 +119,7 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
         <div className="mx-auto grid max-w-[1180px] gap-8 px-5 py-12 lg:grid-cols-[0.85fr_1.15fr] lg:px-10 lg:py-16">
           <div>
             <p className="eyebrow text-bronze-light">Free · No obligation</p>
-            <h2 className="mt-3 font-display text-[clamp(2rem,4vw,2.9rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">Book your free estimate</h2>
+            <h2 className="mt-3 font-display text-[clamp(1.8rem,3.28vw,2.32rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">Book your free estimate</h2>
             <p className="mt-4 max-w-md text-[16px] leading-relaxed text-ivory/75">Tell us what you have in mind. We measure, design and price your project with you: a detailed estimate, a 2D layout and 3D renderings, all complimentary.</p>
             <ul className="mt-6 grid gap-2 text-[15px] text-ivory/85">{['Reply within 24 hours', 'Your report details are included', 'No obligation'].map((t) => <li key={t} className="flex items-center gap-2"><Svg k="check" size={18} />{t}</li>)}</ul>
             <p className="mt-6 text-[14px] text-ivory/60">Prefer to talk? Call or text <a href="tel:6136391744" className="font-semibold text-ivory underline underline-offset-4">{BRAND.phone}</a>.</p>
@@ -147,10 +147,10 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
 
       {/* CONDITION CHECK */}
       <section id="assess" className="bg-sand/60">
-        <div className="mx-auto grid max-w-[1180px] gap-10 px-5 py-14 lg:grid-cols-[0.8fr_1.2fr] lg:px-10 lg:py-20">
+        <div className="mx-auto grid max-w-[1180px] gap-10 px-5 py-12 lg:grid-cols-[0.8fr_1.2fr] lg:px-10 lg:py-16">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <Eyebrow>Deck condition check</Eyebrow>
-            <h2 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-bold leading-tight tracking-tight">How is your deck holding up?</h2>
+            <h2 className="mt-4 font-display text-[clamp(1.71rem,2.95vw,2.4rem)] font-bold leading-tight tracking-tight">How is your deck holding up?</h2>
             <p className="mt-5 text-[16.5px] leading-relaxed text-graphite/75">Works with or without a permit record. Ten quick questions, and you get a preliminary recommendation based on clear rules: maintenance, repairs, resurfacing, replacement or a new deck.</p>
             <div className="mt-7 overflow-hidden rounded-[22px]"><Img photo={PHOTOS.beforeStorey} className="aspect-[4/3] w-full object-cover" sizes="(min-width:1024px) 34vw, 100vw" /></div>
             <p className="mt-3 text-[13px] text-graphite/70">A weathered second-storey deck before our crew rebuilt it.</p>
@@ -189,8 +189,8 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
 
       {/* PLANNING TOOLKIT (assets/property-insights-plan.js): works with or without a permit record */}
       <section id="pi-plan" className="bg-white">
-        <div className="mx-auto max-w-[1180px] px-5 py-14 lg:px-10 lg:py-20">
-          <div className="max-w-2xl"><Eyebrow>Plan your backyard</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-bold leading-tight tracking-tight">Sun, upkeep and the real cost of ownership.</h2><p className="mt-4 text-[16.5px] leading-relaxed text-graphite/70">Calculated for Ottawa, personalized with your answers. Open any section.</p></div>
+        <div className="mx-auto max-w-[1180px] px-5 py-12 lg:px-10 lg:py-16">
+          <div className="max-w-2xl"><Eyebrow>Plan your backyard</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.71rem,2.95vw,2.4rem)] font-bold leading-tight tracking-tight">Sun, upkeep and the real cost of ownership.</h2><p className="mt-4 text-[16.5px] leading-relaxed text-graphite/70">Calculated for Ottawa, personalized with your answers. Open any section.</p></div>
           <div className="pi-xs mt-8">
             <details className="pi-x" open><summary><span>Sun and orientation</span><small>Sunrise, sunset and how much sun reaches your yard side in each season</small></summary><div data-pi-plan="sun" /></details>
             <details className="pi-x" id="pi-plan-care"><summary><span>Lifespan and maintenance</span><small>Typical ranges, a seasonal calendar and warning signs</small></summary><div data-pi-plan="care" /></details>
@@ -202,7 +202,7 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
 
       {/* COST: the site's existing calculator, unchanged */}
       <section id="pi-cost" className="calc-band text-ivory">
-        <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+        <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
           <DeckCalculator id="pi-calc" target="#estimate" intro={<CalcIntro eyebrow="Plan your investment" title="What would your new deck cost today?" text="Choose a size, material, railing and stairs for a preliminary budget. Same pricing as our deck cost calculator." points={['Pressure-treated, cedar, composite or PVC', 'Railings and stairs included', 'No personal information required', 'Complimentary project guidance']} />} />
           <p className="mx-auto mt-6 max-w-3xl text-center text-[13px] leading-relaxed text-ivory/55">Lighting, privacy screens, covered structures and other upgrades are priced in your detailed estimate. All figures are preliminary budget estimates, subject to site conditions, design, structural requirements and final scope.</p>
         </div>
@@ -210,10 +210,10 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
 
       {/* REPORT */}
       <section id="report" className="bg-ivory">
-        <div className="mx-auto grid max-w-[1180px] gap-10 px-5 py-14 lg:grid-cols-[1fr_1fr] lg:items-center lg:px-10 lg:py-20">
+        <div className="mx-auto grid max-w-[1180px] gap-10 px-5 py-12 lg:grid-cols-[1fr_1fr] lg:items-center lg:px-10 lg:py-16">
           <div>
             <Eyebrow>Free report and planning guide</Eyebrow>
-            <h2 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-bold leading-tight tracking-tight">Your property. Your possibilities. Your personalized report.</h2>
+            <h2 className="mt-4 font-display text-[clamp(1.71rem,2.95vw,2.4rem)] font-bold leading-tight tracking-tight">Your property. Your possibilities. Your personalized report.</h2>
             <p className="mt-4 text-[16px] leading-relaxed text-graphite/70">Finished the condition check or the calculator? Send yourself an updated report with your answers and preliminary price. No records found? You still get the planning guide, material comparison and next steps.</p>
             <ul className="check-list mt-6">
               {['Your recorded improvement timeline and deck permit history', 'Approximate deck age and your condition check results', 'Maintenance, resurfacing or replacement considerations', 'Material comparison and your preliminary price', 'Backyard ideas, project inspiration and a 2027 planning guide'].map((t) => <li key={t}>{t}</li>)}
@@ -237,11 +237,11 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
 
       {/* EDUCATION */}
       <section className="bg-white">
-        <div className="mx-auto max-w-[1180px] px-5 py-14 lg:px-10 lg:py-20">
+        <div className="mx-auto max-w-[1180px] px-5 py-12 lg:px-10 lg:py-16">
           <div className="grid gap-12 lg:grid-cols-2">
             <div>
               <Eyebrow>Your deck’s age</Eyebrow>
-              <h2 className="mt-4 font-display text-[clamp(1.7rem,3vw,2.5rem)] font-bold leading-tight tracking-tight">How to find out how old your deck is</h2>
+              <h2 className="mt-4 font-display text-[clamp(1.53rem,2.46vw,2rem)] font-bold leading-tight tracking-tight">How to find out how old your deck is</h2>
               <div className="prose-odp mt-5 space-y-4 text-[16px] leading-relaxed text-graphite/80">
                 <p>When a deck needs a building permit in Ottawa, the permit records the address, the type of project and the date it was issued. That date is a strong clue to when your deck was built.</p>
                 <p>It is a clue, not a certificate. A permit is issued before construction, a deck may have been rebuilt without a new permit, and many low ground-level decks never needed one. If several deck permits are on record, each one is shown so you can see the history for yourself.</p>
@@ -250,7 +250,7 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
             </div>
             <div>
               <Eyebrow>When to act</Eyebrow>
-              <h2 className="mt-4 font-display text-[clamp(1.7rem,3vw,2.5rem)] font-bold leading-tight tracking-tight">Maintain, resurface or replace?</h2>
+              <h2 className="mt-4 font-display text-[clamp(1.53rem,2.46vw,2rem)] font-bold leading-tight tracking-tight">Maintain, resurface or replace?</h2>
               <div className="pi-paths mt-6">
                 {[
                   ['Maintain', 'Cosmetic wear only. Clean, refinish wood on schedule and check railings, stairs and connections every year.'],
@@ -265,7 +265,7 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
           <div className="mt-14 grid gap-12 lg:grid-cols-2">
             <div>
               <Eyebrow>The records</Eyebrow>
-              <h2 className="mt-4 font-display text-[clamp(1.7rem,3vw,2.5rem)] font-bold leading-tight tracking-tight">What Ottawa permit records can and can’t tell you</h2>
+              <h2 className="mt-4 font-display text-[clamp(1.53rem,2.46vw,2rem)] font-bold leading-tight tracking-tight">What Ottawa permit records can and can’t tell you</h2>
               <div className="prose-odp mt-5 space-y-4 text-[16px] leading-relaxed text-graphite/80">
                 <p>The City’s open permit records cover permits issued from July 2011 to October 2026. Each record shows the address, the type of work and the date the permit was issued.</p>
                 <p>A record doesn’t prove the work was built as described, and a missing record doesn’t mean nothing was built. Planning a new deck? Our guide to <a href={href('/post/deck-permit-ottawa')} className="underline decoration-bronze underline-offset-4">deck permits in Ottawa</a> explains when you need one.</p>
@@ -274,7 +274,7 @@ export function PropertyInsightsPage({ demo }: { demo?: object }) {
             </div>
             <div>
               <Eyebrow>Lifespan</Eyebrow>
-              <h2 className="mt-4 font-display text-[clamp(1.7rem,3vw,2.5rem)] font-bold leading-tight tracking-tight">How long decks last in Ottawa</h2>
+              <h2 className="mt-4 font-display text-[clamp(1.53rem,2.46vw,2rem)] font-bold leading-tight tracking-tight">How long decks last in Ottawa</h2>
               <dl className="pi-lifespan mt-6 text-[15px]">
                 <div className="pi-lifespan-h"><dt>Decking</dt><dd>Typical lifespan with regular care</dd></div>
                 {([['pt', 'Pressure-treated wood'], ['cedar', 'Cedar'], ['composite', 'Composite'], ['pvc', 'PVC']] as const).map(([k, l]) => { const r = (ownershipJson as any).materials[k].lifespan; return <div key={k}><dt>{l}</dt><dd>{r[0]} to {r[1]} years</dd></div> })}
@@ -359,10 +359,10 @@ export function PropertyInsightsPromo({ variant = 'band', dark = false }: { vari
     <section className="pi-home relative isolate overflow-hidden bg-charcoal text-ivory" aria-labelledby="pi-home-h">
       <div className="absolute inset-0 -z-10"><Img photo={PHOTOS.aerialDeck} className="h-full w-full object-cover opacity-30" /></div>
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-charcoal via-charcoal/90 to-charcoal/50" />
-      <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:px-10 lg:py-24">
+      <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:px-10 lg:py-20">
         <div className="reveal">
           <p className="eyebrow text-bronze-light">Free tool · Property Insights <span className="nav-new">New</span></p>
-          <h2 id="pi-home-h" className="mt-4 font-display text-[clamp(2.4rem,5.4vw,4.6rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">How Old Is Your Deck?</h2>
+          <h2 id="pi-home-h" className="mt-4 font-display text-[clamp(2.16rem,4.43vw,3.68rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">How Old Is Your Deck?</h2>
           <p className="mt-5 max-w-xl text-[17.5px] leading-relaxed text-ivory/75">Discover your property’s recorded improvement history, assess your deck and explore what replacing it could cost today. Free for Ottawa homeowners.</p>
           <ul className="pi-home-pts mt-6">{['When your deck permit was issued', 'Your home’s recorded improvement timeline', 'Condition check, costs and a branded PDF report'].map((t) => <li key={t}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>{t}</li>)}</ul>
           <form className="pi-home-form mt-8" action={href(PI_PATH)} data-pi-home>
@@ -388,7 +388,7 @@ export function PropertyInsightsPromo({ variant = 'band', dark = false }: { vari
     <div className={`pi-promo reveal ${dark ? 'pi-promo-dark' : ''}`}>
       <div className="pi-promo-copy">
         <p className={`eyebrow ${dark ? 'text-bronze-light' : 'text-bronze-dark'}`}>Free tool · Property Insights</p>
-        <h2 className="mt-3 font-display text-[clamp(1.6rem,3vw,2.4rem)] font-bold leading-tight tracking-tight">How old is your deck?</h2>
+        <h2 className="mt-3 font-display text-[clamp(1.44rem,2.46vw,1.92rem)] font-bold leading-tight tracking-tight">How old is your deck?</h2>
         <p className={`mt-3 max-w-lg text-[16px] leading-relaxed ${dark ? 'text-ivory/70' : 'text-graphite/70'}`}>Enter your address to see your home’s recorded building permits, when your deck permit was issued and what a replacement could cost today.</p>
         <div className="mt-6 flex flex-wrap gap-3"><Btn to={PI_PATH}>Discover my property <Arrow /></Btn></div>
       </div>

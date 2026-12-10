@@ -54,8 +54,8 @@ function Hero({ p, trail }: { p: SeoPage; trail: [string, string][] }) {
       <div className="mx-auto w-full max-w-[1440px] px-5 pb-14 pt-36 lg:px-10 lg:pb-20">
         {isDraft(p) ? <DraftChip /> : null}
         <p className="reveal eyebrow mt-8 text-bronze-light">{p.eyebrow}</p>
-        <h1 className="reveal mt-4 max-w-5xl font-display text-[clamp(2.6rem,6.4vw,5.6rem)] font-extrabold leading-[0.96] tracking-[-0.03em]">{p.h1}</h1>
-        <p className="reveal mt-6 max-w-2xl text-[18px] leading-relaxed text-ivory/85"><T t={p.lead} /></p>
+        <h1 className="reveal mt-4 max-w-5xl font-display text-[clamp(2.34rem,5.25vw,4.48rem)] font-extrabold leading-[0.96] tracking-[-0.03em]">{p.h1}</h1>
+        <p className="reveal mt-6 max-w-2xl text-[16px] sm:text-[18px] leading-relaxed text-ivory/85"><T t={p.lead} /></p>
         <div className="reveal mt-9 flex flex-wrap gap-3">
           <Btn to="#estimate">Get your free estimate <Arrow /></Btn>
           {p.calc ? <a href="#deck-pricing" className="btn btn-ghost-light">See instant pricing</a> : null}
@@ -72,7 +72,7 @@ function Answer({ p }: { p: SeoPage }) {
     <section className="bg-white">
       <div className="mx-auto grid max-w-[1440px] gap-8 px-5 py-12 lg:grid-cols-[0.55fr_1.45fr] lg:gap-16 lg:px-10 lg:py-16">
         <div className="reveal"><Eyebrow>The short answer</Eyebrow><p className="mt-3 text-[13px] text-graphite/55">Updated {longDate(p.updated)}</p></div>
-        <p className="reveal text-[clamp(1.15rem,1.8vw,1.45rem)] font-medium leading-[1.55] text-graphite"><T t={p.answer} /></p>
+        <p className="reveal text-[clamp(1.03rem,1.48vw,1.16rem)] font-medium leading-[1.55] text-graphite"><T t={p.answer} /></p>
       </div>
     </section>
   )
@@ -95,7 +95,7 @@ function Body({ s, i }: { s: Section; i: number }) {
   const text = (
     <div className="min-w-0">
       {s.eyebrow ? <Eyebrow>{s.eyebrow}</Eyebrow> : null}
-      <h2 id={s.id} className="reveal mt-3 font-display text-[clamp(1.8rem,3.2vw,2.7rem)] font-bold leading-[1.06] tracking-[-0.02em]">{s.h2}</h2>
+      <h2 id={s.id} className="reveal mt-3 font-display text-[clamp(1.62rem,2.62vw,2.16rem)] font-bold leading-[1.06] tracking-[-0.02em]">{s.h2}</h2>
       <div className="article mt-5 max-w-3xl">
         {s.body.map((b, k) => <p key={k} className="reveal"><T t={b} /></p>)}
         {s.bullets ? <ul className="reveal">{s.bullets.map((b, k) => <li key={k}><T t={b} /></li>)}</ul> : null}
@@ -105,7 +105,7 @@ function Body({ s, i }: { s: Section; i: number }) {
   )
   return (
     <section className={bg}>
-      <div className={`mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20 ${s.photo ? `grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:items-start lg:gap-16` : ''}`}>
+      <div className={`mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16 ${s.photo ? `grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:items-start lg:gap-16` : ''}`}>
         {text}
         {s.photo ? (
           <figure className="reveal overflow-hidden rounded-[26px] bg-sand shadow-[0_30px_70px_-40px_rgba(14,19,17,.5)] lg:sticky lg:top-28">
@@ -121,9 +121,9 @@ function Body({ s, i }: { s: Section; i: number }) {
 function Gallery({ g }: { g: NonNullable<SeoPage['gallery']> }) {
   return (
     <section className="bg-ivory">
-      <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+      <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div><Eyebrow>{g.eyebrow}</Eyebrow><h2 className="mt-3 font-display text-[clamp(1.8rem,3.4vw,2.8rem)] font-bold leading-[1.05] tracking-tight">{g.h2}</h2><p className="mt-3 max-w-xl text-[15px] text-graphite/65">{g.sub}</p></div>
+          <div><Eyebrow>{g.eyebrow}</Eyebrow><h2 className="mt-3 font-display text-[clamp(1.62rem,2.79vw,2.24rem)] font-bold leading-[1.05] tracking-tight">{g.h2}</h2><p className="mt-3 max-w-xl text-[15px] text-graphite/65">{g.sub}</p></div>
           <a href={href('/gallery')} className="text-[14px] font-semibold text-bronze-dark hover:underline">See all projects →</a>
         </div>
         <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">
@@ -144,9 +144,9 @@ function BeforeAfter({ ids }: { ids: string[] }) {
   if (!items.length) return null
   return (
     <section className="bg-charcoal text-ivory">
-      <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+      <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
         <div className="reveal grid gap-4 lg:grid-cols-2 lg:items-end">
-          <div><Eyebrow light>Before and after</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-semibold leading-[1.04] tracking-[-0.03em]">Real Ottawa Deck Pro {items.length > 1 ? 'transformations' : 'transformation'}.</h2></div>
+          <div><Eyebrow light>Before and after</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.71rem,2.95vw,2.4rem)] font-semibold leading-[1.04] tracking-[-0.03em]">Real Ottawa Deck Pro {items.length > 1 ? 'transformations' : 'transformation'}.</h2></div>
           <p className="max-w-lg text-[16px] leading-relaxed text-ivory/65 lg:justify-self-end">Drag the handle to compare. Real photos of our own projects, never staged or generated.</p>
         </div>
         <div className={`mt-10 grid gap-8 ${items.length > 1 ? 'lg:grid-cols-2' : 'mx-auto max-w-[980px]'}`}>
@@ -172,7 +172,7 @@ function Calc({ p }: { p: SeoPage }) {
   const c = p.calc!
   return (
     <section id="deck-pricing" className="calc-band text-ivory">
-      <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+      <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
         <DeckCalculator id={p.id.toLowerCase()} material={c.material} length={c.length} width={c.width} rail={c.rail} stairs={c.stairs} intro={<CalcIntro title={c.title} text={c.text} />} />
       </div>
     </section>
@@ -187,9 +187,9 @@ function PickedReviews({ names }: { names: string[] }) {
   const G = (settingsJson as any).googleRating
   return (
     <section className="bg-white">
-      <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+      <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div><Eyebrow>Client reviews</Eyebrow><h2 className="mt-3 font-display text-[clamp(1.8rem,3.4vw,2.8rem)] font-bold leading-[1.05] tracking-tight">What our clients say</h2></div>
+          <div><Eyebrow>Client reviews</Eyebrow><h2 className="mt-3 font-display text-[clamp(1.62rem,2.79vw,2.24rem)] font-bold leading-[1.05] tracking-tight">What our clients say</h2></div>
           <a href={(settingsJson as any).googleReviewsUrl} target="_blank" rel="noopener" className="inline-flex items-center gap-2 text-[14px] font-semibold"><GLogo size={18} />{G.value}<span className="text-gold"><Stars size={12} /></span><span className="text-graphite/60">{G.count} Google reviews</span></a>
         </div>
         <div className={`mt-8 grid gap-4 ${R.length > 3 ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}>
@@ -210,9 +210,9 @@ function PickedReviews({ names }: { names: string[] }) {
 function Related({ p }: { p: SeoPage }) {
   return (
     <section className="bg-ivory">
-      <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
+      <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
         <Eyebrow>Keep planning</Eyebrow>
-        <h2 className="mt-3 font-display text-[clamp(1.8rem,3.2vw,2.6rem)] font-bold leading-[1.06] tracking-tight">Related guides and services</h2>
+        <h2 className="mt-3 font-display text-[clamp(1.62rem,2.62vw,2.08rem)] font-bold leading-[1.06] tracking-tight">Related guides and services</h2>
         <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {p.related.map(([l, to, note]) => <li key={to}><a href={href(to)} className="group flex h-full flex-col rounded-[20px] border border-graphite/10 bg-white p-5 transition hover:border-graphite/30"><span className="text-[16px] font-semibold text-graphite group-hover:underline">{l}</span><span className="mt-1 text-[14px] text-graphite/60">{note}</span></a></li>)}
           {hubBuilt(CTX.preview) ? <li><a href={href('/resources')} className="flex h-full flex-col rounded-[20px] bg-charcoal p-5 text-ivory"><span className="text-[16px] font-semibold">All resources and planning guides</span><span className="mt-1 text-[14px] text-ivory/60">Pricing, sizes, permits and more</span></a></li> : null}
@@ -263,7 +263,7 @@ export function SeoTopicPage({ p }: { p: SeoPage }) {
         {s.id === 'design' && p.designVsBuilt ? <section className="bg-white"><div className="mx-auto max-w-[1440px] px-5 pb-14 lg:px-10 lg:pb-20"><DesignVsBuilt built={pickBuilt()} /></div></section> : null}
       </React.Fragment>)}
       {p.reviews?.length ? <PickedReviews names={p.reviews} /> : null}
-      <section className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20"><ConsultOffer to="#estimate" /></div></section>
+      <section className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16"><ConsultOffer to="#estimate" /></div></section>
       <FaqBlock heading={`${p.h1.replace(/ in Ottawa$/, '')}: questions, answered`} qa={qa} id="faq" />
       <Related p={p} />
       <EstimateSection heading={p.estimateHeading} photo={p.estimatePhoto} />
@@ -293,18 +293,18 @@ export function ResourcesHub() {
         <div className="mx-auto max-w-[1440px] px-5 pb-16 pt-40 lg:px-10 lg:pb-20">
           {isDraft(HUB_PAGE) ? <DraftChip /> : null}
           <p className="mt-8 eyebrow text-bronze-light">Plan your project</p>
-          <h1 className="mt-4 max-w-4xl font-display text-[clamp(2.6rem,6vw,5rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">{HUB_PAGE.h1}</h1>
-          <p className="mt-6 max-w-2xl text-[18px] leading-relaxed text-ivory/80">{HUB_PAGE.lead}</p>
+          <h1 className="mt-4 max-w-4xl font-display text-[clamp(2.34rem,4.92vw,4rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">{HUB_PAGE.h1}</h1>
+          <p className="mt-6 max-w-2xl text-[16px] sm:text-[18px] leading-relaxed text-ivory/80">{HUB_PAGE.lead}</p>
           <nav aria-label="Resource categories" className="no-scrollbar mt-9 flex gap-2 overflow-x-auto pb-1">
             {cats.map((c) => <a key={c.id} href={'#' + c.id} className="shrink-0 rounded-full border border-ivory/20 px-4 py-2 text-[13.5px] font-semibold text-ivory/85 hover:bg-ivory/10">{c.title}</a>)}
           </nav>
         </div>
       </section>
       <div className="bg-ivory">
-        <div className="mx-auto grid max-w-[1440px] gap-5 px-5 py-14 md:grid-cols-2 lg:px-10 lg:py-20">
+        <div className="mx-auto grid max-w-[1440px] gap-5 px-5 py-12 md:grid-cols-2 lg:px-10 lg:py-16">
           {cats.map((c) => (
             <section key={c.id} id={c.id} className="reveal rounded-[26px] bg-white p-7 lg:p-9">
-              <h2 className="font-display text-[clamp(1.5rem,2.4vw,2rem)] font-bold leading-tight tracking-tight">{c.title}</h2>
+              <h2 className="font-display text-[clamp(1.35rem,1.97vw,1.6rem)] font-bold leading-tight tracking-tight">{c.title}</h2>
               <p className="mt-2 text-[15px] text-graphite/60">{c.text}</p>
               <ul className="mt-5 divide-y divide-graphite/10 border-t border-graphite/10">
                 {c.items.map(([l, to, note]) => (
@@ -318,7 +318,7 @@ export function ResourcesHub() {
           ))}
         </div>
       </div>
-      <section className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20"><ConsultOffer to="#estimate" /></div></section>
+      <section className="bg-white"><div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16"><ConsultOffer to="#estimate" /></div></section>
       <EstimateSection />
       <CrumbsFooter trail={trail} />
     </Document>

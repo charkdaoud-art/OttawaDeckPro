@@ -29,7 +29,7 @@ export function ConsultOffer({ to = '#estimate', id }: { to?: string; id?: strin
     <div id={id} className="consult reveal">
       <div className="consult-copy">
         <p className="eyebrow text-bronze-light">Your project, step by step</p>
-        <h2 className="mt-4 font-display text-[clamp(1.9rem,3.4vw,2.9rem)] font-semibold leading-[1.04] tracking-[-0.03em]">From first price to finished deck.</h2>
+        <h2 className="mt-4 font-display text-[clamp(1.71rem,2.79vw,2.32rem)] font-semibold leading-[1.04] tracking-[-0.03em]">From first price to finished deck.</h2>
         <p className="mt-4 max-w-md text-[16px] leading-relaxed text-ivory/75">Transparent pricing first. Then a complimentary design consultation at your home.</p>
         <div className="mt-7"><Btn to={to}>Start planning your project <Arrow /></Btn></div>
       </div>

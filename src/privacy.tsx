@@ -18,8 +18,8 @@ export function PrivacyPage() {
       <section className="bg-charcoal text-ivory">
         <div className="mx-auto max-w-[900px] px-5 pb-12 pt-32 lg:px-10 lg:pt-40">
           <Eyebrow>Privacy</Eyebrow>
-          <h1 className="mt-4 font-display text-[clamp(2.2rem,5vw,3.6rem)] font-extrabold leading-[1.02] tracking-[-0.02em]">Privacy policy</h1>
-          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-ivory/75">{PRIVACY.intro}</p>
+          <h1 className="mt-4 font-display text-[clamp(1.98rem,4.1vw,2.88rem)] font-extrabold leading-[1.02] tracking-[-0.02em]">Privacy policy</h1>
+          <p className="mt-5 max-w-2xl text-[15.5px] sm:text-[17px] leading-relaxed text-ivory/75">{PRIVACY.intro}</p>
         </div>
       </section>
       <section className="bg-white">
