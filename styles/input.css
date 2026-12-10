@@ -1210,3 +1210,6 @@ html.has-occ { --occ-h: 34px; }
 .rent-thanks p { margin-top: 8px; color: rgba(32,37,42,.75); }
 
 .rent-panel [hidden], .rent-dialog [hidden], [data-rent-panel] [hidden] { display: none !important; }
+/* product photos on white: keep a soft frame on dark heroes */
+.rent-card-media img[src$=".webp"] { background: #fff; }
+.rent-gallery-main[src$=".webp"] { background: #fff; }
