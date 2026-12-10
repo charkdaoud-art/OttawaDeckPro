@@ -1,6 +1,6 @@
 {
  "note": "Blog content registry for Ottawa Deck Pro. Shared with the ODP Website chat. One URL per search intent. 'calendar' is the proposed 30-day plan (Dec 7 2026 start); status per entry: proposed > approved-topic > draft > approved > published (only after the owner says 'push').",
- "updated": "2026-12-08",
+ "updated": "2026-12-10",
  "owner_rules": [
   "One post a day (owner, Dec 6 2026). Days 1 to 5 are the remaining People-also-ask topics g to k.",
   "'push' is the only word that publishes, for the blog and SEO pages.",
@@ -471,7 +471,7 @@
    "day": 4,
    "date": "2026-12-10",
    "url": "/post/how-to-install-deck-boards-ottawa",
-   "status": "approved-topic",
+   "status": "draft",
    "waiting_on": []
   },
   {
