@@ -152,7 +152,7 @@
     }
     function render(q) {
       var h = ''
-      if (q.warnings && q.warnings.length) h += q.warnings.map(function (w) { return '<p class="rent-warn">' + esc(w) + '</p>' }).join('')
+      if (q.warnings && q.warnings.length) h += q.warnings.filter(function (w) { return typeof w === 'string' && /\s/.test(w) }).map(function (w) { return '<p class="rent-warn">' + esc(w) + '</p>' }).join('')
       if (!q.available && q.availabilityNote) h += '<p class="rent-warn">' + esc(q.availabilityNote) + ' You can still request this quote or join the waitlist.</p>'
       if (q.units && q.unitLabel) h += '<p class="rent-note" style="margin:0 0 8px">' + esc(q.units) + ' ' + esc(q.unitLabel) + 's' + (q.linearFeetSupplied ? ', ' + esc(q.linearFeetSupplied) + ' ft of fence supplied' : '') + '. ' + esc(q.durationLabel || '') + '</p>'
       else if (q.durationLabel) h += '<p class="rent-note" style="margin:0 0 8px">' + esc(q.durationLabel) + '</p>'

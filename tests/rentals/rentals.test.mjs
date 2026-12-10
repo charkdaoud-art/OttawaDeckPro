@@ -82,7 +82,8 @@ const crm = http.createServer(async (req, res) => {
   const m = /^\/rentals\/products\/([a-z0-9-]+)$/.exec(p)
   if (m && extra.products.find((x) => x.slug === m[1])) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ ...extra.products.find((x) => x.slug === m[1]), description: '<p>New test product</p>' })) }
   if (m && r.status === 200 && extra.patch[m[1]]) body = { ...body, ...extra.patch[m[1]] }
-  res.writeHead(r.status, { 'content-type': 'application/json' }); res.end(JSON.stringify(body))
+  const status = r.status === 200 && p === '/rentals/requests' && req.method === 'POST' ? 201 : r.status // the real CRM answers creates with 201
+  res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(body))
 }).listen(CRM_PORT)
 const brevo = []
 const fakeBrevo = http.createServer(async (req, res) => { let raw = ''; for await (const c of req) raw += c; brevo.push({ url: req.url, body: raw ? JSON.parse(raw) : null }); res.writeHead(201, { 'content-type': 'application/json' }); res.end('{"messageId":"x"}') }).listen(BREVO_PORT)

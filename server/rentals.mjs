@@ -61,8 +61,9 @@ async function readJson(req, limit = 64 * 1024) {
 const str = (v, n = 200) => (typeof v === 'string' ? v.trim().slice(0, n) : '')
 const dateOk = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '')
 /** The browser sees plain, safe errors only: a code and the field names, never the CRM's message text. */
+const ok2xx = (r) => r && r.status >= 200 && r.status < 300 // the CRM answers creates with 201
 function relay(res, r) {
-  if (r.status === 200) return json(res, 200, r.body)
+  if (ok2xx(r)) return json(res, 200, r.body)
   const code = r.body?.error?.code || (r.status >= 500 ? 'server_error' : 'unknown')
   const out = { error: { code, fields: Object.keys(r.body?.error?.details || {}).slice(0, 10) } }
   if (code === 'not_available' && r.body?.error?.details?.nextAvailable) out.error.nextAvailable = r.body.error.details.nextAvailable
@@ -160,10 +161,10 @@ async function api(req, res, route, ip) {
     if (fields.length) return json(res, 422, { error: { code: 'validation_failed', fields } })
     const idem = /^[0-9a-f-]{36}$/i.test(String(req.headers['idempotency-key'] || '')) ? String(req.headers['idempotency-key']) : crypto.randomUUID()
     const r = await crm.write('/rentals/requests', rb, { idem, forwardedFor: { ip, ua: str(req.headers['user-agent'], 300) } })
-    if (r.status === 200) return json(res, 200, r.body)
+    if (ok2xx(r)) return json(res, 200, r.body)
     if (r.status === 410 && rb.quoteToken) { // quote expired while they typed: send it without the token, the CRM re-prices from the details
       const r2 = await crm.write('/rentals/requests', { ...rb, quoteToken: null }, { idem: crypto.randomUUID(), forwardedFor: { ip, ua: str(req.headers['user-agent'], 300) } })
-      if (r2.status === 200) return json(res, 200, r2.body)
+      if (ok2xx(r2)) return json(res, 200, r2.body)
     }
     if (r.status && r.status < 500 && r.status !== 503) return relay(res, r)
     const sent = await backupEmail(rb) // the CRM failed twice (write() retried once with the same key)

@@ -70,6 +70,7 @@ export async function read(p, { kind = 'catalogue' } = {}) {
     try {
       const r = await raw('GET', p, null, { timeout: TIMEOUT.read })
       if (r.status >= 500 && attempt === 0) { await new Promise((s) => setTimeout(s, 1000)); continue }
+      if (r.status >= 200 && r.status < 300) r.status = 200
       if (r.status === 200) { cache.set(p, { at: Date.now(), status: 200, body: r.body }); if (kind === 'catalogue') remember(p, r.body); health = { ok: true, at: new Date().toISOString(), error: null } }
       if (r.status === 200 || r.status === 404) return { status: r.status, body: r.body, fresh: true }
       throw Object.assign(new Error('CRM ' + r.status), { status: r.status })
