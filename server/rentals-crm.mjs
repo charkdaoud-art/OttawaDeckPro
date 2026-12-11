@@ -12,7 +12,7 @@ const KEY = process.env.ODP_CRM_API_KEY || ''
 const MOCK_OK = !process.env.RAILWAY_ENVIRONMENT || process.env.RENTALS_ALLOW_MOCK === '1'
 export const usingMock = () => !BASE && MOCK_OK
 const TTL = { catalogue: 60000, availability: 30000 }
-const TIMEOUT = { read: 3000, write: 5000, booking: 10000 }
+export const TIMEOUT = { read: 3000, write: 5000, booking: 10000 }
 const LAST_GOOD_MAX = 24 * 3600000
 const cache = new Map() // path -> { at, status, body }
 let lastGood = null // { products: {at, body}, items: { slug: {at, body} } }
@@ -43,18 +43,20 @@ function fromLastGood(p) {
   return hit && Date.now() - hit.at < LAST_GOOD_MAX ? hit : null
 }
 
-async function raw(method, p, body, { timeout, idem, forwardedFor } = {}) {
+async function raw(method, p, body, { timeout, idem, forwardedFor, rawBody, contentType } = {}) {
   if (!BASE) {
     if (!MOCK_OK) throw new Error('ODP_CRM_API_URL not set')
     const headers = idem ? { 'Idempotency-Key': idem } : {}
-    const r = await mock.call(method, p, body ? JSON.parse(JSON.stringify(body)) : undefined, headers)
+    if (forwardedFor) headers['X-Forwarded-For'] = forwardedFor.ip, headers['X-ODP-User-Agent'] = forwardedFor.ua
+    const r = await mock.call(method, p, rawBody ? { _raw: rawBody, _type: contentType } : body ? JSON.parse(JSON.stringify(body)) : undefined, headers)
     return r
   }
   const headers = { authorization: 'Bearer ' + KEY, accept: 'application/json' }
-  if (body) headers['content-type'] = 'application/json'
+  if (rawBody) headers['content-type'] = contentType
+  else if (body) headers['content-type'] = 'application/json'
   if (idem) headers['idempotency-key'] = idem
   if (forwardedFor) headers['x-forwarded-for'] = forwardedFor.ip, headers['x-odp-user-agent'] = forwardedFor.ua
-  const res = await fetch(BASE + p, { method, headers, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(timeout) })
+  const res = await fetch(BASE + p, { method, headers, body: rawBody || (body ? JSON.stringify(body) : undefined), signal: AbortSignal.timeout(timeout) })
   let data = null; try { data = await res.json() } catch {}
   if (res.status === 401) console.error('rentals CRM rejected the API key (401)')
   return { status: res.status, body: data, retryAfter: res.headers.get('retry-after') }
@@ -63,6 +65,9 @@ async function raw(method, p, body, { timeout, idem, forwardedFor } = {}) {
 /** Catalogue and product reads: 60 s cache (30 s for availability), one retry after 1 s on a CRM error,
  *  last good copy (max 24 h) for the catalogue and product pages when the CRM is slow or down. */
 export async function read(p, { kind = 'catalogue' } = {}) {
+  if (kind === 'live') { // booking status: never cached, never from the last good copy, the CRM's own status passed through
+    try { const r = await raw('GET', p, null, { timeout: TIMEOUT.read }); return r.status >= 500 ? { status: 503, body: null } : r } catch { return { status: 503, body: null } }
+  }
   const ttl = kind === 'availability' ? TTL.availability : TTL.catalogue
   const c = cache.get(p)
   if (c && Date.now() - c.at < ttl) return { ...c, fresh: true }
@@ -103,6 +108,10 @@ export async function write(p, body, { idem, forwardedFor, timeout = TIMEOUT.wri
   return last
 }
 
+/** Releases a hold early (visitor backs out). Best effort: never retried. */
+export async function del(p) { try { return await raw('DELETE', p, null, { timeout: TIMEOUT.write }) } catch { return { status: 503, body: null } } }
+/** Certificate upload: the visitor's multipart body passed through unchanged, never stored on the website. */
+export async function upload(p, rawBody, contentType, { forwardedFor } = {}) { try { return await raw('POST', p, null, { timeout: TIMEOUT.booking, rawBody, contentType, forwardedFor }) } catch { return { status: 503, body: null } } }
 export function clearCache() { cache.clear() }
 export const status = () => ({ mode: BASE ? 'crm' : MOCK_OK ? 'mock' : 'not_configured', ...health, lastGoodAt: loadLastGood().products?.at ? new Date(loadLastGood().products.at).toISOString() : null })
 

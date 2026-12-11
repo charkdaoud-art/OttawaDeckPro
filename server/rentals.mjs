@@ -171,8 +171,127 @@ async function api(req, res, route, ip) {
     console.error('rentals request: CRM unreachable, backup email', sent ? 'sent' : 'FAILED')
     return json(res, 503, { error: { code: 'crm_unreachable', backup: sent, phone: PHONE } })
   }
-  if (/^\/api\/rentals\/(holds|agreements|uploads|reservations)/.test(route)) return json(res, 403, { error: { code: 'booking_disabled' } })
+  if (/^\/api\/rentals\/(holds|agreements|uploads|reservations)/.test(route)) return booking(req, res, route, ip)
   return json(res, 404, { error: { code: 'not_found' } })
+}
+
+// ---------- Phase 2: holds, agreements, certificate uploads, reservations, status ----------
+const RETURN_ORIGINS = new Set(['https://www.ottawadeckpro.ca', 'https://ottawadeckpro.ca', 'https://ottawadeckpro-rentals-test-production.up.railway.app'])
+/** Stripe must send the visitor back to the site they booked on. Only the three allowed origins are ever sent to the CRM. */
+function returnBase(req) {
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim().toLowerCase()
+  const o = 'https://' + host
+  if (RETURN_ORIGINS.has(o)) return o
+  if (process.env.RENTALS_RETURN_BASE) return process.env.RENTALS_RETURN_BASE
+  return crm.usingMock() ? 'http://' + host : ORIGIN
+}
+const visitor = (req, ip) => ({ ip, ua: str(req.headers['user-agent'], 300) })
+const idemOf = (req) => (/^[0-9a-f-]{36}$/i.test(String(req.headers['idempotency-key'] || '')) ? String(req.headers['idempotency-key']) : crypto.randomUUID())
+/** Booking errors keep what the visitor needs to recover: the new quote on price_changed, the next free date on not_available, the file problem on an upload. */
+function bookingRelay(res, r) {
+  if (ok2xx(r)) return json(res, r.status === 201 ? 201 : 200, r.body)
+  const e = r.body?.error || {}
+  const code = e.code || (r.status >= 500 || !r.status ? 'server_error' : 'unknown')
+  const det = e.details || {}
+  const out = { error: { code, fields: Object.keys(det).slice(0, 10) } }
+  if (det.quote && typeof det.quote === 'object') out.error.quote = det.quote
+  if (det.nextAvailable) out.error.nextAvailable = str(det.nextAvailable, 40)
+  if (det.file) out.error.file = str(String(det.file), 20)
+  const extra = r.status === 429 && r.retryAfter ? { 'retry-after': String(r.retryAfter) } : {}
+  return json(res, r.status >= 500 || !r.status ? 503 : r.status, out, extra)
+}
+const addr = (a) => ({ street: str(a?.street, 160), city: str(a?.city, 80), postalCode: str(a?.postalCode, 10).toUpperCase() })
+function reservationBody(b) {
+  const c = b.customer || {}, dl = b.delivery || {}, pr = b.protection || {}, ag = b.agreement || {}, sig = ag.signature || {}
+  const reqs = {}
+  for (const [k, v] of Object.entries(b.requirements || {}).slice(0, 20)) if (/^[a-z0-9_]{1,40}$/.test(k)) reqs[k] = str(v, 500)
+  const png = typeof sig.png === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(sig.png) && sig.png.length < 400000 ? sig.png : null
+  return {
+    holdId: str(b.holdId, 120), quoteToken: str(b.quoteToken, 400),
+    customer: { name: str(c.name, 120), company: str(c.company, 120), email: str(c.email, 160), phone: str(c.phone, 40), billingAddress: addr(c.billingAddress) },
+    delivery: { method: dl.method === 'pickup' ? 'pickup' : 'delivery', address: addr(dl.address), preferredWindow: ['morning', 'afternoon', 'anytime'].includes(dl.preferredWindow) ? dl.preferredWindow : 'anytime', instructions: str(dl.instructions, 1000) },
+    protection: pr.choice === 'own_insurance' ? { choice: 'own_insurance', coiUploadId: str(pr.coiUploadId, 120) } : { choice: 'waiver', level: str(pr.level, 40) },
+    requirements: reqs,
+    agreement: { templateId: str(ag.templateId, 80), version: str(ag.version, 60), signerName: str(ag.signerName, 120), signature: sig.type === 'typed' ? { type: 'typed', text: str(sig.text, 120), ...(png ? { png } : {}) } : { type: 'drawn', png }, agreedAt: new Date().toISOString(), consentText: str(ag.consentText, 400) },
+    paymentConsent: { saveCardForSecurityDeposit: b.paymentConsent?.saveCardForSecurityDeposit === true, text: str(b.paymentConsent?.text, 400) },
+    marketingConsent: b.marketingConsent === true,
+    attribution: Object.fromEntries(ATTR.map((k) => [k, str(b.attribution?.[k], 300)])),
+  }
+}
+async function readRaw(req, limit) {
+  // an oversized upload is read to the end and dropped, so the visitor gets a clear answer instead of a reset connection
+  let size = 0; const chunks = []
+  for await (const c of req) { size += c.length; if (size <= limit) chunks.push(c) }
+  if (size > limit) throw Object.assign(new Error('too large'), { status: 413 })
+  return Buffer.concat(chunks)
+}
+async function booking(req, res, route, ip) {
+  let m
+  // hold: the quote the visitor is looking at, locked for 15 minutes
+  if (req.method === 'POST' && route === '/api/rentals/holds') {
+    if (over(ip, 'hold', 10, 60000) || over(ip, 'hold-day', 60, 86400000)) return json(res, 429, { error: { code: 'rate_limited' } }, { 'retry-after': '60' })
+    const { body } = await readJson(req, 8 * 1024)
+    const quoteToken = str(body.quoteToken, 400)
+    if (!quoteToken) return json(res, 422, { error: { code: 'validation_failed', fields: ['quoteToken'] } })
+    return bookingRelay(res, await crm.write('/rentals/holds', { quoteToken }, { idem: idemOf(req), forwardedFor: visitor(req, ip), timeout: crm.TIMEOUT.booking }))
+  }
+  // release: DELETE from the page, or POST .../release from sendBeacon when the tab closes
+  if ((m = /^\/api\/rentals\/holds\/([A-Za-z0-9_-]{1,120})(\/release)?$/.exec(route)) && (req.method === 'DELETE' || (req.method === 'POST' && m[2]))) {
+    if (over(ip, 'release', 20, 60000)) return json(res, 429, { error: { code: 'rate_limited' } })
+    const r = await crm.del('/rentals/holds/' + m[1])
+    return r.status === 404 || r.status === 410 ? json(res, 200, { released: true }) : bookingRelay(res, ok2xx(r) && !r.body ? { status: 200, body: { released: true } } : r)
+  }
+  if (req.method === 'GET' && (m = /^\/api\/rentals\/agreements\/([a-z0-9-]+)$/.exec(route))) {
+    if (over(ip, 'read', 120, 60000)) return json(res, 429, { error: { code: 'rate_limited' } })
+    const r = await crm.read('/rentals/agreements/' + m[1], { kind: 'live' })
+    if (!ok2xx(r)) return bookingRelay(res, r)
+    const a = r.body || {}
+    return json(res, 200, { templateId: str(a.templateId, 80), version: str(a.version, 60), status: str(a.status, 20), title: str(a.title, 200), html: pages.safeDocHtml(a.html), summary: (Array.isArray(a.summary) ? a.summary : []).map((x) => str(x, 200)).slice(0, 20) })
+  }
+  // certificate of insurance: the visitor's file goes straight to the CRM, never stored here
+  if (req.method === 'POST' && route === '/api/rentals/uploads') {
+    if (over(ip, 'upload', 10, 3600000)) return json(res, 429, { error: { code: 'rate_limited' } }, { 'retry-after': '600' })
+    const type = String(req.headers['content-type'] || '')
+    if (!/^multipart\/form-data;\s*boundary=/i.test(type)) return json(res, 422, { error: { code: 'validation_failed', fields: ['file'], file: 'type' } })
+    if (Number(req.headers['content-length']) > 10.5 * 1024 * 1024 * 1.5) { req.resume(); return json(res, 422, { error: { code: 'validation_failed', fields: ['file'], file: 'size' } }, { connection: 'close' }) }
+    let raw
+    try { raw = await readRaw(req, 10.5 * 1024 * 1024) } catch (e) { if (e.status === 413) return json(res, 422, { error: { code: 'validation_failed', fields: ['file'], file: 'size' } }); throw e }
+    return bookingRelay(res, await crm.upload('/rentals/uploads', raw, type, { forwardedFor: visitor(req, ip) }))
+  }
+  if (req.method === 'POST' && route === '/api/rentals/reservations') {
+    if (over(ip, 'reserve', 5, 60000) || over(ip, 'reserve-day', 30, 86400000)) return json(res, 429, { error: { code: 'rate_limited' } }, { 'retry-after': '60' })
+    const { body } = await readJson(req, 512 * 1024)
+    const rb = reservationBody(body)
+    const fields = []
+    if (!rb.holdId) fields.push('holdId')
+    if (!rb.quoteToken) fields.push('quoteToken')
+    if (!rb.customer.name) fields.push('customer.name')
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(rb.customer.email)) fields.push('customer.email')
+    if (!rb.customer.phone) fields.push('customer.phone')
+    if (rb.delivery.method === 'delivery' && !rb.delivery.address.street) fields.push('delivery.address')
+    if (rb.protection.choice === 'own_insurance' && !rb.protection.coiUploadId) fields.push('protection.coiUploadId')
+    if (!rb.agreement.version || !rb.agreement.signerName) fields.push('agreement')
+    if (rb.agreement.signature.type === 'drawn' ? !rb.agreement.signature.png : !rb.agreement.signature.text) fields.push('agreement.signature')
+    if (!rb.agreement.consentText) fields.push('agreement.consentText')
+    if (fields.length) return json(res, 422, { error: { code: 'validation_failed', fields } })
+    rb.returnBaseUrl = returnBase(req)
+    const r = await crm.write('/rentals/reservations', rb, { idem: idemOf(req), forwardedFor: visitor(req, ip), timeout: crm.TIMEOUT.booking })
+    if (!ok2xx(r)) return bookingRelay(res, r)
+    const o = r.body || {}
+    const pay = o.payment && (/^https:\/\//.test(String(o.payment.checkoutUrl || '')) || crm.usingMock()) ? { checkoutUrl: o.payment.checkoutUrl, expiresAt: str(o.payment.expiresAt, 40) } : null
+    return json(res, 201, { reference: str(o.reference, 40), status: str(o.status, 30), statusToken: str(o.statusToken, 200), payment: pay })
+  }
+  if (req.method === 'GET' && (m = /^\/api\/rentals\/reservations\/([A-Z]{2}-\d{4}-\d{1,8})$/.exec(route))) {
+    if (over(ip, 'status', 60, 60000)) return json(res, 429, { error: { code: 'rate_limited' } }, { 'retry-after': '5' })
+    const token = str(new URL(req.url, 'http://x').searchParams.get('token'), 200)
+    if (!token) return json(res, 422, { error: { code: 'validation_failed', fields: ['token'] } })
+    const r = await crm.read(`/rentals/reservations/${m[1]}?token=${encodeURIComponent(token)}`, { kind: 'live' })
+    if (!ok2xx(r)) return bookingRelay(res, r)
+    const o = r.body || {}
+    const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : null)
+    return json(res, 200, { reference: str(o.reference, 40), status: str(o.status, 30), productName: str(o.productName, 120), start: str(o.start, 40), end: str(o.end, 40), paid: num(o.paid), balance: num(o.balance), agreementPdfUrl: /^https:\/\//.test(String(o.agreementPdfUrl || '')) ? o.agreementPdfUrl : null, testMode: o.testMode === true })
+  }
+  return json(res, 405, { error: { code: 'method_not_allowed' } })
 }
 
 // ---------- pages ----------
@@ -184,6 +303,10 @@ function sitemap(catalogue) {
 async function page(req, res, route) {
   const method = req.method
   const parts = route.split('/').filter(Boolean) // ['rentals', ...]
+  if (parts[1] === 'booking' && parts.length === 3 && (parts[2] === 'confirmed' || parts[2] === 'cancelled')) {
+    const title = parts[2] === 'confirmed' ? 'Booking status | Ottawa Deck Pro Rentals' : 'Payment not completed | Ottawa Deck Pro Rentals'
+    return sendHtml(res, 200, renderShell({ title, desc: '', canonical: ORIGIN + route, robots: 'noindex, nofollow', main: pages.bookingReturnPage(parts[2]) }), method)
+  }
   if (parts.length > 2 || (parts[1] && (RESERVED.has(parts[1]) && parts[1] !== 'sitemap.xml'))) return sendHtml(res, 404, notFoundHtml(), method)
   const cat = await crm.read('/rentals/products')
   if (cat.status !== 200 || !cat.body) {

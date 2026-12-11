@@ -28,3 +28,14 @@ Built to the ODP rentals handoff doc, version 1.1 (Dec 10, 2026). The CRM is the
 
 ## Tests
 `node tests/rentals/rentals.test.mjs` (after a production build): the doc's worked checks against the mock, then the real server against a fake CRM over HTTP (rendering, SEO tags, signed refresh, rate limits, outage fallback, backup email, production guard).
+
+
+## Phase 2: online booking (test site only until the owner says push)
+
+- Reserve shows only when the CRM returns bookingMode reserve or approval (today only the Bobcat). It holds the quote on screen with POST /rentals/holds; the dialog counts down from expiresAt and releases the hold (DELETE, or a sendBeacon to /api/rentals/holds/{id}/release when the tab closes) if the visitor backs out.
+- Details step: delivery or pickup, address, window, instructions, the product's requirements (appliesTo all, customer_pickup, customer_return, delivery), waiver level or a certificate upload (multipart passed straight to the CRM, never stored), optional cleaning. Every change re-quotes with the held dates and quantity.
+- Agreement step: GET /rentals/agreements/{slug} (html cleaned to headings, lists and tables). Draft status shows "Draft agreement, not binding" and "Test booking, no real charge". Drawn signature = PNG data URL; typed = the text plus a PNG of it.
+- POST /rentals/reservations adds quoteToken (latest quote), returnBaseUrl (the request's own origin: www, bare domain or the test site; anything else falls back to www), X-Forwarded-For, X-ODP-User-Agent and the browser's Idempotency-Key. awaiting_payment redirects to payment.checkoutUrl; awaiting_approval shows the one-business-day message.
+- /rentals/booking/confirmed polls GET /rentals/reservations/{ref}?token= every 2 s for 30 s and shows Confirmed only on status confirmed. /rentals/booking/cancelled is plain. Both noindex.
+- GA4 (no conversions): rental_checkout_start, rental_agreement_signed, rental_reservation_confirmed (value = rental subtotal, CAD, once per reference).
+- Tests: node tests/rentals/rentals.test.mjs (mock now implements holds, agreement, uploads, reservations and status).

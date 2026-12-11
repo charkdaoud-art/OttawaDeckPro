@@ -34,7 +34,7 @@ function dayState(p, d) {
   if (dev.comingSoon) return { state: 'unavailable', unitsFree: 0, reason: 'blocked' }
   if (dev.blockedThrough && d <= dev.blockedThrough) return { state: 'unavailable', unitsFree: 0, reason: 'blocked' }
   const total = dev.quantityBased ? dev.stock : dev.units
-  const used = (dev.bookings || []).filter((b) => d >= b.from && d <= b.to).reduce((s, b) => s + b.units, 0)
+  const used = (dev.bookings || []).filter((b) => d >= b.from && d <= b.to && !(b.expires && b.expires < Date.now())).reduce((s, b) => s + b.units, 0)
   const free = Math.max(0, total - used)
   return free > 0 ? { state: 'available', unitsFree: free } : { state: 'unavailable', unitsFree: 0, reason: 'booked' }
 }
@@ -221,7 +221,7 @@ function quote(body) {
     bookingMode: protection?.choice === 'own_insurance' && p.bookingMode === 'reserve' ? 'approval' : p.bookingMode,
     transport: tstatus, warnings,
   }
-  quotes.set(out.quoteToken, { quote: out, expires: Date.now() + 30 * 60000 })
+  quotes.set(out.quoteToken, { quote: out, expires: Date.now() + 30 * 60000, slug: p.slug, start: q.start, end: q.end, units: perUnit ? units : 1, body: JSON.parse(JSON.stringify(body)) })
   return out
 }
 
@@ -241,6 +241,71 @@ function request(body) {
   return { requestId, status: 'received' }
 }
 
+// ---------- Phase 2 (dev only): holds, agreement, uploads, reservations ----------
+export const holds = new Map(), uploads = new Map(), reservations = new Map()
+let nextRes = 1
+export const agreementMock = { templateId: 'heavy-equipment', version: '2027-03-01.1', status: 'draft', title: 'Heavy Equipment Rental Agreement', html: '<h2>Heavy Equipment Rental Agreement</h2><p>Sample terms for local testing only.</p><ul><li>Damage and loss</li><li>Fuel</li><li>Late returns</li></ul>', summary: ['Damage and loss', 'Fuel', 'Late returns'] }
+function hold(body) {
+  const t = quotes.get(body?.quoteToken)
+  if (!t || t.expires < Date.now()) fail(410, 'quote_expired', 'Quote expired')
+  const p = product(t.slug)
+  if (!['reserve', 'approval'].includes(p.bookingMode)) fail(403, 'booking_disabled', 'Online booking is off for this product')
+  const fresh = quote(t.body)
+  if (fresh.totalWithHst !== t.quote.totalWithHst) fail(409, 'price_changed', 'The price changed', { quote: fresh })
+  if (!fresh.available) fail(409, 'not_available', 'Not available', { nextAvailable: p._dev?.blockedThrough ? addDays(p._dev.blockedThrough, 1) : null })
+  const holdId = 'h_' + crypto.randomBytes(8).toString('hex'), expires = Date.now() + 15 * 60000
+  p._dev.bookings = p._dev.bookings || []
+  p._dev.bookings.push({ from: t.start, to: t.end, units: t.units, holdId, expires })
+  holds.set(holdId, { holdId, slug: p.slug, start: t.start, end: t.end, units: t.units, expires, used: false })
+  return { holdId, expiresAt: new Date(expires).toISOString(), quote: fresh }
+}
+function release(id) {
+  const h = holds.get(id); if (!h) fail(404, 'not_found', 'Unknown hold')
+  const p = product(h.slug); p._dev.bookings = (p._dev.bookings || []).filter((b) => b.holdId !== id); holds.delete(id)
+  return null
+}
+function upload(body) {
+  const raw = body?._raw ? Buffer.from(body._raw) : Buffer.alloc(0)
+  const text = raw.toString('latin1')
+  const name = (/filename="([^"]*)"/.exec(text) || [])[1] || ''
+  if (!/name="purpose"\r\n\r\ncoi/.test(text)) fail(422, 'validation_failed', 'purpose must be coi', { purpose: 'required' })
+  if (!/\.(pdf|jpe?g|png)$/i.test(name)) fail(422, 'validation_failed', 'File type', { file: 'type' })
+  if (raw.length > 10 * 1024 * 1024) fail(422, 'validation_failed', 'File size', { file: 'size' })
+  const uploadId = 'up_' + crypto.randomBytes(6).toString('hex')
+  uploads.set(uploadId, { uploadId, fileName: name })
+  return { uploadId, fileName: name, expiresAt: new Date(Date.now() + 2 * 3600000).toISOString() }
+}
+function reserve(body, headers) {
+  const h = holds.get(body?.holdId)
+  if (!h || h.expires < Date.now()) fail(410, 'hold_expired', 'Hold expired')
+  if (h.used) fail(409, 'hold_used', 'This hold already has a reservation')
+  const t = quotes.get(body.quoteToken)
+  if (!t || t.expires < Date.now()) fail(410, 'quote_expired', 'Quote expired')
+  if (t.start !== h.start || t.end !== h.end || t.units !== h.units) fail(422, 'validation_failed', 'Quote does not match the hold', { quoteToken: 'mismatch' })
+  const errs = {}
+  if (!body.customer?.name) errs['customer.name'] = 'required'
+  if (!body.agreement?.signature || !(body.agreement.signature.png || body.agreement.signature.text)) errs['agreement.signature'] = 'required'
+  if (body.agreement?.version !== agreementMock.version) errs['agreement.version'] = 'stale'
+  if (body.protection?.choice === 'own_insurance' && !uploads.has(body.protection.coiUploadId)) errs['protection.coiUploadId'] = 'required'
+  if (!/^https?:\/\//.test(body.returnBaseUrl || '')) errs.returnBaseUrl = 'required'
+  if (Object.keys(errs).length) fail(422, 'validation_failed', 'Please check the highlighted fields', errs)
+  h.used = true
+  const p = product(h.slug)
+  const reference = `RZ-${new Date().getUTCFullYear()}-${String(nextRes++).padStart(4, '0')}`
+  const approval = p.bookingMode === 'approval' || body.protection?.choice === 'own_insurance'
+  const statusToken = 'st_' + crypto.randomBytes(10).toString('hex')
+  const r = { reference, statusToken, status: approval ? 'awaiting_approval' : 'awaiting_payment', productName: p.name, start: h.start, end: h.end, quote: t.quote, body, headers, paidAt: null }
+  reservations.set(reference, r)
+  return { reference, status: r.status, statusToken, payment: approval ? null : { checkoutUrl: `${body.returnBaseUrl}/rentals/booking/confirmed?ref=${reference}&token=${statusToken}`, expiresAt: new Date(Date.now() + 30 * 60000).toISOString() } }
+}
+function status(ref, token) {
+  const r = reservations.get(ref)
+  if (!r || r.statusToken !== token) fail(404, 'not_found', 'Unknown reservation')
+  if (r.status === 'awaiting_payment' && process.env.RENTALS_MOCK_AUTOPAY !== '0') r.status = 'confirmed' // the mock "pays" on the first status check
+  const paid = r.status === 'confirmed' ? r.quote.reservationDeposit : 0
+  return { reference: r.reference, status: r.status, productName: r.productName, start: r.start, end: r.end, paid, balance: r2(r.quote.totalWithHst - paid), agreementPdfUrl: r.status === 'confirmed' ? 'https://example.com/agreement-' + r.reference + '.pdf' : null, testMode: true }
+}
+
 /** Same contract as the CRM over HTTP: returns { status, body }. Errors use the doc's error shape. */
 export async function call(method, path, body, headers = {}) {
   try {
@@ -253,9 +318,14 @@ export async function call(method, path, body, headers = {}) {
     else if (method === 'GET' && /^\/rentals\/products\/[a-z0-9-]+$/.test(u.pathname)) { const p = product(u.pathname.split('/')[3]); if (!p) fail(404, 'not_found', 'Unknown product'); out = strip(p) }
     else if (method === 'POST' && u.pathname === '/rentals/quote') out = quote(body)
     else if (method === 'POST' && u.pathname === '/rentals/requests') out = request(body)
-    else if (/^\/rentals\/(holds|agreements|uploads|reservations)/.test(u.pathname)) fail(403, 'booking_disabled', 'Online booking opens in Phase 2')
+    else if (method === 'POST' && u.pathname === '/rentals/holds') out = hold(body)
+    else if (method === 'DELETE' && /^\/rentals\/holds\/[\w-]+$/.test(u.pathname)) { release(u.pathname.split('/')[3]); return { status: 204, body: null } }
+    else if (method === 'GET' && /^\/rentals\/agreements\/[a-z0-9-]+$/.test(u.pathname)) { if (!product(u.pathname.split('/')[3])) fail(404, 'not_found', 'Unknown product'); out = agreementMock }
+    else if (method === 'POST' && u.pathname === '/rentals/uploads') out = upload(body)
+    else if (method === 'POST' && u.pathname === '/rentals/reservations') out = reserve(body, headers)
+    else if (method === 'GET' && /^\/rentals\/reservations\/[\w-]+$/.test(u.pathname)) out = status(u.pathname.split('/')[3], u.searchParams.get('token'))
     else fail(404, 'not_found', 'Unknown endpoint')
-    const res = { status: 200, body: out }
+    const res = { status: method === 'POST' && /^\/rentals\/(requests|holds|uploads|reservations)$/.test(u.pathname) ? 201 : 200, body: out }
     if (method === 'POST' && key) idem.set(key, res)
     return res
   } catch (e) {

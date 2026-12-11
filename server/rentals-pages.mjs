@@ -11,6 +11,11 @@ export function safeHtml(h) {
   return String(h || '').replace(/<(script|style|iframe|object|embed)[\s\S]*?<\/\1>/gi, '')
     .replace(/<\/?([a-z0-9]+)(\s[^>]*)?>/gi, (m, tag) => /^(p|br|strong|b|em|i|ul|ol|li|h3|h4)$/i.test(tag) ? m.replace(/\s[^>]*>/, '>').replace(/<(\/?)(\w+)[^>]*>/, '<$1$2>') : '')
 }
+/** Agreement text from the CRM: the same idea as safeHtml with headings, lists and tables kept, every attribute dropped. */
+export function safeDocHtml(h) {
+  return String(h || '').replace(/<(script|style|iframe|object|embed|svg|math)[\s\S]*?<\/\1>/gi, '').replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<\/?([a-z0-9]+)(\s[^>]*)?>/gi, (m, tag) => /^(p|br|hr|strong|b|em|i|u|ul|ol|li|h2|h3|h4|h5|table|thead|tbody|tr|th|td|small|blockquote)$/i.test(tag) ? m.replace(/<(\/?)(\w+)[^>]*>/, '<$1$2>') : '')
+}
 const plain = (h) => String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
 const arrow = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10m0 0L9 4m4 4l-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 const draftTag = (o) => (o && o.draft ? ' <span class="rent-draft" title="Draft terms, not yet final">Draft</span>' : '')
@@ -144,7 +149,9 @@ function panelData(p) {
     services: (p.services || []).map((s) => pick(s, ['code', 'name', 'model', 'perUnit', 'minimum', 'amount', 'optional', 'defaultSelected'])),
     transport: pick(p.transport || {}, ['customerPickupAllowed', 'customerReturnAllowed', 'customerTransportNote', 'radiusKm']),
     damageWaiver: p.damageWaiver?.required ? { required: true, ownInsuranceAllowed: !!p.damageWaiver.ownInsuranceAllowed, levels: (p.damageWaiver.levels || []).map((l) => pick(l, ['code', 'name', 'percent', 'customerShare', 'default'])) } : null,
-    requirements: p.requirements || [],
+    requirements: (p.requirements || []).map((r) => pick(r, ['code', 'label', 'required', 'appliesTo', 'help'])),
+    // shown again at the agreement step: the CRM's own wording, cleaned
+    terms: { cancellation: safeHtml(p.cancellationPolicy?.text), fuel: p.fuelPolicy?.applies ? esc(p.fuelPolicy.text || '') : '', runHours: p.runHours?.note ? esc(p.runHours.note) : '', coi: safeHtml(p.damageWaiver?.coiRequirementsText) },
   }
 }
 
@@ -224,8 +231,10 @@ ${staleNote(stale)}
   </div></aside>
 </div></section>
 ${related.length ? `<section class="bg-white py-12 lg:py-16"><div class="mx-auto max-w-[1440px] px-5 lg:px-10"><h2 class="font-display text-[clamp(1.5rem,2.6vw,2.1rem)] font-bold">Often rented with</h2><div class="rent-grid mt-6">${related.map((r) => cardHtml(r, { stale })).join('')}</div></div></section>` : ''}
-${requestDialog(p, stale)}`
+${requestDialog(p, stale)}${!stale && bookable(p) ? bookingDialog(p) : ''}`
 }
+
+const bookable = (p) => p.bookingMode === 'reserve' || p.bookingMode === 'approval'
 
 function quotePanel(p) {
   const unitBased = p.pricingModel === 'per_unit_packages'
@@ -278,10 +287,104 @@ function quotePanel(p) {
   </form>
   <div class="rent-result" data-rent-result aria-live="polite"><p class="rent-hint">Choose your dates to see the price.</p></div>
   <div class="mt-5 grid gap-2" data-rent-actions>
-    <button type="button" class="btn btn-primary w-full justify-center" data-rent-open="quote" disabled>Request this quote</button>
+    ${bookable(p) ? `<button type="button" class="btn btn-primary w-full justify-center" data-rent-reserve disabled>${p.bookingMode === 'approval' ? 'Request to book' : 'Reserve these dates'}</button>
+    <p class="rent-hint text-center" data-rent-reserve-hint>${p.bookingMode === 'approval' ? 'We hold your dates while our office reviews your booking.' : 'We hold your dates for 15 minutes while you finish booking.'}</p>
+    <button type="button" class="btn btn-outline w-full justify-center" data-rent-open="quote" disabled>Request a quote instead</button>` : `<button type="button" class="btn btn-primary w-full justify-center" data-rent-open="quote" disabled>Request this quote</button>`}
     <button type="button" class="btn btn-outline w-full justify-center" data-rent-open="waitlist">Join the waitlist</button>
-    ${p.bookingMode !== 'request' ? '<p class="rent-hint text-center">Online booking with a deposit opens soon. Send this quote and our team will confirm your dates.</p>' : ''}
+    ${p.bookingMode !== 'request' && !bookable(p) ? '<p class="rent-hint text-center">Online booking with a deposit opens soon. Send this quote and our team will confirm your dates.</p>' : ''}
   </div>`
+}
+
+/** Phase 2 booking (bookingMode reserve or approval): details, agreement and signature, then the CRM's Stripe Checkout.
+ *  Every amount in it comes from a CRM quote; the browser only collects choices. */
+function bookingDialog(p) {
+  const t = p.transport || {}
+  const dw = p.damageWaiver?.required ? p.damageWaiver : null
+  const optional = (p.services || []).filter((s) => s.optional)
+  const approval = p.bookingMode === 'approval'
+  return `<dialog class="rent-dialog bk-dialog" data-bk aria-labelledby="bk-title">
+  <div class="bk-head">
+    <div><h2 id="bk-title" class="font-display text-[22px] font-bold">Book the ${esc(p.name)}</h2><p class="text-[14px] text-graphite/65" data-bk-dates></p></div>
+    <button type="button" class="bk-x" data-bk-cancel aria-label="Cancel booking and release my dates">&times;</button>
+  </div>
+  <p class="bk-timer" data-bk-timer role="timer" aria-live="off"></p>
+  <ol class="bk-steps" aria-label="Booking steps"><li data-bk-dot="details" aria-current="step">Details</li><li data-bk-dot="agreement">Agreement</li><li data-bk-dot="pay">${approval ? 'Review' : 'Deposit'}</li></ol>
+  <div class="bk-test" data-bk-test hidden><strong>Draft agreement, not binding.</strong> Test booking, no real charge.</div>
+
+  <form class="rent-form" data-bk-details novalidate>
+    <fieldset><legend>Delivery and pickup</legend>
+      <div class="rent-seg" role="radiogroup" aria-label="Getting it there">
+        <label><input type="radio" name="bk_delivery" value="odp" checked><span>We deliver</span></label>
+        <label${t.customerPickupAllowed ? '' : ' hidden'}><input type="radio" name="bk_delivery" value="customer"><span>I'll pick it up</span></label>
+      </div>
+      <div class="rent-seg mt-2" role="radiogroup" aria-label="Getting it back">
+        <label><input type="radio" name="bk_pickup" value="odp" checked><span>We collect it</span></label>
+        <label${t.customerReturnAllowed ? '' : ' hidden'}><input type="radio" name="bk_pickup" value="customer"><span>I'll return it</span></label>
+      </div>
+      <div class="mt-3 grid gap-3" data-bk-address>
+        <label class="rent-field"><span>Delivery address</span><input type="text" name="street" autocomplete="street-address" placeholder="Street address"></label>
+        <div class="grid grid-cols-2 gap-3"><label class="rent-field"><span>City</span><input type="text" name="city" autocomplete="address-level2"></label><label class="rent-field"><span>Postal code</span><input type="text" name="postalCode" autocomplete="postal-code" maxlength="7" placeholder="K2S 1A1"></label></div>
+      </div>
+      <div class="mt-3 grid gap-3">
+        <label class="rent-field"><span data-bk-window-label>Delivery window</span><select name="preferredWindow"><option value="morning">Morning (7 AM to noon)</option><option value="afternoon">Afternoon (noon to 5 PM)</option><option value="anytime">Any time that day</option></select></label>
+        <label class="rent-field"><span>Site instructions (optional)</span><textarea name="instructions" rows="2" maxlength="1000" placeholder="Gate code, where to drop it, parking"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset data-bk-reqs hidden><legend>A few questions</legend><div class="grid gap-3" data-bk-reqs-list></div></fieldset>
+    ${dw ? `<fieldset><legend>Damage protection</legend>
+      ${dw.levels.map((l) => `<label class="rent-check"><input type="radio" name="bk_protection" value="waiver:${esc(l.code)}"> <span>${esc(l.name)}</span><em>${esc(l.percent)}%, you pay first ${money(l.customerShare)}</em></label>`).join('')}
+      ${dw.ownInsuranceAllowed ? `<label class="rent-check"><input type="radio" name="bk_protection" value="own_insurance"> <span>My own insurance</span><em>Certificate required</em></label>
+      <div class="bk-coi" data-bk-coi hidden>
+        <label class="rent-field"><span>Certificate of insurance (PDF, JPG or PNG, up to 10 MB)</span><input type="file" name="coi" accept="application/pdf,image/jpeg,image/png"></label>
+        <p class="rent-hint" data-bk-coi-status>Our office checks your certificate before the booking is final.</p>
+        ${dw.coiRequirementsText ? `<div class="rent-prose text-[14px]">${safeHtml(dw.coiRequirementsText)}</div>` : ''}
+      </div>` : ''}
+    </fieldset>` : ''}
+    ${optional.length ? `<fieldset><legend>Optional</legend>${optional.map((s) => `<label class="rent-check"><input type="checkbox" name="bk_service" value="${esc(s.code)}"> <span>${esc(s.name)}</span><em>${s.model === 'flat' ? money(s.amount) : 'Quoted'}</em></label>`).join('')}</fieldset>` : ''}
+    <div class="rent-result" data-bk-quote aria-live="polite"></div>
+    <p class="rent-err" data-bk-err role="alert"></p>
+    <button type="submit" class="btn btn-primary mt-2 w-full justify-center" data-bk-next>Continue to the agreement</button>
+  </form>
+
+  <form class="rent-form" data-bk-sign novalidate hidden>
+    <div class="bk-agreement" data-bk-agreement tabindex="0" aria-label="Rental agreement"><p class="rent-hint">Loading the agreement...</p></div>
+    <div class="rent-result mt-4" data-bk-money></div>
+    <div class="bk-terms" data-bk-terms></div>
+    <fieldset><legend>Your details</legend>
+      <div class="grid gap-3">
+        <label class="rent-field"><span>Full name</span><input type="text" name="name" autocomplete="name" required></label>
+        <label class="rent-field"><span>Company (optional)</span><input type="text" name="company" autocomplete="organization"></label>
+        <div class="grid gap-3 sm:grid-cols-2"><label class="rent-field"><span>Email</span><input type="email" name="email" autocomplete="email" required></label><label class="rent-field"><span>Phone</span><input type="tel" name="phone" autocomplete="tel" required></label></div>
+        <label class="rent-check" data-bk-same-wrap><input type="checkbox" name="billingSame" checked> <span>Billing address is the delivery address</span></label>
+        <div class="grid gap-3" data-bk-billing hidden>
+          <label class="rent-field"><span>Billing address</span><input type="text" name="billStreet" autocomplete="billing street-address"></label>
+          <div class="grid grid-cols-2 gap-3"><label class="rent-field"><span>City</span><input type="text" name="billCity" autocomplete="billing address-level2"></label><label class="rent-field"><span>Postal code</span><input type="text" name="billPostal" autocomplete="billing postal-code" maxlength="7"></label></div>
+        </div>
+      </div>
+    </fieldset>
+    <fieldset><legend>Signature</legend>
+      <div class="rent-seg" role="radiogroup" aria-label="How to sign">
+        <label><input type="radio" name="sigType" value="drawn" checked><span>Draw</span></label>
+        <label><input type="radio" name="sigType" value="typed"><span>Type</span></label>
+      </div>
+      <div class="bk-sig mt-3" data-bk-draw><canvas width="600" height="180" data-bk-canvas aria-label="Draw your signature"></canvas><button type="button" class="bk-clear" data-bk-clear>Clear</button></div>
+      <label class="rent-field mt-3" data-bk-typed hidden><span>Type your full name as your signature</span><input type="text" name="typedSignature" autocomplete="off" class="bk-typed"></label>
+    </fieldset>
+    <div class="grid gap-2">
+      <label class="rent-check"><input type="checkbox" name="agree"> <span data-bk-consent>I have read and agree to the rental agreement, the damage waiver terms and the cancellation policy.</span></label>
+      <label class="rent-check"><input type="checkbox" name="saveCard"> <span data-bk-paytext>Save my card for the refundable security deposit and any charges after return described in the agreement.</span></label>
+      <label class="rent-check"><input type="checkbox" name="marketingConsent"> <span>Send me rental offers and news from Ottawa Deck Pro. I can unsubscribe anytime.</span></label>
+    </div>
+    <p class="rent-err" data-bk-err2 role="alert"></p>
+    <div class="mt-3 grid gap-2">
+      <button type="submit" class="btn btn-primary w-full justify-center" data-bk-submit>${approval ? 'Sign and send for approval' : 'Sign and pay the deposit'}</button>
+      <button type="button" class="btn btn-outline w-full justify-center" data-bk-back>Back to details</button>
+    </div>
+    <p class="mt-3 text-[12px] text-graphite/55">${approval ? 'No payment now. We email a secure payment link once our office approves your booking.' : 'You pay the reservation deposit on Stripe\'s secure checkout. We never see your card number.'} See our <a href="/privacy-policy" class="underline">privacy policy</a>.</p>
+  </form>
+
+  <div class="rent-thanks" data-bk-done hidden></div>
+</dialog>`
 }
 
 function requestDialog(p, stale) {
@@ -320,4 +423,19 @@ export function productLd(p, canonical, stale) {
 export const abs = (u) => (/^https?:/.test(u || '') ? u : ORIGIN + (u || ''))
 export function breadcrumbLd(items) {
   return { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(url) })) }
+}
+
+/** Stripe sends visitors back here. The page polls the CRM; it shows Confirmed only when the CRM says confirmed. */
+export function bookingReturnPage(kind) {
+  const hero = (h, sub) => `<section class="bg-charcoal pb-14 pt-36 text-ivory"><div class="mx-auto max-w-[900px] px-5 lg:px-10">${crumbs([['Home', '/'], ['Rentals', '/rentals'], ['Booking', null]])}<h1 class="mt-4 font-display text-[clamp(2rem,4vw,3rem)] font-extrabold" data-bk-h1>${h}</h1><p class="mt-3 max-w-xl text-ivory/75" data-bk-sub>${sub}</p></div></section>`
+  if (kind === 'cancelled') return `${hero('Payment not completed', 'Your dates were released. Nothing was charged.')}
+  <section class="bg-ivory py-14"><div class="mx-auto max-w-[900px] px-5 lg:px-10" data-bk-return="cancelled">
+    <p class="text-[16px] text-graphite/80">You can pick dates again whenever you're ready, or call <a class="underline" href="tel:6136391744">${PHONE}</a> and we'll help you book.</p>
+    <a href="/rentals" class="btn btn-primary mt-6" data-bk-back-link>Back to rentals</a>
+  </div></section>`
+  return `${hero('Checking your payment', 'This usually takes a few seconds.')}
+  <section class="bg-ivory py-14"><div class="mx-auto max-w-[900px] px-5 lg:px-10" data-bk-return="confirmed">
+    <div class="bk-test" data-bk-test hidden>Test booking, no real charge.</div>
+    <div class="rent-panel" data-bk-status aria-live="polite"><p class="rent-hint">Checking with our booking system...</p></div>
+  </div></section>`
 }

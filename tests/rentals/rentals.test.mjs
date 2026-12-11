@@ -50,7 +50,8 @@ await t('doc 7/8: excavator is request-only and coming soon; fencing blocked thr
   const f = await Q({ ...fence, start: '2027-03-30', end: '2027-04-02' }); assert.equal(f.available, false); assert.match(f.availabilityNote, /April 1, 2027/)
   const av = (await mock.call('GET', '/rentals/products/temporary-fencing/availability?from=2027-03-30&to=2027-04-02')).body.days
   assert.deepEqual(av.map((d) => d.state), ['unavailable', 'unavailable', 'available', 'available'])
-  assert.equal((await mock.call('POST', '/rentals/holds', {})).body.error.code, 'booking_disabled')
+  assert.equal((await mock.call('POST', '/rentals/holds', {})).body.error.code, 'quote_expired')
+  assert.equal((await mock.call('POST', '/rentals/holds', { quoteToken: x.quoteToken })).body.error.code, 'booking_disabled') // request-only products can't be held
 })
 await t('v1.1: weekend window, 1-day minimum, waiver, own insurance, cleaning, after-return charges, add-ons', async () => {
   assert.equal((await Q({ ...bob, startTime: '14:00' })).durationLabel !== 'Weekend', true)
@@ -71,18 +72,21 @@ const CRM_PORT = 3993, WEB_PORT = 3995, BREVO_PORT = 3994, KEY = 'test-crm-key-'
 const crmLog = []; let crmDown = false
 const extra = { products: [], patch: {} } // publish / price changes made "in the CRM"
 const crm = http.createServer(async (req, res) => {
-  let raw = ''; for await (const c of req) raw += c
-  crmLog.push({ method: req.method, url: req.url, headers: req.headers, body: raw ? JSON.parse(raw) : null })
+  const chunks = []; for await (const c of req) chunks.push(c)
+  const buf = Buffer.concat(chunks), multipart = /^multipart\//.test(req.headers['content-type'] || '')
+  const raw = multipart ? '' : buf.toString('utf8')
+  crmLog.push({ method: req.method, url: req.url, headers: req.headers, body: raw ? JSON.parse(raw) : multipart ? { _bytes: buf.length } : null })
   if (crmDown) { req.socket.destroy(); return }
   if (req.headers.authorization !== 'Bearer ' + KEY) { res.writeHead(401, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ error: { code: 'unauthorized', message: 'bad key', details: {} } })) }
   const p = req.url.replace(/^\/api\/public\/v1/, '')
-  const r = await mock.call(req.method, p, raw ? JSON.parse(raw) : undefined, { 'Idempotency-Key': req.headers['idempotency-key'] })
+  const r = await mock.call(req.method, p, multipart ? { _raw: buf, _type: req.headers['content-type'] } : raw ? JSON.parse(raw) : undefined, { 'Idempotency-Key': req.headers['idempotency-key'] })
   let body = r.body
   if (p === '/rentals/products' && r.status === 200) body = { ...body, products: [...body.products.map((x) => ({ ...x, ...(extra.patch[x.slug] || {}) })), ...extra.products] }
   const m = /^\/rentals\/products\/([a-z0-9-]+)$/.exec(p)
   if (m && extra.products.find((x) => x.slug === m[1])) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ ...extra.products.find((x) => x.slug === m[1]), description: '<p>New test product</p>' })) }
   if (m && r.status === 200 && extra.patch[m[1]]) body = { ...body, ...extra.patch[m[1]] }
   const status = r.status === 200 && p === '/rentals/requests' && req.method === 'POST' ? 201 : r.status // the real CRM answers creates with 201
+  if (status === 204) { res.writeHead(204); return res.end() }
   res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(body))
 }).listen(CRM_PORT)
 const brevo = []
@@ -155,10 +159,88 @@ await t('browser API: street + city reach the CRM even with no postal code', asy
   const sent = crmLog.filter((l) => l.url.endsWith('/rentals/quote')).pop().body.deliveryAddress
   assert.deepEqual(sent, { street: '1 Main St', city: 'Arnprior', postalCode: '' })
 })
-await t('browser API: availability via the CRM; holds, agreements, uploads and reservations stay off in Phase 1', async () => {
+await t('browser API: availability via the CRM', async () => {
   const r = await fetch(B + '/api/rentals/products/temporary-fencing/availability?from=2027-03-31&to=2027-04-01'); const j = await r.json()
   assert.deepEqual(j.days.map((d) => d.state), ['unavailable', 'available'])
-  for (const u of ['/api/rentals/holds', '/api/rentals/reservations', '/api/rentals/uploads']) assert.equal((await post(u, {})).status, 403)
+})
+// ---------- Phase 2 booking through the website server ----------
+const TEST_ORIGIN = 'https://ottawadeckpro-rentals-test-production.up.railway.app'
+const bobDates = (start, end) => ({ ...bob, start, end })
+const del = async (u, ip = '10.0.4.1') => { const r = await fetch(B + u, { method: 'DELETE', headers: { 'x-real-ip': ip } }); return { status: r.status, j: await r.json().catch(() => null) } }
+const multipart = (name, bytes, purpose = 'coi') => { const fd = new FormData(); fd.append('purpose', purpose); fd.append('file', new Blob([Buffer.alloc(bytes, 1)]), name); return fd }
+const reservation = (hold, quoteToken, over = {}) => ({ holdId: hold.holdId, quoteToken, customer: { name: 'Test Booker', email: 'hello@ottawadeckpro.ca', phone: '613-639-1744', billingAddress: { street: '1 Test St', city: 'Ottawa', postalCode: 'K2S 1A1' } }, delivery: { method: 'delivery', address: { street: '1 Test St', city: 'Ottawa', postalCode: 'K2S 1A1' }, preferredWindow: 'morning', instructions: 'Gate on the left' }, protection: { choice: 'waiver', level: 'standard' }, requirements: { experience: 'Some' }, agreement: { templateId: 'heavy-equipment', version: '2027-03-01.1', signerName: 'Test Booker', signature: { type: 'drawn', png: 'data:image/png;base64,iVBORw0KGgo=' }, consentText: 'I have read and agree to the rental agreement, the damage waiver terms and the cancellation policy.' }, paymentConsent: { saveCardForSecurityDeposit: true, text: 'Save my card' }, marketingConsent: false, attribution: { utm_source: 'google', landing_page: '/rentals' }, ...over })
+await t('Phase 2 pages: Reserve and the booking dialog only where the CRM says reserve or approval; return pages are noindex', async () => {
+  const b = await get('/rentals/bobcat-mt85'); assert.match(b.text, /data-rent-reserve/); assert.match(b.text, /data-bk /); assert.match(b.text, /Sign and pay the deposit/)
+  const x = await get('/rentals/mini-excavator-3-5-ton'); assert.ok(!x.text.includes('data-rent-reserve')); assert.ok(!x.text.includes('data-bk '))
+  for (const k of ['confirmed', 'cancelled']) { const r = await get('/rentals/booking/' + k + '?ref=RZ-2027-0001'); assert.equal(r.status, 200); assert.match(r.text, /<meta name="robots" content="noindex, nofollow"/); assert.match(r.text, new RegExp('data-bk-return="' + k + '"')) }
+  assert.equal((await get('/rentals/booking')).status, 404); assert.equal((await get('/rentals/booking/other')).status, 404)
+})
+await t('Phase 2: hold, agreement, certificate upload, reservation with return URL, IP, browser and key; status until confirmed', async () => {
+  const q = (await post('/api/rentals/quote', bobDates('2027-06-04', '2027-06-07'))).j
+  crmLog.length = 0
+  const h = await post('/api/rentals/holds', { quoteToken: q.quoteToken }, { ip: '10.0.4.2', headers: { 'user-agent': 'TestBrowser/1.0', 'idempotency-key': crypto.randomUUID() } })
+  assert.equal(h.status, 201); assert.match(h.j.holdId, /^h_/); assert.ok(Date.parse(h.j.expiresAt) - Date.now() > 14 * 60000); assert.equal(h.j.quote.totalWithHst, q.totalWithHst)
+  const hc = crmLog.find((l) => l.url.endsWith('/rentals/holds')); assert.equal(hc.headers['x-forwarded-for'], '10.0.4.2'); assert.equal(hc.headers['x-odp-user-agent'], 'TestBrowser/1.0'); assert.ok(hc.headers['idempotency-key'])
+  // agreement: html cleaned, version and status passed through
+  const mk = await import('../../server/rentals-mock.mjs'); const keep = mk.agreementMock.html
+  mk.agreementMock.html = '<h2 onclick="x()">Terms</h2><script>alert(1)</script><p style="color:red">Body <a href="https://evil">link</a></p>'
+  const a = await (await fetch(B + '/api/rentals/agreements/bobcat-mt85')).json(); mk.agreementMock.html = keep
+  assert.equal(a.status, 'draft'); assert.equal(a.version, '2027-03-01.1'); assert.equal(a.html, '<h2>Terms</h2><p>Body link</p>')
+  // certificate: PDF accepted, .docx refused, over 10 MB refused before reaching the CRM
+  const up = await fetch(B + '/api/rentals/uploads', { method: 'POST', body: multipart('coi.pdf', 2048) }); const uj = await up.json(); assert.equal(up.status, 201); assert.match(uj.uploadId, /^up_/); assert.equal(uj.fileName, 'coi.pdf')
+  const bad = await (await fetch(B + '/api/rentals/uploads', { method: 'POST', body: multipart('coi.docx', 100) })).json(); assert.equal(bad.error.code, 'validation_failed'); assert.equal(bad.error.file, 'type')
+  const n = crmLog.length; const big = await fetch(B + '/api/rentals/uploads', { method: 'POST', body: multipart('big.pdf', 12 * 1024 * 1024) }); assert.equal(big.status, 422); assert.equal((await big.json()).error.file, 'size'); assert.equal(crmLog.length, n, 'a 12 MB file never reaches the CRM')
+  // re-quote after the hold (cleaning ticked), then reserve with that quote
+  const q2 = (await post('/api/rentals/quote', { ...bobDates('2027-06-04', '2027-06-07'), services: ['cleaning'] })).j; assert.ok(q2.lines.some((l) => l.code === 'cleaning'))
+  const key = crypto.randomUUID()
+  const r = await post('/api/rentals/reservations', reservation(h.j, q2.quoteToken), { ip: '10.0.4.2', headers: { 'user-agent': 'TestBrowser/1.0', 'idempotency-key': key, 'x-forwarded-host': 'ottawadeckpro-rentals-test-production.up.railway.app' } })
+  assert.equal(r.status, 201); assert.match(r.j.reference, /^RZ-\d{4}-\d{4}$/); assert.equal(r.j.status, 'awaiting_payment'); assert.ok(r.j.statusToken); assert.match(r.j.payment.checkoutUrl, /^https:\/\//)
+  const rc = crmLog.filter((l) => l.url.endsWith('/rentals/reservations')).pop()
+  assert.equal(rc.body.returnBaseUrl, TEST_ORIGIN); assert.equal(rc.body.quoteToken, q2.quoteToken); assert.equal(rc.headers['x-forwarded-for'], '10.0.4.2'); assert.equal(rc.headers['x-odp-user-agent'], 'TestBrowser/1.0'); assert.equal(rc.headers['idempotency-key'], key)
+  assert.equal(rc.body.agreement.signature.png, 'data:image/png;base64,iVBORw0KGgo='); assert.equal(rc.body.delivery.preferredWindow, 'morning'); assert.equal(rc.body.attribution.utm_source, 'google'); assert.ok(rc.body.agreement.agreedAt)
+  // same key = same reservation; a new attempt on the same hold = hold_used
+  const again = await post('/api/rentals/reservations', reservation(h.j, q2.quoteToken), { headers: { 'idempotency-key': key } }); assert.equal(again.j.reference, r.j.reference)
+  const used = await post('/api/rentals/reservations', reservation(h.j, q2.quoteToken), { headers: { 'idempotency-key': crypto.randomUUID() } }); assert.equal(used.status, 409); assert.equal(used.j.error.code, 'hold_used')
+  // status: confirmed only from the CRM, with paid, balance, PDF and testMode
+  const s1 = await get(`/api/rentals/reservations/${r.j.reference}?token=${r.j.statusToken}`); const sj = JSON.parse(s1.text)
+  assert.equal(sj.status, 'confirmed'); assert.equal(sj.testMode, true); assert.ok(sj.paid > 0); assert.ok(sj.balance > 0); assert.match(sj.agreementPdfUrl, /^https:/)
+  assert.equal((await get(`/api/rentals/reservations/${r.j.reference}?token=wrong`)).status, 404)
+  assert.equal((await get(`/api/rentals/reservations/${r.j.reference}`)).status, 422)
+})
+await t('Phase 2: two visitors on the last unit, only one hold; release frees the dates (DELETE and tab-close beacon)', async () => {
+  const q1 = (await post('/api/rentals/quote', bobDates('2027-07-09', '2027-07-12'))).j, q2 = (await post('/api/rentals/quote', bobDates('2027-07-09', '2027-07-12'))).j
+  const [a, b] = await Promise.all([post('/api/rentals/holds', { quoteToken: q1.quoteToken }, { ip: '10.0.5.1' }), post('/api/rentals/holds', { quoteToken: q2.quoteToken }, { ip: '10.0.5.2' })])
+  assert.deepEqual([a.status, b.status].sort(), [201, 409]); const lost = a.status === 409 ? a : b; assert.equal(lost.j.error.code, 'not_available')
+  const won = a.status === 201 ? a : b
+  assert.equal((await del('/api/rentals/holds/' + won.j.holdId)).status, 200)
+  const q3 = (await post('/api/rentals/quote', bobDates('2027-07-09', '2027-07-12'))).j; const c = await post('/api/rentals/holds', { quoteToken: q3.quoteToken }, { ip: '10.0.5.3' }); assert.equal(c.status, 201)
+  assert.equal((await post('/api/rentals/holds/' + c.j.holdId + '/release', '')).status, 200)
+  const q4 = (await post('/api/rentals/quote', bobDates('2027-07-09', '2027-07-12'))).j; assert.equal((await post('/api/rentals/holds', { quoteToken: q4.quoteToken }, { ip: '10.0.5.4' })).status, 201)
+  assert.equal((await del('/api/rentals/holds/h_unknown')).status, 200, 'releasing twice is harmless')
+})
+await t('Phase 2: price_changed returns the new quote; expired quote 410; request-only 403; unknown host never becomes the return URL; local checks', async () => {
+  const q = (await post('/api/rentals/quote', bobDates('2027-08-06', '2027-08-09'))).j
+  const bobSeed = mock._seed.products.find((p) => p.slug === 'bobcat-mt85'), old = JSON.stringify(bobSeed.packages)
+  bobSeed.packages.forEach((k) => { k.amount = k.amount + 10 })
+  const pc = await post('/api/rentals/holds', { quoteToken: q.quoteToken }, { ip: '10.0.6.1' }); bobSeed.packages = JSON.parse(old)
+  assert.equal(pc.status, 409); assert.equal(pc.j.error.code, 'price_changed'); assert.ok(pc.j.error.quote.totalWithHst > q.totalWithHst); assert.ok(pc.j.error.quote.quoteToken)
+  const ex = await post('/api/rentals/holds', { quoteToken: 'q_nope' }, { ip: '10.0.6.1' }); assert.equal(ex.status, 410); assert.equal(ex.j.error.code, 'quote_expired')
+  const xq = (await post('/api/rentals/quote', { slug: 'mini-excavator-3-5-ton', start: '2027-05-03', end: '2027-05-04', protection: { choice: 'waiver' } })).j
+  const off = await post('/api/rentals/holds', { quoteToken: xq.quoteToken }, { ip: '10.0.6.1' }); assert.equal(off.status, 403); assert.equal(off.j.error.code, 'booking_disabled')
+  const q5 = (await post('/api/rentals/quote', bobDates('2027-08-13', '2027-08-16'))).j; const h = (await post('/api/rentals/holds', { quoteToken: q5.quoteToken }, { ip: '10.0.6.2' })).j
+  const local = await post('/api/rentals/reservations', reservation(h, q5.quoteToken, { agreement: { templateId: 'heavy-equipment', version: '2027-03-01.1', signerName: 'X', signature: { type: 'drawn', png: 'javascript:alert(1)' }, consentText: 'ok' } }), { ip: '10.0.6.2' })
+  assert.equal(local.status, 422); assert.ok(local.j.error.fields.includes('agreement.signature'))
+  const r = await post('/api/rentals/reservations', reservation(h, q5.quoteToken, { protection: { choice: 'own_insurance', coiUploadId: '' } }), { ip: '10.0.6.2' }); assert.equal(r.status, 422); assert.ok(r.j.error.fields.includes('protection.coiUploadId'))
+  const ok = await post('/api/rentals/reservations', reservation(h, q5.quoteToken), { ip: '10.0.6.2', headers: { 'x-forwarded-host': 'evil.example.com' } }); assert.equal(ok.status, 201)
+  assert.equal(crmLog.filter((l) => l.url.endsWith('/rentals/reservations')).pop().body.returnBaseUrl, 'https://www.ottawadeckpro.ca')
+})
+await t('Phase 2: own insurance goes to awaiting_approval with no payment link', async () => {
+  const body = { ...bobDates('2027-09-03', '2027-09-06'), protection: { choice: 'own_insurance' } }
+  const q = (await post('/api/rentals/quote', body)).j; assert.equal(q.bookingMode, 'approval')
+  const h = (await post('/api/rentals/holds', { quoteToken: q.quoteToken }, { ip: '10.0.7.1' })).j
+  const up = await (await fetch(B + '/api/rentals/uploads', { method: 'POST', body: multipart('coi.png', 500) })).json()
+  const r = await post('/api/rentals/reservations', reservation(h, q.quoteToken, { protection: { choice: 'own_insurance', coiUploadId: up.uploadId } }), { ip: '10.0.7.1' })
+  assert.equal(r.status, 201); assert.equal(r.j.status, 'awaiting_approval'); assert.equal(r.j.payment, null)
 })
 await t('rate limit: 30 quote calls per minute per visitor', async () => {
   let last
