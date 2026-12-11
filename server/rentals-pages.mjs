@@ -372,7 +372,7 @@ function bookingDialog(p) {
     </fieldset>
     <div class="grid gap-2">
       <label class="rent-check"><input type="checkbox" name="agree"> <span data-bk-consent>I have read and agree to the rental agreement, the damage waiver terms and the cancellation policy.</span></label>
-      <label class="rent-check"><input type="checkbox" name="saveCard"> <span data-bk-paytext>Save my card for the refundable security deposit and any charges after return described in the agreement.</span></label>
+      <label class="rent-check"><input type="checkbox" name="saveCard"> <span data-bk-paytext>Save my card for the refundable security deposit and any charges after return described in the agreement. Required to book online.</span></label>
       <label class="rent-check"><input type="checkbox" name="marketingConsent"> <span>Send me rental offers and news from Ottawa Deck Pro. I can unsubscribe anytime.</span></label>
     </div>
     <p class="rent-err" data-bk-err2 role="alert"></p>

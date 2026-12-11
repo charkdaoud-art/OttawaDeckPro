@@ -231,6 +231,7 @@ await t('Phase 2: price_changed returns the new quote; expired quote 410; reques
   const local = await post('/api/rentals/reservations', reservation(h, q5.quoteToken, { agreement: { templateId: 'heavy-equipment', version: '2027-03-01.1', signerName: 'X', signature: { type: 'drawn', png: 'javascript:alert(1)' }, consentText: 'ok' } }), { ip: '10.0.6.2' })
   assert.equal(local.status, 422); assert.ok(local.j.error.fields.includes('agreement.signature'))
   const r = await post('/api/rentals/reservations', reservation(h, q5.quoteToken, { protection: { choice: 'own_insurance', coiUploadId: '' } }), { ip: '10.0.6.2' }); assert.equal(r.status, 422); assert.ok(r.j.error.fields.includes('protection.coiUploadId'))
+  const nc = await post('/api/rentals/reservations', reservation(h, q5.quoteToken, { paymentConsent: { saveCardForSecurityDeposit: false, text: 'x' } }), { ip: '10.0.6.2' }); assert.equal(nc.status, 422); assert.ok(nc.j.error.fields.includes('paymentConsent'), 'saving the card is required')
   const ok = await post('/api/rentals/reservations', reservation(h, q5.quoteToken), { ip: '10.0.6.2', headers: { 'x-forwarded-host': 'evil.example.com' } }); assert.equal(ok.status, 201)
   assert.equal(crmLog.filter((l) => l.url.endsWith('/rentals/reservations')).pop().body.returnBaseUrl, 'https://www.ottawadeckpro.ca')
 })

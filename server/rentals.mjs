@@ -273,6 +273,7 @@ async function booking(req, res, route, ip) {
     if (!rb.agreement.version || !rb.agreement.signerName) fields.push('agreement')
     if (rb.agreement.signature.type === 'drawn' ? !rb.agreement.signature.png : !rb.agreement.signature.text) fields.push('agreement.signature')
     if (!rb.agreement.consentText) fields.push('agreement.consentText')
+    if (!rb.paymentConsent.saveCardForSecurityDeposit) fields.push('paymentConsent')
     if (fields.length) return json(res, 422, { error: { code: 'validation_failed', fields } })
     rb.returnBaseUrl = returnBase(req)
     const r = await crm.write('/rentals/reservations', rb, { idem: idemOf(req), forwardedFor: visitor(req, ip), timeout: crm.TIMEOUT.booking })

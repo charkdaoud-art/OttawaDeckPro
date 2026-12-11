@@ -505,6 +505,7 @@
       if (typed) { if (val(sign, 'typedSignature').length < 2) return bad('typedSignature', 'Type your full name to sign.'); sig = { type: 'typed', text: val(sign, 'typedSignature'), png: typedPng(val(sign, 'typedSignature')) } }
       else { if (!inked) return bad(null, 'Please sign in the box, or choose Type.'); sig = { type: 'drawn', png: cv.toDataURL('image/png') } }
       if (!sign.querySelector('[name="agree"]').checked) return bad(null, 'Please tick the box to agree to the rental agreement.')
+      if (!sign.querySelector('[name="saveCard"]').checked) return bad(null, 'Please tick the box to save your card for the security deposit. It\'s needed to book online.')
       var b = bookingBody(), dAddr = b.deliveryAddress || {}
       var reqs = {}; det.querySelectorAll('[data-req]').forEach(function (i) { if (i.value.trim()) reqs[i.getAttribute('data-req')] = i.value.trim() })
       var payload = {
@@ -514,7 +515,7 @@
         protection: b.protection && b.protection.choice === 'own_insurance' ? { choice: 'own_insurance', coiUploadId: coiId } : b.protection,
         requirements: reqs,
         agreement: { templateId: agreement.templateId, version: agreement.version, signerName: val(sign, 'name'), signature: sig, agreedAt: new Date().toISOString(), consentText: sign.querySelector('[data-bk-consent]').textContent.trim() },
-        paymentConsent: { saveCardForSecurityDeposit: sign.querySelector('[name="saveCard"]').checked, text: sign.querySelector('[data-bk-paytext]').textContent.trim() },
+        paymentConsent: { saveCardForSecurityDeposit: true, text: sign.querySelector('[data-bk-paytext]').textContent.trim() },
         marketingConsent: sign.querySelector('[name="marketingConsent"]').checked,
         attribution: attribution(),
       }
