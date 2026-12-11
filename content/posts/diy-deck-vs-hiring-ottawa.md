@@ -90,7 +90,7 @@ You or your contractor book each inspection at least 48 hours ahead. The permit 
 
 For a DIYer, this is the part that most often stretches the schedule. Work stops at each stage until it passes. If something fails, it gets fixed and inspected again before you can cover it up.
 
-![Mike, team lead at Ottawa Deck Pro](mike-ottawa-deck-pro-deck-builder.webp "Mike, our team lead. On every permitted deck, our crew plans the build around the City's inspection stages.")
+![Mike, team lead at Ottawa Deck Pro](ottawa-deck-pro-team-lead-mike.webp "Mike, our team lead. On every permitted deck, our crew plans the build around the City's inspection stages.")
 
 ## Cost to DIY a deck vs hire a builder
 
@@ -117,7 +117,7 @@ For comparison, here are our typical installed prices in Ottawa, before tax:
 
 Footings are extra, at about $400 to $700 per footing depending on the type. For a quick range on your own deck, try our [deck cost calculator](/decks#calculator), and see what a full quote covers in our guide to a [deck estimate in Ottawa](/post/deck-estimate-ottawa).
 
-![Composite steps with black aluminum railing at a side door in Ottawa](composite-stairs-black-railing-client-review-ottawa.webp "Small jobs still need even risers and solid railings. Stairs are one of the details that take the most care.")
+![Composite steps with black aluminum railing at a side door in Ottawa](composite-steps-black-aluminum-railing-side-door-ottawa.webp "Small jobs still need even risers and solid railings. Stairs are one of the details that take the most care.")
 
 ## Should I build my own deck?
 
