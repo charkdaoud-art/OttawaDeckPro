@@ -8,7 +8,7 @@ cover: ottawa-deck-pro-team.webp
 coverAlt: The Ottawa Deck Pro team in front of a home in Ottawa
 keyword: is it hard to build a deck yourself
 category: Permits & code
-status: draft
+status: published
 ---
 **Is it hard to build a deck yourself?** A small, low deck is a realistic project for a handy homeowner with the right tools and a few free weekends. A raised deck is much harder. Once the walking surface is more than 600 mm (24 in.) above the ground beside the house, the City of Ottawa requires a building permit, drawings and inspections, and the footings, ledger, framing, stairs and guards all have to meet the Ontario Building Code.
 
