@@ -8,7 +8,7 @@ cover: old-deck-gazebo-before-ottawa.webp
 coverAlt: Older wood deck with a gazebo in a fenced Ottawa backyard in late winter
 keyword: buying a house with a deck Ottawa
 category: Permits & code
-status: draft
+status: published
 ---
 **Buying a house with a deck in Ottawa?** Check three things before you firm up the offer. First, the paperwork: was the deck built with a permit, and did it pass its final inspection? Second, the structure: the ledger, posts, footings, railings and stairs. Third, the seller's answers: who built it, when, and with what. A deck that looks fine from the patio door can still hide rot, loose connections or missing permits.
 
