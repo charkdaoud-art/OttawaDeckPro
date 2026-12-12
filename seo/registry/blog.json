@@ -623,11 +623,14 @@
    "cta": "Get My Free Property Report",
    "photos": [
     "old-deck-gazebo-before-ottawa.webp",
-    "old-deck-before-replacement-ottawa.webp"
+    "old-deck-before-replacement-ottawa.webp",
+    "Draft Dec 12 2026: cover old-deck-gazebo-before-ottawa.webp; body new-deck-black-railing-after-ottawa.webp, deck-repair-kanata-stairs.webp and ottawa-railing-posts-and-handrail.webp (all unused in any post). old-deck-before-replacement-ottawa.webp is the day 3 draft cover, so it was not reused."
    ],
    "sources": [
     "City of Ottawa building permit information",
-    "Property Insights data coverage (Ottawa, July 2011 to October 2026)"
+    "Property Insights data coverage (Ottawa, July 2011 to October 2026)",
+    "https://ottawa.ca/en/planning-development-and-construction/building-and-renovating/access-building-permit-records/access-building-permit-records",
+    "https://ottawa.ca/en/planning-development-and-construction/building-and-renovating/compliance-reports"
    ],
    "cannibalization": "Low with /property-insights: buyer checklist, not a lookup. Does not target 'how old is my deck'.",
    "type": "new",
@@ -635,7 +638,7 @@
    "day": 8,
    "date": "2026-12-14",
    "url": "/post/buying-a-house-with-a-deck-ottawa",
-   "status": "approved-topic",
+   "status": "draft",
    "waiting_on": []
   },
   {
