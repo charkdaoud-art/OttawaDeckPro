@@ -8,7 +8,7 @@ cover: waterfront-cedar-deck-staining-ottawa.webp
 coverAlt: Half-refinished wood deck by the water in Ottawa, with the weathered boards still to be stained
 keyword: repair or replace deck
 category: Maintenance
-status: draft
+status: published
 ---
 **Should you repair or replace your deck?** The frame decides. If the joists, beams, posts, footings and ledger are sound, you can usually repair a few problems or resurface the deck with new boards and railings. If the frame is rotting, rusted or pulling away from the house, new boards will not fix it, and replacing the deck is the safer choice. Start by looking under the deck, not on top of it.
 
