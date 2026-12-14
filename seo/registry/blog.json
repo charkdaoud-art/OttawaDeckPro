@@ -707,7 +707,8 @@
    "cta": "Get My Free Property Report",
    "photos": [
     "cedar-deck-railing-staining-ottawa.webp",
-    "waterfront-deck-staining-ottawa.webp"
+    "waterfront-deck-staining-ottawa.webp",
+    "Draft Dec 14 2026: cover waterfront-deck-staining-ottawa.webp; body timber-frame-entry-portico-staining-ottawa.webp (both unused in any post). cedar-deck-railing-staining-ottawa.webp was already used by the day 9 post, so not reused. Stock sites unreachable from the workspace; owner wood deck photos requested."
    ],
    "sources": [
     "content/collections/ownership.json (owner approved Dec 6)",
@@ -719,7 +720,7 @@
    "day": 10,
    "date": "2026-12-16",
    "url": "/post/how-long-does-a-pressure-treated-deck-last-ottawa",
-   "status": "approved-topic",
+   "status": "draft",
    "waiting_on": []
   },
   {
