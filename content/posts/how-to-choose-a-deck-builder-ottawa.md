@@ -4,8 +4,8 @@ description: How to choose a deck builder in Ottawa: the questions to ask a deck
 h1: How to Choose a Deck Builder in Ottawa: Questions to Ask
 slug: how-to-choose-a-deck-builder-ottawa
 date: 2026-12-16
-cover: charbel-founder-ottawa-deck-pro.webp
-coverAlt: Charbel, founder of Ottawa Deck Pro, in a white Ottawa Deck Pro hoodie
+cover: mike-team-lead-ottawa-deck-pro-landscape.webp
+coverAlt: Mike, team lead at Ottawa Deck Pro, in a yellow Ottawa Deck Pro t-shirt
 keyword: how to choose a deck builder Ottawa
 category: Pricing
 status: draft
@@ -44,7 +44,7 @@ The WSIB says a clearance certificate is not required when a home's resident, or
 
 Ask for the amount and the insurer, and ask for a certificate of insurance. Liability insurance covers damage to your home or property during the work. A deck build involves digging, heavy materials and work against your house, so this matters.
 
-![Stephanie from the Ottawa Deck Pro office](stephanie-office-ottawa-deck-pro.webp "Stephanie runs our office and client care. Ask any builder for its WSIB clearance and insurance certificate before you sign.")
+![Stephanie from the Ottawa Deck Pro office](stephanie-office-ottawa-deck-pro-landscape.webp "Stephanie runs our office and client care. Ask any builder for its WSIB clearance and insurance certificate before you sign.")
 
 ## Who handles the deck permit?
 
@@ -97,7 +97,7 @@ Ask:
 
 Ask for references, too. Ontario's guide suggests getting at least three references and checking them.
 
-![Sami, site manager at Ottawa Deck Pro, holding Ivy the French bulldog](sami-and-ivy-ottawa-deck-pro-crew.webp "Sami, our site manager, with Ivy, our unofficial site inspector. Ask any builder who will run your job on site.")
+![Sami, site manager at Ottawa Deck Pro, holding Ivy the French bulldog](sami-and-ivy-ottawa-deck-pro-crew-landscape.webp "Sami, our site manager, with Ivy, our unofficial site inspector. Ask any builder who will run your job on site.")
 
 ## Your rights in Ontario before you sign
 
