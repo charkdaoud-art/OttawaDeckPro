@@ -991,7 +991,8 @@
    "property_insights": "Primary: share the property report with a realtor",
    "cta": "Get My Free Property Report",
    "photos": [
-    "deck-staining-before-after-ottawa.webp"
+    "deck-staining-before-after-ottawa.webp",
+    "Draft Dec 18 2026: deck-staining-before-after-ottawa.webp is already used in repair-resurface-or-replace-deck-ottawa, so not reused. Cover timber-frame-entry-portico-stairs-ottawa.webp; body black-aluminum-porch-railing-ottawa.webp (both unused in any post; black-picket-railing-stone-porch-ottawa.webp is the same photo). No unused deck photo fits; stock sites unreachable from the workspace; owner deck photos requested."
    ],
    "sources": [
     "City of Ottawa building permit information"
@@ -1002,7 +1003,7 @@
    "day": 17,
    "date": "2026-12-23",
    "url": "/post/selling-a-house-with-a-deck-ottawa",
-   "status": "approved-topic",
+   "status": "draft",
    "waiting_on": []
   },
   {
