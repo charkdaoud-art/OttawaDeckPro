@@ -571,7 +571,7 @@ export function LeadPaths({ heading = 'Let’s build something exceptional.', ey
     <section id={id} className="relative isolate overflow-hidden bg-charcoal text-ivory" data-lead-section>
       <img src={imgSrc(photo.file)} srcSet={srcsetFor(photo.file, photo.w)} sizes="100vw" width={photo.w} height={photo.h} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-30" loading="lazy" decoding="async" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-charcoal via-charcoal/88 to-charcoal/55" />
-      <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:px-10 lg:py-16">
+      <div className="mx-auto grid max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-12 px-5 py-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:px-10 lg:py-16">
         <div className="reveal lg:sticky lg:top-28">
           <Eyebrow light>{eyebrow || 'Free estimate'}</Eyebrow>
           <h2 className="mt-5 font-display text-[clamp(1.98rem,4.1vw,3.6rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.01em]">{heading}</h2>
