@@ -539,4 +539,21 @@
       })
     })
   })()
+
+  // TrexPro: Trex's catalogue in a pop-up; the frame only loads the first time it opens
+  ;(function () {
+    var d = document, pop = d.querySelector('[data-trex-pop]'), btn = d.querySelector('[data-trex-open]')
+    if (!pop || !btn) return
+    var fr = pop.querySelector('iframe')
+    var close = function () { if (pop.open) pop.close(); d.documentElement.classList.remove('trex-open') }
+    btn.addEventListener('click', function () {
+      if (!fr.src) fr.src = fr.getAttribute('data-src')
+      if (pop.showModal) pop.showModal(); else pop.setAttribute('open', '')
+      d.documentElement.classList.add('trex-open')
+    })
+    pop.querySelector('[data-trex-close]').addEventListener('click', close)
+    pop.addEventListener('click', function (e) { if (e.target === pop) close() })
+    pop.addEventListener('close', function () { d.documentElement.classList.remove('trex-open') })
+    if (location.hash === '#trex-colours') btn.click()
+  })()
 })()

@@ -60,6 +60,25 @@ function Head({ eyebrow, title, sub, center = false, light = false, as = 'h2' }:
   )
 }
 
+/** TrexPro badge + Trex's dealer catalogue in a pop-up (owner, Dec 18 2026). The catalogue only loads when opened. */
+const TREX_CATALOGUE = 'https://dealer.trex.com/?utm_id=001RN00000r0VQPYA2&max_width=1200'
+function TrexStrip() {
+  return (
+    <div id="trex" className="mt-8 grid scroll-mt-28 grid-cols-[64px_1fr] items-center gap-x-4 gap-y-5 rounded-[22px] border border-graphite/10 bg-white p-5 sm:grid-cols-[88px_1fr_auto] sm:gap-x-5 sm:p-6">
+      <img src={imgSrc('trexpro-partner-ottawa-deck-pro.webp')} alt="TrexPro Partner since 2026 badge" width="88" height="97" className="h-[71px] w-16 object-contain sm:h-[97px] sm:w-[88px]" loading="lazy" />
+      <div>
+        <p className="font-display text-[20px] font-bold leading-tight">Ottawa Deck Pro is a TrexPro<sup className="text-[11px]">®</sup> Partner</p>
+        <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-graphite/70">Browse every Trex decking and railing colour and finish, then bring your favourites to your design consultation.</p>
+      </div>
+      <button type="button" className="btn btn-primary col-span-2 justify-center sm:col-span-1" data-trex-open>See Trex colours <Arrow /></button>
+      <dialog className="trex-pop" data-trex-pop aria-label="Trex decking and railing catalogue">
+        <div className="trex-pop-bar"><b>Trex colours and products</b><button type="button" data-trex-close aria-label="Close">&times;</button></div>
+        <iframe title="Trex decking and railing catalogue" data-src={TREX_CATALOGUE} loading="lazy" referrerPolicy="strict-origin-when-cross-origin"></iframe>
+      </dialog>
+    </div>
+  )
+}
+
 function TypeCards({ items }: { items: { title: string; text: string; photo?: Photo; s?: string; chip?: string }[] }) {
   return (
     <div className={`mt-12 grid gap-5 sm:grid-cols-2 ${items.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
@@ -129,6 +148,7 @@ export function DecksPage({ metaFor }: { metaFor: (p: string, ld?: object[]) => 
           { title: x(path, 8), text: x(path, 9), photo: PHOTOS.cedarDeck },
           { title: x(path, 14), text: x(path, 15), photo: PHOTOS.ptLarge },
         ]} />
+        <TrexStrip />
       </div></section>
       <PiBox path={path} />
 

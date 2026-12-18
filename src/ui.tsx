@@ -579,6 +579,10 @@ export function LeadPaths({ heading = 'Let’s build something exceptional.', ey
           <ol className="ef-steps mt-10">
             {[['Send your project', 'Takes about 60 seconds. Free, no obligation.'], ['We call you within 24 hours', 'A complimentary phone consultation about your project.'], ['Design and estimate', 'A complimentary on-site consultation with measurements, a detailed estimate and 2D and 3D design.']].map(([t, d], i) => <li key={t}><span>{i + 1}</span><div><b>{t}</b><small>{d}</small></div></li>)}
           </ol>
+          <a href="/decks#trex" className="mt-8 inline-flex items-center gap-4 rounded-2xl border border-ivory/15 bg-ivory/[0.06] py-3 pl-3 pr-5 transition hover:bg-ivory/10">
+            <img src={imgSrc('trexpro-partner-ottawa-deck-pro.webp')} alt="TrexPro Partner since 2026 badge" width="64" height="71" className="h-[71px] w-16 shrink-0 object-contain" loading="lazy" />
+            <span><b className="block text-[15px]">TrexPro<sup className="text-[9px]">®</sup> Partner</b><small className="mt-0.5 block text-[13px] text-ivory/65">We build with Trex composite decking and railing.</small></span>
+          </a>
         </div>
         <div>
           <div className="ef-tabs" role="tablist" data-lead-tabs>
@@ -802,13 +806,17 @@ export const TRUST = {
 }
 export function TrustBar() {
   const G = (settingsJson as any).googleRating
-  const item = 'flex shrink-0 snap-start items-center gap-3 px-5 py-4 lg:shrink lg:px-5'
+  const item = 'flex shrink-0 snap-start items-center gap-3 px-5 py-4 lg:shrink lg:px-4'
   return (
     <section aria-label="Why homeowners trust Ottawa Deck Pro" className="border-b border-graphite/10 bg-white">
-      <div className="no-scrollbar mx-auto flex max-w-[1440px] snap-x overflow-x-auto divide-x divide-graphite/10 lg:grid lg:grid-cols-6 lg:overflow-visible">
+      <div className="no-scrollbar mx-auto flex max-w-[1440px] snap-x overflow-x-auto divide-x divide-graphite/10 lg:grid lg:grid-cols-7 lg:overflow-visible">
         <a href={(settingsJson as any).googleReviewsUrl} target="_blank" rel="noopener" className={item + ' hover:bg-ivory'}>
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white shadow-[0_2px_10px_rgba(0,0,0,.12)]"><GLogo size={22} /></span>
           <span><span className="flex items-center gap-1.5 font-display text-[16px] sm:text-[18px] font-bold leading-none">{G.value}<span className="text-gold"><Stars size={13} /></span></span><span className="mt-1 block text-[12.5px] text-graphite/60">{G.count} Google reviews</span></span>
+        </a>
+        <a href="/decks#trex" className={item + ' hover:bg-ivory'}>
+          <img src={imgSrc('trexpro-partner-ottawa-deck-pro.webp')} alt="TrexPro Partner since 2026 badge" width="40" height="44" className="h-11 w-10 shrink-0 object-contain" loading="lazy" />
+          <span><span className="block text-[14px] font-semibold leading-tight">TrexPro<sup className="text-[9px]">®</sup> Partner</span><span className="mt-0.5 block text-[12.5px] text-graphite/60">See Trex colours</span></span>
         </a>
         <a href={TRUST.bbbUrl} target="_blank" rel="noopener" className={item + ' hover:bg-ivory'}>
           <img src={imgSrc('bbb-accredited-ottawa-deck-pro.png')} alt="BBB Accredited Business" width="44" height="44" className="h-11 w-11 shrink-0 object-contain" loading="lazy" />
