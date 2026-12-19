@@ -1126,3 +1126,12 @@ html.trex-open { overflow: hidden; }
 }
 .rv-row > .rv-video figcaption { padding-bottom: 58px; }
 @media (min-width: 1024px) { .home-fit .pi-home > .mx-auto > .reveal:first-child { grid-template-rows: auto auto auto; align-content: center; } }
+/* SEO and service pages (owner, Dec 19 2026): long lists become swipe rows, no text removed */
+.fit-row { display: grid; grid-auto-flow: column; grid-auto-columns: min(78vw, 340px); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -20px; padding: 2px 20px 6px; scroll-padding-inline: 20px; }
+.fit-row > * { scroll-snap-align: start; }
+@media (min-width: 1024px) { .fit-row { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; } }
+@media (max-width: 639px) {
+  .grid:has(> article.card) { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -20px; padding: 2px 20px 6px; scroll-padding-inline: 20px; scrollbar-width: none; }
+  .grid:has(> article.card)::-webkit-scrollbar { display: none; }
+  .grid:has(> article.card) > article.card { flex: 0 0 80%; scroll-snap-align: start; }
+}

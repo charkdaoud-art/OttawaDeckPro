@@ -367,7 +367,7 @@ export const Stars = ({ size = 15 }: { size?: number }) => <span className="star
 
 /* Review collage: Google rating summary, real client reviews, the client video and real project photos */
 export const REVIEW_PICS = [PHOTOS.riserLights, PHOTOS.whiteRailStairs, PHOTOS.screenClose, PHOTOS.secondStoreyGlass, PHOTOS.elevatedPrivacy, PHOTOS.stairDetail]
-export function Testimonials({ heading, eyebrow, noVideo = false, video, limit, allHref, showAll = false, headingTag = 'h2', prefer, row = false }: { row?: boolean; prefer?: string; heading?: string; eyebrow?: string; noVideo?: boolean; video?: { src: string; preview: string; poster: string; caption: string; label: string }; limit?: number; allHref?: string; showAll?: boolean; headingTag?: 'h1' | 'h2' }) {
+export function Testimonials({ heading, eyebrow, noVideo = false, video, limit, allHref, showAll = false, headingTag = 'h2', prefer, row }: { row?: boolean; prefer?: string; heading?: string; eyebrow?: string; noVideo?: boolean; video?: { src: string; preview: string; poster: string; caption: string; label: string }; limit?: number; allHref?: string; showAll?: boolean; headingTag?: 'h1' | 'h2' }) {
   const V = video || { src: 'media/testimonial-reel.mp4', preview: 'media/testimonial-preview.mp4', poster: 'ottawa-deck-pro-client-testimonial.webp', caption: 'Client testimonial · Ottawa Deck Pro on Instagram', label: 'Client video testimonial' }
   const ALL = ((reviewsJson as any).items as any[]).map((r) => ({ ...r, area: r.area || (TESTIMONIALS.find((t) => t.name === r.name) || ({} as any)).area || '' })) // every written review from the Google listing
   // homepage: the original site testimonials first, then the newest Google reviews
@@ -401,6 +401,7 @@ export function Testimonials({ heading, eyebrow, noVideo = false, video, limit, 
       <a href={(settingsJson as any).googleReviewsUrl} target="_blank" rel="noopener" className="btn btn-primary mt-6">Read our Google reviews <Arrow /></a>
     </div>,
   ]
+  row = row ?? !showAll // every page except /reviews: one swipe row (owner, Dec 19 2026)
   const vid = (
       <figure key="vid" className="rv-tile rv-video reveal" data-rv-video>
         <video src={asset(V.preview)} data-full={asset(V.src)} poster={imgSrc(V.poster)} muted loop playsInline autoPlay preload="metadata" aria-label={V.label} />

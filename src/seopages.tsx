@@ -126,7 +126,7 @@ function Gallery({ g }: { g: NonNullable<SeoPage['gallery']> }) {
           <div><Eyebrow>{g.eyebrow}</Eyebrow><h2 className="mt-3 font-display text-[clamp(1.62rem,2.79vw,2.24rem)] font-bold leading-[1.05] tracking-tight">{g.h2}</h2><p className="mt-3 max-w-xl text-[15px] text-graphite/65">{g.sub}</p></div>
           <a href={href('/gallery')} className="text-[14px] font-semibold text-bronze-dark hover:underline">See all projects →</a>
         </div>
-        <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">
+        <div className="fit-row no-scrollbar mt-8" data-drag>
           {g.photos.map((ph) => (
             <figure key={ph.file} className="reveal overflow-hidden rounded-2xl bg-white">
               <img src={imgSrc(ph.file)} alt={ph.alt} width={ph.w} height={ph.h} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover transition duration-700 hover:scale-[1.04]" />

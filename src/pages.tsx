@@ -136,7 +136,7 @@ export function ExistingPage({ path }: { path: string }) {
         <SeoProof built={built} area={areaName} />
         <PiBox path={path} />
         <Testimonials heading={tHeads[0]} eyebrow={tHeads[1]} limit={6} prefer={TOWNS[path]?.prefer} video={TOWNS[path]?.video === 'kanata' ? KANATA_VIDEO : undefined} />
-        <Crew />
+        <Crew compact />
         {ss.some((x) => x.kind === 'stats') ? <StatsBand dark /> : null}
         <SeoMore title={`More about ${fam.label.toLowerCase()} services in ${areaName}`} secs={later} photos={side} />
         {faqSecs.map((s, i) => <FaqBlock key={i} heading={s.heading?.x} qa={s.qa} id={'faq-' + i} />)}

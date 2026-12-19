@@ -319,10 +319,10 @@ export function Transformations() {
 const CREW = [
   ['charbel-founder-ottawa-deck-pro.webp', 'Charbel', 'Founder', 'Charbel, founder of Ottawa Deck Pro, in a white Ottawa Deck Pro hoodie'],
   ['elie-ottawa-deck-pro-crew.webp', 'Elie', 'Co-founder', 'Elie, co-founder of Ottawa Deck Pro'],
-  ['stephanie-office-ottawa-deck-pro.webp', 'Stephanie', 'Office and client care', 'Stephanie from the Ottawa Deck Pro office in a white Ottawa Deck Pro hoodie'],
+  ['stephanie-office-ottawa-deck-pro.webp', 'Stephanie', 'Office and client care. Your first call, every schedule and every detail in between.', 'Stephanie from the Ottawa Deck Pro office in a white Ottawa Deck Pro hoodie'],
   ['mike-ottawa-deck-pro-deck-builder.webp', 'Mike', 'Team lead', 'Mike, team lead at Ottawa Deck Pro'],
-  ['sami-and-ivy-ottawa-deck-pro-crew.webp', 'Sami & Ivy', 'Site manager and site inspector', 'Sami, site manager at Ottawa Deck Pro, holding Ivy, a French bulldog wearing sunglasses'],
-  ['constantine-coast-ottawa-deck-pro-crew.webp', 'Constantine “Coast”', 'Crew', 'Constantine, known as Coast, from the Ottawa Deck Pro crew'],
+  ['sami-and-ivy-ottawa-deck-pro-crew.webp', 'Sami & Ivy', 'Site manager. Ivy is our unofficial site inspector', 'Sami, site manager at Ottawa Deck Pro, holding Ivy, a French bulldog wearing sunglasses'],
+  ['constantine-coast-ottawa-deck-pro-crew.webp', 'Constantine “Coast”', 'Ottawa Deck Pro crew', 'Constantine, known as Coast, from the Ottawa Deck Pro crew'],
 ]
 /** Homepage crew (owner, Dec 19 2026): one screen, the six people in one row. */
 function CrewCompact() {
