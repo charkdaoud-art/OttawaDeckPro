@@ -1086,3 +1086,30 @@ html.has-occ { --occ-h: 34px; }
 .trex-pop-bar button:hover { background: #F2EFE8; }
 .trex-pop iframe { flex: 1; width: 100%; border: 0; }
 html.trex-open { overflow: hidden; }
+
+/* homepage fit (owner, Dec 19 2026): each section seen whole on one screen */
+.svc-row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -20px; padding-inline: 20px; scroll-padding-inline: 20px; }
+.svc-row > * { flex: 0 0 80%; scroll-snap-align: start; }
+@media (min-width: 768px) { .svc-row { display: grid; overflow: visible; margin-inline: 0; padding-inline: 0; } .svc-row > * { flex: none; } }
+.home-fit .svc { min-height: min(380px, 44vh); }
+@media (max-width: 767px) { .home-fit .svc { min-height: 300px; } }
+.home-fit .ba-wide { aspect-ratio: auto; height: min(52vh, 56.25vw); }
+@media (max-width: 640px) { .home-fit .ba-wide { height: 75vw; } }
+.home-fit .vs-media img { aspect-ratio: auto; height: min(40vh, 30vw); }
+@media (max-width: 767px) { .home-fit .vs-media img { height: 52vw; } }
+.home-fit .reel-track { padding-top: 28px; padding-bottom: 28px; }
+.home-fit .reel { width: min(68vw, 280px, calc(54vh * 9 / 16)); }
+.rv-row { display: flex; columns: auto; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; align-items: stretch; margin-inline: -20px; padding: 4px 20px 8px; scroll-padding-inline: 20px; }
+@media (min-width: 1024px) { .rv-row { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; } }
+.rv-row > .rv-tile { flex: 0 0 min(84vw, 330px); margin: 0; scroll-snap-align: start; }
+.rv-row > .rv-photo { flex-basis: min(70vw, 300px); }
+.rv-row > .rv-photo img { height: 100%; object-fit: cover; }
+@media (max-width: 767px) { .rv-row > .rv-summary { display: none; } }
+.rv-row .rv-quote { -webkit-line-clamp: 6; }
+.rv-row .rv-quote.open { -webkit-line-clamp: unset; }
+.crew-row { display: grid; grid-auto-flow: column; grid-auto-columns: min(46vw, 210px); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -20px; padding-inline: 20px; }
+.crew-row > * { scroll-snap-align: start; }
+@media (min-width: 1024px) { .crew-row { grid-auto-flow: row; grid-template-columns: repeat(6, 1fr); grid-auto-columns: auto; overflow: visible; margin-inline: 0; padding-inline: 0; } .crew-row img { aspect-ratio: auto; height: min(38vh, 17vw); } }
+.rv-row > .rv-tile { max-height: 400px; overflow: hidden; }
+.rv-row .rv-photos img { aspect-ratio: auto; height: 120px; }
+.rv-row .rv-has-photo .rv-quote { -webkit-line-clamp: 4; }

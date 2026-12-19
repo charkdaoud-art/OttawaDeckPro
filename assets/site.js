@@ -313,7 +313,7 @@
 
 /* drag-to-scroll photo bands (mouse); touch scrolls natively */
 ;(() => {
-  document.querySelectorAll('.photo-band').forEach((el) => {
+  document.querySelectorAll('.photo-band, .rv-row, .svc-row').forEach((el) => {
     let down = false, x0 = 0, s0 = 0, moved = false
     el.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; down = true; moved = false; x0 = e.clientX; s0 = el.scrollLeft; el.style.scrollSnapType = 'none' })
     window.addEventListener('pointermove', (e) => { if (!down) return; const d = e.clientX - x0; if (Math.abs(d) > 4) moved = true; el.scrollLeft = s0 - d })

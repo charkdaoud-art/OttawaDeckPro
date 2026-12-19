@@ -280,6 +280,8 @@ export function Home() {
       </section>
 
       <TrustBar />
+      {/* home-fit (owner, Dec 19 2026): each section sized to be seen whole on one screen, Apple-style; long lists become swipe rows on phones */}
+      <div className="home-fit">
 
       {/* Homepage order (owner, Dec 6 2026): proof first, then how we work, then price, then one estimate form at the end. Every section links down to #estimate; the mobile bar stays on every page. */}
       {/* before/after */}
@@ -292,7 +294,7 @@ export function Home() {
             <div><Eyebrow>Luxury residential</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.98rem,3.77vw,3.2rem)] font-bold tracking-tight">OUR SERVICES</h2></div>
             <Btn to="/decks" variant="outline">Explore our services <Arrow /></Btn>
           </div>
-          <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div className="svc-row no-scrollbar mt-10 md:grid md:grid-cols-2 md:gap-4 lg:grid-cols-4">
             {SERVICES.map((s, i) => (
               <a key={s.title} href={href(s.to)} className="svc reveal group">
                 <Img photo={s.photo} className="svc-img" sizes="(min-width:1024px) 33vw, 100vw" />
@@ -317,8 +319,8 @@ export function Home() {
         </div>
         <p className="reveal mt-10 text-center font-display text-[clamp(1.12rem,1.8vw,1.36rem)] font-semibold tracking-[-0.02em]">Same deck. <span className="text-graphite/45">Designed first,</span> <span className="text-bronze-dark">then built.</span></p>
         <DesignVsBuilt built={PHOTOS.aerialDeck} />
-        <div id="process" className="mt-14 lg:mt-20"><ConsultOffer to="#estimate" /></div>
       </div></section>
+      <div id="process"><ConsultOfferCompact pricing="#deck-pricing" /></div>
 
       {/* 06 FEATURED PROJECTS */}
       <section className="bg-ivory">
@@ -327,9 +329,9 @@ export function Home() {
             <div><Eyebrow>REAL OTTAWA PROJECTS</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.98rem,3.77vw,3.2rem)] font-bold tracking-tight">OUR PROJECTS</h2></div>
             <Btn to="/gallery" variant="outline">View our projects <Arrow /></Btn>
           </div>
-          <div className="mt-10 grid grid-flow-dense auto-rows-[220px] grid-cols-2 gap-3 md:auto-rows-[260px] md:grid-cols-4">
+          <div className="mt-8 grid grid-flow-dense auto-rows-[150px] grid-cols-2 gap-3 md:auto-rows-[clamp(140px,20vh,240px)] md:grid-cols-4">
             {projects.map((p, i) => (
-              <a key={p.file} href={href('/gallery')} className={`reveal group overflow-hidden rounded-2xl ${i === 0 ? 'col-span-2 row-span-2' : i === 4 ? 'row-span-2' : ''}`}>
+              <a key={p.file} href={href('/gallery')} className={`reveal group overflow-hidden rounded-2xl ${i === 0 ? 'col-span-2 row-span-2' : i === 4 ? 'row-span-2' : ''} ${i >= 5 ? 'hidden md:block' : ''}`}>
                 <Img photo={p} className="h-full w-full object-cover transition duration-[1.2s] group-hover:scale-[1.05]" sizes="(min-width:768px) 25vw, 50vw" />
               </a>
             ))}
@@ -357,7 +359,7 @@ export function Home() {
           </dl>
         </div>
       </section>
-      <Testimonials heading="HOW OUR CLIENTS DESCRIBE US" eyebrow="Real Client Testimonials" limit={6} allHref="/reviews" noVideo video={{ src: 'media/kanata-composite-deck-client-testimonial.mp4', preview: 'media/kanata-composite-deck-client-testimonial-preview.mp4', poster: 'kanata-composite-deck-client-testimonial.webp', caption: 'Client testimonial · Composite deck in Kanata', label: 'Kanata homeowners talk about their new composite deck with Ottawa Deck Pro' }} />
+      <Testimonials heading="HOW OUR CLIENTS DESCRIBE US" eyebrow="Real Client Testimonials" limit={8} allHref="/reviews" row noVideo video={{ src: 'media/kanata-composite-deck-client-testimonial.mp4', preview: 'media/kanata-composite-deck-client-testimonial-preview.mp4', poster: 'kanata-composite-deck-client-testimonial.webp', caption: 'Client testimonial · Composite deck in Kanata', label: 'Kanata homeowners talk about their new composite deck with Ottawa Deck Pro' }} />
       <Brands heading="HIGH-PERFORMANCE MATERIALS FROM TRUSTED BRAND" />
 
       {/* quick deck pricing: same calculator and prices as /decks */}
@@ -366,7 +368,7 @@ export function Home() {
       </div></section>
 
       {/* CREW */}
-      <Crew />
+      <Crew compact />
 
       {/* Property Insights: one homepage placement (src/property-insights.tsx) */}
       <PropertyInsightsPromo variant="lookup" />
@@ -378,8 +380,8 @@ export function Home() {
       <ShowroomMap legacyHeading="Deck & Fence Services Across Ottawa" />
 
       {/* 10 ESTIMATE: wizard is step 1, then the one estimate form (#estimate) */}
-      <ProjectWizard />
       <EstimateSection eyebrow="PLANNING YOUR 2027 DECK PROJECT?" sub="Limited spots available. Book your project early! Choose residential, commercial or wellness and tell us about your project." photo={PHOTOS.multiLevel} />
+      </div>
     </Document>
   )
 }

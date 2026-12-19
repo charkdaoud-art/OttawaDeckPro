@@ -367,7 +367,7 @@ export const Stars = ({ size = 15 }: { size?: number }) => <span className="star
 
 /* Review collage: Google rating summary, real client reviews, the client video and real project photos */
 export const REVIEW_PICS = [PHOTOS.riserLights, PHOTOS.whiteRailStairs, PHOTOS.screenClose, PHOTOS.secondStoreyGlass, PHOTOS.elevatedPrivacy, PHOTOS.stairDetail]
-export function Testimonials({ heading, eyebrow, noVideo = false, video, limit, allHref, showAll = false, headingTag = 'h2', prefer }: { prefer?: string; heading?: string; eyebrow?: string; noVideo?: boolean; video?: { src: string; preview: string; poster: string; caption: string; label: string }; limit?: number; allHref?: string; showAll?: boolean; headingTag?: 'h1' | 'h2' }) {
+export function Testimonials({ heading, eyebrow, noVideo = false, video, limit, allHref, showAll = false, headingTag = 'h2', prefer, row = false }: { row?: boolean; prefer?: string; heading?: string; eyebrow?: string; noVideo?: boolean; video?: { src: string; preview: string; poster: string; caption: string; label: string }; limit?: number; allHref?: string; showAll?: boolean; headingTag?: 'h1' | 'h2' }) {
   const V = video || { src: 'media/testimonial-reel.mp4', preview: 'media/testimonial-preview.mp4', poster: 'ottawa-deck-pro-client-testimonial.webp', caption: 'Client testimonial · Ottawa Deck Pro on Instagram', label: 'Client video testimonial' }
   const ALL = ((reviewsJson as any).items as any[]).map((r) => ({ ...r, area: r.area || (TESTIMONIALS.find((t) => t.name === r.name) || ({} as any)).area || '' })) // every written review from the Google listing
   // homepage: the original site testimonials first, then the newest Google reviews
@@ -418,7 +418,7 @@ export function Testimonials({ heading, eyebrow, noVideo = false, video, limit, 
           <div><Eyebrow>{eyebrow || 'Client reviews'}</Eyebrow><H className="mt-4 font-display text-[clamp(1.8rem,3.28vw,2.6rem)] font-semibold leading-tight tracking-[-0.03em]">{heading || 'How our clients describe us'}</H></div>
           <a href={(settingsJson as any).googleReviewsUrl} target="_blank" rel="noopener" className="flex items-center gap-3 text-[15px] text-graphite/65 hover:text-graphite"><Stars /><span><b className="font-semibold text-graphite">{G.value}</b> · {G.count} Google reviews</span></a>
         </div>
-        <div className="rv-grid mt-12">{tiles}</div>
+        <div className={row ? 'rv-grid rv-row no-scrollbar mt-8' : 'rv-grid mt-12'} {...(row ? { 'data-drag': '' } : {})}>{tiles}</div>
         {allHref ? <div className="mt-8 flex flex-wrap justify-center gap-3"><a href={href(allHref)} className="btn btn-dark">See all reviews <Arrow /></a><a href={(settingsJson as any).googleReviewsUrl} target="_blank" rel="noopener" className="btn btn-outline"><GLogo size={16} />Read them on Google</a></div> : R.length > FIRST ? <div className="mt-6 text-center"><button type="button" className="btn btn-outline" data-rv-more>Show all {R.length} written reviews</button></div> : null}
         <FoundOn />
       </div>

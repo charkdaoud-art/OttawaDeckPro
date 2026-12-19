@@ -316,7 +316,39 @@ export function Transformations() {
 }
 
 /* Crew */
-export function Crew() {
+const CREW = [
+  ['charbel-founder-ottawa-deck-pro.webp', 'Charbel', 'Founder', 'Charbel, founder of Ottawa Deck Pro, in a white Ottawa Deck Pro hoodie'],
+  ['elie-ottawa-deck-pro-crew.webp', 'Elie', 'Co-founder', 'Elie, co-founder of Ottawa Deck Pro'],
+  ['stephanie-office-ottawa-deck-pro.webp', 'Stephanie', 'Office and client care', 'Stephanie from the Ottawa Deck Pro office in a white Ottawa Deck Pro hoodie'],
+  ['mike-ottawa-deck-pro-deck-builder.webp', 'Mike', 'Team lead', 'Mike, team lead at Ottawa Deck Pro'],
+  ['sami-and-ivy-ottawa-deck-pro-crew.webp', 'Sami & Ivy', 'Site manager and site inspector', 'Sami, site manager at Ottawa Deck Pro, holding Ivy, a French bulldog wearing sunglasses'],
+  ['constantine-coast-ottawa-deck-pro-crew.webp', 'Constantine “Coast”', 'Crew', 'Constantine, known as Coast, from the Ottawa Deck Pro crew'],
+]
+/** Homepage crew (owner, Dec 19 2026): one screen, the six people in one row. */
+function CrewCompact() {
+  return (
+    <section id="crew" className="bg-ivory">
+      <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div><Eyebrow>Meet the team</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.98rem,3.61vw,3.04rem)] font-semibold leading-[1.02] tracking-[-0.035em]">The people behind the projects.</h2>
+            <p className="mt-4 max-w-xl text-[15.5px] leading-relaxed text-graphite/70 sm:text-[17px]">A local Stittsville crew that designs, builds and answers your calls. The same people who quote your project are the ones who show up to build it.</p></div>
+          <Btn to="/contacts#estimate" variant="dark" className="shrink-0">Book a consultation <Arrow /></Btn>
+        </div>
+        <div className="crew-row no-scrollbar mt-8" data-drag>
+          {CREW.map(([src, name, sub, alt]) => (
+            <figure key={src} className="reveal group relative overflow-hidden rounded-[20px] bg-charcoal">
+              <img src={imgSrc(src)} alt={alt} loading="lazy" className="aspect-[4/5] w-full object-cover object-top transition duration-700 group-hover:scale-[1.04]" />
+              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-charcoal/85 to-transparent p-4 pt-12 text-ivory"><span className="block font-display text-[18px] font-bold leading-none">{name}</span><span className="mt-1.5 block text-[12px] leading-snug text-ivory/75">{sub}</span></figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function Crew({ compact = false }: { compact?: boolean }) {
+  if (compact) return <CrewCompact />
   return (
     <section id="crew" className="bg-ivory">
       <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 pb-8 pt-14 lg:grid-cols-[1.35fr_1fr] lg:gap-16 lg:px-10 lg:pb-10 lg:pt-20">
