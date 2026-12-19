@@ -76,7 +76,7 @@ function CurvedDeck() {
         <a href="#estimate" className="btn btn-primary mt-8">Ask about a curved deck <Arrow /></a>
       </div>
       <div className="grid grid-cols-[1.6fr_1fr] gap-3">
-        <video src={asset('media/curved-pvc-deck-glebe-ottawa.mp4')} poster={imgSrc('curved-pvc-deck-glebe-ottawa-video.webp')} muted loop playsInline autoPlay preload="metadata" className="h-full w-full rounded-[22px] object-cover" aria-label="Curved PVC deck with curved steps in the Glebe, Ottawa" />
+        <video src={asset('media/curved-pvc-deck-glebe-ottawa.mp4')} poster={imgSrc('curved-pvc-deck-glebe-ottawa-video.webp')} muted loop playsInline preload="none" data-inview-play className="h-full w-full rounded-[22px] object-cover" aria-label="Curved PVC deck with curved steps in the Glebe, Ottawa" />
         <Img photo={CURVED.curvedSteps} className="h-full w-full rounded-[22px] object-cover" sizes="(min-width:1024px) 22vw, 40vw" />
       </div>
     </div></section>

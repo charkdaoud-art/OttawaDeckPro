@@ -9,7 +9,7 @@ import { parsePage, type Block } from './parse'
 import { CrumbsFooter, Stars, GLogo, REVIEW_TAGS, reviewTags } from './ui'
 import reviewsJson from '../content/collections/reviews.json'
 import { REVIEW_PICS } from './ui'
-import { Document, PageHero, Sections, Crumbs, crumbLd, StatsBand, Testimonials, FaqBlock, faqLd, EstimateSection, EstimateForm, Btn, Arrow, Eyebrow, Img, Brands, PhotoBand, TrustBar, ProcessSteps, type Meta } from './ui'
+import { Document, PageHero, Sections, Crumbs, crumbLd, StatsBand, Testimonials, FaqBlock, faqLd, EstimateSection, EstimateForm, Btn, Arrow, Eyebrow, Img, Brands, PhotoBand, TrustBar, ProcessSteps, Speaker, type Meta } from './ui'
 import { DeckCalculator, CalcIntro, MAT_PHOTO } from './calculator'
 import { Fold, seoSwap, SeoIntro, SeoWork, SeoMore, SEO_COVER, SEO_FAM, SEO_REMOVED } from './seo'
 import { ConsultOffer, ConsultOfferCompact } from './consult'
@@ -877,7 +877,7 @@ function ClientInterview() {
         </div>
         <figure className="ci-video rv-video reveal" data-rv-video>
           <video src={asset('media/kanata-composite-deck-client-testimonial-preview.mp4')} data-full={asset('media/kanata-composite-deck-client-testimonial.mp4')} poster={imgSrc('kanata-composite-deck-client-testimonial.webp')} muted loop playsInline autoPlay preload="metadata" aria-label="Kanata homeowners talk about their new composite deck with Ottawa Deck Pro" />
-          <button type="button" className="rv-play" data-rv-play><span aria-hidden="true">▶</span> Play the interview</button>
+          <button type="button" className="rv-play" data-rv-play aria-label="Play the client interview with sound"><Speaker /> Tap for sound</button>
           <figcaption>Client interview · Composite deck in Kanata</figcaption>
         </figure>
       </div>

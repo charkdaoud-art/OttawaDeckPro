@@ -17,7 +17,7 @@ const markers = (markersRaw as any).items
 import teamRaw from '../content/collections/team.json'
 const team = (teamRaw as any).items
 import { href, imgSrc, asset } from './lib'
-import { Arrow, Btn, Eyebrow } from './ui'
+import { Arrow, Btn, Eyebrow, Speaker } from './ui'
 import { BRAND, PHOTOS, WALKTHROUGHS, COMMERCIAL_STOCK as CS } from './site'
 
 export type MediaItem = { src: string; alt: string; caption?: string; category?: string; location?: string; beforeAfter?: string; source?: 'actual' | 'concept' | string }
@@ -116,13 +116,22 @@ export function ProofStrip() {
 }
 
 /* project walkthrough video card (muted preview, tap for full video with sound) */
-export function WalkReel({ w }: { w: { src: string; preview: string; poster: string; title: string; desc: string } }) {
+export function WalkReel({ w }: { w: { src: string; preview: string; poster: string; title: string; desc: string; silent?: boolean } }) {
+  // Silent walkthroughs (owner, Dec 18 2026): the whole video plays on its own while it is on screen, no button.
+  if (w.silent) return (
+    <figure className="reel reveal">
+      <video src={asset(w.src)} poster={imgSrc(w.poster)} muted loop playsInline preload="none" data-inview-play className="absolute inset-0 h-full w-full object-cover" aria-label={w.title + ': ' + w.desc} />
+      <span className="reel-shade" />
+      <span className="absolute left-4 top-4 rounded-full bg-black/45 px-3 py-1.5 text-[12px] font-semibold backdrop-blur">Project walkthrough</span>
+      <figcaption className="pointer-events-none absolute inset-x-4 bottom-4 z-[2] text-left"><span className="block text-[15px] font-semibold leading-snug">{w.title}</span><span className="mt-1 block text-[12px] text-ivory/65">{w.desc}</span></figcaption>
+    </figure>
+  )
   return (
     <figure className="reel reveal" data-rv-video>
       <video src={asset(w.preview)} data-full={asset(w.src)} poster={imgSrc(w.poster)} muted loop playsInline autoPlay preload="metadata" className="absolute inset-0 h-full w-full object-cover" aria-label={w.title + ': ' + w.desc} />
       <span className="reel-shade" />
-      <button type="button" className="rv-play" data-rv-play><span aria-hidden="true">▶</span> Watch</button>
-      <span className="absolute left-4 top-4 rounded-full bg-black/45 px-3 py-1.5 text-[12px] font-semibold backdrop-blur">Project walkthrough</span>
+      <button type="button" className="rv-play" data-rv-play aria-label={'Play ' + w.title + ' with sound'}><Speaker /> Tap for sound</button>
+      <span className="absolute left-4 top-4 rounded-full bg-black/45 px-3 py-1.5 text-[12px] font-semibold backdrop-blur">{/testimonial/i.test(w.title) ? 'Client testimonial' : 'Project walkthrough'}</span>
       <figcaption className="pointer-events-none absolute inset-x-4 bottom-16 z-[2] text-left"><span className="block text-[15px] font-semibold leading-snug">{w.title}</span><span className="mt-1 block text-[12px] text-ivory/65">{w.desc}</span></figcaption>
     </figure>
   )
@@ -149,7 +158,7 @@ export function Reels() {
         <figure className="reel reveal" data-rv-video>
           <video src={asset('media/testimonial-preview.mp4')} data-full={asset('media/testimonial-reel.mp4')} poster={imgSrc('ottawa-deck-pro-client-testimonial.webp')} muted loop playsInline autoPlay preload="metadata" className="absolute inset-0 h-full w-full object-cover" aria-label="Client testimonial Reel" />
           <span className="reel-shade" />
-          <button type="button" className="rv-play" data-rv-play><span aria-hidden="true">▶</span> Play with sound</button>
+          <button type="button" className="rv-play" data-rv-play aria-label="Play the client testimonial with sound"><Speaker /> Tap for sound</button>
           <span className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-black/45 px-3 py-1.5 text-[12px] font-semibold backdrop-blur"><IG />Client testimonial</span>
         </figure>
         {WALKTHROUGHS.map((w) => <WalkReel key={w.src} w={w} />)}

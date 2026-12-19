@@ -270,9 +270,8 @@ p { text-wrap: pretty; }
 .rv-photo figcaption, .rv-video figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 36px 16px 14px; font-size: 12px; font-weight: 600; letter-spacing: .04em; color: #F7F5F0; background: linear-gradient(transparent, rgba(14,19,17,.75)); }
 .rv-video { aspect-ratio: 9 / 16; background: #0E1311; }
 .rv-video video { width: 100%; height: 100%; object-fit: cover; display: block; }
-.rv-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 10px; padding: 14px 20px; border-radius: 99px; background: rgba(247,245,240,.92); color: #0E1311; font-weight: 700; font-size: 14px; backdrop-filter: blur(6px); transition: transform .3s; }
-.rv-play span { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 99px; background: #F4C430; font-size: 11px; }
-.rv-play:hover { transform: translate(-50%, -50%) scale(1.05); }
+.rv-play { position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 99px; background: rgba(14,19,17,.62); color: #F7F5F0; font-weight: 600; font-size: 12.5px; backdrop-filter: blur(6px); border: 1px solid rgba(247,245,240,.18); transition: background .2s; }
+.rv-play:hover { background: rgba(14,19,17,.8); }
 .rv-video.playing .rv-play, .rv-video.playing figcaption { display: none; }
 .reel.playing .rv-play, .reel.playing .reel-shade, .reel.playing figcaption, .reel.playing > span { display: none; }
 .reel video { z-index: 0; }

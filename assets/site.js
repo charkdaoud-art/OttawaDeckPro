@@ -332,6 +332,16 @@
   })
 })()
 
+/* silent videos play by themselves while on screen and pause when scrolled away (owner, Dec 18 2026) */
+;(() => {
+  const vids = document.querySelectorAll('video[data-inview-play]')
+  if (!vids.length) return
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (still || !('IntersectionObserver' in window)) { vids.forEach((v) => { v.preload = 'metadata' }); return }
+  const io = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target; if (e.isIntersecting) { v.preload = 'auto'; const p = v.play(); if (p && p.catch) p.catch(() => {}) } else v.pause() }), { threshold: 0.4 })
+  vids.forEach((v) => io.observe(v))
+})()
+
 /* review collage: expand long reviews, show all */
 ;(() => {
   document.querySelectorAll('[data-rv-quote]').forEach((q) => q.addEventListener('click', () => q.classList.toggle('open')))

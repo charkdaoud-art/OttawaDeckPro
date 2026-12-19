@@ -25,6 +25,7 @@ const srcsetFor = (file: string, w?: number) => { const v = file.replace(/\.webp
 export function Img({ photo, className = '', sizes = '100vw', eager = false }: { photo: Photo; className?: string; sizes?: string; eager?: boolean }) {
   return <img src={imgSrc(photo.file)} srcSet={srcsetFor(photo.file, photo.w)} alt={photo.alt} width={photo.w} height={photo.h} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} sizes={sizes} className={className} />
 }
+export const Speaker = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" /></svg>
 export const Eyebrow = ({ children, light = false }: any) => <p className={`eyebrow ${light ? 'text-bronze-light' : 'text-bronze'}`}>{children}</p>
 
 export function Heading({ b, as, className = '' }: { b: Block; as?: string; className?: string }) {
@@ -405,7 +406,7 @@ export function Testimonials({ heading, eyebrow, noVideo = false, video, limit, 
     if (i === 1 && !noVideo) tiles.push(
       <figure key="vid" className="rv-tile rv-video reveal" data-rv-video>
         <video src={asset(V.preview)} data-full={asset(V.src)} poster={imgSrc(V.poster)} muted loop playsInline autoPlay preload="metadata" aria-label={V.label} />
-        <button type="button" className="rv-play" data-rv-play><span aria-hidden="true">▶</span> Hear it from our clients</button>
+        <button type="button" className="rv-play" data-rv-play aria-label="Play the client testimonial with sound"><Speaker /> Tap for sound</button>
         <figcaption>{V.caption}</figcaption>
       </figure>)
     if (i < FIRST && i % 2 === 0 && pics[i / 2]) tiles.push(photo(pics[i / 2]))

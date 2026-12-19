@@ -143,9 +143,9 @@ export const CURVED: Record<string, Photo> = {
 }
 
 export const WALKTHROUGHS = [
-  { src: 'media/curved-pvc-deck-glebe-ottawa-vertical.mp4', preview: 'media/curved-pvc-deck-glebe-ottawa-vertical-preview.mp4', poster: 'curved-pvc-deck-glebe-ottawa-vertical.webp', title: 'Curved deck walkthrough', desc: 'Heat-bent PVC curve in the Glebe' },
-  { src: 'media/grey-composite-deck-white-railing-walkthrough-ottawa.mp4', preview: 'media/grey-composite-deck-white-railing-walkthrough-ottawa-preview.mp4', poster: 'grey-composite-deck-white-railing-walkthrough-ottawa.webp', title: 'Composite deck walkthrough', desc: 'Grey composite deck with white aluminum railing' },
-  { src: 'media/under-deck-enclosure-composite-skirting-walkthrough-ottawa.mp4', preview: 'media/under-deck-enclosure-composite-skirting-walkthrough-ottawa-preview.mp4', poster: 'under-deck-enclosure-composite-skirting-walkthrough-ottawa.webp', title: 'Under-deck enclosure walkthrough', desc: 'Composite skirting and privacy screen detail' },
+  { src: 'media/curved-pvc-deck-glebe-ottawa-vertical.mp4', preview: 'media/curved-pvc-deck-glebe-ottawa-vertical-preview.mp4', poster: 'curved-pvc-deck-glebe-ottawa-vertical.webp', title: 'Curved deck walkthrough', desc: 'Heat-bent PVC curve in the Glebe', silent: true },
+  { silent: true, src: 'media/grey-composite-deck-white-railing-walkthrough-ottawa-silent.mp4', preview: 'media/grey-composite-deck-white-railing-walkthrough-ottawa-preview.mp4', poster: 'grey-composite-deck-white-railing-walkthrough-ottawa.webp', title: 'Composite deck walkthrough', desc: 'Grey composite deck with white aluminum railing' },
+  { silent: true, src: 'media/under-deck-enclosure-composite-skirting-walkthrough-ottawa-silent.mp4', preview: 'media/under-deck-enclosure-composite-skirting-walkthrough-ottawa-preview.mp4', poster: 'under-deck-enclosure-composite-skirting-walkthrough-ottawa.webp', title: 'Under-deck enclosure walkthrough', desc: 'Composite skirting and privacy screen detail' },
 ]
 
 export const RENDERS = {
