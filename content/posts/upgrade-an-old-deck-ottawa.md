@@ -39,7 +39,7 @@ The railing is the first thing people notice, and it is often the part that ages
 
 Compare the two most popular choices in our [glass vs aluminum railing guide](/post/glass-vs-aluminum-railing-ottawa), or see our [aluminum and glass railings](/railings).
 
-![Black picket aluminum railing panel](signature-picket-aluminum-railing-ottawa.webp "A picket-style aluminum railing panel, one of the styles that can replace old wood pickets.")
+![Composite steps with black aluminum picket railing at a side door in Ottawa](composite-stairs-black-railing-client-review-ottawa.webp "New composite steps with black aluminum picket railing at a side entry.")
 
 ### What railing replacement costs
 
