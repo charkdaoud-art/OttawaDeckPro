@@ -401,9 +401,16 @@ export function Testimonials({ heading, eyebrow, noVideo = false, video, limit, 
       <a href={(settingsJson as any).googleReviewsUrl} target="_blank" rel="noopener" className="btn btn-primary mt-6">Read our Google reviews <Arrow /></a>
     </div>,
   ]
+  const vid = (
+      <figure key="vid" className="rv-tile rv-video reveal" data-rv-video>
+        <video src={asset(V.preview)} data-full={asset(V.src)} poster={imgSrc(V.poster)} muted loop playsInline autoPlay preload="metadata" aria-label={V.label} />
+        <button type="button" className="rv-play" data-rv-play aria-label="Play the client testimonial with sound"><Speaker /> Tap for sound</button>
+        <figcaption>{V.caption}</figcaption>
+      </figure>)
+  if (row && !noVideo) tiles.push(vid) // homepage row: the client interview leads, right after the rating
   R.forEach((t, i) => {
     tiles.push(text(t, i))
-    if (i === 1 && !noVideo) tiles.push(
+    if (i === 1 && !noVideo && !row) tiles.push(
       <figure key="vid" className="rv-tile rv-video reveal" data-rv-video>
         <video src={asset(V.preview)} data-full={asset(V.src)} poster={imgSrc(V.poster)} muted loop playsInline autoPlay preload="metadata" aria-label={V.label} />
         <button type="button" className="rv-play" data-rv-play aria-label="Play the client testimonial with sound"><Speaker /> Tap for sound</button>

@@ -1113,3 +1113,16 @@ html.trex-open { overflow: hidden; }
 .rv-row > .rv-tile { max-height: 400px; overflow: hidden; }
 .rv-row .rv-photos img { aspect-ratio: auto; height: 120px; }
 .rv-row .rv-has-photo .rv-quote { -webkit-line-clamp: 4; }
+.rv-row > .rv-video { flex-basis: min(62vw, 240px); aspect-ratio: auto; position: relative; min-height: 380px; }
+.rv-row > .rv-video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* homepage Property Insights: slim band, address box beside the headline */
+.home-fit .pi-home .pi-home-viz, .home-fit .pi-home .pi-home-pts { display: none; }
+.home-fit .pi-home > .mx-auto { display: block; padding-top: 44px; padding-bottom: 44px; }
+.home-fit .pi-home h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); }
+.home-fit .pi-home p.mt-5 { margin-top: 10px; font-size: 16px; }
+@media (min-width: 1024px) {
+  .home-fit .pi-home > .mx-auto > .reveal:first-child { display: grid; grid-template-columns: 1fr minmax(420px, 0.9fr); column-gap: 56px; align-items: center; }
+  .home-fit .pi-home > .mx-auto > .reveal:first-child > form { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
+}
+.rv-row > .rv-video figcaption { padding-bottom: 58px; }
+@media (min-width: 1024px) { .home-fit .pi-home > .mx-auto > .reveal:first-child { grid-template-rows: auto auto auto; align-content: center; } }

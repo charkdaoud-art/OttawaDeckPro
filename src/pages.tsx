@@ -342,8 +342,7 @@ export function Home() {
       {/* reels */}
       <Reels />
 
-      {/* REVIEWS: interview, trust stats, testimonials and brands together */}
-      <ClientInterview />
+      {/* REVIEWS: trust stats, then the reviews row led by the Kanata client interview (owner, Dec 19 2026) */}
       {/* Trust: original copy + project stats, compact */}
       <section id="trust" className="bg-charcoal text-ivory">
         <div className="mx-auto grid max-w-[1440px] gap-8 px-5 py-12 lg:grid-cols-[1fr_1.6fr] lg:items-center lg:px-10 lg:py-14">
@@ -359,7 +358,7 @@ export function Home() {
           </dl>
         </div>
       </section>
-      <Testimonials heading="HOW OUR CLIENTS DESCRIBE US" eyebrow="Real Client Testimonials" limit={8} allHref="/reviews" row noVideo video={{ src: 'media/kanata-composite-deck-client-testimonial.mp4', preview: 'media/kanata-composite-deck-client-testimonial-preview.mp4', poster: 'kanata-composite-deck-client-testimonial.webp', caption: 'Client testimonial · Composite deck in Kanata', label: 'Kanata homeowners talk about their new composite deck with Ottawa Deck Pro' }} />
+      <Testimonials heading="HOW OUR CLIENTS DESCRIBE US" eyebrow="Real Client Testimonials" limit={8} allHref="/reviews" row video={{ src: 'media/kanata-composite-deck-client-testimonial.mp4', preview: 'media/kanata-composite-deck-client-testimonial-preview.mp4', poster: 'kanata-composite-deck-client-testimonial.webp', caption: 'Client testimonial · Composite deck in Kanata', label: 'Kanata homeowners talk about their new composite deck with Ottawa Deck Pro' }} />
       <Brands heading="HIGH-PERFORMANCE MATERIALS FROM TRUSTED BRAND" />
 
       {/* quick deck pricing: same calculator and prices as /decks */}
