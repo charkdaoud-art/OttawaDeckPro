@@ -2,9 +2,9 @@
    Every original heading, paragraph and internal link from the Wix pages is kept (see qa.py). */
 import React from 'react'
 import { BLOCKS } from './copy'
-import { BRAND, PHOTOS, AREAS, type Photo } from './site'
+import { BRAND, PHOTOS, CURVED, AREAS, type Photo } from './site'
 import metaJson from '../content/meta.json'
-import { href, imgSrc, wixImage, Inline, plain, REDIRECTS } from './lib'
+import { href, imgSrc, wixImage, Inline, plain, REDIRECTS, asset } from './lib'
 import { type Block } from './parse'
 import { Document, Crumbs, crumbLd, Testimonials, faqLd, EstimateSection, Btn, Arrow, Eyebrow, Img, TrustBar, type Meta } from './ui'
 import { Transformations } from './divisions'
@@ -62,6 +62,27 @@ function Head({ eyebrow, title, sub, center = false, light = false, as = 'h2' }:
 
 /** TrexPro badge + Trex's dealer catalogue in a pop-up (owner, Dec 18 2026). The catalogue only loads when opened. */
 const TREX_CATALOGUE = 'https://dealer.trex.com/?utm_id=001RN00000r0VQPYA2&max_width=1200'
+/** Signature work: the Glebe curved deck (owner, Dec 18 2026). Silent looping video, no audio track. */
+function CurvedDeck() {
+  return (
+    <section id="curved-decks" className="bg-charcoal text-ivory"><div className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 py-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14 lg:px-10 lg:py-20">
+      <div>
+        <p className="eyebrow text-bronze-light">Signature work</p>
+        <h2 className="mt-4 font-display text-[clamp(1.98rem,3.61vw,3.04rem)] font-bold leading-[1.02] tracking-[-0.03em]">Curved decks, bent in our own shop.</h2>
+        <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-ivory/75 sm:text-[17px]">Most decks are built in straight lines. For this deck in the Glebe, we heated each PVC board in an oven we built in-house, then set it in a mould so it holds the curve for good. It is slow, precise work and the finest level of skill in deck building.</p>
+        <ul className="mt-6 flex flex-wrap gap-2 text-[13.5px]">
+          {['Heat-bent PVC boards', 'Curved steps with riser lights', 'Built by our own crew'].map((t) => <li key={t} className="rounded-full border border-ivory/15 bg-ivory/[0.06] px-3.5 py-1.5">{t}</li>)}
+        </ul>
+        <a href="#estimate" className="btn btn-primary mt-8">Ask about a curved deck <Arrow /></a>
+      </div>
+      <div className="grid grid-cols-[1.6fr_1fr] gap-3">
+        <video src={asset('media/curved-pvc-deck-glebe-ottawa.mp4')} poster={imgSrc('curved-pvc-deck-glebe-ottawa-video.webp')} muted loop playsInline autoPlay preload="metadata" className="h-full w-full rounded-[22px] object-cover" aria-label="Curved PVC deck with curved steps in the Glebe, Ottawa" />
+        <Img photo={CURVED.curvedSteps} className="h-full w-full rounded-[22px] object-cover" sizes="(min-width:1024px) 22vw, 40vw" />
+      </div>
+    </div></section>
+  )
+}
+
 function TrexStrip() {
   return (
     <div id="trex" className="mt-8 grid scroll-mt-28 grid-cols-[64px_1fr] items-center gap-x-4 gap-y-5 rounded-[22px] border border-graphite/10 bg-white p-5 sm:grid-cols-[88px_1fr_auto] sm:gap-x-5 sm:p-6">
@@ -150,6 +171,7 @@ export function DecksPage({ metaFor }: { metaFor: (p: string, ld?: object[]) => 
         ]} />
         <TrexStrip />
       </div></section>
+      <CurvedDeck />
       <PiBox path={path} />
 
       <section id="calculator" className="calc-band text-ivory"><div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">

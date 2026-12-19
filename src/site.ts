@@ -133,7 +133,17 @@ export const PHOTOS: Record<string, Photo> = {
   ptBalcony: P('pressure-treated-balcony-deck-townhouse-ottawa.webp', 'Pressure-treated balcony deck on posts above a ground-level deck at a townhouse', ['wood', 'railings'], 1050, 1400),
 }
 
+/** Glebe curved deck (owner, Dec 18 2026): Clubhouse PVC, boards heat-bent in our in-house oven and set in moulds.
+ *  Kept out of PHOTOS on purpose so the area and SEO pages that pick photos automatically stay unchanged. */
+export const CURVED: Record<string, Photo> = {
+  curvedLit: P('curved-pvc-deck-lit-steps-glebe-ottawa.webp', 'Curved PVC deck with lit curved steps beside a hot tub in the Glebe, Ottawa', ['composite'], 1600, 1200),
+  curvedSteps: P('curved-pvc-deck-steps-glebe-ottawa.webp', 'Curved PVC deck steps with riser lights, made from heat-bent boards, in the Glebe, Ottawa', ['composite'], 900, 1200),
+  curvedStairs: P('pvc-deck-stairs-riser-lights-glebe-ottawa.webp', 'PVC deck stairs with riser lights and picture-frame borders in the Glebe, Ottawa', ['composite'], 900, 1200),
+  curvedFrame: P('pvc-deck-picture-frame-inlay-glebe-ottawa.webp', 'PVC deck with a picture-frame inlay outside the patio doors in the Glebe, Ottawa', ['composite'], 900, 1200),
+}
+
 export const WALKTHROUGHS = [
+  { src: 'media/curved-pvc-deck-glebe-ottawa-vertical.mp4', preview: 'media/curved-pvc-deck-glebe-ottawa-vertical-preview.mp4', poster: 'curved-pvc-deck-glebe-ottawa-vertical.webp', title: 'Curved deck walkthrough', desc: 'Heat-bent PVC curve in the Glebe' },
   { src: 'media/grey-composite-deck-white-railing-walkthrough-ottawa.mp4', preview: 'media/grey-composite-deck-white-railing-walkthrough-ottawa-preview.mp4', poster: 'grey-composite-deck-white-railing-walkthrough-ottawa.webp', title: 'Composite deck walkthrough', desc: 'Grey composite deck with white aluminum railing' },
   { src: 'media/under-deck-enclosure-composite-skirting-walkthrough-ottawa.mp4', preview: 'media/under-deck-enclosure-composite-skirting-walkthrough-ottawa-preview.mp4', poster: 'under-deck-enclosure-composite-skirting-walkthrough-ottawa.webp', title: 'Under-deck enclosure walkthrough', desc: 'Composite skirting and privacy screen detail' },
 ]

@@ -3,7 +3,7 @@ import { BLOCKS, TOWNS } from './copy'
 import metaOverrides from '../content/collections/meta-overrides.json'
 import metaJson from '../content/meta.json'
 import { WALKTHROUGHS, COMMERCIAL_STOCK as CS } from './site'
-import { BRAND, ORIGIN, PHOTOS, RENDERS, GALLERY_FILTERS, AREAS, STATS, type Photo } from './site'
+import { BRAND, ORIGIN, PHOTOS, CURVED, RENDERS, GALLERY_FILTERS, AREAS, STATS, type Photo } from './site'
 import { CTX, href, imgSrc, wixImage, Inline, plain, asset, REDIRECTS } from './lib'
 import { parsePage, type Block } from './parse'
 import { CrumbsFooter, Stars, GLogo, REVIEW_TAGS, reviewTags } from './ui'
@@ -249,7 +249,7 @@ const SERVICES = [
 export function Home() {
   const seo = find('/', /^Ottawa Deck Pro is a leading deck builder/)
   const viz = find('/', /^Our team provides realistic 3D/)
-  const projects = [PHOTOS.elevatedScreen, PHOTOS.whiteRailSide, PHOTOS.glassGrey, PHOTOS.litStairs, PHOTOS.twoLevel, PHOTOS.treetopDeck, PHOTOS.raisedStorage, PHOTOS.litScreenPorch]
+  const projects = [CURVED.curvedLit, PHOTOS.whiteRailSide, PHOTOS.glassGrey, PHOTOS.litStairs, PHOTOS.elevatedScreen, PHOTOS.treetopDeck, PHOTOS.raisedStorage, PHOTOS.litScreenPorch]
   const ld = [{ '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': ORIGIN + '/#business', name: BRAND.name, url: ORIGIN, image: imgAbs('ottawa-deck-pro-logo.png'), telephone: '+1-613-639-1744', email: BRAND.email,
     address: { '@type': 'PostalAddress', streetAddress: BRAND.street, addressLocality: 'Ottawa', addressRegion: 'ON', postalCode: BRAND.postal, addressCountry: 'CA' },
     openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '08:00', closes: '18:00' }],
@@ -425,7 +425,7 @@ function AreaMap() {
 export function Gallery() {
   const intro = find('/gallery', /^Browse through our collection/)
   const NEW = ['luxuryCovered', 'loungeBalcony', 'wrapStairs', 'frameStairs', 'riserLights', 'brownStairs', 'whiteRailSide', 'whiteRailRear', 'whiteRailStairs', 'whiteRailRaised', 'storeyEnclosure', 'litStairs', 'screenBbq', 'screenClose', 'blackRailCorner', 'twoLevel', 'fenceDeck', 'ptGazebo', 'ptLarge', 'ptBalcony']
-  const all = Object.entries(PHOTOS).filter(([k]) => !PHOTOS[k].cats.includes('before-after')).sort(([a], [b]) => (NEW.includes(a) ? NEW.indexOf(a) : 99) - (NEW.includes(b) ? NEW.indexOf(b) : 99))
+  const all = [...Object.entries(CURVED), ...Object.entries(PHOTOS).filter(([k]) => !PHOTOS[k].cats.includes('before-after')).sort(([a], [b]) => (NEW.includes(a) ? NEW.indexOf(a) : 99) - (NEW.includes(b) ? NEW.indexOf(b) : 99))]
   const trail: [string, string][] = [['Home', '/'], ['Our Projects', '/gallery']]
   const areaLinks = (B['/gallery'] || []).filter((b) => b.t === 'a' && /deck-builder-/.test(b.h || ''))
   return (
