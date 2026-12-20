@@ -8,7 +8,7 @@ cover: black-picket-railing-stone-porch-ottawa.webp
 coverAlt: New black aluminum picket railing on a stone porch and front steps in Ottawa
 keyword: upgrade an old deck
 category: Maintenance
-status: draft
+status: published
 ---
 **Can you upgrade an old deck without rebuilding it?** Yes, if the frame is sound. When the joists, beams, posts, footings and ledger are in good shape, you can upgrade an old deck one piece at a time: a new railing, new stairs, skirting, a privacy screen, lighting or a full set of new boards. Each one changes how the deck looks and feels. If the frame is soft, rusted or moving, fix that first, because no upgrade on top will last.
 
