@@ -8,7 +8,7 @@ cover: curved-pvc-deck-lit-steps-glebe-ottawa.webp
 coverAlt: Curved PVC deck with lit curved steps at dusk in the Glebe, Ottawa
 keyword: deck lighting ideas
 category: Luxury & golf
-status: draft
+status: published
 ---
 **What are the best deck lighting ideas?** Start with the stairs. Stair riser lights make every step visible after dark, and they are the deck lighting idea that matters most for safety. From there, add post cap lights to mark the railing line, under-rail lights for a soft glow on the boards, and a few recessed or accent lights where you want them. On most decks, all of it runs on one low-voltage system that plugs into an outdoor outlet.
 
