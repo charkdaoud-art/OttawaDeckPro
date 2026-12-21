@@ -8,7 +8,7 @@ cover: composite-deck-diamond-inlay-privacy-screens-ottawa.webp
 coverAlt: Two-tone composite deck with diamond inlays and black aluminum railing in full sun
 keyword: does composite decking get hot
 category: Composite decks
-status: draft
+status: published
 ---
 **Does composite decking get hot?** Yes. Composite decking gets hot in direct sun on hot days, and the darker the colour, the hotter it feels. Trex and TimberTech both say so plainly, and both say the same is true of all decking, wood included. The good news is that you can control most of it. A lighter colour, a heat-mitigating board line and some shade over the main seating area make a big difference.
 
