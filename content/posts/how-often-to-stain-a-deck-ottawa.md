@@ -8,7 +8,7 @@ cover: timber-frame-entry-portico-stone-columns-ottawa.webp
 coverAlt: Stained timber-frame entry portico with stone columns on an Ottawa home
 keyword: how often should you stain a deck
 category: Maintenance
-status: draft
+status: published
 ---
 **How often should you stain a deck?** In Ottawa, plan on restaining a pressure-treated or cedar deck every 2 to 3 years. That is the schedule we use for wood decks here. Sun, snow, foot traffic and the type of stain all move the date a little, so the best guide is the deck itself: when water stops beading and starts soaking in, it is time.
 
