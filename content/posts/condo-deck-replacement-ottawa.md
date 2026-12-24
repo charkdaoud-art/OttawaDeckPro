@@ -8,7 +8,7 @@ cover: multi-unit-condo-balcony-decks-ottawa.webp
 coverAlt: Design concept of townhouse condominium balcony decks with white railings at dusk in Ottawa
 keyword: condo deck replacement Ottawa
 category: Commercial
-status: draft
+status: published
 ---
 **Condo deck replacement in Ottawa** is a different job from one backyard deck. You are replacing dozens of decks on a shared budget, around residents who still live there, under the rules of the Condominium Act and your own declaration. The projects that go smoothly are planned in phases, explained to residents early and scheduled around the season and the City's permit and inspection steps.
 
