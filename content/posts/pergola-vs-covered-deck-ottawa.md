@@ -8,7 +8,7 @@ cover: wood-deck-open-pergola-shade-ottawa.webp
 coverAlt: Open wood pergola casting striped shade over a deck in Ottawa
 keyword: pergola vs covered deck
 category: Luxury & golf
-status: draft
+status: published
 ---
 **Pergola vs covered deck: which one is right for you?** A pergola gives you open, filtered shade and keeps the sky in view. A covered deck has a solid roof, so it blocks the sun and the rain and lets you sit outside in a summer storm. In Ottawa, the choice also comes down to snow, permits and how much load your deck frame has to carry.
 
