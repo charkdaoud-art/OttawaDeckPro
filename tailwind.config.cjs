@@ -1,6 +1,6 @@
 module.exports = {
   safelist: ['btn-primary','btn-dark','btn-sage','btn-outline','btn-ghost-light','card-dark'],
-  content: ['./src/**/*.{ts,tsx}', './assets/*.js'],
+  content: ['./src/**/*.{ts,tsx}', './assets/*.js', './server/rentals-pages.mjs', './server/rentals.mjs'],
   theme: {
     extend: {
       colors: {

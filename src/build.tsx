@@ -26,6 +26,7 @@ import { ORIGIN } from './site'
 import { loadPosts, NewPost } from './blog'
 import { SeoTopicPage, ResourcesHub, builtSeoPages, hubBuilt } from './seopages'
 import { SEO_PAGES, HUB_PAGE } from './seo-content'
+import { Document } from './ui'
 import { ExistingPage, Home, Gallery, Faq, Contacts, BlogIndex, Post, ServiceAreas, Wellness, Commercial, WellnessProduct, PRODUCTS, NotFound, Reviews } from './pages'
 
 const preview = process.argv.includes('--preview')
@@ -112,6 +113,14 @@ for (const [p, render] of routes) {
   fs.writeFileSync(file, html)
   n++
 }
+// Rentals page shell (handoff doc v1.1): the same head, header, footer, styles and tracking as every page, with placeholders the
+// Node server (server/rentals.mjs) fills from CRM data on each visit. Written outside dist/ so Caddy never serves it.
+if (!preview) {
+  CTX.path = '/rentals'; CTX.depth = 1
+  const shellHtml = ('<!DOCTYPE html>' + renderToStaticMarkup(<Document meta={{ title: '@@R_TITLE@@', desc: '@@R_DESC@@', canonical: '@@R_CANON@@', robots: '@@R_ROBOTS@@', og: '@@R_OG@@', ld: ['@@R_LD@@'] }}><div dangerouslySetInnerHTML={{ __html: '@@R_MAIN@@' }} /></Document>)).replace(/href="(\/[^"]*)"/g, (m, u) => `href="${finalPath(u)}"`)
+  for (const k of ['@@R_TITLE@@', '@@R_CANON@@', '@@R_ROBOTS@@', '@@R_OG@@', '@@R_LD@@', '@@R_MAIN@@']) if (!shellHtml.includes(k)) throw new Error('rentals shell placeholder missing: ' + k)
+  fs.writeFileSync(path.join(OUT, '_rentals-shell.html'), shellHtml)
+}
 // assets
 fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true })
 execSync(`npx tailwindcss -c tailwind.config.cjs -i styles/input.css -o ${OUT}/assets/site.css --minify`, { stdio: 'pipe' })
@@ -119,13 +128,15 @@ fs.copyFileSync('assets/site.js', path.join(OUT, 'assets/site.js'))
 fs.copyFileSync('assets/property-insights.js', path.join(OUT, 'assets/property-insights.js'))
 fs.copyFileSync('assets/property-insights-plan.js', path.join(OUT, 'assets/property-insights-plan.js'))
 fs.copyFileSync('assets/pi-places.js', path.join(OUT, 'assets/pi-places.js'))
+fs.copyFileSync('assets/rentals.js', path.join(OUT, 'assets/rentals.js'))
 // cache-bust: every build gives site.css / site.js a new ?v= so browsers never mix old styles with new pages
 {
   const v = crypto.createHash('md5').update(fs.readFileSync(path.join(OUT, 'assets/site.css'))).update(fs.readFileSync(path.join(OUT, 'assets/site.js')))
-.update(fs.readFileSync(path.join(OUT, 'assets/property-insights.js'))).update(fs.readFileSync(path.join(OUT, 'assets/property-insights-plan.js'))).update(fs.readFileSync(path.join(OUT, 'assets/pi-places.js'))).digest('hex').slice(0, 10)
+.update(fs.readFileSync(path.join(OUT, 'assets/property-insights.js'))).update(fs.readFileSync(path.join(OUT, 'assets/property-insights-plan.js'))).update(fs.readFileSync(path.join(OUT, 'assets/pi-places.js'))).update(fs.readFileSync(path.join(OUT, 'assets/rentals.js'))).digest('hex').slice(0, 10)
   const walk = (d: string) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (f.endsWith('.html')) fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/(assets\/(?:site\.(?:css|js)|property-insights(?:-plan)?\.js|pi-places\.js))(?=["'])/g, `$1?v=${v}`)) } }
   walk(OUT)
 }
+if (fs.existsSync(path.join(OUT, '_rentals-shell.html'))) fs.renameSync(path.join(OUT, '_rentals-shell.html'), 'rentals-shell.html') // after cache-busting, so its asset links carry ?v=
 fs.cpSync('public/img', path.join(OUT, 'img'), { recursive: true })
 if (fs.existsSync('public/media')) fs.cpSync('public/media', path.join(OUT, 'media'), { recursive: true })
 if (!preview && fs.existsSync('public/admin')) fs.cpSync('public/admin', path.join(OUT, 'admin'), { recursive: true })
@@ -171,7 +182,7 @@ if (!preview) {
     return out
   }
   fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.map((u) => `  <url><loc>${ORIGIN}${u === '/' ? '' : u}</loc><lastmod>${lastmod[u]}</lastmod>${imgsFor(u)}</url>`).join('\n')}\n</urlset>\n`)
-  fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nUser-agent: PetalBot\nDisallow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`)
+  fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nUser-agent: PetalBot\nDisallow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\nSitemap: ${ORIGIN}/rentals/sitemap.xml\n`)
   // Vercel config: clean URLs, no trailing slash (matches Wix), and the one proposed redirect
   fs.writeFileSync(path.join(OUT, 'vercel.json'), JSON.stringify({ cleanUrls: true, trailingSlash: false, redirects: Object.entries(REDIRECTS).map(([source, destination]) => ({ source, destination, permanent: true })) }, null, 2))
 }

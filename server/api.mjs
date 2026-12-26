@@ -5,6 +5,7 @@ import http from 'node:http'
 import crypto from 'node:crypto'
 import * as crm from './crm-leads.mjs'
 import * as property from './property.mjs' // Property Insights (/api/property/*): separate module, no shared lead or tracking code
+import * as rentals from './rentals.mjs' // Rentals storefront (/rentals pages, /api/rentals/*): reads the ODP CRM, never shares deck lead code
 import fs from 'node:fs'
 
 // residential consultation model + lead source options: one file shared with the website (content/collections/consultation.json)
@@ -346,11 +347,13 @@ http.createServer(async (req, res) => {
   const send = (status, obj) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)) }
   try {
     const route = req.url.split('?')[0]
+    if ((route === '/rentals' || route.startsWith('/rentals/') || route.startsWith('/api/rentals/')) && await rentals.handle(req, res, String(req.headers['x-real-ip'] || req.socket.remoteAddress || '').split(',')[0].trim().slice(0, 64))) return
     if (route === '/api/property/estimate' && req.method === 'POST') return estimateRoute(req, res, send)
     if (route === '/api/property/keep-tips') return keepTips(req, res)
     if (route.startsWith('/api/property/') && await property.handle(req, res, String(req.headers['x-real-ip'] || req.socket.remoteAddress || '').split(',')[0].trim().slice(0, 64))) return
     if (req.method === 'GET' && route === '/api/health') {
       const out = { ok: true, brevo: !!KEY, list: !!LIST_ID, lastError, keyFormat: KEY.startsWith('xkeysib-') ? 'api' : KEY ? 'other' : 'none', leads: { backup: !!LEADS_FILE, export: !!LEADS_FILE && LEADS_KEY.length >= 24, writable: LEADS_FILE ? (() => { try { fs.mkdirSync(LEADS_DIR, { recursive: true }); fs.accessSync(LEADS_DIR, fs.constants.W_OK); return true } catch { return false } })() : null }, crm: crm.status(), property: property.status() }
+      out.rentals = rentals.health()
       if (KEY && req.url.includes('check=1')) {
         try { const r = await fetch(BREVO + '/account', { headers: { 'api-key': KEY, accept: 'application/json' } }); out.brevoStatus = r.status; if (!r.ok) out.brevoError = (await r.text()).slice(0, 300) } catch (e) { out.brevoError = e.message }
       }

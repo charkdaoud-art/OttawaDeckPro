@@ -21,6 +21,10 @@
 	}
 	encode zstd gzip
 
+	# test copies only: SITE_NOINDEX=1 tells search engines to index nothing on this host (unset on the live site)
+	@noindex_all expression {env.SITE_NOINDEX} == "1"
+	header @noindex_all X-Robots-Tag "noindex, nofollow"
+
 	# Property Insights private links (?r= report, ?e= estimate pre-fill) are never indexed, even if a link is shared
 	@pi_private {
 		path /property-insights /property-insights/
@@ -52,6 +56,12 @@
 	redir @slash {re.slash.1} 301
 	@html path_regexp html ^(.+)/index\.html$
 	redir @html {re.html.1} 301
+
+	# rentals storefront: server-rendered from the ODP CRM on each visit (server/rentals.mjs), not static files
+	@rentals path /rentals /rentals/*
+	handle @rentals {
+		reverse_proxy 127.0.0.1:3001
+	}
 
 	header /img/* Cache-Control "public, max-age=31536000, immutable"
 	header /media/* Cache-Control "public, max-age=31536000, immutable"
