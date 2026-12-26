@@ -260,7 +260,8 @@ async function lead(fd, ip, base, opts = {}) {
 
 // /careers applications: one email to CAREERS_TO with the resume and photos, plus a short note to the applicant.
 // Never saved as a customer lead, never sent to the CRM, Brevo lists or ad conversions.
-const ROLES = ['Sales / Estimating', 'Framer', 'Finisher']
+const SALES = 'Sales / Estimating', CARP = 'Deck Carpenter', LAB = 'Labourer / Helper', MEDIA = 'Content Creator'
+const ROLES = [SALES, CARP, LAB, MEDIA]
 async function careers(fd) {
   const f = (k, n = 200) => clean(fd.get(k), n)
   const roles = fd.getAll('roles').map((r) => clean(r, 40)).filter((r) => ROLES.includes(r))
@@ -276,10 +277,14 @@ async function careers(fd) {
   }
   await add(fd.get('resume'), (x) => /\.(pdf|docx?)$/i.test(x.name) && x.size <= 10 * 1024 * 1024)
   for (const p of fd.getAll('photos').slice(0, 6)) await add(p, (x) => /\.(jpe?g|png|webp|heic)$/i.test(x.name) || /^image\//.test(x.type))
-  const sales = roles.includes('Sales / Estimating'), trades = roles.some((r) => r !== 'Sales / Estimating')
-  const pairs = [['Role', roles.join(', ')], ['Name', name], ['Phone', phone], ['Email', email], ['Lives in', area], ['Experience', f('experience', 40)], ['Composite or PVC experience', f('composite', 40)], ['Looking for', f('availability', 40)], ['Can start', f('start', 80)],
-    ['Comfortable speaking English', yn('english')], ['Works well on a team', yn('team')], ['Driver’s licence', yn('licence')], ['Own way to job sites', yn('transport')], ['Working at Heights certificate', yn('heights')], ['Legally able to work in Canada', yn('eligible')], ...(trades ? [['Own tools and safety boots', yn('tools')]] : []),
-    ...(sales ? [['Sales or quoting experience', f('sales_experience', 1000)], ['Plans or design software', f('software', 200)]] : []),
+  const has = (...r) => r.some((x) => roles.includes(x)), pick = (k, list) => (list.includes(f(k, 40)) ? f(k, 40) : '')
+  const pairs = [['Role', roles.join(', ')], ['Name', name], ['Phone', phone], ['Email', email], ['Lives in', area],
+    ...(has(SALES, CARP, LAB) ? [['Experience', f('experience', 40)]] : []), ...(has(SALES, CARP) ? [['Composite or PVC experience', f('composite', 40)]] : []), ...(has(CARP) ? [['Strongest at', pick('strength', ['Framing', 'Finishing', 'Both'])]] : []),
+    ['Looking for', f('availability', 40)], ['Can start', f('start', 80)],
+    ['Comfortable speaking English', yn('english')], ['Works well on a team', yn('team')], ['Driver’s licence', yn('licence')], ['Own way to job sites', yn('transport')], ['Legally able to work in Canada', yn('eligible')],
+    ...(has(CARP, LAB) ? [['Working at Heights certificate', yn('heights')], ['Own safety boots', yn('boots')]] : []), ...(has(CARP) ? [['Own carpentry tools', yn('tools')], ['Has led a crew or run a site', yn('lead')]] : []),
+    ...(has(SALES) ? [['Sales or quoting experience', f('sales_experience', 1000)], ['Plans or design software', f('software', 200)]] : []),
+    ...(has(MEDIA) ? [['Link to their work', f('portfolio', 300)], ['Shoots and edits with', f('editing', 200)], ['Can film on job sites', yn('onsite')]] : []),
     ['About them', f('about', 3000)], ['Files', attachment.length ? `${attachment.length} attached` + (skipped ? `, ${skipped} skipped (wrong type or too large)` : '') : skipped ? `${skipped} skipped (wrong type or too large)` : 'None']].filter(([, v]) => v)
   try { await brevo('/smtp/email', { sender: FROM, to: CAREERS_TO.map((e) => ({ email: e })), replyTo: { email, name }, subject: `Job application: ${roles.join(', ')}: ${name}`, htmlContent: shell('New job application', rows(pairs) + '<p style="margin:18px 0 0;font-size:13px;color:#8a8f8b">Keep applications for 12 months, then delete them (as the careers page tells applicants).</p>'), ...(attachment.length ? { attachment } : {}), tags: ['careers'] }) } catch (e) { console.error('careers email failed', e.message); lastError = { at: new Date().toISOString(), msg: String(e.message).slice(0, 300) }; return { status: 502, error: 'Something went wrong. Please call or text ' + PHONE + '.' } }
   brevo('/smtp/email', { sender: FROM, to: [{ email, name }], replyTo: { email: CAREERS_TO[0] }, subject: 'We got your application', htmlContent: shell(`Thanks, ${esc(name.split(' ')[0])}`, `<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#3f4542">Thanks for applying to Ottawa Deck Pro (${esc(roles.join(', '))}). We read every application and will be in touch soon.</p><p style="margin:0;font-size:15px;line-height:1.6;color:#3f4542">Questions? Call or text <a href="tel:6136391744" style="color:#20252A;font-weight:700">${PHONE}</a>.</p>`), tags: ['careers-confirmation'] }).catch(() => {})

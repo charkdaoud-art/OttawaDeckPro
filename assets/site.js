@@ -570,15 +570,17 @@
   // careers application (/careers): roles show their extra questions; files checked before sending
   ;(function () {
     var f = document.querySelector('[data-careers-form]'); if (!f) return
-    var err = f.querySelector('[data-cr-err]'), sales = f.querySelector('[data-cr-sales]'), trades = f.querySelector('[data-cr-trades]')
+    var err = f.querySelector('[data-cr-err]'), blocks = [].slice.call(f.querySelectorAll('[data-cr-show]'))
     var roles = function () { return [].slice.call(f.querySelectorAll('[name="roles"]:checked')).map(function (c) { return c.value }) }
-    var sync = function () { var r = roles(); sales.hidden = r.indexOf('Sales / Estimating') < 0; var t = r.some(function (x) { return x !== 'Sales / Estimating' }); trades.hidden = r.length > 0 && !t; trades.querySelectorAll('input').forEach(function (i) { i.required = !trades.hidden }) }
+    // a block shows when any picked role is in its data-cr-show list; before a role is picked, only data-cr-default blocks show
+    var sync = function () { var r = roles(); blocks.forEach(function (b) { b.hidden = r.length ? !b.getAttribute('data-cr-show').split('|').some(function (x) { return r.indexOf(x) >= 0 }) : !b.hasAttribute('data-cr-default') }) }
     f.addEventListener('change', function (e) { if (e.target.name === 'roles') sync() }); sync()
     f.addEventListener('submit', function (e) {
       e.preventDefault(); err.textContent = ''
       if (!roles().length) { err.textContent = 'Please pick at least one role.'; f.querySelector('[name="roles"]').focus(); return }
       var bad = [].slice.call(f.querySelectorAll('[required]')).filter(function (i) { if (i.closest('[hidden]')) return false; if (i.type === 'radio') return !f.querySelector('[name="' + i.name + '"]:checked'); return !String(i.value).trim() })[0]
       if (bad) { err.textContent = 'Please answer every question.'; bad.focus(); return }
+      if (!f.portfolio.closest('[hidden]') && !/^https?:\/\/\S+\.\S+/i.test(f.portfolio.value.trim()) && !/^\S+\.\S+/.test(f.portfolio.value.trim())) { err.textContent = 'Please add a link to your work.'; f.portfolio.focus(); return }
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value)) { err.textContent = 'Please check your email.'; f.email.focus(); return }
       if (f.phone.value.replace(/\D/g, '').length < 10) { err.textContent = 'Please check your phone number.'; f.phone.focus(); return }
       var res = f.resume.files[0], ph = [].slice.call(f.photos.files)
