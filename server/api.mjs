@@ -280,7 +280,7 @@ async function careers(fd) {
   const has = (...r) => r.some((x) => roles.includes(x)), pick = (k, list) => (list.includes(f(k, 40)) ? f(k, 40) : '')
   const pairs = [['Role', roles.join(', ')], ['Name', name], ['Phone', phone], ['Email', email], ['Lives in', area],
     ...(has(SALES, CARP, LAB) ? [['Experience', f('experience', 40)]] : []), ...(has(SALES, CARP) ? [['Composite or PVC experience', f('composite', 40)]] : []), ...(has(CARP) ? [['Strongest at', pick('strength', ['Framing', 'Finishing', 'Both'])]] : []),
-    ['Looking for', f('availability', 40)], ['Can start', f('start', 80)],
+    ['Looking for', f('availability', 40)], ['Pay expectation', f('pay', 80)], ['Can start', f('start', 80)],
     ['Comfortable speaking English', yn('english')], ['Works well on a team', yn('team')], ['Driver’s licence', yn('licence')], ['Own way to job sites', yn('transport')], ['Legally able to work in Canada', yn('eligible')],
     ...(has(CARP, LAB) ? [['Working at Heights certificate', yn('heights')], ['Own safety boots', yn('boots')]] : []), ...(has(CARP) ? [['Own carpentry tools', yn('tools')], ['Has led a crew or run a site', yn('lead')]] : []),
     ...(has(SALES) ? [['Sales or quoting experience', f('sales_experience', 1000)], ['Plans or design software', f('software', 200)]] : []),

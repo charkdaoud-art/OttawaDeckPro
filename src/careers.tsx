@@ -64,6 +64,7 @@ export function CareersPage() {
               <label className="cr-field"><span>Email</span><input type="email" name="email" autoComplete="email" required maxLength={200} /></label>
               <label className="cr-field"><span>Area you live in</span><input type="text" name="area" placeholder="Kanata, Orléans, Barrhaven..." required maxLength={120} /></label>
               <label className="cr-field"><span>Looking for</span><select name="availability" required defaultValue=""><option value="" disabled>Choose</option>{['Full-time', 'Part-time', 'Seasonal', 'Contract'].map((o) => <option key={o}>{o}</option>)}</select></label>
+              <label className="cr-field"><span>Salary expectation or hourly rate</span><input type="text" name="pay" placeholder="$30/hour, $65,000/year..." required maxLength={80} /></label>
               <label className="cr-field"><span>When can you start?</span><input type="text" name="start" placeholder="Right away, March 2027..." required maxLength={80} /></label>
             </div>
             <div className="cr-grid" data-cr-show={[SALES, CARP, LAB].join('|')} data-cr-default>
