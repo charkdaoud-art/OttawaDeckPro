@@ -8,7 +8,7 @@ cover: backyard-makeover-patio-fire-feature-ottawa.webp
 coverAlt: Design concept of a backyard fire feature beside a grey composite deck in Ottawa
 keyword: fire pit on a deck Ottawa
 category: Permits & code
-status: draft
+status: published
 ---
 **Can you have a fire pit on a deck in Ottawa?** A wood-burning fire pit on a deck is almost never an option. The City's open air fire by-law needs a permit for a backyard wood fire, does not allow outdoor fireplaces such as chimineas in urban areas, and sets clearances of 5 to 15 metres from buildings and other combustible material. A natural gas, propane or ethanol fireplace is different: the City lists these as devices that do not need a permit.
 
