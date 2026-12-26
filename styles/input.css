@@ -1243,3 +1243,4 @@ html.has-occ { --occ-h: 34px; }
 .bk-dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; font-size: 16px; }
 .bk-dl dt { color: rgba(32,37,42,.6); } .bk-dl dd { font-weight: 600; }
 .bk-dialog [hidden] { display: none !important; }
+.rent-closed { border-radius: 16px; background: #F7F5F0; border: 1px solid rgba(32,37,42,.1); padding: 14px 16px; font-size: 14.5px; line-height: 1.45; color: #20252A; }

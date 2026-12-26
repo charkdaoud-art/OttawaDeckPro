@@ -242,10 +242,13 @@ function request(body) {
 }
 
 // ---------- Phase 2 (dev only): holds, agreement, uploads, reservations ----------
+/** The CRM's online booking switch (dev): open by default here; tests close it. */
+export const bookingSwitch = { open: true, message: 'Online booking opens soon. Call or text us to reserve.' }
 export const holds = new Map(), uploads = new Map(), reservations = new Map()
 let nextRes = 1
 export const agreementMock = { templateId: 'heavy-equipment', version: '2027-03-01.1', status: 'draft', title: 'Heavy Equipment Rental Agreement', html: '<h2>Heavy Equipment Rental Agreement</h2><p>Sample terms for local testing only.</p><ul><li>Damage and loss</li><li>Fuel</li><li>Late returns</li></ul>', summary: ['Damage and loss', 'Fuel', 'Late returns'] }
 function hold(body) {
+  if (!bookingSwitch.open) fail(409, 'booking_closed', 'Online booking is closed')
   const t = quotes.get(body?.quoteToken)
   if (!t || t.expires < Date.now()) fail(410, 'quote_expired', 'Quote expired')
   const p = product(t.slug)
@@ -313,9 +316,9 @@ export async function call(method, path, body, headers = {}) {
     if (method === 'POST' && key && idem.has(key)) return idem.get(key)
     const u = new URL(path, 'http://mock')
     let out
-    if (method === 'GET' && u.pathname === '/rentals/products') out = { categories: SEED.categories, products: SEED.products.filter((p) => p.published).map(card) }
+    if (method === 'GET' && u.pathname === '/rentals/products') out = { categories: SEED.categories, products: SEED.products.filter((p) => p.published).map(card), booking: { ...bookingSwitch } }
     else if (method === 'GET' && /^\/rentals\/products\/[a-z0-9-]+\/availability$/.test(u.pathname)) { const p = product(u.pathname.split('/')[3]); if (!p) fail(404, 'not_found', 'Unknown product'); out = availability(p, u.searchParams.get('from'), u.searchParams.get('to')) }
-    else if (method === 'GET' && /^\/rentals\/products\/[a-z0-9-]+$/.test(u.pathname)) { const p = product(u.pathname.split('/')[3]); if (!p) fail(404, 'not_found', 'Unknown product'); out = strip(p) }
+    else if (method === 'GET' && /^\/rentals\/products\/[a-z0-9-]+$/.test(u.pathname)) { const p = product(u.pathname.split('/')[3]); if (!p) fail(404, 'not_found', 'Unknown product'); out = { ...strip(p), booking: { ...bookingSwitch } } }
     else if (method === 'POST' && u.pathname === '/rentals/quote') out = quote(body)
     else if (method === 'POST' && u.pathname === '/rentals/requests') out = request(body)
     else if (method === 'POST' && u.pathname === '/rentals/holds') out = hold(body)

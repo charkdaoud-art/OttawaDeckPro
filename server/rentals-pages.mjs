@@ -234,7 +234,9 @@ ${related.length ? `<section class="bg-white py-12 lg:py-16"><div class="mx-auto
 ${requestDialog(p, stale)}${!stale && bookable(p) ? bookingDialog(p) : ''}`
 }
 
-const bookable = (p) => p.bookingMode === 'reserve' || p.bookingMode === 'approval'
+const bookable = (p) => (p.bookingMode === 'reserve' || p.bookingMode === 'approval') && p._booking?.open !== false
+/** Booking closed in the CRM: its message with Call and Text in place of Reserve. */
+const bookingClosed = (p) => p._booking?.open === false ? `<div class="rent-closed" data-rent-closed><p>${esc(p._booking.message || 'Online booking opens soon. Call or text us to reserve.')}</p><div class="mt-3 grid grid-cols-2 gap-2"><a href="tel:+16136391744" class="btn btn-dark justify-center">Call</a><a href="sms:+16136391744" class="btn btn-outline justify-center">Text</a></div></div>` : ''
 
 function quotePanel(p) {
   const unitBased = p.pricingModel === 'per_unit_packages'
@@ -291,7 +293,8 @@ function quotePanel(p) {
     <p class="rent-hint text-center" data-rent-reserve-hint>${p.bookingMode === 'approval' ? 'We hold your dates while our office reviews your booking.' : 'We hold your dates for 15 minutes while you finish booking.'}</p>
     <button type="button" class="btn btn-outline w-full justify-center" data-rent-open="quote" disabled>Request a quote instead</button>` : `<button type="button" class="btn btn-primary w-full justify-center" data-rent-open="quote" disabled>Request this quote</button>`}
     <button type="button" class="btn btn-outline w-full justify-center" data-rent-open="waitlist">Join the waitlist</button>
-    ${p.bookingMode !== 'request' && !bookable(p) ? '<p class="rent-hint text-center">Online booking with a deposit opens soon. Send this quote and our team will confirm your dates.</p>' : ''}
+    ${bookingClosed(p)}
+    ${p._booking?.open !== false && p.bookingMode !== 'request' && !bookable(p) ? '<p class="rent-hint text-center">Online booking with a deposit opens soon. Send this quote and our team will confirm your dates.</p>' : ''}
   </div>`
 }
 

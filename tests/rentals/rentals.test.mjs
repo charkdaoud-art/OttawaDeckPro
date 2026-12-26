@@ -235,6 +235,20 @@ await t('Phase 2: price_changed returns the new quote; expired quote 410; reques
   const ok = await post('/api/rentals/reservations', reservation(h, q5.quoteToken), { ip: '10.0.6.2', headers: { 'x-forwarded-host': 'evil.example.com' } }); assert.equal(ok.status, 201)
   assert.equal(crmLog.filter((l) => l.url.endsWith('/rentals/reservations')).pop().body.returnBaseUrl, 'https://www.ottawadeckpro.ca')
 })
+await t('CRM booking switch closed: listings and prices stay, Reserve and checkout disappear, the CRM message shows with Call and Text; holds refused', async () => {
+  const flush = async () => { const body = '{"reason":"booking"}'; assert.equal((await post('/api/rentals/revalidate', body, { headers: sign(body) })).status, 200) }
+  mock.bookingSwitch.open = false
+  try {
+    await flush()
+    const b = await get('/rentals/bobcat-mt85?closed=1')
+    assert.equal(b.status, 200); assert.ok(!b.text.includes('data-rent-reserve'), 'no Reserve button'); assert.ok(!b.text.includes('data-bk '), 'no booking dialog')
+    assert.match(b.text, /data-rent-closed/); assert.match(b.text, /Online booking opens soon\. Call or text us to reserve\./); assert.match(b.text, /href="tel:\+16136391744"/); assert.match(b.text, /href="sms:\+16136391744"/)
+    assert.match(b.text, /data-rent-quote/, 'the price calculator still shows'); assert.match(b.text, /data-rent-open="quote"/, 'quote requests still work')
+    const q = (await post('/api/rentals/quote', { ...bob, start: '2027-10-01', end: '2027-10-04' })).j; assert.ok(q.totalWithHst > 0, 'prices still quote')
+    const h = await post('/api/rentals/holds', { quoteToken: q.quoteToken }, { ip: '10.0.8.1' }); assert.equal(h.status, 409); assert.equal(h.j.error.code, 'booking_closed')
+  } finally { mock.bookingSwitch.open = true; await flush() }
+  const open = await get('/rentals/bobcat-mt85?open=1'); assert.match(open.text, /data-rent-reserve/, 'reopening brings Reserve back with no website change'); assert.ok(!open.text.includes('data-rent-closed'))
+})
 await t('Phase 2: own insurance goes to awaiting_approval with no payment link', async () => {
   const body = { ...bobDates('2027-09-03', '2027-09-06'), protection: { choice: 'own_insurance' } }
   const q = (await post('/api/rentals/quote', body)).j; assert.equal(q.bookingMode, 'approval')

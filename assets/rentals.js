@@ -308,7 +308,7 @@
         if (e.code === 'price_changed' && e.quote) { lastQuote = e.quote; renderPanel(e.quote); say('The price changed since you checked. The new price is shown above. Tap Reserve again to hold it.', true); return }
         if (e.code === 'not_available') { reloadCal(); syncReserve(); resBtn.disabled = true; say('Those dates were just taken.' + (e.nextAvailable ? ' Next available: ' + esc(nice(String(e.nextAvailable).slice(0, 10))) + '.' : '') + ' Pick other dates or request a quote.', true); return }
         if (e.code === 'quote_expired') { requote(); say('Your price was refreshed. Check it and tap Reserve again.', true); return }
-        if (e.code === 'booking_disabled') { resBtn.hidden = true; say('Online booking isn\'t open for this item right now. Request a quote and we\'ll confirm your dates.', true); return }
+        if (e.code === 'booking_disabled' || e.code === 'booking_closed') { resBtn.hidden = true; say('Online booking isn\'t open for this item right now. Request a quote and we\'ll confirm your dates.', true); return }
         syncReserve(); say(x.status === 429 ? 'Too many tries in a row. Wait a minute and try again.' : 'We couldn\'t hold your dates right now. Try again or request a quote.' + CALL, true)
       }).catch(function () { resBtn.textContent = label; syncReserve(); say('We couldn\'t reach our booking system. Try again or request a quote.' + CALL, true) })
     })
@@ -530,7 +530,7 @@
         if (er.code === 'quote_expired') { requoteBooking().then(function () { if (bq) { showSign(); err2.textContent = 'Your price was refreshed. Please review it and sign again.' } }); return }
         if (er.code === 'hold_expired') return expired()
         if (er.code === 'not_available') { finish('<h2>Those dates were just taken</h2><p>Nothing was charged.' + (er.nextAvailable ? ' Next available: ' + esc(nice(String(er.nextAvailable).slice(0, 10))) + '.' : '') + '</p><button type="button" class="btn btn-primary mt-5" data-bk-restart>Pick other dates</button>'); hold = null; return }
-        if (er.code === 'booking_disabled') { finish('<h2>Online booking is paused</h2><p>Request a quote and we\'ll confirm your dates.' + CALL + '</p>'); return }
+        if (er.code === 'booking_disabled' || er.code === 'booking_closed') { finish('<h2>Online booking is paused</h2><p>Request a quote and we\'ll confirm your dates.' + CALL + '</p>'); return }
         if (er.code === 'validation_failed') { var f = (er.fields || []).join(' '); err2.textContent = /signature/.test(f) ? 'Please sign again.' : /email/.test(f) ? 'Please check your email.' : /phone/.test(f) ? 'Please check your phone number.' : /coi/i.test(f) ? 'Please upload your certificate again.' : /address/.test(f) ? 'Please check the address.' : /agreement/.test(f) ? 'The agreement was updated. Close this and start again to see the new version.' : 'Please check your details.'; return }
         err2.innerHTML = x.status === 429 ? 'Too many tries in a row. Wait a minute and try again.' : 'We couldn\'t reach our booking system. Your dates stay held while the timer runs. Try again.' + CALL
       }).catch(function () { btn.disabled = false; btn.textContent = label; err2.innerHTML = 'We couldn\'t reach our booking system. Your dates stay held while the timer runs. Try again.' + CALL })

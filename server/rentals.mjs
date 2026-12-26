@@ -336,6 +336,9 @@ async function page(req, res, route) {
   const card = (catalogue.products || []).find((p) => p.slug === slug)
   if (!card || card.published === false) return sendHtml(res, 404, notFoundHtml(), method) // listed only when the CRM publishes it
   const p = { ...card, ...r.body }
+  // booking switch from the CRM (Rentals page, "Open online booking"): closed = listings and prices only, no Reserve or checkout
+  const bk = r.body.booking || catalogue.booking
+  p._booking = bk ? { open: bk.open === true, message: str(bk.message, 300) } : { open: true, message: '' }
   const productStale = stale || !!r.stale
   const canonical = ORIGIN + '/rentals/' + slug
   const catName = (catalogue.categories || []).find((c) => c.slug === p.category)?.name
