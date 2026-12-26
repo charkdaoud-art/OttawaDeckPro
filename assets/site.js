@@ -575,6 +575,8 @@
     // a block shows when any picked role is in its data-cr-show list; before a role is picked, only data-cr-default blocks show
     var sync = function () { var r = roles(); blocks.forEach(function (b) { b.hidden = r.length ? !b.getAttribute('data-cr-show').split('|').some(function (x) { return r.indexOf(x) >= 0 }) : !b.hasAttribute('data-cr-default') }) }
     f.addEventListener('change', function (e) { if (e.target.name === 'roles') sync() }); sync()
+    // "Apply for this role" links tick that role in the form
+    document.querySelectorAll('[data-cr-pick]').forEach(function (a) { a.addEventListener('click', function () { var c = f.querySelector('[name="roles"][value="' + a.getAttribute('data-cr-pick') + '"]'); if (c) { c.checked = true; sync() } }) })
     f.addEventListener('submit', function (e) {
       e.preventDefault(); err.textContent = ''
       if (!roles().length) { err.textContent = 'Please pick at least one role.'; f.querySelector('[name="roles"]').focus(); return }
