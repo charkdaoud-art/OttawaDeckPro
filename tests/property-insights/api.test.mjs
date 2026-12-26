@@ -9,7 +9,7 @@ import assert from 'node:assert/strict'
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..')
 const PORT = 3999, BASE = `http://127.0.0.1:${PORT}`
 const OUTBOX = fs.mkdtempSync('/tmp/pi-outbox-')
-const srv = spawn('node', [path.join(ROOT, 'server/api.mjs')], { env: { ...process.env, API_PORT: String(PORT), PI_DB: path.join(ROOT, 'tests/property-insights/fixture.json.gz'), PI_REPORT_EMAIL: 'outbox', PI_OUTBOX: OUTBOX, PI_BREVO_LIST_ID: '99', BREVO_API_KEY: '', BREVO_BASE: 'http://127.0.0.1:9/never', JOBBER_CLIENT_ID: '', LEADS_DIR: '', PI_CAP_ALLOW: 'test@example.com' }, stdio: ['ignore', 'pipe', 'pipe'] })
+const srv = spawn('node', [path.join(ROOT, 'server/api.mjs')], { env: { ...process.env, API_PORT: String(PORT), PI_DB: path.join(ROOT, 'tests/property-insights/fixture.json.gz'), PI_REPORT_EMAIL: 'outbox', PI_OUTBOX: OUTBOX, PI_BREVO_LIST_ID: '99', BREVO_API_KEY: '', BREVO_BASE: 'http://127.0.0.1:9/never', ODP_CRM_API_KEY: '', LEADS_DIR: '', PI_CAP_ALLOW: 'test@example.com' }, stdio: ['ignore', 'pipe', 'pipe'] })
 let logs = ''
 srv.stdout.on('data', (d) => (logs += d)); srv.stderr.on('data', (d) => (logs += d))
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -168,27 +168,22 @@ const mock = http.createServer((req, res) => { let b = ''; req.on('data', (c) =>
   if (req.method === 'GET' && req.url.startsWith('/contacts/')) { const e = decodeURIComponent(req.url.split('/')[2]); const known = { 'existing@example.com': { listIds: [7], attributes: { PI_ACQ_SOURCE: 'quote_form', PI_CONDITION: 'repairs' } }, 'onlist@example.com': { listIds: [7, 42], attributes: { PI_ACQ_SOURCE: 'website' } }, 'blocked@example.com': { emailBlacklisted: true, listIds: [7], attributes: {} }, 'listunsub@example.com': { listIds: [7], listUnsubscribed: [42], attributes: {} }, 'consented@example.com': { listIds: [42], attributes: { PI_CONSENT: true } }, 'blockedc@example.com': { emailBlacklisted: true, listIds: [42], attributes: { PI_CONSENT: true } }, 'implied@example.com': { listIds: [43], attributes: { PI_IMPLIED_AT: '2026-10-01', PI_ACQ_SOURCE: 'property_insights' } }, 'unsub43@example.com': { listIds: [7], listUnsubscribed: [43], attributes: {} }, 'implied.optin@example.com': { listIds: [43], attributes: { PI_IMPLIED_AT: '2026-11-01' } } }
     if (known[e]) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ email: e, ...known[e] })) } res.writeHead(404); return res.end('{}') }
   res.writeHead(req.method === 'PUT' ? 204 : 201, { 'content-type': 'application/json' }); res.end('{}') }) }).listen(3998)
-// mock Jobber: OAuth token + GraphQL (introspection, client search, clientCreate, clientCreateNote)
-let noteFail = false
-const jcalls = []
-const T = (name, kind = 'SCALAR') => ({ name, kind, ofType: null })
-const TYPES = { ClientCreateInput: [['firstName', T('String')], ['lastName', T('String')], ['emails', { name: null, kind: 'LIST', ofType: T('EmailCreateAttributes', 'INPUT_OBJECT') }], ['phones', { name: null, kind: 'LIST', ofType: T('PhoneNumberCreateAttributes', 'INPUT_OBJECT') }]], ClientCreateNoteInput: [['message', T('String')]] }
-const jmock = http.createServer((req, res) => { let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => {
-  const json = (o) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)) }
-  if (req.url.startsWith('/api/oauth/token')) return json({ access_token: 'acc', refresh_token: 'ref', expires_in: 3600 })
-  const { query = '', variables = {} } = JSON.parse(b || '{}'); jcalls.push({ query, variables })
-  if (query.includes('__type(name: $n) { fields { name } }')) return json({ data: { t: { fields: variables.n === 'ClientCreateNotePayload' ? [{ name: 'clientNote' }, { name: 'userErrors' }] : [] } } })
-  if (query.includes('__type(name: $n)')) return json({ data: { t: { inputFields: (TYPES[variables.n] || []).map(([name, type]) => ({ name, type })) } } })
-  if (query.includes('__type(name: "Mutation")')) return json({ data: { m: { fields: [{ name: 'propertyCreate', args: [{ name: 'clientId', type: T('EncodedId') }, { name: 'input', type: T('PropertyCreateInput', 'INPUT_OBJECT') }] }, { name: 'requestCreate', type: T('RequestCreatePayload', 'OBJECT'), args: [{ name: 'input', type: T('RequestCreateInput', 'INPUT_OBJECT') }] }, { name: 'clientCreateNote', type: T('ClientCreateNotePayload', 'OBJECT'), args: [{ name: 'clientId', type: T('EncodedId') }, { name: 'input', type: T('ClientCreateNoteInput', 'INPUT_OBJECT') }] }] } } })
-  if (query.includes('clients(first: 5')) return json({ data: { clients: { nodes: variables.q === 'existing-jobber@example.com' ? [{ id: 'C-email', emails: [{ address: 'existing-jobber@example.com' }] }] : [] } } })
-  if (query.includes('clients(first: 10')) return json({ data: { clients: { nodes: variables.q === '6135550000' ? [{ id: 'C-phone', phones: [{ number: '(613) 555-0000' }] }] : [] } } })
-  if (query.includes('clientCreateNote(')) return json({ data: { clientCreateNote: { userErrors: noteFail ? [{ message: 'not allowed', path: [] }] : [] } } })
-  if (query.includes('clientCreate')) return json({ data: { clientCreate: { client: { id: 'C-new' }, userErrors: [] } } })
-  return json({ data: {} })
+// mock ODP CRM: POST /api/public/v1/leads (201 new, 200 when the external_id repeats); crmFail = 500
+let crmFail = false
+const crmCalls = []
+const crmSeen = new Map()
+http.createServer((req, res) => { let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => {
+  const body = JSON.parse(b || '{}'); crmCalls.push({ url: req.url, auth: req.headers.authorization, body })
+  const json = (st, o) => { res.writeHead(st, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)) }
+  if (crmFail) return json(500, { error: { code: 'server_error', message: 'database down' } })
+  if (req.method !== 'POST' || req.url !== '/api/public/v1/leads') return json(404, { error: { code: 'not_found' } })
+  if (req.headers.authorization !== 'Bearer crm-test-key') return json(401, { error: { code: 'unauthorized' } })
+  if (crmSeen.has(body.external_id)) return json(200, { lead: crmSeen.get(body.external_id) })
+  const lead = { id: 'L' + (crmSeen.size + 1), number: 1000 + crmSeen.size, status: 'new' }; crmSeen.set(body.external_id, lead); json(201, { lead })
 }) }).listen(3996)
 const LPORT = 3997, LBASE = `http://127.0.0.1:${LPORT}`
 let liveLog = ''
-const live = spawn('node', [path.join(ROOT, 'server/api.mjs')], { env: { ...process.env, API_PORT: String(LPORT), PI_DB: path.join(ROOT, 'tests/property-insights/fixture.json.gz'), PI_REPORT_EMAIL: 'live', PI_BREVO_LIST_ID: '42', PI_IMPLIED_LIST_ID: '43', BREVO_API_KEY: 'xkeysib-test', BREVO_BASE: 'http://127.0.0.1:3998', PI_ARCGIS_KEY: 'test-key', PI_GOOGLE_MAPS_KEY: 'test-browser-key', PI_NOTIFY_EMAIL: 'alerts@example.test, Owner@Example.test, not-an-email', PI_ARCGIS_GEOCODE: 'http://127.0.0.1:3998/geocode', PI_ARCGIS_TILES: 'http://127.0.0.1:3998/tiles', JOBBER_CLIENT_ID: 'jid', JOBBER_CLIENT_SECRET: 'jsecret', JOBBER_REFRESH_TOKEN: 'jrefresh', JOBBER_BASE: 'http://127.0.0.1:3996', LEADS_DIR: '' }, stdio: ['ignore', 'pipe', 'pipe'] }); live.stdout.on('data', (d) => (liveLog += d)); live.stderr.on('data', (d) => (liveLog += d))
+const live = spawn('node', [path.join(ROOT, 'server/api.mjs')], { env: { ...process.env, API_PORT: String(LPORT), PI_DB: path.join(ROOT, 'tests/property-insights/fixture.json.gz'), PI_REPORT_EMAIL: 'live', PI_BREVO_LIST_ID: '42', PI_IMPLIED_LIST_ID: '43', BREVO_API_KEY: 'xkeysib-test', BREVO_BASE: 'http://127.0.0.1:3998', PI_ARCGIS_KEY: 'test-key', PI_GOOGLE_MAPS_KEY: 'test-browser-key', PI_NOTIFY_EMAIL: 'alerts@example.test, Owner@Example.test, not-an-email', PI_ARCGIS_GEOCODE: 'http://127.0.0.1:3998/geocode', PI_ARCGIS_TILES: 'http://127.0.0.1:3998/tiles', ODP_CRM_API_KEY: 'crm-test-key', ODP_CRM_URL: 'http://127.0.0.1:3996/', LEADS_DIR: '' }, stdio: ['ignore', 'pipe', 'pipe'] }); live.stdout.on('data', (d) => (liveLog += d)); live.stderr.on('data', (d) => (liveLog += d))
 for (let i = 0; i < 40; i++) { try { await fetch(LBASE + '/api/health'); break } catch { await sleep(150) } }
 async function liveUnlock(street, extra, ip) {
   const tk = (await (await fetch(LBASE + '/api/property/token', { headers: { 'x-real-ip': ip } })).json()).t; await sleep(1300)
@@ -335,9 +330,9 @@ await t('Estimate: unlock returns an opaque token (no readable personal info); i
   // the homeowner's report email carries the Book button with the token, not their details
   const home = homeMails().find((m) => m.body.to[0].email === 'alex.token@example.com'); assert.ok(home); assert.match(home.body.htmlContent, /Book my free estimate/); assert.match(home.body.htmlContent, /property-insights\?e=[A-Za-z0-9_-]{40,}/)
 })
-await t('Estimate: one team email (the ESTIMATE REQUEST alert, with photos), no normal lead email; customer confirmation kept; Jobber client + request with notes', async () => {
+await t('Estimate: one team email (the ESTIMATE REQUEST alert, with photos), no normal lead email; customer confirmation kept; CRM lead with the report notes', async () => {
   const r = await liveUnlock('10 Testdeck Cres', { email: 'alex.new@example.com', consent: false }, '10.50.0.2')
-  calls.length = 0; jcalls.length = 0
+  calls.length = 0; crmCalls.length = 0
   const o = await est({ t: r.estimateToken, phone: '613-555-1212', want: 'replace', timeframe: 'Spring 2027', condition: 'resurfacing', note: 'Old boards are soft.' }, '10.50.0.2', true)
   assert.equal(o.status, 200, JSON.stringify(o.body))
   assert.ok(await waitFor(() => calls.find((c) => c.u === '/smtp/email' && (c.body.tags || []).includes('property-insights-estimate-alert'))))
@@ -348,46 +343,57 @@ await t('Estimate: one team email (the ESTIMATE REQUEST alert, with photos), no 
   const al = await waitFor(() => calls.find((c) => c.u === '/smtp/email' && (c.body.tags || []).includes('property-insights-estimate-alert')))
   assert.ok(al, 'estimate alert'); assert.match(al.body.subject, /^ESTIMATE REQUEST: Alex, 10 Testdeck Cres/); assert.deepEqual(al.body.replyTo, { email: 'alex.new@example.com', name: 'Alex' }); assert.deepEqual(al.body.to, [{ email: 'alerts@example.test' }, { email: 'owner@example.test' }])
   assert.match(al.body.textContent, /Phone: 613-555-1212/); assert.match(al.body.textContent, /Wants: Replace my deck/); assert.match(al.body.textContent, /Condition: Resurfacing/); assert.match(al.body.textContent, /Private report link \(30 days\): https:\/\/www\.ottawadeckpro\.ca\/property-insights\?r=/)
-  const rq = await waitFor(() => jcalls.find((c) => c.query.includes('clientCreateNote(')))
-  assert.ok(rq, 'jobber client note'); assert.ok(jcalls.some((c) => c.query.includes('clientCreate('))); assert.equal(rq.variables.c, 'C-new')
-  assert.ok(!jcalls.some((c) => /requestCreate\(/.test(c.query)), 'no Jobber request is created')
-  for (const re of [/Wants: Replace my deck/, /Deck record: /, /Condition: Resurfacing/, /Timeframe: Spring 2027/, /Private report \(30 days\): https:\/\/www\.ottawadeckpro\.ca\/property-insights\?r=/, /Note from the homeowner: Old boards are soft\./]) assert.match(rq.variables.i.message, re)
-  await sleep(300); assert.ok(!calls.some((c) => (c.body?.tags || []).includes('jobber-failed')), 'no Not saved in Jobber email')
+  const rq = await waitFor(() => crmCalls.find((c) => c.url === '/api/public/v1/leads'))
+  assert.ok(rq, 'CRM lead'); assert.equal(crmCalls.length, 1, 'exactly one CRM call'); assert.equal(rq.auth, 'Bearer crm-test-key')
+  const L = rq.body
+  assert.equal(L.service, 'Property Insights'); assert.equal(L.name, 'Alex'); assert.equal(L.email, 'alex.new@example.com'); assert.equal(L.phone, '613-555-1212'); assert.equal(L.heard_about, 'Property Insights')
+  assert.match(L.address, /10 Testdeck Cres/); assert.match(L.external_id, /^[a-z0-9]+-[0-9a-f]{8}$/)
+  assert.equal(L.details.wants, 'Deck: replace'); assert.equal(L.details.timeframe, 'Spring 2027'); assert.equal(L.details.condition, 'resurfacing')
+  for (const re of [/Old boards are soft\./, /Wants: Replace my deck/, /Deck record: /, /Condition: Resurfacing/, /Timeframe: Spring 2027/, /Private report \(30 days\): https:\/\/www\.ottawadeckpro\.ca\/property-insights\?r=/]) assert.match(L.message, re)
+  await sleep(300); assert.ok(!calls.some((c) => (c.body?.tags || []).includes('crm-failed')), 'no Not saved in the CRM email')
 })
 await t('Estimate: the email\'s View-report link also carries the pre-fill code; a request from a shared report link (no code) still gets the deck record and report link', async () => {
   const r = await liveUnlock('10 Testdeck Cres', { email: 'view.link@example.com', consent: false }, '10.50.0.9')
   const home = homeMails().find((m) => m.body.to[0].email === 'view.link@example.com')
   assert.match(home.body.htmlContent, /property-insights\?r=[^"&]+&e=[A-Za-z0-9_-]{40,}&utm_source=brevo[^"]*"[^>]*>View your full report/)
-  calls.length = 0; jcalls.length = 0
+  calls.length = 0; crmCalls.length = 0
   assert.equal((await est({ r: r.reportLink, first: 'Jo', email: 'jo.family@example.com', address: '10 Testdeck Cres, Ottawa', phone: '613-555-4545', want: 'repair' }, '10.50.0.10')).status, 200)
   const al = await waitFor(() => calls.find((c) => c.u === '/smtp/email' && (c.body.tags || []).includes('property-insights-estimate-alert')))
   assert.match(al.body.textContent, /Deck record: (?!None|No)/); assert.ok(al.body.textContent.includes('property-insights?r=' + encodeURIComponent(r.reportLink)))
-  const rq = await waitFor(() => jcalls.find((c) => c.query.includes('clientCreateNote('))); assert.match(rq.variables.i.message, /Private report \(30 days\): https:/)
-  jcalls.length = 0
+  const rq = await waitFor(() => crmCalls.find((c) => c.body.email === 'jo.family@example.com')); assert.match(rq.body.message, /Private report \(30 days\): https:/)
+  crmCalls.length = 0
   assert.equal((await est({ r: 'bogus.1.2', first: 'Jo', email: 'jo2@example.com', address: '1 Test St', phone: '613-555-4546', want: 'repair' }, '10.50.0.11')).status, 200, 'bad report link is ignored, request still goes through')
-  assert.ok(await waitFor(() => jcalls.find((c) => c.query.includes('clientCreateNote('))), 'settled before the next test')
+  assert.ok(await waitFor(() => crmCalls.find((c) => c.body.email === 'jo2@example.com')), 'settled before the next test')
 })
-await t('Estimate: no duplicate Jobber clients (existing email, then existing phone)', async () => {
-  jcalls.length = 0
-  assert.equal((await est({ first: 'Pat', email: 'existing-jobber@example.com', address: '1 Test St, Ottawa', phone: '613-555-3434', want: 'new' }, '10.50.0.3')).status, 200)
-  let rq = await waitFor(() => jcalls.find((c) => c.query.includes('clientCreateNote('))); assert.equal(rq.variables.c, 'C-email'); assert.ok(!jcalls.some((c) => c.query.includes('clientCreate(')))
-  jcalls.length = 0
-  assert.equal((await est({ first: 'Pat', email: 'someone.else@example.com', address: '1 Test St, Ottawa', phone: '(613) 555-0000', want: 'railing' }, '10.50.0.4')).status, 200)
-  rq = await waitFor(() => jcalls.find((c) => c.query.includes('clientCreateNote('))); assert.equal(rq.variables.c, 'C-phone'); assert.ok(!jcalls.some((c) => c.query.includes('clientCreate(')))
+await t('CRM: if the CRM fails, the lead still goes through and the office gets a "Not saved in the CRM" email with the details', async () => {
+  crmFail = true; calls.length = 0; crmCalls.length = 0
+  assert.equal((await est({ first: 'Lee', email: 'crm.down@example.com', address: '1 Test St, Ottawa K2S 1A1', phone: '613-555-6767', want: 'new' }, '10.50.0.12')).status, 200)
+  const warn = await waitFor(() => calls.find((c) => c.u === '/smtp/email' && (c.body.tags || []).includes('crm-failed')), 6000)
+  crmFail = false
+  assert.ok(warn, 'heads-up email'); assert.equal(warn.body.subject, 'Not saved in the CRM: Lee'); assert.match(warn.body.htmlContent, /crm\.down@example\.com/); assert.match(warn.body.htmlContent, /613-555-6767/); assert.match(warn.body.htmlContent, /CRM answered 500: database down/)
+  assert.equal(crmCalls.length, 2, 'one retry on a 5xx'); assert.equal(crmCalls[0].body.external_id, crmCalls[1].body.external_id, 'retry keeps the same external_id')
+  assert.ok(calls.some((c) => (c.body?.tags || []).includes('property-insights-estimate-alert')), 'the lead alert still went out')
 })
-await t('Estimate: if Jobber refuses the note, the client is still saved and no "Not saved in Jobber" email is sent', async () => {
-  noteFail = true; calls.length = 0; jcalls.length = 0
-  assert.equal((await est({ first: 'Lee', email: 'note.fail@example.com', address: '1 Test St, Ottawa', phone: '613-555-6767', want: 'new' }, '10.50.0.12')).status, 200)
-  assert.ok(await waitFor(() => jcalls.find((c) => c.query.includes('clientCreateNote('))), 'note attempted'); assert.ok(jcalls.some((c) => c.query.includes('clientCreate(')), 'client created')
-  await sleep(500); noteFail = false
-  assert.ok(!calls.some((c) => (c.body?.tags || []).includes('jobber-failed')), 'no heads-up email'); assert.ok(calls.some((c) => (c.body?.tags || []).includes('property-insights-estimate-alert')), 'alert still sent')
-  assert.match(liveLog, /jobber note not added new client: Jobber rejected the note: not allowed/)
+await t('CRM: the site estimate form sends one CRM lead with service, city, postal code, how they heard and the extra answers in details', async () => {
+  calls.length = 0; crmCalls.length = 0
+  const fd = new FormData()
+  for (const [k, v] of Object.entries({ name: 'Sam Test', email: 'sam.form@example.com', phone: '613-555-2020', area: 'Stittsville K2S 1B8', service: 'Composite deck', form: 'residential', size: '16x20', budget: '$40k to $60k', timeline: 'Spring 2027', message: 'Two levels please', lead_source: 'Google Search', contact_method: 'Phone', page: '/decks', attribution: JSON.stringify({ calculator_price: '$38,000 to $46,000', last_utm_source: 'google' }) })) fd.set(k, v)
+  const r = await fetch(LBASE + '/api/lead', { method: 'POST', headers: { 'x-real-ip': '10.50.3.1' }, body: fd })
+  assert.equal(r.status, 200, await r.text())
+  const rq = await waitFor(() => crmCalls.find((c) => c.body.email === 'sam.form@example.com'))
+  assert.ok(rq); const L = rq.body
+  assert.equal(L.service, 'Composite deck'); assert.equal(L.city, 'Stittsville K2S 1B8'); assert.equal(L.postal_code, 'K2S 1B8'); assert.equal(L.address, ''); assert.equal(L.heard_about, 'Google Search'); assert.equal(L.message, 'Two levels please')
+  assert.equal(L.details.size, '16x20'); assert.equal(L.details.budget, '$40k to $60k'); assert.equal(L.details.form, 'residential'); assert.equal(L.details.calculator_price, '$38,000 to $46,000'); assert.equal(L.details.tracking.last_utm_source, 'google')
+  assert.ok(calls.find((c) => c.u === '/smtp/email' && (c.body.tags || []).includes('website-lead')), 'office email kept')
+  assert.ok(await waitFor(() => calls.find((c) => c.u === '/smtp/email' && (c.body.tags || []).includes('lead-confirmation'))), 'customer confirmation kept')
+  const h = await (await fetch(LBASE + '/api/health')).json(); assert.equal(h.crm.configured, true); assert.ok(h.crm.lastSaved); assert.equal(h.jobber, undefined)
+  assert.equal((await fetch(LBASE + '/api/jobber/connect')).status === 200, false, 'Jobber connect page is gone')
 })
-await t('Estimate: phone and choice required; nothing reaches Jobber or email when invalid', async () => {
-  calls.length = 0; jcalls.length = 0
+await t('Estimate: phone and choice required; nothing reaches the CRM or email when invalid', async () => {
+  calls.length = 0; crmCalls.length = 0
   assert.equal((await est({ first: 'Pat', email: 'pat@example.com', address: '1 Test St', phone: '123', want: 'new' }, '10.50.0.5')).status, 400)
   assert.equal((await est({ first: 'Pat', email: 'pat@example.com', address: '1 Test St', phone: '613-555-9999', want: 'pool' }, '10.50.0.5')).status, 400)
-  await sleep(200); assert.equal(calls.length, 0); assert.equal(jcalls.length, 0)
+  await sleep(200); assert.equal(calls.length, 0); assert.equal(crmCalls.length, 0)
 })
 await t('Estimate: Brevo PI_LAST_SOURCE=property_insights_estimate only for consented, not blocklisted contacts; no list or status changes', async () => {
   for (const [email, expect] of [['consented@example.com', true], ['existing@example.com', false], ['blockedc@example.com', false], ['nobody@example.com', false]]) {
@@ -400,11 +406,11 @@ await t('Estimate: Brevo PI_LAST_SOURCE=property_insights_estimate only for cons
     assert.ok(!calls.some((c) => c.m === 'POST' && c.u.startsWith('/contacts')), 'never creates contacts')
   }
 })
-await t('Estimate: unlocking or downloading a report never creates a Jobber client', async () => {
-  jcalls.length = 0
+await t('Estimate: unlocking or downloading a report never creates a CRM lead', async () => {
+  crmCalls.length = 0
   const r = await liveUnlock('10 Testdeck Cres', { email: 'just.reading@example.com', consent: true }, '10.50.0.6')
   await fetch(LBASE + '/api/property/pdf', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': '10.50.0.6' }, body: JSON.stringify({ r: r.reportLink }) }).then((x) => x.arrayBuffer())
-  await sleep(300); assert.equal(jcalls.length, 0)
+  await sleep(300); assert.equal(crmCalls.length, 0)
 })
 await t('Estimate: PDF links to the homeowner\'s own pre-filled form (token only for the same property)', async () => {
   const r = await liveUnlock('10 Testdeck Cres', { email: 'pdf.book@example.com', consent: false }, '10.50.0.7')

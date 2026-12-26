@@ -1,9 +1,9 @@
 // Ottawa Deck Pro form handler: estimate leads + $2,500 offer email list, sent through Brevo.
-// Env: BREVO_API_KEY (required), BREVO_LIST_ID, LEAD_TO, MAIL_FROM, API_PORT, JOBBER_* (see jobber.mjs),
+// Env: BREVO_API_KEY (required), BREVO_LIST_ID, LEAD_TO, MAIL_FROM, API_PORT, ODP_CRM_API_KEY + ODP_CRM_URL (see crm-leads.mjs),
 // LEADS_DIR (folder on a Railway volume for the lead backup), LEADS_KEY (password for /api/leads.csv)
 import http from 'node:http'
 import crypto from 'node:crypto'
-import * as jobber from './jobber.mjs'
+import * as crm from './crm-leads.mjs'
 import * as property from './property.mjs' // Property Insights (/api/property/*): separate module, no shared lead or tracking code
 import fs from 'node:fs'
 
@@ -188,7 +188,7 @@ function attributionHtml(a, category, consult) {
 }
 
 // opts (Property Insights estimate only): source = lead source set by the server, consult = residential consultation copy,
-// notes = extra lines for the lead email and backup, estimate = { title, notes } creates a Jobber request on the client.
+// notes = extra lines for the lead email and backup, crm = { service, address, details } overrides for the CRM lead.
 async function lead(fd, ip, base, opts = {}) {
   const f = (k, n) => clean(fd.get(k), n)
   const name = f('name', 120), email = f('email', 200), phone = f('phone', 40), area = f('area', 120), company = f('company', 160), propertyType = f('propertyType', 80)
@@ -237,15 +237,22 @@ async function lead(fd, ip, base, opts = {}) {
     tags: ['lead-confirmation'],
   }).catch((e) => console.error('confirmation failed', e.message))
   console.log('lead sent', ip, service, area, '| source:', leadSource, '| first landing:', attr.first_landing || '-', '| utm:', attr.last_utm_source || attr.first_utm_source || '-')
-  // save the contact as a Jobber client; runs after the lead is safe, and a failure only sends the owner a heads-up
-  const toJobber = () => opts.estimate
-    ? jobber.saveEstimate({ name, email, phone, address: area, ...opts.estimate }).then((r) => console.log('jobber estimate request', r.existing ? 'on existing client' : 'on new client', r.noted ? 'with note' : 'note not added'))
-    : jobber.saveClient({ name, email, phone, address: area, company }).then((r) => console.log('jobber client', r.existing ? 'already existed' : 'created'))
-  if (jobber.connected()) toJobber().catch((e) => {
-    jobber.state.lastError = { at: new Date().toISOString(), msg: String(e.message).slice(0, 300) }
-    console.error('jobber failed', e.message)
-    brevo('/smtp/email', { sender: FROM, to: LEAD_TO.map((email) => ({ email })), subject: `Not saved in Jobber: ${name}`, htmlContent: shell('Add this client to Jobber by hand', `<p style="margin:0 0 16px;font-size:15px;color:#4a4f4c">The estimate request came through, but Jobber didn't accept the new client. Reason: ${esc(e.message)}</p>${rows([['Name', name], ['Email', email], ['Phone', phone], ['Address', area], ['Company', company]])}`), tags: ['jobber-failed'] }).catch(() => {})
+  // save the lead in the ODP CRM; runs after the lead email is safe, and a failure only sends the office a heads-up
+  const notesText = opts.notes || ''
+  const msg = [f('message', 4000), notesText].filter(Boolean).join('\n\n')
+  const place = opts.crm?.address || area
+  const postal = (place.match(/[A-Z]\d[A-Z] ?\d[A-Z]\d/i) || [''])[0].toUpperCase()
+  const calc = Object.fromEntries(['calculator_price', 'calculator_selections', 'calculator_page'].filter((k) => attr[k]).map((k) => [k, attr[k]]))
+  const tracking = Object.fromEntries(Object.entries(attr).filter(([k]) => /utm_|landing|referrer|gclid|fbclid/.test(k)))
+  const details = Object.fromEntries(Object.entries({ form: category, company, property_type: propertyType, ...keep, selections, files: attachment.length + skipped || '', ...(opts.crm?.details || {}), ...calc, ...(Object.keys(tracking).length ? { tracking } : {}) }).filter(([, v]) => v !== '' && v != null))
+  const crmLead = { name, email, phone, address: opts.crm?.address || '', city: opts.crm?.address ? '' : area, postal_code: postal, service: opts.crm?.service || service, message: msg, heard_about: leadSource + (leadSourceOther ? ': ' + leadSourceOther : ''), details, external_id: id }
+  if (crm.configured()) crm.saveLead(crmLead).then((r) => { saveLead({ type: 'crm', id, status: 'saved', number: r.number, repeat: r.repeat }); console.log('crm lead', r.repeat ? 'already saved' : 'created', r.number ?? '') }).catch((e) => {
+    crm.state.lastError = { at: new Date().toISOString(), msg: String(e.message).slice(0, 300) }
+    saveLead({ type: 'crm', id, status: 'failed', error: String(e.message).slice(0, 200) })
+    console.error('crm lead failed', e.message)
+    brevo('/smtp/email', { sender: FROM, to: LEAD_TO.map((email) => ({ email })), replyTo: { email, name }, subject: `Not saved in the CRM: ${name}`, htmlContent: shell('Add this lead to the CRM by hand', `<p style="margin:0 0 16px;font-size:15px;color:#4a4f4c">The estimate request came through and the email above it was sent, but the CRM didn't accept the lead. Reason: ${esc(e.message)}</p>${rows([['Name', name], ['Email', email], ['Phone', phone], ['Address', place], ['Service', crmLead.service], ['How they heard about us', crmLead.heard_about], ['Message', msg], ['Reference', id]])}`), tags: ['crm-failed'] }).catch(() => {})
   })
+  else console.warn('crm lead skipped: ODP_CRM_API_KEY not set')
   return { status: 200 }
 }
 
@@ -278,7 +285,7 @@ async function subscribe(fd, ip, base = SITE) {
 }
 
 // Property Insights "Book my free estimate": the short form goes through the SAME lead() pipeline as the site's estimate form
-// (lead email, customer confirmation, lead backup, Jobber), tagged "Property Insights", plus a Jobber request with notes.
+// (lead email, customer confirmation, lead backup, CRM lead), tagged "Property Insights", with the report notes in the CRM message.
 // Name, email and address are pre-filled from an opaque token; the homeowner can correct them before sending.
 const ESTIMATE_SERVICE = { new: 'Deck: new', replace: 'Deck: replace', repair: 'Deck: repair or refresh', railing: 'Railing', other: 'Other' }
 async function estimateRoute(req, res, send) {
@@ -306,7 +313,7 @@ async function estimateRoute(req, res, send) {
     const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim()
     const base = /^(www\.)?ottawadeckpro\.ca$|\.up\.railway\.app$/.test(host) ? 'https://' + host : SITE
     const notify = ({ attachment, skipped }) => property.estimateAlert({ name: first, email, phone, address, want, condition, timeframe, note, attachment, skipped, result: ctx?.result, link: ctx?.link, attribution: attr, fallback: LEAD_TO })
-    const r = await lead(out, ip, base, { source: 'Property Insights', consult: want !== 'other', notes, notify, estimate: { notes } })
+    const r = await lead(out, ip, base, { source: 'Property Insights', consult: want !== 'other', notes, notify, crm: { service: 'Property Insights', address, details: { wants: ESTIMATE_SERVICE[want], condition, timeframe } } })
     if (r.status !== 200) return send(r.status, { ok: false, error: r.error })
     property.estimateBrevo(email)
     console.log('property estimate request', want, ctx ? 'from report' : 'typed')
@@ -343,8 +350,7 @@ http.createServer(async (req, res) => {
     if (route === '/api/property/keep-tips') return keepTips(req, res)
     if (route.startsWith('/api/property/') && await property.handle(req, res, String(req.headers['x-real-ip'] || req.socket.remoteAddress || '').split(',')[0].trim().slice(0, 64))) return
     if (req.method === 'GET' && route === '/api/health') {
-      const out = { ok: true, brevo: !!KEY, list: !!LIST_ID, lastError, keyFormat: KEY.startsWith('xkeysib-') ? 'api' : KEY ? 'other' : 'none', leads: { backup: !!LEADS_FILE, export: !!LEADS_FILE && LEADS_KEY.length >= 24, writable: LEADS_FILE ? (() => { try { fs.mkdirSync(LEADS_DIR, { recursive: true }); fs.accessSync(LEADS_DIR, fs.constants.W_OK); return true } catch { return false } })() : null }, jobber: { configured: jobber.configured(), connected: jobber.connected(), rotated: jobber.state.rotated, lastSaved: jobber.state.lastSaved, lastError: jobber.state.lastError }, property: property.status() }
-      if (jobber.connected() && req.url.includes('check=1')) { try { out.jobber.account = (await jobber.gql('{ account { name } }')).account?.name } catch (e) { out.jobber.checkError = e.message.slice(0, 200) } }
+      const out = { ok: true, brevo: !!KEY, list: !!LIST_ID, lastError, keyFormat: KEY.startsWith('xkeysib-') ? 'api' : KEY ? 'other' : 'none', leads: { backup: !!LEADS_FILE, export: !!LEADS_FILE && LEADS_KEY.length >= 24, writable: LEADS_FILE ? (() => { try { fs.mkdirSync(LEADS_DIR, { recursive: true }); fs.accessSync(LEADS_DIR, fs.constants.W_OK); return true } catch { return false } })() : null }, crm: crm.status(), property: property.status() }
       if (KEY && req.url.includes('check=1')) {
         try { const r = await fetch(BREVO + '/account', { headers: { 'api-key': KEY, accept: 'application/json' } }); out.brevoStatus = r.status; if (!r.ok) out.brevoError = (await r.text()).slice(0, 300) } catch (e) { out.brevoError = e.message }
       }
@@ -361,19 +367,7 @@ http.createServer(async (req, res) => {
       }
       return html(200, 'Unsubscribe?', `Stop receiving offers and updates at ${esc(email)}.</p><form method="post" style="margin:0 0 14px"><button type="submit" style="background:#20252A;color:#fff;border:0;font-weight:700;font-size:15px;padding:13px 24px;border-radius:999px;cursor:pointer">Unsubscribe me</button></form><p style="margin:0">`)
     }
-    if (req.method === 'GET' && (route === '/api/jobber/connect' || route === '/api/jobber/callback')) {
-      const html = (code, title, msg) => { res.writeHead(code, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); res.end(page(title, msg)) }
-      const h = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim()
-      const b = /\.up\.railway\.app$|^localhost(:\d+)?$/.test(h) ? (h.startsWith('localhost') ? 'http://' : 'https://') + h : SITE
-      if (!jobber.configured()) return html(503, 'Jobber not set up yet', 'Add JOBBER_CLIENT_ID and JOBBER_CLIENT_SECRET in Railway first, then open this page again.')
-      if (route === '/api/jobber/connect') { res.writeHead(302, { location: jobber.connectUrl(b), 'cache-control': 'no-store' }); return res.end() }
-      const u = new URL(req.url, 'http://x')
-      if (u.searchParams.get('error')) return html(400, 'Not connected', 'Jobber access was not approved. Open /api/jobber/connect to try again.')
-      try {
-        const r = await jobber.callback(b, clean(u.searchParams.get('code'), 400), clean(u.searchParams.get('state'), 64))
-        return html(200, 'Jobber connected', `Connected to <b>${esc(r.account)}</b>. Website leads will now be saved as Jobber clients.</p><p style="margin:0 0 10px">Last step, so it survives restarts: in Railway, add a variable named <b>JOBBER_REFRESH_TOKEN</b> with this value, then close this page.</p><textarea readonly onclick="this.select()" style="width:100%;height:90px;font:13px monospace;padding:10px;border-radius:10px;border:1px solid #ccc">${esc(r.refresh)}</textarea><p style="margin:10px 0 0">`)
-      } catch (e) { console.error('jobber connect', e.message); return html(400, 'Not connected', esc(e.message)) }
-    }
+
     if (route === '/api/leads.csv' && req.method === 'GET') {
       const key = new URL(req.url, 'http://x').searchParams.get('key') || ''
       if (!LEADS_FILE || LEADS_KEY.length < 24 || !sameKey(key, LEADS_KEY)) return send(404, { ok: false })
