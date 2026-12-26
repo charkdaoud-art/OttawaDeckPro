@@ -566,4 +566,31 @@
     pop.addEventListener('close', function () { d.documentElement.classList.remove('trex-open') })
     if (location.hash === '#trex-colours') btn.click()
   })()
+
+  // careers application (/careers): roles show their extra questions; files checked before sending
+  ;(function () {
+    var f = document.querySelector('[data-careers-form]'); if (!f) return
+    var err = f.querySelector('[data-cr-err]'), sales = f.querySelector('[data-cr-sales]'), trades = f.querySelector('[data-cr-trades]')
+    var roles = function () { return [].slice.call(f.querySelectorAll('[name="roles"]:checked')).map(function (c) { return c.value }) }
+    var sync = function () { var r = roles(); sales.hidden = r.indexOf('Sales / Estimating') < 0; var t = r.some(function (x) { return x !== 'Sales / Estimating' }); trades.hidden = r.length > 0 && !t; trades.querySelectorAll('input').forEach(function (i) { i.required = !trades.hidden }) }
+    f.addEventListener('change', function (e) { if (e.target.name === 'roles') sync() }); sync()
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); err.textContent = ''
+      if (!roles().length) { err.textContent = 'Please pick at least one role.'; f.querySelector('[name="roles"]').focus(); return }
+      var bad = [].slice.call(f.querySelectorAll('[required]')).filter(function (i) { if (i.closest('[hidden]')) return false; if (i.type === 'radio') return !f.querySelector('[name="' + i.name + '"]:checked'); return !String(i.value).trim() })[0]
+      if (bad) { err.textContent = 'Please answer every question.'; bad.focus(); return }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value)) { err.textContent = 'Please check your email.'; f.email.focus(); return }
+      if (f.phone.value.replace(/\D/g, '').length < 10) { err.textContent = 'Please check your phone number.'; f.phone.focus(); return }
+      var res = f.resume.files[0], ph = [].slice.call(f.photos.files)
+      if (res && (res.size > 10 * 1024 * 1024 || !/\.(pdf|docx?)$/i.test(res.name))) { err.textContent = 'Your resume needs to be a PDF or Word file under 10 MB.'; return }
+      if (ph.length > 6) { err.textContent = 'Please choose up to 6 photos.'; return }
+      if (ph.reduce(function (a, p) { return a + p.size }, 0) + (res ? res.size : 0) > 15 * 1024 * 1024) { err.textContent = 'Your files are too large together (15 MB max). Try fewer or smaller photos.'; return }
+      var btn = f.querySelector('[type=submit]'), label = btn.innerHTML; btn.disabled = true; btn.textContent = 'Sending...'
+      fetch('/api/careers', { method: 'POST', body: new FormData(f) }).then(function (r) { return r.json().catch(function () { return {} }).then(function (j) { return { ok: r.ok, j: j } }) }).then(function (x) {
+        btn.disabled = false; btn.innerHTML = label
+        if (x.ok) { f.hidden = true; var t = document.querySelector('[data-cr-thanks]'); t.hidden = false; t.focus(); return }
+        err.textContent = (x.j && x.j.error) || 'Something went wrong. Please call or text 613-639-1744.'
+      }).catch(function () { btn.disabled = false; btn.innerHTML = label; err.textContent = 'We could not send your application. Check your connection, or call or text 613-639-1744.' })
+    })
+  })()
 })()

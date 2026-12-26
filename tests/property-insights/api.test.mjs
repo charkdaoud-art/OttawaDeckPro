@@ -389,6 +389,26 @@ await t('CRM: the site estimate form sends one CRM lead with service, city, post
   const h = await (await fetch(LBASE + '/api/health')).json(); assert.equal(h.crm.configured, true); assert.ok(h.crm.lastSaved); assert.equal(h.jobber, undefined)
   assert.equal((await fetch(LBASE + '/api/jobber/connect')).status === 200, false, 'Jobber connect page is gone')
 })
+await t('Careers: application emails charbel@ with resume and photos, applicant gets a note, nothing reaches the CRM; bad input refused', async () => {
+  calls.length = 0; crmCalls.length = 0
+  const fd = new FormData()
+  for (const [k, v] of Object.entries({ name: 'Jordan Framer', phone: '613-555-3030', email: 'jordan.apply@example.com', area: 'Kanata', experience: '3 to 5 years', composite: 'Some', availability: 'Full-time', start: 'Right away', english: 'Yes', team: 'Yes', licence: 'Yes', transport: 'Yes', heights: 'No', eligible: 'Yes', tools: 'Yes', about: 'Framed 40 decks last season.' })) fd.set(k, v)
+  fd.append('roles', 'Framer'); fd.append('roles', 'Finisher'); fd.append('roles', 'Astronaut')
+  fd.set('resume', new Blob([Buffer.from('%PDF-1.4 test')], { type: 'application/pdf' }), 'jordan-resume.pdf')
+  fd.append('photos', new Blob([Buffer.alloc(500, 1)], { type: 'image/jpeg' }), 'deck1.jpg')
+  fd.append('photos', new Blob([Buffer.alloc(50, 1)], { type: 'application/x-msdownload' }), 'virus.exe')
+  const r = await fetch(LBASE + '/api/careers', { method: 'POST', headers: { 'x-real-ip': '10.60.0.1' }, body: fd })
+  assert.equal(r.status, 200, await r.text())
+  const m = calls.find((c) => c.u === '/smtp/email' && (c.body.tags || []).includes('careers'))
+  assert.ok(m, 'application email'); assert.deepEqual(m.body.to, [{ email: 'charbel@ottawadeckpro.ca' }]); assert.equal(m.body.subject, 'Job application: Framer, Finisher: Jordan Framer'); assert.equal(m.body.replyTo.email, 'jordan.apply@example.com')
+  assert.deepEqual(m.body.attachment.map((a) => a.name), ['jordan-resume.pdf', 'deck1.jpg']); assert.match(m.body.htmlContent, /1 skipped/); assert.match(m.body.htmlContent, /Working at Heights certificate/); assert.match(m.body.htmlContent, /Own tools and safety boots/); assert.ok(!/Astronaut/.test(m.body.htmlContent))
+  assert.ok(await waitFor(() => calls.find((c) => (c.body?.tags || []).includes('careers-confirmation') && c.body.to[0].email === 'jordan.apply@example.com')), 'applicant note')
+  await sleep(300); assert.equal(crmCalls.length, 0, 'never a CRM lead'); assert.ok(!calls.some((c) => c.u.startsWith('/contacts')), 'never added to a Brevo list')
+  const bad = new FormData(); bad.set('name', 'X'); bad.set('email', 'x@example.com'); bad.set('phone', '613-555-1111'); bad.set('area', 'Ottawa')
+  assert.equal((await fetch(LBASE + '/api/careers', { method: 'POST', headers: { 'x-real-ip': '10.60.0.2' }, body: bad })).status, 400, 'no role')
+  calls.length = 0; const hp = new FormData(); hp.set('company_website', 'spam'); hp.set('roles', 'Framer')
+  assert.equal((await fetch(LBASE + '/api/careers', { method: 'POST', headers: { 'x-real-ip': '10.60.0.3' }, body: hp })).status, 200); await sleep(200); assert.equal(calls.length, 0, 'honeypot sends nothing')
+})
 await t('Estimate: phone and choice required; nothing reaches the CRM or email when invalid', async () => {
   calls.length = 0; crmCalls.length = 0
   assert.equal((await est({ first: 'Pat', email: 'pat@example.com', address: '1 Test St', phone: '123', want: 'new' }, '10.50.0.5')).status, 400)

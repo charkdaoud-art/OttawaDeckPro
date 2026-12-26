@@ -22,6 +22,7 @@ import { CTX, REDIRECTS, finalPath } from './lib'
 import { QuotePage } from './quote'
 import { PropertyInsightsPage, PI_PATH } from './property-insights'
 import { PrivacyPage, PRIVACY_PATH, PRIVACY } from './privacy'
+import { CareersPage, CAREERS_PATH } from './careers'
 import { ORIGIN } from './site'
 import { loadPosts, NewPost } from './blog'
 import { SeoTopicPage, ResourcesHub, builtSeoPages, hubBuilt } from './seopages'
@@ -67,6 +68,8 @@ routes.push(['/quote', () => <QuotePage />]) // Google Ads landing page: noindex
   routes.push([PI_PATH, () => <PropertyInsightsPage demo={demo} />])
   // privacy policy: preview only until the owner approves the text (content/collections/privacy.json approved:true)
   if (!preview && PRIVACY.approved && !/^\d{4}-\d{2}-\d{2}$/.test(PRIVACY.effective)) throw new Error('content/collections/privacy.json: set effective to the go-live date (YYYY-MM-DD) before a production build')
+  if (routes.some(([p]) => p === CAREERS_PATH)) throw new Error('URL conflict: ' + CAREERS_PATH)
+  routes.push([CAREERS_PATH, () => <CareersPage />])
   if (preview || PRIVACY.approved) { if (routes.some(([p]) => p === PRIVACY_PATH)) throw new Error('URL conflict: ' + PRIVACY_PATH); routes.push([PRIVACY_PATH, () => <PrivacyPage />]) }
 }
 

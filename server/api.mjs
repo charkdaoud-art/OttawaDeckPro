@@ -26,6 +26,7 @@ const BREVO = process.env.BREVO_BASE || 'https://api.brevo.com/v3'
 const PORT = Number(process.env.API_PORT || 3001)
 const MAX_BODY = 25 * 1024 * 1024
 const MAX_ATTACH = 15 * 1024 * 1024
+const CAREERS_TO = (process.env.CAREERS_TO || 'charbel@ottawadeckpro.ca').split(',').map((s) => s.trim()).filter(Boolean) // job applications (owner, Dec 26 2026)
 const PHONE = '613-639-1744'
 const SITE = 'https://www.ottawadeckpro.ca'
 // winter price lock ends March 1, 2027 00:00 Toronto time (same date as src/site.ts PRICE_LOCK_UNTIL)
@@ -257,6 +258,34 @@ async function lead(fd, ip, base, opts = {}) {
   return { status: 200 }
 }
 
+// /careers applications: one email to CAREERS_TO with the resume and photos, plus a short note to the applicant.
+// Never saved as a customer lead, never sent to the CRM, Brevo lists or ad conversions.
+const ROLES = ['Sales / Estimating', 'Framer', 'Finisher']
+async function careers(fd) {
+  const f = (k, n = 200) => clean(fd.get(k), n)
+  const roles = fd.getAll('roles').map((r) => clean(r, 40)).filter((r) => ROLES.includes(r))
+  const name = f('name', 120), email = f('email'), phone = f('phone', 40), area = f('area', 120)
+  if (!roles.length || !name || !isEmail(email) || phone.replace(/\D/g, '').length < 10 || !area) return { status: 400, error: 'Please fill in the required fields.' }
+  const yn = (k) => (['Yes', 'No'].includes(f(k, 3)) ? f(k, 3) : '')
+  const attachment = []; let total = 0, skipped = 0
+  const add = async (file, ok) => {
+    if (!file || typeof file === 'string' || !file.size) return
+    if (!ok(file) || total + file.size > MAX_ATTACH) { skipped++; return }
+    total += file.size
+    attachment.push({ name: clean(file.name, 120).replace(/[^\w.\- ]/g, '_') || 'file', content: Buffer.from(await file.arrayBuffer()).toString('base64') })
+  }
+  await add(fd.get('resume'), (x) => /\.(pdf|docx?)$/i.test(x.name) && x.size <= 10 * 1024 * 1024)
+  for (const p of fd.getAll('photos').slice(0, 6)) await add(p, (x) => /\.(jpe?g|png|webp|heic)$/i.test(x.name) || /^image\//.test(x.type))
+  const sales = roles.includes('Sales / Estimating'), trades = roles.some((r) => r !== 'Sales / Estimating')
+  const pairs = [['Role', roles.join(', ')], ['Name', name], ['Phone', phone], ['Email', email], ['Lives in', area], ['Experience', f('experience', 40)], ['Composite or PVC experience', f('composite', 40)], ['Looking for', f('availability', 40)], ['Can start', f('start', 80)],
+    ['Comfortable speaking English', yn('english')], ['Works well on a team', yn('team')], ['Driver’s licence', yn('licence')], ['Own way to job sites', yn('transport')], ['Working at Heights certificate', yn('heights')], ['Legally able to work in Canada', yn('eligible')], ...(trades ? [['Own tools and safety boots', yn('tools')]] : []),
+    ...(sales ? [['Sales or quoting experience', f('sales_experience', 1000)], ['Plans or design software', f('software', 200)]] : []),
+    ['About them', f('about', 3000)], ['Files', attachment.length ? `${attachment.length} attached` + (skipped ? `, ${skipped} skipped (wrong type or too large)` : '') : skipped ? `${skipped} skipped (wrong type or too large)` : 'None']].filter(([, v]) => v)
+  try { await brevo('/smtp/email', { sender: FROM, to: CAREERS_TO.map((e) => ({ email: e })), replyTo: { email, name }, subject: `Job application: ${roles.join(', ')}: ${name}`, htmlContent: shell('New job application', rows(pairs) + '<p style="margin:18px 0 0;font-size:13px;color:#8a8f8b">Keep applications for 12 months, then delete them (as the careers page tells applicants).</p>'), ...(attachment.length ? { attachment } : {}), tags: ['careers'] }) } catch (e) { console.error('careers email failed', e.message); lastError = { at: new Date().toISOString(), msg: String(e.message).slice(0, 300) }; return { status: 502, error: 'Something went wrong. Please call or text ' + PHONE + '.' } }
+  brevo('/smtp/email', { sender: FROM, to: [{ email, name }], replyTo: { email: CAREERS_TO[0] }, subject: 'We got your application', htmlContent: shell(`Thanks, ${esc(name.split(' ')[0])}`, `<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#3f4542">Thanks for applying to Ottawa Deck Pro (${esc(roles.join(', '))}). We read every application and will be in touch soon.</p><p style="margin:0;font-size:15px;line-height:1.6;color:#3f4542">Questions? Call or text <a href="tel:6136391744" style="color:#20252A;font-weight:700">${PHONE}</a>.</p>`), tags: ['careers-confirmation'] }).catch(() => {})
+  return { status: 200 }
+}
+
 async function subscribe(fd, ip, base = SITE) {
   const email = clean(fd.get('email'), 200), first = clean(fd.get('first_name'), 80)
   if (!isEmail(email)) return { status: 400, error: 'Enter a valid email address.' }
@@ -377,7 +406,7 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="ottawadeckpro-leads-${new Date().toISOString().slice(0, 10)}.csv"`, 'cache-control': 'no-store', 'x-robots-tag': 'noindex' })
       return res.end(leadsCsv())
     }
-    if (req.method !== 'POST' || !['/api/lead', '/api/subscribe'].includes(route)) return send(404, { ok: false })
+    if (req.method !== 'POST' || !['/api/lead', '/api/subscribe', '/api/careers'].includes(route)) return send(404, { ok: false })
     // real visitor IP: Railway's edge overwrites X-Real-IP on every request (visitors can't fake it) and Caddy passes it on untouched.
     // This port only listens on 127.0.0.1, so nothing but Caddy can reach it. X-Forwarded-For only holds Railway's own proxy here.
     const ip = String(req.headers['x-real-ip'] || req.socket.remoteAddress || '').split(',')[0].trim().slice(0, 64)
@@ -387,7 +416,7 @@ http.createServer(async (req, res) => {
     if (!KEY) { console.error('BREVO_API_KEY not set'); return send(503, { ok: false, error: 'Form temporarily unavailable. Please call ' + PHONE + '.' }) }
     const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim()
     const base = /^(www\.)?ottawadeckpro\.ca$|\.up\.railway\.app$/.test(host) ? 'https://' + host : SITE
-    const out = route === '/api/lead' ? await lead(fd, ip, base) : await subscribe(fd, ip, base)
+    const out = route === '/api/lead' ? await lead(fd, ip, base) : route === '/api/careers' ? await careers(fd) : await subscribe(fd, ip, base)
     send(out.status, out.status === 200 ? { ok: true } : { ok: false, error: out.error })
   } catch (e) {
     console.error('form error', e.message); lastError = { at: new Date().toISOString(), msg: String(e.message).replace(/xkeysib-[\w-]+/g, '[key]').slice(0, 300) }

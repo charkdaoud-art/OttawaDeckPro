@@ -332,7 +332,7 @@ function CrewCompact() {
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div><Eyebrow>Meet the team</Eyebrow><h2 className="mt-4 font-display text-[clamp(1.98rem,3.61vw,3.04rem)] font-semibold leading-[1.02] tracking-[-0.035em]">The people behind the projects.</h2>
             <p className="mt-4 max-w-xl text-[15.5px] leading-relaxed text-graphite/70 sm:text-[17px]">A local Stittsville crew that designs, builds and answers your calls. The same people who quote your project are the ones who show up to build it.</p></div>
-          <Btn to="/contacts#estimate" variant="dark" className="shrink-0">Book a consultation <Arrow /></Btn>
+          <div className="flex shrink-0 flex-col items-start gap-3 md:items-end"><Btn to="/contacts#estimate" variant="dark">Book a consultation <Arrow /></Btn><a href={href('/careers')} className="text-[14px] font-semibold text-graphite/70 underline underline-offset-4 hover:text-graphite">We’re hiring. Join the crew</a></div>
         </div>
         <div className="crew-row no-scrollbar mt-8" data-drag>
           {CREW.map(([src, name, sub, alt]) => (
@@ -358,6 +358,7 @@ export function Crew({ compact = false }: { compact?: boolean }) {
           <h2 className="mt-4 font-display text-[clamp(1.98rem,3.61vw,3.04rem)] font-semibold leading-[1.02] tracking-[-0.035em]">The people behind<br />the projects.</h2>
           <p className="mt-6 max-w-md text-[15.5px] sm:text-[17px] leading-relaxed text-graphite/70">A local Stittsville crew that designs, builds and answers your calls. The same people who quote your project are the ones who show up to build it.</p>
           <Btn to="/contacts#estimate" variant="dark" className="mt-8">Book a consultation <Arrow /></Btn>
+          <a href={href('/careers')} className="mt-4 block text-[14px] font-semibold text-graphite/70 underline underline-offset-4 hover:text-graphite">We’re hiring. Join the crew</a>
         </div>
       </div>
       {(() => {
