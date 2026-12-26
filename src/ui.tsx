@@ -48,7 +48,7 @@ export const Logo = ({ inverse = false }: { inverse?: boolean }) => (
 /* ---------- head ---------- */
 export type Meta = { title: string; desc?: string; canonical: string; robots?: string; og?: string; ld?: string[]; extraLd?: object[] }
 /** bare (default off): same head, tracking, form endpoints and site.js, without header, footer, mobile bar, popup or occasion bar. Used by /quote only. */
-export function Document({ meta, children, dark = true, bare = false }: { meta: Meta; children: React.ReactNode; dark?: boolean; bare?: boolean }) {
+export function Document({ meta, children, dark = true, bare = false, noSell = false }: { meta: Meta; children: React.ReactNode; dark?: boolean; bare?: boolean; noSell?: boolean }) {
   const ld = [...(meta.ld || []), ...(meta.extraLd || []).map((o) => JSON.stringify(o))]
   return (
     <html lang="en-CA">
@@ -81,7 +81,7 @@ export function Document({ meta, children, dark = true, bare = false }: { meta: 
         {!bare ? <script type="application/json" id="odp-occasions" dangerouslySetInnerHTML={{ __html: JSON.stringify(occasionsJson).replace(/</g, '\\u003c') }} /> : null}
         {!bare ? <Header /> : null}
         <main id="main">{children}</main>
-        {!bare ? <><Footer /><MobileBar /><OfferPopup /></> : null}
+        {!bare ? <><Footer />{noSell ? null : <><MobileBar /><OfferPopup /></>}</> : null}{/* noSell: /careers, so applicants don't get the estimate bar or the offer popup */}
         {!CTX.preview && (FORMS.estimate || FORMS.emailList) && <script dangerouslySetInnerHTML={{ __html: `window.ODP_FORM_ENDPOINT=${JSON.stringify(FORMS.estimate)};window.ODP_LIST_ENDPOINT=${JSON.stringify(FORMS.emailList || FORMS.estimate)};` }} />}
         <script src={asset('assets/site.js')} defer />
       </body>
@@ -254,7 +254,7 @@ function Footer() {
           <div>
             <h2 className="footer-h">Quick links</h2>
             <ul className="space-y-2.5 text-[15px] text-ivory/70">
-              {[['Home', '/'], ['How old is my deck? (free tool)', '/property-insights'], ['Decks', '/decks'], ['Railing', '/railings'], ['Staining', '/staining'], ['Fences', '/fences'], ['Blog', '/blog'], ['Gallery', '/gallery'], ['FAQ', '/faq'], ...(hubLive() ? [['Resources and planning guides', '/resources']] : []), ['Contact', '/contacts']].map(([l, h]) => <li key={l}><a href={href(h)} className="hover:text-ivory">{l}</a></li>)}
+              {[['Home', '/'], ['How old is my deck? (free tool)', '/property-insights'], ['Decks', '/decks'], ['Railing', '/railings'], ['Staining', '/staining'], ['Fences', '/fences'], ['Blog', '/blog'], ['Gallery', '/gallery'], ['FAQ', '/faq'], ...(hubLive() ? [['Resources and planning guides', '/resources']] : []), ['Contact', '/contacts'], ['Careers', '/careers']].map(([l, h]) => <li key={l}><a href={href(h)} className="hover:text-ivory">{l}</a></li>)}
             </ul>
           </div>
           <div>
