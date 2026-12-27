@@ -8,7 +8,7 @@ cover: curved-pvc-deck-glebe-ottawa-video.webp
 coverAlt: Clean curved PVC deck after rain at a home in the Glebe, Ottawa
 keyword: how to clean a composite deck
 category: Maintenance
-status: draft
+status: published
 ---
 Here is how to clean a composite deck: sweep it, rinse it with a garden hose, scrub it with warm soapy water and a soft or medium brush, then rinse again. That is all most modern capped composite and PVC boards need. If you use a pressure washer, stay within your board maker's limit and use a fan tip. Wood decks need a proper deck cleaner, a gentler rinse and time to dry before any stain goes on.
 
