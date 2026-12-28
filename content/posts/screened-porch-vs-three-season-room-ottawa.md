@@ -4,8 +4,8 @@ description: Screened porch vs three season room in Ottawa: bugs, cold, structur
 h1: Screened Porch, Three-Season Room or Open Deck? An Ottawa Guide
 slug: screened-porch-vs-three-season-room-ottawa
 date: 2026-12-28
-cover: screened-porch-vs-three-season-room-ottawa.webp
-coverAlt: Illustration comparing an open deck, a screened porch and a three-season room in Ottawa
+cover: screened-porch-deck-ottawa.webp
+coverAlt: Screened porch with a roof built on top of a raised deck with stairs
 keyword: screened porch vs three season room
 category: Seasons & timing
 status: draft
@@ -13,8 +13,6 @@ status: draft
 **Screened porch vs three season room: which one fits an Ottawa backyard?** A screened porch is a roofed deck with screens instead of walls. It keeps the bugs and the rain off you, but not the cold. A three-season room swaps the screens for windows and solid lower walls, so it blocks wind and cool air and stretches your season into spring and fall. An open deck gives you the most sun and the lowest cost, with no shelter at all.
 
 This guide compares all three on comfort, structure, permits, zoning and cost, so you can choose the space you will actually use.
-
-![Illustration comparing an open deck, a screened porch and a three-season room](screened-porch-vs-three-season-room-ottawa.webp "Illustration: the same deck as an open deck, a screened porch and a three-season room.")
 
 ## Screened porch vs three season room: the quick answer
 
