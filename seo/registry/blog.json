@@ -2,6 +2,7 @@
  "note": "Blog content registry for Ottawa Deck Pro. Shared with the ODP Website chat. One URL per search intent. 'calendar' is the proposed 30-day plan (Dec 7 2026 start); status per entry: proposed > approved-topic > draft > approved > published (only after the owner says 'push').",
  "updated": "2026-12-10",
  "owner_rules": [
+  "Two drafts a day (owner, Dec 30 2026; replaces one a day). When the calendar has no eligible entry, new topics may be added and drafted; the owner approves each topic with its draft.",
   "One post a day (owner, Dec 6 2026). Days 1 to 5 are the remaining People-also-ask topics g to k.",
   "'push' is the only word that publishes, for the blog and SEO pages.",
   "Approved fact: 'more than 1,500 decks built, a mix of wood and Trex'.",
@@ -1673,6 +1674,51 @@
    "date": "2027-01-09",
    "url": "/post/screened-porch-vs-three-season-room-ottawa",
    "status": "approved-topic",
+   "waiting_on": []
+  },
+  {
+   "title": "PVC vs Chain Link vs Iron: The Best Fence Material for Ottawa Homes",
+   "primary_keyword": "best fence material Ottawa",
+   "secondary_keywords": [
+    "PVC vs chain link fence",
+    "best fence for privacy Ottawa",
+    "ornamental iron fence Ottawa",
+    "pool fence material Ottawa"
+   ],
+   "intent": "Commercial investigation",
+   "cluster": "Fences",
+   "slug": "best-fence-material-ottawa",
+   "target_customer": "Homeowners choosing a fence",
+   "angle": "Compare the three fence types we install (from the /fences page) by privacy, security, upkeep, winter and pool rules; no prices (owner has given no fence ranges)",
+   "service_links": [
+    "/fences",
+    "/railings",
+    "/deck-privacy-screens-ottawa"
+   ],
+   "article_links": [
+    "/post/deck-permit-ottawa"
+   ],
+   "property_insights": "None",
+   "cta": "Get Your Free Estimate",
+   "photos": [
+    "durable-fence-installation-nepean.webp",
+    "grey-pvc-fence-installation-ottawa.webp",
+    "black-chain-link-fence-ottawa.webp",
+    "carp-iron-fence-ottawa.webp",
+    "ottawa-kanata-chainlink-fence.webp"
+   ],
+   "sources": [
+    "/fences page text",
+    "https://ottawa.ca/en/fence-law-no-2003-462",
+    "https://ottawa.ca/en/pool-enclosure-law-no-2013-39"
+   ],
+   "cannibalization": "No fence post exists; /fences is the service page and the post links to it.",
+   "type": "new",
+   "note": "Added Dec 30 2026 after the owner asked to resume at 2 drafts a day. Not on the Dec 6 calendar: the owner approves the topic together with the draft. Fence topic chosen because the unused real photos left are fence photos.",
+   "day": 36,
+   "date": "2026-12-30",
+   "url": "/post/best-fence-material-ottawa",
+   "status": "draft",
    "waiting_on": []
   }
  ],
