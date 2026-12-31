@@ -2,6 +2,7 @@
  "note": "Blog content registry for Ottawa Deck Pro. Shared with the ODP Website chat. One URL per search intent. 'calendar' is the proposed 30-day plan (Dec 7 2026 start); status per entry: proposed > approved-topic > draft > approved > published (only after the owner says 'push').",
  "updated": "2026-12-10",
  "owner_rules": [
+  "Two drafts a day (owner, Dec 30 2026; replaces one a day). When the calendar has no eligible entry, new topics may be added and drafted; the owner approves each topic with its draft.",
   "One post a day (owner, Dec 6 2026). Days 1 to 5 are the remaining People-also-ask topics g to k.",
   "'push' is the only word that publishes, for the blog and SEO pages.",
   "Approved fact: 'more than 1,500 decks built, a mix of wood and Trex'.",
@@ -1673,6 +1674,51 @@
    "date": "2027-01-09",
    "url": "/post/screened-porch-vs-three-season-room-ottawa",
    "status": "approved-topic",
+   "waiting_on": []
+  },
+  {
+   "title": "How High Can a Fence Be in Ottawa? The Fence By-law Explained",
+   "primary_keyword": "fence height bylaw Ottawa",
+   "secondary_keywords": [
+    "how high can a fence be in Ottawa",
+    "do I need a permit for a fence in Ottawa",
+    "pool fence height Ottawa",
+    "who pays for a fence between neighbours Ontario"
+   ],
+   "intent": "Informational",
+   "cluster": "Fences",
+   "slug": "fence-height-bylaw-ottawa",
+   "target_customer": "Homeowners planning a fence",
+   "angle": "City of Ottawa Fence By-law 2003-462 limits (1 m front, 2.13 m side and rear), good neighbour rule, what the by-law does not cover, property lines, Line Fences Act, Pool Enclosure By-law 2013-39, locates checklist",
+   "service_links": [
+    "/fences",
+    "/deck-privacy-screens-ottawa",
+    "/decks"
+   ],
+   "article_links": [
+    "/post/deck-permit-ottawa"
+   ],
+   "property_insights": "None",
+   "cta": "Get Your Free Estimate",
+   "photos": [
+    "residential-fence-contractor-ottawa.webp",
+    "beige-pvc-privacy-fence-ottawa.webp",
+    "pvc-fence-gate-installation-ottawa.webp",
+    "backyard-fence-installation-kanata.webp"
+   ],
+   "sources": [
+    "https://ottawa.ca/en/fence-law-no-2003-462",
+    "https://ottawa.ca/en/pool-enclosure-law-no-2013-39",
+    "https://www.ontario.ca/page/line-fences-act",
+    "https://ottawa.ca/en/city-hall/planning-and-development/development-information-residents/all-about-your-property"
+   ],
+   "cannibalization": "No fence post exists; /fences is the service page and the post links to it.",
+   "type": "new",
+   "note": "Added Dec 30 2026 after the owner asked to resume at 2 drafts a day. Not on the Dec 6 calendar: the owner approves the topic together with the draft. Fence topic chosen because the unused real photos left are fence photos.",
+   "day": 35,
+   "date": "2026-12-30",
+   "url": "/post/fence-height-bylaw-ottawa",
+   "status": "draft",
    "waiting_on": []
   }
  ],
