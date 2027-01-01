@@ -8,7 +8,7 @@ cover: commercial-restaurant-patio-deck-ottawa.webp
 coverAlt: Two-level deck with a flight of stairs and black aluminum railings in Ottawa
 keyword: deck stair code Ontario
 category: Permits & code
-status: draft
+status: published
 ---
 How many steps can a deck have before it needs a handrail? Under the **deck stair code in Ontario**, exterior stairs serving a house need a handrail once they have 4 or more risers. Each step can rise 125 mm to 200 mm (about 5 to 7 7/8 inches) and must have a run of at least 255 mm (about 10 inches). The stair must be at least 860 mm (about 34 inches) wide, and any side more than 600 mm above the ground needs a guard.
 

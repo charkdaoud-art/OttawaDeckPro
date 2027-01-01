@@ -1719,8 +1719,9 @@
    "day": 37,
    "date": "2027-01-01",
    "url": "/post/deck-stair-code-ontario-ottawa",
-   "status": "draft",
-   "waiting_on": []
+   "status": "published",
+   "waiting_on": [],
+   "published_on": "2027-01-01"
   }
  ],
  "excluded": [
